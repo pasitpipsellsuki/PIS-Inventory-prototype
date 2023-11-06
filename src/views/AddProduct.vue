@@ -1,24 +1,95 @@
+<template>
+  <section>
+    <div class="page-title">เพิ่มสินค้า</div>
+
+    <CenterContainer>
+      <product-images />
+    </CenterContainer>
+    
+    <CenterContainer>
+      <product-info />
+    </CenterContainer>
+
+    <CenterContainer>
+      <product-cat />
+    </CenterContainer>
+
+    <CenterContainer>
+      <product-price />
+    </CenterContainer>
+    
+    <CenterContainer>
+    <product-multi />
+    </CenterContainer>
+
+    <SubmitCancelContainer class="submit-cancel-section">
+      <div class="submit-cancel-warper">
+
+        <ssk-button 
+        class="cancel-button"
+        variant="outline"
+        color="black"
+        themeColor="gray"
+        @click="onCancelAddProduct"
+        >
+        ยกเลิก
+        </ssk-button>
+
+        <ssk-button
+        @click="testPrintForm"
+        >บันทึกสินค้า</ssk-button> 
+
+      </div>
+    </SubmitCancelContainer>
+
+    <BasicModal
+    :isOpenModal="cancleAddProduct.show"
+    :modalTitle="cancleAddProduct.title"
+    :modalText="cancleAddProduct.text"
+    @close="onAddProductModalCancel"
+    @confirm="onAddProductModalConfrim"
+    /> 
+
+  </section>
+</template>
+
 <script setup lang="ts">
+import CenterContainer from '../components/basecomponents/CenterContainer.vue';
+import SubmitCancelContainer from '../components/basecomponents/SubmitCancelContainer.vue'
+import BasicModal from '@/components/modals/BasicModal.vue'
 import ProductImages from '@/components/products/ProductImages.vue'
 import ProductInfo from '@/components/products/ProductInfo.vue'
 import ProductCat from '@/components/products/ProductCat.vue'
 import ProductPrice from '@/components/products/ProductPrice.vue'
 import ProductMulti from '@/components/products/ProductMulti/ProductMulti.vue'
-import ProductSubmit from '@/components/products/ProductSubmit.vue'
+
+import { ref, computed ,toRaw} from 'vue'
+
+
+function testPrintForm(){
+  console.log("testprintform")
+}
+
+function onAddProductModalCancel(){
+  console.log('cancle add product')
+  cancleAddProduct.value.show = false;
+}
+
+function onAddProductModalConfrim(){
+  console.log('confirm add product')
+  cancleAddProduct.value.show = false;
+}
+
+const cancleAddProduct = ref({
+  show : false,
+  title : "ยกเลิกบันทึกสินค้า ",
+  text: "คุณต้องการยกเลิกการเพิ่มสินค้าหรือไม่",  
+})
+
+function onCancelAddProduct(){
+  cancleAddProduct.value.show = true;
+}
 </script>
-
-<template>
-  <section>
-    <div class="page-title">เพิ่มสินค้า</div>
-
-    <product-images></product-images>
-    <product-info></product-info>
-    <product-cat></product-cat>
-    <product-price></product-price>
-    <product-multi></product-multi>
-    <product-submit></product-submit>
-  </section>
-</template>
 
 <style>
 .page-title {
@@ -28,5 +99,13 @@ import ProductSubmit from '@/components/products/ProductSubmit.vue'
   line-height: 44px;
   letter-spacing: 0em;
   text-align: left;
+  margin-left: 24px;
+  margin-top: 24px;
 }
+
+.submit-cancel-warper{
+    display: flex;
+    justify-content: space-between;
+}
+
 </style>

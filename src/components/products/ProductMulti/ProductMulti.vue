@@ -1,6 +1,5 @@
 <template>
   <section>
-    <div>สินค้าหลายแบบ</div>
     <product-variant></product-variant>
   </section>
 </template>
