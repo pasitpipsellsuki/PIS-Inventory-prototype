@@ -1,5 +1,6 @@
 
 import { defineStore } from 'pinia';
+import { AddProductProvider } from './AddProductProvider';
 
 export const useAddProduct = defineStore('add-product', {
     state: () => ({
@@ -10,6 +11,24 @@ export const useAddProduct = defineStore('add-product', {
 
       }),
       actions: {
+        async addProduct(body : any){
+          try{
+            const resp = await AddProductProvider.addProduct(body)
+            return resp.data
+          }catch (err : any) {
+            if (err.response?.data) {
+              // const code = err.response?.data.error_code
+              const message = err.response?.data.error
+              throw new Error(`unknown error: ${message}`)
+            }
+            throw new Error(`unknown error: ${err}`)
+          }
+        },
+
+
+
+
+
         SET_PRODUCT_NAME(value: string){
           this.productName = value;
         },

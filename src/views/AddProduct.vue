@@ -80,6 +80,7 @@ function testPrintForm(){
   console.log("productCode data: " + store.productCode)
   console.log("productName data: " + store.productName)
   console.log("productDescription data: " + store.productDescription)
+  onSubmitForm()
 }
 
 const cancleAddProduct = ref({
@@ -101,6 +102,39 @@ function onAddProductModalConfrim(){
 function onCancelAddProduct(){
   cancleAddProduct.value.show = true;
 }
+
+function createRequestBody(){
+  const requestBody = {
+    name: store.productName,
+    code: store.productCode,
+    description: store.productDescription,
+    price: store.productPrice,
+    categoryId: "",
+    sku: "",
+    images: [
+        {
+            id: "",
+            url: ""
+        }
+    ],
+    metaData: {}
+  }
+
+
+    return requestBody
+  }
+
+async function onSubmitForm() {
+  try{
+      const requestBody = createRequestBody();
+      const res = await store.addProduct(requestBody)
+      console.log(res)
+  } catch (error) {
+        return error
+  } 
+
+}
+
 </script>
 
 <style>

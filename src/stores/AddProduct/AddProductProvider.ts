@@ -1,1 +1,32 @@
-// checkAvailableProductCode Api
+import axios from 'axios'
+import type { AxiosInstance} from 'axios'
+import { HTTP_REQUEST_TIMEOUT, BASE_API_URL, API_KEY } from '@/utils/constants'
+import HttpRequest from '../http_request'
+
+export class AddProductProvider extends HttpRequest {
+  private static instance: AddProductProvider | null = null;
+  axios: AxiosInstance
+  constructor() {
+    super()
+    this.axios = axios.create({
+      baseURL: BASE_API_URL,
+      timeout: HTTP_REQUEST_TIMEOUT
+    })
+
+    this.axios.defaults.headers = HttpRequest.getInstanceHeaders()
+    this.setHeader('x-api-key', API_KEY)
+  }
+
+  static getInstance() {
+    if (!this.instance) {
+      this.instance = new AddProductProvider();
+    }
+    return this.instance;
+  }
+
+  static async addProduct(body : any) {
+    const instance = this.getInstance();
+    return instance.axios.post('/products', body)
+  }
+
+}
