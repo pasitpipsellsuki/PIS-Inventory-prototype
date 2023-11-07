@@ -64,11 +64,29 @@ import ProductPrice from '@/components/products/ProductPrice.vue'
 import ProductMulti from '@/components/products/ProductMulti/ProductMulti.vue'
 
 import { ref, computed ,toRaw} from 'vue'
+import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 
+const store = useAddProduct();
+
+const baseForm = computed(() => ({
+  productCode: store.productCode,
+  productName: store.productName,
+  productDescription: store.productDescription,
+  productPrice: store.productPrice,
+}));
 
 function testPrintForm(){
-  console.log("testprintform")
+  console.log(toRaw(baseForm.value))
+  console.log("productCode data: " + store.productCode)
+  console.log("productName data: " + store.productName)
+  console.log("productDescription data: " + store.productDescription)
 }
+
+const cancleAddProduct = ref({
+  show : false,
+  title : "ยกเลิกบันทึกสินค้า ",
+  text: "คุณต้องการยกเลิกการเพิ่มสินค้าหรือไม่",  
+})
 
 function onAddProductModalCancel(){
   console.log('cancle add product')
@@ -79,12 +97,6 @@ function onAddProductModalConfrim(){
   console.log('confirm add product')
   cancleAddProduct.value.show = false;
 }
-
-const cancleAddProduct = ref({
-  show : false,
-  title : "ยกเลิกบันทึกสินค้า ",
-  text: "คุณต้องการยกเลิกการเพิ่มสินค้าหรือไม่",  
-})
 
 function onCancelAddProduct(){
   cancleAddProduct.value.show = true;

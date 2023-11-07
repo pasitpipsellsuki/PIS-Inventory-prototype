@@ -5,9 +5,9 @@
 
       <div class="inner-container">
           <p class="topic-add-text">ตัวเลือกสินค้า</p>
-          <button @click="test()" class="button-add-variant">เพิ่มตัวเลือก</button>
+          <button @click="test()" class="button-add-variant"> <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon> เพิ่มตัวเลือก</button>
       </div>
-
+ <!-- //outline-plus-small -->
   </div>
 </template>
 

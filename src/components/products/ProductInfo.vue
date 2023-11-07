@@ -1,47 +1,56 @@
 <template>
-  <div flex-direction="column" class="main-container">
+  <div class="main-container">
       
       <div class="product-name">
           <p class="topic-input-text">ชื่อสินค้า <span style="color: red;">*</span> </p>
               <input 
               class="text-input"
-              :class="{'on-error-validation-border': productNameValidation.require}"
+              :class="{'on-error-validation-border': productNameValidation.require || productNameValidation.lengthMoreThan120 || productNameValidation.containsSymbols}"
               placeholder="กรอกชื่อสินค้า"
               v-model="productName"
               @input="updateProductName"
+              @blur="validateProductName"
               > 
 
           <div class="hleper-text"> 
               <p 
-               v-show="productNameValidation.require"  
+               v-if="productNameValidation.require"  
                class="validation-text" 
-               >กรุณากรอกคำอธิบายสินค้า</p>
+               >กรุณากรอกชื่อสินค้า</p>
+               <p 
+               v-else-if="productNameValidation.containsSymbols"  
+               class="validation-text" 
+               >ชื่อสินค้าไม่รองรับสัญลักษณ์</p>
+               <p 
+               v-else-if="productNameValidation.lengthMoreThan120"  
+               class="validation-text" 
+               >ชื่อสินค้ารองรับสูงสุด 120 ตัวอักษร</p>
               <p 
                class="character-count"
-               :class="{'on-error-validation-text' : productNameValidation.require}"
+               :class="{'on-error-validation-text' : productNameValidation.require || productNameValidation.lengthMoreThan120 || productNameValidation.containsSymbols}"
                >({{nameCharacterCount}}/120)</p>
               
           </div>
       </div>
           
-          <div class="product-code">
-              <p class="topic-input-text">รหัสสินค้า <span style="color: red;">*</span> <ssk-icon name="outline-question-mark-circle" color="#6B7280"></ssk-icon> </p>  
-                  <input 
-                  class="text-input"
-                  :class="{'on-error-validation-border': productNameValidation.require}"
-                  placeholder="F1233928402486948"
-                  v-model="productCode"
-                  @input="updateProductCode"
-                
-                  >
+      <div class="product-code">
+             <p class="topic-input-text">รหัสสินค้า <span style="color: red;">*</span> <ssk-icon name="outline-question-mark-circle" color="#6B7280"></ssk-icon> </p>  
+               <input 
+                 class="text-input"
+                 :class="{'on-error-validation-border':productCodeValidation.require}"
+                 placeholder="F1233928402486948"
+                 v-model="productCode"
+                 @input="updateProductCode"
+                 @blur="validateProductCode"
+             >
 
               <div class="hleper-text" id="product-code-id"> 
                   <p 
-                  v-show="productNameValidation.require"  
+                  v-show="productCodeValidation.require"  
                   class="validation-text" 
                   >กรุณากรอกรหัสสินค้า </p>
               </div>
-          </div>
+      </div>
           
         
       </div>
@@ -54,18 +63,19 @@
           placeholder="กรอกคำอธิบายสินค้า"  
           v-model="productDescription" 
           @input="updateProductDescription" 
-          :class="{'on-error-validation-border': productNameValidation.require}" ></textarea>
+          @blur="validateProductDescription"
+          :class="{'on-error-validation-border':productDescriptionValidation.require}" ></textarea>
 
          <div class="hleper-text" id="product-description-id"> 
           
          <p 
-          v-show="productNameValidation.require"  
+          v-show="productDescriptionValidation.require"  
           class="validation-text" 
           >กรุณากรอกคำอธิบายสินค้า</p>
           
          <p 
           class="character-count-text-area"
-          :class="{'on-error-validation-text' : productNameValidation.require}"
+          :class="{'on-error-validation-text' :productDescriptionValidation.require}"
           >({{descriptionCharacterCount}}/500)</p> 
 
          </div>
@@ -89,20 +99,80 @@ const productDescription = ref('');
 const nameCharacterCount = ref(0);
 const descriptionCharacterCount = ref(0);
 
+// rules 
+
 const productNameValidation = ref({
   require : false,
+  lengthMoreThan120 : false,
+  containsSymbols : false,
 });
 
+const productCodeValidation = ref({
+  require : false,
+  lengthLessThan2 : false,
+  lengthMoreThan30 : false,
+  identicalProductCode : false,
+});
+
+const productDescriptionValidation = ref({
+  require : false,
+  lengthMoreThan1200 : false,
+});
+
+
+// validate fucntion 
+
+function validateProductName(){
+  const trimmedName = productName.value.trim();
+ 
+  if (trimmedName === '') {
+    productNameValidation.value.require = true;
+    productNameValidation.value.lengthMoreThan120 = false;
+    productNameValidation.value.containsSymbols = false;
+  } else if (productName.value.length > 120 ) {
+    productNameValidation.value.lengthMoreThan120 = true;
+    productNameValidation.value.require = false;
+  } else if (/[^a-zA-Z0-9ก-๙\s]/.test(trimmedName)) {
+    productNameValidation.value.require = false;
+    productNameValidation.value.lengthMoreThan120 = false;
+    productNameValidation.value.containsSymbols = true;
+  } else {
+    productNameValidation.value.require = false;
+    productNameValidation.value.containsSymbols = false;
+    productNameValidation.value.lengthMoreThan120 = false;
+  }
+
+}
+
+function validateProductCode() {
+  if (productCode.value.trim() === '') {
+    productCodeValidation.value.require = true;
+  } else {
+    productCodeValidation.value.require = false;
+  }
+}
+
+function validateProductDescription() {
+  if (productDescription.value.trim() === '') {
+    productDescriptionValidation.value.require = true;
+  } else {
+    productDescriptionValidation.value.require = false;
+  }
+}
+
 const updateProductName = () => {
+  validateProductName();
   store.SET_PRODUCT_NAME(productName.value)
   nameCharacterCount.value = productName.value.length
 
 }
 const updateProductCode =  () => {
+  validateProductCode();
   store.SET_PRODUCT_CODE(productCode.value)
 
 }
 const updateProductDescription = () => {
+  validateProductDescription();
   store.SET_PRODUCT_DESCRIPTION(productDescription.value)
   descriptionCharacterCount.value = productDescription.value.length
 
@@ -175,6 +245,11 @@ initialize()
   outline: none; 
 }
 
+.text-input-area:hover{
+  cursor: pointer;
+}
+
+
 .text-input-area::placeholder {
   font-size: 24px; 
   color: #6B7280; 
@@ -213,7 +288,7 @@ initialize()
 
 .validation-text{
   font-size: 18px;
-  width: 220px;
+  width: 448px;
   color: #E11D48;
 }
 
