@@ -7,7 +7,7 @@
     </CenterContainer>
     
     <CenterContainer>
-      <product-info />
+      <product-info ref="productInfoRef" />
     </CenterContainer>
 
     <CenterContainer>
@@ -15,11 +15,11 @@
     </CenterContainer>
 
     <CenterContainer>
-      <product-price />
+      <product-price  ref="productPriceRef" />
     </CenterContainer>
     
     <CenterContainer>
-    <product-multi />
+      <product-multi />
     </CenterContainer>
 
     <SubmitCancelContainer class="submit-cancel-section">
@@ -38,7 +38,6 @@
         <ssk-button
         @click="testPrintForm"
         >บันทึกสินค้า</ssk-button> 
-
       </div>
     </SubmitCancelContainer>
 
@@ -68,6 +67,10 @@ import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 
 const store = useAddProduct();
 
+const productPriceRef = ref<InstanceType<typeof ProductPrice> | null>(null)
+const productInfoRef = ref<InstanceType<typeof ProductInfo> | null>(null)
+
+
 const baseForm = computed(() => ({
   productCode: store.productCode,
   productName: store.productName,
@@ -75,11 +78,18 @@ const baseForm = computed(() => ({
   productPrice: store.productPrice,
 }));
 
+
 function testPrintForm(){
   console.log(toRaw(baseForm.value))
   console.log("productCode data: " + store.productCode)
   console.log("productName data: " + store.productName)
   console.log("productDescription data: " + store.productDescription)
+  
+  productPriceRef.value?.validateProductPrice()
+  productInfoRef.value?.validateProductCode()
+  productInfoRef.value?.validateProductName()
+  productInfoRef.value?.validateProductDescription()
+
   onSubmitForm()
 }
 
@@ -119,22 +129,22 @@ function createRequestBody(){
     ],
     metaData: {}
   }
-
-
     return requestBody
   }
 
 async function onSubmitForm() {
+ 
+  
   try{
       const requestBody = createRequestBody();
       const res = await store.addProduct(requestBody)
       console.log(res)
-  } catch (error) {
-        return error
+  }
+  catch (error) {
+      return error
   } 
 
 }
-
 </script>
 
 <style>

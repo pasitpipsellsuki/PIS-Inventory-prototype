@@ -23,10 +23,6 @@
           v-else-if="productPriceValidation.invalidNumberFormat"  
           class="validation-text" 
           >รองรับเฉพาะตัวเลขเท่านั้น (ทศนิยม2หลัก)</p>
-          <p 
-          v-else-if="productPriceValidation.decimalMoreThan2"  
-          class="validation-text" 
-          >รองรับทศนิยมไม่เกิน2หลัก</p>
         </div>
     </div>
   
@@ -46,8 +42,9 @@ const productPriceValidation = ref({
     require : false,
     lengthMoreThan10 : false,
     invalidNumberFormat: false,
-    decimalMoreThan2 : false
 });
+
+
 
 function validateProductPrice(){
     const trimmedPrice = productPrice.value.trim();
@@ -56,20 +53,13 @@ function validateProductPrice(){
     if (
       isNaN(Number(trimmedPrice)) || 
       Number(trimmedPrice) < 0 || 
-      /^0\d+/.test(numberPart) ||
-      /^\+\d+/.test(numberPart)
+      /^0\d+/.test(numberPart) 
       ) {
     productPriceValidation.value.require = false;
     productPriceValidation.value.lengthMoreThan10 = false;
     productPriceValidation.value.invalidNumberFormat = true;
   } else {
-    // Check if the number has more than two decimal places
-    const decimalPart = trimmedPrice.split('.')[1];
-    if (decimalPart && decimalPart.length > 2) {
-      productPriceValidation.value.require = false;
-      productPriceValidation.value.lengthMoreThan10 = false;
-      productPriceValidation.value.decimalMoreThan2 = true;
-    } else if (trimmedPrice === '') {
+     if (trimmedPrice === '') {
       productPriceValidation.value.require = true;
     } else if (numberPart.length > 10) {
       productPriceValidation.value.require = false;
@@ -80,19 +70,41 @@ function validateProductPrice(){
     productPriceValidation.value.require = false;
     productPriceValidation.value.lengthMoreThan10 = false;
     productPriceValidation.value.invalidNumberFormat = false;
-    productPriceValidation.value.decimalMoreThan2 = false;
     }
   }
+};
 
+const filteredProductPrice = (value : string) => {
+  // Remove non-numeric and extra decimal characters
+  const cleanedValue = value.replace(/^[.]+|[^0-9.]/g, '');
 
+  // Ensure only two decimal places are allowed
+  const parts = cleanedValue.split('.');
+  if (parts.length > 1) {
+    parts[1] = parts[1].substring(0, 2);
+  }
+
+  // Ensure only one decimal point is allowed
+  const formattedValue = parts.length > 2
+    ? parts[0] + '.' + parts[1]
+    : parts.join('.');
+
+  return formattedValue;
 };
 
 const updateProductPrice = () => {
+    const inputValue = productPrice.value;
+    const cleanedValue = filteredProductPrice(inputValue);
+
+    productPrice.value = cleanedValue;
     validateProductPrice();
     store.SET_PRODUCT_PRICE(productPrice.value);
 };
 
-
+// Expose function to use in parent component
+defineExpose({
+  validateProductPrice
+})
 
 </script>
 

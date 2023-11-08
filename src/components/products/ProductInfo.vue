@@ -5,12 +5,12 @@
           <p class="topic-input-text">ชื่อสินค้า <span style="color: red;">*</span> </p>
               <input 
               class="text-input"
-              :class="{'on-error-validation-border': productNameValidation.require || productNameValidation.lengthMoreThan120 || productNameValidation.containsSymbols}"
+              :class="{'on-error-validation-border': productNameValidation.require || productNameValidation.containsSymbols}"
               placeholder="กรอกชื่อสินค้า"
               v-model="productName"
               @input="updateProductName"
               @blur="validateProductName"
-              > 
+          > 
 
           <div class="hleper-text"> 
               <p 
@@ -21,13 +21,9 @@
                v-else-if="productNameValidation.containsSymbols"  
                class="validation-text" 
                >ชื่อสินค้าไม่รองรับสัญลักษณ์</p>
-               <p 
-               v-else-if="productNameValidation.lengthMoreThan120"  
-               class="validation-text" 
-               >ชื่อสินค้ารองรับสูงสุด 120 ตัวอักษร</p>
               <p 
                class="character-count"
-               :class="{'on-error-validation-text' : productNameValidation.require || productNameValidation.lengthMoreThan120 || productNameValidation.containsSymbols}"
+               :class="{'on-error-validation-text' : productNameValidation.require || productNameValidation.containsSymbols}"
                >({{nameCharacterCount}}/120)</p>
               
           </div>
@@ -46,15 +42,24 @@
 
               <div class="hleper-text" id="product-code-id"> 
                   <p 
-                  v-show="productCodeValidation.require"  
+                  v-if="productCodeValidation.require"  
                   class="validation-text" 
-                  >กรุณากรอกรหัสสินค้า </p>
+                  >กรุณากรอกรหัสสินค้า</p>
+                  <p 
+                  v-else-if="productCodeValidation.lengthLessThan2"  
+                  class="validation-text" 
+                  >กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร</p>
+                  <p 
+                  v-else-if="productCodeValidation.lengthMoreThan30"  
+                  class="validation-text" 
+                  >รหัสสินค้ารองรับสูงสุด 30 ตัวอักษร</p>
+                  <p 
+                  v-else-if="productCodeValidation.identicalProductCode"  
+                  class="validation-text" 
+                  >รหัสสินค้าซ้ำ</p>
               </div>
       </div>
-          
-        
-      </div>
-
+  </div>
       <div class="product-details">
          <p class="topic-input-text">คำอธิบายสินค้า <span style="color: red;">*</span> <ssk-icon name="outline-question-mark-circle" color="#6B7280"></ssk-icon></p>
          
@@ -77,12 +82,8 @@
           class="character-count-text-area"
           :class="{'on-error-validation-text' :productDescriptionValidation.require}"
           >({{descriptionCharacterCount}}/500)</p> 
-
          </div>
-        
-     
       </div>
-  
 </template>
 
 <script setup lang="ts">
@@ -99,7 +100,11 @@ const productDescription = ref('');
 const nameCharacterCount = ref(0);
 const descriptionCharacterCount = ref(0);
 
-// rules 
+function initialize() {
+  setproductCode()
+}
+
+initialize()
 
 const productNameValidation = ref({
   require : false,
@@ -121,33 +126,37 @@ const productDescriptionValidation = ref({
 
 
 // validate fucntion 
-
 function validateProductName(){
   const trimmedName = productName.value.trim();
  
   if (trimmedName === '') {
     productNameValidation.value.require = true;
-    productNameValidation.value.lengthMoreThan120 = false;
     productNameValidation.value.containsSymbols = false;
-  } else if (productName.value.length > 120 ) {
-    productNameValidation.value.lengthMoreThan120 = true;
-    productNameValidation.value.require = false;
   } else if (/[^a-zA-Z0-9ก-๙\s]/.test(trimmedName)) {
     productNameValidation.value.require = false;
-    productNameValidation.value.lengthMoreThan120 = false;
     productNameValidation.value.containsSymbols = true;
   } else {
     productNameValidation.value.require = false;
     productNameValidation.value.containsSymbols = false;
-    productNameValidation.value.lengthMoreThan120 = false;
   }
 
 }
 
 function validateProductCode() {
-  if (productCode.value.trim() === '') {
+  const trimmedName = productCode.value.trim();
+
+  if (trimmedName === '') {
     productCodeValidation.value.require = true;
+  } else if (productCode.value.length < 2) {
+    productCodeValidation.value.lengthLessThan2 = true;
+    productCodeValidation.value.require = false;
+  } else if (productCode.value.length > 30) {
+    productCodeValidation.value.lengthMoreThan30 = true;
+    productCodeValidation.value.lengthLessThan2 = false;
+    productCodeValidation.value.require = false;
   } else {
+    productCodeValidation.value.lengthMoreThan30 = false;
+    productCodeValidation.value.lengthLessThan2 = false;
     productCodeValidation.value.require = false;
   }
 }
@@ -161,17 +170,24 @@ function validateProductDescription() {
 }
 
 const updateProductName = () => {
+  if (productName.value.length > 120) {
+      productName.value = productName.value.slice(0, 120); 
+   }
   validateProductName();
   store.SET_PRODUCT_NAME(productName.value)
   nameCharacterCount.value = productName.value.length
 
 }
 const updateProductCode =  () => {
+  productCode.value = productCode.value.replace(/[^a-zA-Z0-9-_ ]/g, '');
   validateProductCode();
   store.SET_PRODUCT_CODE(productCode.value)
 
 }
 const updateProductDescription = () => {
+  if (productDescription.value.length > 500) {
+      productDescription.value = productDescription.value.slice(0, 500); 
+   }
   validateProductDescription();
   store.SET_PRODUCT_DESCRIPTION(productDescription.value)
   descriptionCharacterCount.value = productDescription.value.length
@@ -182,12 +198,12 @@ function setproductCode(){
   store.SET_PRODUCT_CODE(productCode.value)
 }
 
-function initialize() {
-  setproductCode()
-}
-
-// initialize data
-initialize()
+// Expose function to use in parent component
+defineExpose({
+  validateProductName,
+  validateProductCode,
+  validateProductDescription,
+})
 
 </script>
 
