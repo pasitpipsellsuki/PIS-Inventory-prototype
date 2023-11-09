@@ -28,7 +28,13 @@
           </div>
       </div>  
       <div class="product-code">
-          <p class="topic-input-text">รหัสสินค้า <span style="color: red;">*</span> <ssk-icon name="outline-question-mark-circle" color="#6B7280"></ssk-icon></p>  
+          <div class="topic-input-text">
+            <p >รหัสสินค้า <span style="color: red;">*</span></p>  
+            <div class="tooltip">
+              <p class="tooltiptext" style="width: 320px;">รหัสสินค้าเป็นภาษาอังกฤษ, ตัวเลข และสัญลักษณ์ - , _ เท่านั้น</p>
+              <ssk-icon name="outline-question-mark-circle" color="#6B7280"></ssk-icon>
+            </div>
+          </div>
             <input 
              class="text-input"
              :class="{
@@ -54,7 +60,14 @@
       </div>
   </div>
   <div class="product-details">
-    <p class="topic-input-text">คำอธิบายสินค้า <span style="color: red;">*</span> <ssk-icon name="outline-question-mark-circle" color="#6B7280"></ssk-icon></p>
+     
+    <div class="topic-input-text">
+      <p>คำอธิบายสินค้า <span style="color: red;">*</span></p>  
+        <div class="tooltip">
+        <p class="tooltiptext">รองรับภาษาไทยและภาษาอังกฤษ รองรับ Text, number, สัญลักษณ์</p>
+        <ssk-icon name="outline-question-mark-circle" color="#6B7280"></ssk-icon>
+      </div>
+    </div>
     <textarea 
     class="text-input-area" 
     :class="{'on-error-validation-border':productDescriptionValidation.require}"
@@ -266,6 +279,39 @@ defineExpose({
   border-color: #E11D48;
 }
 
+.tooltip {
+  height: 28.67px;
+  font-size: 18px;
+  position: relative;
+  display: inline-block;
+}
+
+.tooltiptext{
+  position: relative;
+  display: inline-block;
+}
+
+.tooltip .tooltiptext {
+  visibility: hidden;
+  width: 345px;
+  height: 26px;
+  background-color: #1F2937;
+  color: #fff;
+  text-align: center;
+  display: flex;
+  padding: 3px 8px;
+  border-radius: 6px;
+  align-items: flex-start;
+  /* Position the tooltip text - see examples below! */
+  position: absolute;
+  z-index: 1;
+  bottom: 100%;
+  left: 50%;
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+}
 #product-code-id{
   justify-content: start;
 }
