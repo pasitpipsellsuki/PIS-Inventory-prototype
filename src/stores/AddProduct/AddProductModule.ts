@@ -25,9 +25,19 @@ export const useAddProduct = defineStore('add-product', {
           }
         },
 
-
-
-
+        async checkAvailableProductCode(productCode : string){
+          try{
+            const resp = await AddProductProvider.checkAvailableProductCode(productCode)
+            return resp.data
+          }catch (err : any) {
+            if (err.response?.data) {
+              const code = err.response?.data.error_code
+              const message = err.response?.data.error
+              throw new Error(`unknown error: ${message} code : ${code}`)
+            }
+            throw new Error(`unknown error: ${err}`)
+          }
+        },
 
         SET_PRODUCT_NAME(value: string){
           this.productName = value;

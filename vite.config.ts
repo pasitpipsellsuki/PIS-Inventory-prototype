@@ -15,7 +15,8 @@ export default defineConfig({
               'ssk-i18n-provider',
               'ssk-image',
               'ssk-input',
-              'ssk-button'
+              'ssk-button',
+              'ssk-icon',
             ].includes(tag)
         }
       }

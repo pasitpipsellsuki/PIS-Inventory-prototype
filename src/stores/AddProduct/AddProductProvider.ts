@@ -29,4 +29,9 @@ export class AddProductProvider extends HttpRequest {
     return instance.axios.post('/products', body)
   }
 
+  static async checkAvailableProductCode(productCode : string){
+    const instance = this.getInstance();
+    return instance.axios.get(`/products/code/${productCode}`)
+  }
+
 }

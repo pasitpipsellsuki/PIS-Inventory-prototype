@@ -36,7 +36,8 @@
         </ssk-button>
 
         <ssk-button
-        @click="testPrintForm"
+        @click="submitForm"
+        :disabled="isButtonSubmitDisabled"
         >บันทึกสินค้า</ssk-button> 
       </div>
     </SubmitCancelContainer>
@@ -62,35 +63,38 @@ import ProductCat from '@/components/products/ProductCat.vue'
 import ProductPrice from '@/components/products/ProductPrice.vue'
 import ProductMulti from '@/components/products/ProductMulti/ProductMulti.vue'
 
-import { ref, computed ,toRaw} from 'vue'
+import { ref, computed } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
+import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 
 const store = useAddProduct();
 
 const productPriceRef = ref<InstanceType<typeof ProductPrice> | null>(null)
 const productInfoRef = ref<InstanceType<typeof ProductInfo> | null>(null)
 
+// const baseForm = computed(() => ({
+//   productCode: store.productCode,
+//   productName: store.productName,
+//   productDescription: store.productDescription,
+//   productPrice: store.productPrice,
+// }));
 
-const baseForm = computed(() => ({
-  productCode: store.productCode,
-  productName: store.productName,
-  productDescription: store.productDescription,
-  productPrice: store.productPrice,
-}));
+const isButtonSubmitDisabled = computed(() => {
+  return !(store.productCode && store.productName && store.productDescription && store.productPrice);
+});
 
+function submitForm(){
+  // console.log(toRaw(baseForm.value))
 
-function testPrintForm(){
-  console.log(toRaw(baseForm.value))
-  console.log("productCode data: " + store.productCode)
-  console.log("productName data: " + store.productName)
-  console.log("productDescription data: " + store.productDescription)
-  
-  productPriceRef.value?.validateProductPrice()
-  productInfoRef.value?.validateProductCode()
-  productInfoRef.value?.validateProductName()
-  productInfoRef.value?.validateProductDescription()
+  const validationResults = [];
+  validationResults.push(productInfoRef.value?.validateProductName());
+  validationResults.push(productInfoRef.value?.validateProductCode());
+  validationResults.push(productPriceRef.value?.validateProductPrice());
+  validationResults.push(productInfoRef.value?.validateProductDescription());
 
-  onSubmitForm()
+if (validationResults.every(result => result === true)) {
+  onSubmitForm();
+}
 }
 
 const cancleAddProduct = ref({
@@ -114,7 +118,7 @@ function onCancelAddProduct(){
 }
 
 function createRequestBody(){
-  const requestBody = {
+  const requestBody : ProductRequestBody = {
     name: store.productName,
     code: store.productCode,
     description: store.productDescription,
@@ -133,17 +137,13 @@ function createRequestBody(){
   }
 
 async function onSubmitForm() {
- 
-  
   try{
       const requestBody = createRequestBody();
-      const res = await store.addProduct(requestBody)
-      console.log(res)
+      await store.addProduct(requestBody)
   }
   catch (error) {
       return error
   } 
-
 }
 </script>
 
