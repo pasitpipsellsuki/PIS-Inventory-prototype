@@ -93,7 +93,7 @@ import { generateRandomProductCodeString } from "../../utils/generateRandomProdu
 import { isContainsSymbols , filteredProductName } from '../../utils/ValidationRules/Product/NameValidation'
 import { filteredProductCode, isLengthLessThan2, isLengthMoreThan30 } from '../../utils/ValidationRules/Product/CodeValidation'
 import { filteredProductDescription } from '../../utils/ValidationRules/Product/DescriptionValidation'
-import type { AnyAaaaRecord } from "dns"
+
 
 const store = useAddProduct();
 
