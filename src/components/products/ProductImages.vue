@@ -10,14 +10,49 @@
                 ghost-class="ghost"
                 animation="200"
                 group="people"
+                @start="dragging = true"
+                @end="dragging = false"
                 >
-                <template #item="{ element, index  }" >
-                <div 
-                class="image-grid-container-child"
-                :class="{ 'item1': index === 0 }"
-                >
-                <span class="picture-item">{{ element.content }}</span> 
-                </div>
+                <template #item="{ element, index}" >
+                  <div 
+                  class="image-grid-container-child"
+                  :class="{ 'item1': index === 0 }"
+                  :style="{ 
+                  backgroundImage: `url('${element.img_url}')`, 
+                  backgroundRepeat: 'no-repeat',
+                  backgroundSize: element.img_url ? 'cover' : 'auto',
+                  }"
+                  >
+                    <div 
+                    class="image-grid-container-child-content"
+                    :class="{ 'item1-content': index === 0 }"
+                    @mouseover="setHoveredItem(index)"
+                    @mouseleave="setHoveredItem(null)"
+                    
+                    >
+
+                      <button 
+                      class="edit-button"
+                      v-if="index === hoveredItem"
+                      >
+                      <ssk-icon 
+                      name="outline-pencil" color="#EC5E2A" size="xs"
+                      backgroundColor="#ffffff"
+                      ></ssk-icon>
+                      </button>
+
+                      <button  
+                      class="delete-button"
+                      v-show="index === hoveredItem"
+                      >
+                      <ssk-icon 
+                      name="outline-trash" color="#E11D48" size="xs"
+                      backgroundColor="#ffffff"
+                      ></ssk-icon>
+                      </button>
+                      <!-- {{ element.content }}   -->
+                    </div>
+                  </div>
                 </template>
             </draggable>
     </div>
@@ -26,21 +61,26 @@
 
 <script setup lang="ts">
 import draggable from 'vuedraggable'
-
 import { ref,toRaw } from 'vue'
 
-const items= ref([
-        { id: 1, content: '1' },
-        { id: 2, content: ' 2' },
-        { id: 3, content: ' 3' },
-        { id: 4, content: ' 4' },
-        { id: 5, content: ' 5' },
-        { id: 6, content: ' 6' },
-        { id: 7, content: ' 7' },
-        { id: 8, content: ' 8' },
-        { id: 9, content: ' 9' },
-])
+const dragging = ref(false);
+const hoveredItem = ref(null);
 
+const setHoveredItem = (index : any) => {
+  hoveredItem.value = index;
+};
+
+const items= ref([
+        { id: 1, content: '1', img_url: '/src/assets/images/1.jpg' },
+        { id: 2, content: '2', img_url: '/src/assets/images/2.jpg'  },
+        { id: 3, content: '3', img_url: '/src/assets/images/3.jpg'  },
+        { id: 4, content: '4', img_url: '/src/assets/images/4.jpg'  }, 
+        { id: 5, content: '5', img_url: '/src/assets/images/5.jpg'  },
+        { id: 6, content: '6', img_url: '/src/assets/images/6.jpg'  },
+        { id: 7, content: '7', img_url: '/src/assets/images/7.jpg'  },
+        { id: 8, content: '8', img_url: '/src/assets/images/8.jpg'  },
+        { id: 9, content: '9', img_url: '/src/assets/images/9.jpg'  },
+])
 </script>
 
 <style scoped>
@@ -48,22 +88,15 @@ const items= ref([
   display: flex;
   margin-top: 16px;
   padding: 24px;
+
   border-radius: var(--radius-rounded-4-px, 4px);
   border: 1px solid var(--color-stroke-divider, #E5E7EB);
   background: var(--color-bg-default-darker, #F9FAFB);
   gap: var(--space-16-x, 16px);
-  border-radius: 4px;
+ 
 
   justify-content: flex-end;
   
-}
-.container {
-  display: flex;
-  margin-top: 16px;
-  padding: 24px;
-  background-color: #F9FAFB;
-  border: 1px solid #E5E7EB;
-  border-radius: 4px;
 }
 
 .toppic-text{
@@ -81,31 +114,110 @@ const items= ref([
   width: 873px;
  
 }
-
 .item1 {
   grid-column: 1 / span 2;
   grid-row: 1 / span 2;
 
   width: 100%;
   height: 100%;
-  padding: 10px;
+
 
   border-radius: var(--radius-rounded-4-px, 4px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
 }
 
-.image-grid-container-child{
-  /* width: 132px;
-  height: 131px;
-  padding: 10px; */
+.item1-content {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
 
+  width: 100%;
+  height: 100%; 
+}
+
+.image-grid-container-child{
   border-radius: var(--radius-rounded-4-px, 4px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
+  
+  cursor: all-scroll;
+}
+/* .image-grid-container :hover{
+  border-radius: var(--radius-rounded-4-px, 4px);
+  background-color: #000000;
+  opacity: 0.5;
+} */
+
+.image-grid-container-child :hover{
+  border-radius: var(--radius-rounded-4-px, 4px);
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.image-grid-container-child-content{
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+
+  width: 100%;
+  height: 100%;
+
+  padding: 6.55px;
+  gap: 5.24px;
+}
+
+
+.edit-button{
+  display: flex;
+  padding: 8px;
+  justify-content: center;
+  align-items: center;
+
+  width: 32px;
+  height: 32px;
+
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid #EC5E2A;
+  background-color:  #FFF;
+
+  cursor: pointer;
+}
+
+.edit-button:hover{
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid #EC5E2A;
+  background-color:  #FFF;
+  opacity: 1;
  
+}
+
+.delete-button{
+  display: flex;
+  padding: 8px;
+  justify-content: center;
+  align-items: center;
+
+  width: 32px;
+  height: 32px;
+
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid #E11D48;
+  background-color:  #FFF;
+  
+  cursor: pointer;
+}
+
+.delete-button:hover{
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid #E11D48;
+  background:  #FFF;
+  opacity: 1;
+
 }
 
 .picture-item{
   font-size: 64px;
-  
 }
+
+
 </style>
