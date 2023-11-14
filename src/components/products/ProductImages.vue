@@ -28,9 +28,7 @@
                     :class="{ 'item1-content': index === 0 }"
                     @mouseover="setHoveredItem(index)"
                     @mouseleave="setHoveredItem(null)"
-                    
                     >
-
                       <button 
                       class="edit-button"
                       v-if="index === hoveredItem"
@@ -50,7 +48,13 @@
                       backgroundColor="#ffffff"
                       ></ssk-icon>
                       </button>
-                      <!-- {{ element.content }}   -->
+              
+                    </div>
+                    <div
+                    class="thumbnail-banner"
+                    v-if="index === 0 "
+                    >
+                    อัปโหลด/แก้ไข ภาพปก
                     </div>
                   </div>
                 </template>
@@ -94,7 +98,6 @@ const items= ref([
   background: var(--color-bg-default-darker, #F9FAFB);
   gap: var(--space-16-x, 16px);
  
-
   justify-content: flex-end;
   
 }
@@ -121,7 +124,6 @@ const items= ref([
   width: 100%;
   height: 100%;
 
-
   border-radius: var(--radius-rounded-4-px, 4px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
 }
@@ -136,19 +138,41 @@ const items= ref([
   height: 100%; 
 }
 
+.thumbnail-banner{
+  display: flex;
+  position: absolute; 
+  bottom: 0;
+  left: 0;
+  padding: 8px var(--space-16-x, 16px);
+  border-radius: 4px 4px 4px 4px;
+  background: var(--color-brand-secondary-6, #EC5E2A);
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+
+  overflow: hidden;
+  color: #FFF;
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%; /* 24px */
+  z-index: 1;
+
+  width: 279.19px;
+  height: 40px;
+}
+
+
 .image-grid-container-child{
   border-radius: var(--radius-rounded-4-px, 4px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
-  
   cursor: all-scroll;
+  position: relative;
 }
-/* .image-grid-container :hover{
-  border-radius: var(--radius-rounded-4-px, 4px);
-  background-color: #000000;
-  opacity: 0.5;
-} */
 
-.image-grid-container-child :hover{
+
+.image-grid-container-child :hover:not(.thumbnail-banner):not(.edit-button):not(.delete-button){
   border-radius: var(--radius-rounded-4-px, 4px);
   background-color: rgba(0, 0, 0, 0.5);
 }
@@ -181,13 +205,14 @@ const items= ref([
   background-color:  #FFF;
 
   cursor: pointer;
+
 }
 
 .edit-button:hover{
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid #EC5E2A;
   background-color:  #FFF;
-  opacity: 1;
+
  
 }
 
@@ -203,7 +228,7 @@ const items= ref([
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid #E11D48;
   background-color:  #FFF;
-  
+
   cursor: pointer;
 }
 
