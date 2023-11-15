@@ -4,19 +4,22 @@
     <div class="main-container">
             <draggable
                 :list="items"
-                :disabled="false"
+                draggable=".image-container-item:not(.add-image-container)"
                 item-key="name"
-                class="image-grid-container"
+                class="image-container"
                 ghost-class="ghost"
                 animation="200"
-                group="people"
                 @start="dragging = true"
                 @end="dragging = false"
+                @change="handleDragChange"
                 >
                 <template #item="{ element, index}" >
                   <div 
-                  class="image-grid-container-child"
-                  :class="{ 'item1': index === 0 }"
+                  class="image-container-item"
+                  :class="{ 
+                  'thumbnail-item': index === 0, 
+                  'add-image-container' : element.content === 'add-image-template'
+                  }"
                   :style="{ 
                   backgroundImage: `url('${element.img_url}')`, 
                   backgroundRepeat: 'no-repeat',
@@ -24,37 +27,59 @@
                   }"
                   >
                     <div 
-                    class="image-grid-container-child-content"
-                    :class="{ 'item1-content': index === 0 }"
-                    @mouseover="setHoveredItem(index)"
-                    @mouseleave="setHoveredItem(null)"
+                    class="image-container-item-content"
+                    :class="{ 
+                    'thumbnail-item-content': index === 0,
+                    'add-image-container-content' : element.content === 'add-image-template'
+                    }"
+                      @mouseover="setHoveredItem(index)"
+                      @mouseleave="setHoveredItem(null)"
                     >
-                      <button 
-                      class="edit-button"
-                      v-if="index === hoveredItem"
-                      >
-                      <ssk-icon 
-                      name="outline-pencil" color="#EC5E2A" size="xs"
-                      backgroundColor="#ffffff"
-                      ></ssk-icon>
-                      </button>
+                        <button 
+                        class="edit-button"
+                        v-if="index === hoveredItem && element.content !== 'add-image-template'"
+                        >
+                        <ssk-icon 
+                        name="outline-pencil" color="#EC5E2A" size="xs"
+                        backgroundColor="#ffffff"
+                        ></ssk-icon>
+                        </button>
 
-                      <button  
-                      class="delete-button"
-                      v-show="index === hoveredItem"
-                      >
-                      <ssk-icon 
-                      name="outline-trash" color="#E11D48" size="xs"
-                      backgroundColor="#ffffff"
-                      ></ssk-icon>
-                      </button>
-              
+                        <button  
+                        class="delete-button"
+                        v-show="index === hoveredItem && element.content !== 'add-image-template'"
+                        @click="deleteImage(index)"
+                        >
+                        <ssk-icon 
+                        name="outline-trash" color="#E11D48" size="xs"
+                        backgroundColor="#ffffff"
+                        ></ssk-icon>
+                        </button>
+                        
+                        <div 
+                        class="add-image-text-button-container"
+                        v-if="element.content === 'add-image-template'"
+                        >
+                          <div
+                          class="add-image-text"                        
+                          >
+                            รูปภาพ({{numberOfItems}}/9)
+                          </div>
+
+                          <button 
+                          class="add-image-button"
+                          :class="{ 'add-image-button-expanded': index === 0 }"
+                          @click="uploadImage"
+                          >
+                            เพิ่มรูปภาพ
+                          </button>
+                        </div>
                     </div>
                     <div
                     class="thumbnail-banner"
-                    v-if="index === 0 "
+                    v-if="index === 0 && element.content !== 'add-image-template'"
                     >
-                    อัปโหลด/แก้ไข ภาพปก
+                    ภาพปก
                     </div>
                   </div>
                 </template>
@@ -65,10 +90,11 @@
 
 <script setup lang="ts">
 import draggable from 'vuedraggable'
-import { ref,toRaw } from 'vue'
+import { ref, computed, watchEffect } from 'vue'
 
 const dragging = ref(false);
 const hoveredItem = ref(null);
+const numberOfItems = computed(() => items.value.length - 1);
 
 const setHoveredItem = (index : any) => {
   hoveredItem.value = index;
@@ -76,15 +102,56 @@ const setHoveredItem = (index : any) => {
 
 const items= ref([
         { id: 1, content: '1', img_url: '/src/assets/images/1.jpg' },
-        { id: 2, content: '2', img_url: '/src/assets/images/2.jpg'  },
-        { id: 3, content: '3', img_url: '/src/assets/images/3.jpg'  },
-        { id: 4, content: '4', img_url: '/src/assets/images/4.jpg'  }, 
-        { id: 5, content: '5', img_url: '/src/assets/images/5.jpg'  },
-        { id: 6, content: '6', img_url: '/src/assets/images/6.jpg'  },
-        { id: 7, content: '7', img_url: '/src/assets/images/7.jpg'  },
-        { id: 8, content: '8', img_url: '/src/assets/images/8.jpg'  },
-        { id: 9, content: '9', img_url: '/src/assets/images/9.jpg'  },
+        { id: 2, content: '2', img_url: '/src/assets/images/2.jpg' },
+        { id: 3, content: '3', img_url: '/src/assets/images/3.jpg' },
+        { id: 4, content: '4', img_url: '/src/assets/images/4.jpg' }, 
+        { id: 5, content: '5', img_url: '/src/assets/images/5.jpg' },
+        { id: 6, content: '6', img_url: '/src/assets/images/6.jpg' },
+        { id: 7, content: '7', img_url: '/src/assets/images/7.jpg' },
+        { id: 8, content: '8', img_url: '/src/assets/images/8.jpg' },
+        { id: 9, content: 'add-image-template', img_url: '' },
 ])
+
+const handleDragChange = (event: any) => {
+  // Ensure that the item with content: 'add-image-template' stays at the last index
+  const childAddImageContainerIndex = items.value.findIndex(item => item.content === 'add-image-template');
+  if (childAddImageContainerIndex !== -1) {
+    // Move the item to the last index
+    items.value.splice(childAddImageContainerIndex, 1);
+    items.value.push({ id: 9, content: 'add-image-template', img_url: '' });
+  }
+};
+
+// Log items array whenever it changes
+watchEffect(() => {
+  console.log('Items array:', items.value);
+});
+
+// add or upload image
+function uploadImage() {
+  if (items.value.length < 9) {
+    // Add a new item to the array
+    const newId = Math.max(...items.value.map(item => item.id));
+    items.value.splice(-1, 0, { id: newId, content: newId.toString(), img_url: `/src/assets/images/${newId}.jpg` });
+  } else {
+    // Replace the placeholder with a new item
+    const newId = Math.max(...items.value.map(item => item.id)) + 1;
+    const placeholderIndex = items.value.findIndex(item => item.content === 'add-image-template');
+    items.value[placeholderIndex] = { id: newId, content: newId.toString(), img_url: `/src/assets/images/${newId}.jpg` };
+  }
+}
+
+function deleteImage(index: number) {
+  // Ensure that the item being deleted is not the placeholder item
+  if (items.value[index].content !== 'add-image-template') {
+    items.value.splice(index, 1);
+  }
+   // Check if the array length is less than 9, add the placeholder item back
+  if (items.value.length < 9 && !items.value.some(item => item.content === 'add-image-template')) {
+    items.value.push({ id: 9, content: 'add-image-template', img_url: '' });
+  }
+}
+
 </script>
 
 <style scoped>
@@ -107,7 +174,7 @@ const items= ref([
   margin: 0;
 }
 
-.image-grid-container{
+.image-container{
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   grid-template-rows: repeat(2, 1fr);
@@ -117,7 +184,7 @@ const items= ref([
   width: 873px;
  
 }
-.item1 {
+.thumbnail-item {
   grid-column: 1 / span 2;
   grid-row: 1 / span 2;
 
@@ -128,7 +195,7 @@ const items= ref([
   border: 1px solid var(--color-stroke-default, #E5E7EB);
 }
 
-.item1-content {
+.thumbnail-item-content {
   display: flex;
   flex-direction: row;
   justify-content: center;
@@ -156,28 +223,42 @@ const items= ref([
   font-size: 24px;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; /* 24px */
+  line-height: 100%; 
   z-index: 1;
 
   width: 279.19px;
   height: 40px;
 }
 
+.add-image-container{
 
-.image-grid-container-child{
+}
+
+.add-image-container-content{
+  border-radius: var(--radius-rounded-4-px, 4px);
+  border: 1px dashed var(--color-stroke-link, #1B8BF5);
+
+  background-image: url('src/assets/images/UploadImage.png') ;
+  background-repeat: no-repeat;
+  background-size: cover;
+
+}
+.image-container-item{
+  /* this class will effect each item in the container */
   border-radius: var(--radius-rounded-4-px, 4px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
   cursor: all-scroll;
   position: relative;
 }
 
-
-.image-grid-container-child :hover:not(.thumbnail-banner):not(.edit-button):not(.delete-button){
+.image-container-item :hover:not(.thumbnail-banner):not(.edit-button):not(.delete-button):not(.add-image-container-content):not(.add-image-text-button-container):not(.add-image-text):not(.add-image-button){
+  /* this class excluded the components that do not need hover background */
   border-radius: var(--radius-rounded-4-px, 4px);
   background-color: rgba(0, 0, 0, 0.5);
 }
 
-.image-grid-container-child-content{
+.image-container-item-content{
+  /* this class will effect each small size item in the container */
   display: flex;
   flex-direction: row;
   justify-content: center;
@@ -190,6 +271,59 @@ const items= ref([
   gap: 5.24px;
 }
 
+.add-image-text-button-container{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.add-image-text{
+  color: var(--color-text-default, #1F2937);
+  text-align: center;
+
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%; 
+}
+
+.add-image-button{
+  color: var(--color-text-link, #1B8BF5);
+  width: 74px;
+  height: 26px;
+
+  text-align: center;
+  font-family: DB HeaventRounded;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%; 
+
+  border-radius: var(--radius-rounded-4-px, 4px);
+  border: 1px solid var(--color-stroke-link, #1B8BF5);
+  background: var(--color-bg-default, #FFF);
+
+  cursor: pointer;
+}
+
+.add-image-button-expanded{
+  color: var(--color-text-link, #1B8BF5);
+  width: 109px; 
+  height: 40px; 
+
+  text-align: center;
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%; 
+
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid var(--color-stroke-link, #1B8BF5);
+  background: var(--color-bg-default, #FFF);
+}
 
 .edit-button{
   display: flex;
@@ -213,7 +347,6 @@ const items= ref([
   border: 1px solid #EC5E2A;
   background-color:  #FFF;
 
- 
 }
 
 .delete-button{
@@ -239,10 +372,4 @@ const items= ref([
   opacity: 1;
 
 }
-
-.picture-item{
-  font-size: 64px;
-}
-
-
 </style>
