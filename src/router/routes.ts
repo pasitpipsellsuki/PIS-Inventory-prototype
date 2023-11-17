@@ -12,7 +12,15 @@ export const routes = [
       name: 'add-product',
       component: () => import('@/views/AddProduct.vue'),
       meta: {
-        header: 'Api Connector List'
+        header: 'AddProduct'
+        }
+    },
+    {
+      path: '/product-list',
+      name: 'product-list',
+      component: () => import('@/views/ListProduct.vue'),
+      meta: {
+        header: 'ListProduct'
         }
     },
 ]

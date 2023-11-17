@@ -1,0 +1,72 @@
+<template>
+  <div class="table-header-container">
+
+    <div class="left-container">
+      <div class="topic-container">
+        <p class="topic-text">รายการสินค้า</p> 
+        <BadgeBaseComponent
+        :BadgeText="numberOfItems + badgeText"
+        />
+      </div>
+      
+      <p class="sub-topic-text">รายการสินค้าทั้งหมดของฉัน</p>
+    </div>
+
+    <div class="right-container">
+      <ssk-button>
+        <ssk-icon name="solid-plus-small"></ssk-icon> 
+        เพิ่มสินค้า 
+      </ssk-button>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import BadgeBaseComponent from "../../basecomponents/BadgeBaseComponent.vue"
+
+const numberOfItems = 20
+const badgeText = " รายการ"
+
+</script>
+
+<style scoped>
+.table-header-container{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex: 1 0 0;
+  align-self: stretch;
+  padding: 24px;
+  
+  height: 116px;
+
+  border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
+}
+
+.topic-text{
+  font-family: DB HeaventRounded;
+  font-size: 36px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%; 
+  margin-right: 8px;
+}
+
+.sub-topic-text{
+  color: var(--color-text-secondary, #6B7280);
+
+  font-family: DB HeaventRounded;
+  font-size: 28px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%; /* 28px */
+}
+
+.topic-container{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+
+</style>

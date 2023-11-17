@@ -2,53 +2,39 @@
   <section>
     <div class="page-title">เพิ่มสินค้า</div>
 
-    <CenterContainer>
+    <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
       <product-images />
     </CenterContainer>
-    
-    <CenterContainer>
+
+    <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
       <product-info ref="productInfoRef" />
     </CenterContainer>
 
-    <CenterContainer>
+    <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
       <product-cat />
     </CenterContainer>
 
-    <CenterContainer>
-      <product-price  ref="productPriceRef" />
+    <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
+      <product-price ref="productPriceRef" />
     </CenterContainer>
-    
-    <CenterContainer>
+
+    <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
       <product-multi />
     </CenterContainer>
 
     <SubmitCancelContainer class="submit-cancel-section">
       <div class="submit-cancel-warper">
 
-        <ssk-button 
-        class="cancel-button"
-        variant="outline"
-        color="black"
-        themeColor="gray"
-        @click="onCancelAddProduct"
-        >
-        ยกเลิก
+        <ssk-button class="cancel-button" variant="outline" color="black" themeColor="gray" @click="onCancelAddProduct">
+          ยกเลิก
         </ssk-button>
 
-        <ssk-button
-        @click="submitForm"
-        :disabled="isButtonSubmitDisabled"
-        >บันทึกสินค้า</ssk-button> 
+        <ssk-button @click="submitForm" :disabled="isButtonSubmitDisabled">บันทึกสินค้า</ssk-button>
       </div>
     </SubmitCancelContainer>
 
-    <BasicModal
-    :isOpenModal="cancleAddProduct.show"
-    :modalTitle="cancleAddProduct.title"
-    :modalText="cancleAddProduct.text"
-    @close="onAddProductModalCancel"
-    @confirm="onAddProductModalConfrim"
-    /> 
+    <BasicModal :isOpenModal="cancleAddProduct.show" :modalTitle="cancleAddProduct.title"
+      :modalText="cancleAddProduct.text" @close="onAddProductModalCancel" @confirm="onAddProductModalConfrim" />
 
   </section>
 </template>
@@ -83,7 +69,7 @@ const isButtonSubmitDisabled = computed(() => {
   return !(store.productCode && store.productName && store.productDescription && store.productPrice);
 });
 
-function submitForm(){
+function submitForm() {
   // console.log(toRaw(baseForm.value))
 
   const validationResults = [];
@@ -92,33 +78,33 @@ function submitForm(){
   validationResults.push(productPriceRef.value?.validateProductPrice());
   validationResults.push(productInfoRef.value?.validateProductDescription());
 
-if (validationResults.every(result => result === true)) {
-  onSubmitForm();
-}
+  if (validationResults.every(result => result === true)) {
+    onSubmitForm();
+  }
 }
 
 const cancleAddProduct = ref({
-  show : false,
-  title : "ยกเลิกบันทึกสินค้า ",
-  text: "คุณต้องการยกเลิกการเพิ่มสินค้าหรือไม่",  
+  show: false,
+  title: "ยกเลิกบันทึกสินค้า ",
+  text: "คุณต้องการยกเลิกการเพิ่มสินค้าหรือไม่",
 })
 
-function onAddProductModalCancel(){
+function onAddProductModalCancel() {
   console.log('cancle add product')
   cancleAddProduct.value.show = false;
 }
 
-function onAddProductModalConfrim(){
+function onAddProductModalConfrim() {
   console.log('confirm add product')
   cancleAddProduct.value.show = false;
 }
 
-function onCancelAddProduct(){
+function onCancelAddProduct() {
   cancleAddProduct.value.show = true;
 }
 
-function createRequestBody(){
-  const requestBody : ProductRequestBody = {
+function createRequestBody() {
+  const requestBody: ProductRequestBody = {
     name: store.productName,
     code: store.productCode,
     description: store.productDescription,
@@ -126,24 +112,24 @@ function createRequestBody(){
     categoryId: "",
     sku: "",
     images: [
-        {
-            id: "",
-            url: ""
-        }
+      {
+        id: "",
+        url: ""
+      }
     ],
     metaData: {}
   }
-    return requestBody
-  }
+  return requestBody
+}
 
 async function onSubmitForm() {
-  try{
-      const requestBody = createRequestBody();
-      await store.addProduct(requestBody)
+  try {
+    const requestBody = createRequestBody();
+    await store.addProduct(requestBody)
   }
   catch (error) {
-      return error
-  } 
+    return error
+  }
 }
 </script>
 
@@ -159,9 +145,8 @@ async function onSubmitForm() {
   margin-top: 24px;
 }
 
-.submit-cancel-warper{
-    display: flex;
-    justify-content: space-between;
+.submit-cancel-warper {
+  display: flex;
+  justify-content: space-between;
 }
-
 </style>

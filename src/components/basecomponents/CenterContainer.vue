@@ -1,6 +1,6 @@
 <template>
-    <div class="center-container" :style="{ overflow: centerOverflow }">
-      <div class="inner-box">
+    <div class="center-container" :style="{ overflow: centerOverflow, width: Width, height: Height }">
+      <div class="inner-box" :style="{ margin: BoxMargin, padding: BoxPadding}">
         <slot></slot>
       </div>
     </div>
@@ -8,6 +8,7 @@
   
   <script setup lang="ts">
     const centerOverflow = "none";
+    const { Width, Height, BoxMargin, BoxPadding } = defineProps(['Width','Height','BoxMargin','BoxPadding']);
   </script>
   
   <style scoped>
@@ -15,16 +16,11 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    
-    width: 1050px;
-
   }
   
   .inner-box {
     z-index: 1;
     background: white;
-    margin: 24px;
-    padding: 40px;
     width: 100%;
     max-width: 100%;
     border: 1px solid #E5E7EB;
