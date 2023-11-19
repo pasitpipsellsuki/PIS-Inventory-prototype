@@ -2,7 +2,7 @@
   <div class="table-pagination">
 
     <div class="item-per-page">
-       <p id="item-per-page-text">แสดงต่อหน้า:</p>
+       <p id="item-per-page-text">แสดงต่อหน้า :</p>
        <select class="item-per-page-selection" >
           <option >5</option>
           <option default selected>10</option>
@@ -10,13 +10,30 @@
         </select> 
     </div>
 
-    <div class="go-to-page">
+    <div class="pagination-section">
+      <div class="back-navigation">
+        <button id="double-back-button"> <ssk-icon name="solid-chevron-double-left"></ssk-icon></button>
+        <button id="back-button"> <ssk-icon name="solid-chevron-left"></ssk-icon></button>
+      </div>
 
+      <div class="page-navigation">
+        <button v-for="pageNumber in totalPages" :key="pageNumber" id="page-navigation-button">
+          {{pageNumber}}
+        </button>
+     </div>
+
+      <div class="next-navigation">
+        <button id="next-button"> <ssk-icon name="solid-chevron-right"></ssk-icon></button>
+        <button id="double-next-button"> <ssk-icon name="solid-chevron-double-right" id="double-next-icon"></ssk-icon></button>
+      </div>
+    </div>
+
+    <div class="go-to-page">
        <p id="go-to-page-text">ไปที่หน้า:</p>
 
        <input type="text" id="go-to-page-input" value="1">
        <button class="go-to-page-button" >
-          <ssk-icon name="solid-arrow-right"></ssk-icon>
+          <ssk-icon name="solid-arrow-right" id="arrow-icon"></ssk-icon>
         </button> 
     </div>
   </div>
@@ -24,6 +41,8 @@
 
 <script setup lang="ts">
   
+const totalPages = 10;
+
 </script>
 
 <style scoped>
@@ -48,12 +67,12 @@
   width: 79px;
   height: 20px;
   color: var(--color-text-default, #1F2937);
-  /* DB HeaventRounded/X - Small/20px - Med */
   font-family: DB HeaventRounded;
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
-  line-height: 100%; /* 20px */
+  line-height: 100%; 
+  margin-right: 8px;
 }
 .item-per-page-selection{  
   /* Reset. */
@@ -69,16 +88,15 @@
 
   /* custom arrow icon*/ 
   appearance: none;
-  background-image: url("../../../assets/images/ChevronDown.svg");
+  background-image: url("../../../assets/images/CheveronDown.svg");
   background-repeat: no-repeat;
-  background-position: right 1.0rem top 50%;
-  background-size: 24px 24px;
+  background-position: left 42px top 50%;
+  background-size: 20px 20px;
+  cursor: pointer;
 
   /* layout */ 
- 
   padding: 8px 16px;
  
-
   /* text */
   overflow: hidden;
   color: var(--color-text-default, #1F2937);
@@ -87,16 +105,15 @@
 
   /* DB HeaventRounded/Base/24px - Regular */
   font-family: DB HeaventRounded;
-  font-size: 23px;
+  font-size: 20px;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; /* 24px */ 
+  line-height: 100%; 
 }
 
 .item-per-page-selection:focus,
 .item-per-page-selection:active {
-  /* Add styles for focused/active state */
-  outline: none; /* Remove the default focus outline */
+  outline: none; 
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid var(--color-state-default, #32A9FF);
 }
@@ -135,9 +152,9 @@
   gap: 12px;
 
   border-radius: 8px 0px 0px 8px;
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
+  border: 1px solid  #E5E7EB;
+  border-right: none; 
   background: var(--color-bg-default, #FFF);
-
 
   color: var(--color-text-default, #1F2937);
   font-family: DB HeaventRounded;
@@ -160,5 +177,161 @@
   border-radius: 0px 8px 8px 0px;
   border: 1px solid var(--color-stroke-default, #E5E7EB);
   background: var(--color-bg-default, #FFF);
+}
+
+#arrow-icon{
+  width: 20px;
+  height: 20px;
+
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+
+  color: #6B7280;
+  
+}
+
+#arrow-icon:hover{
+  cursor: pointer;
+}
+
+.pagination-section{
+  display: flex;
+  flex-direction: row;
+}
+
+#page-navigation-button{
+  margin-right: 4px;
+  height: 44px;
+
+  padding: 12px 16px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+  background: var(--color-bg-default, #FFF);
+  
+  color: var(--color-text-default, #1F2937);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+#page-navigation-button:hover{
+  color: #FFFFFF;
+  background: var(--color-brand-secondary-6, #EC5E2A);
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid transparent;
+}
+
+.back-navigation{
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin-right: 4px;
+}
+.next-navigation{
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  
+}
+
+#next-button{
+  width: 44px;
+  height: 44px;
+  
+  display: flex;
+  padding: 10px;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-16-x, 16px);
+
+  border-radius: 8px;
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+  background: var(--color-bg-default, #FFF);
+  color: #6B7280;
+  cursor: pointer;
+}
+#next-button:hover{
+  color: #FFFFFF;
+  background: var(--color-brand-secondary-6, #EC5E2A);
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid transparent;
+}
+
+#double-next-button{
+  width: 44px;
+  height: 44px;
+  
+  display: flex;
+  padding: 10px;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-16-x, 16px);
+
+  border-radius: 8px;
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+  background: var(--color-bg-default, #FFF);
+  color: #6B7280;
+  cursor: pointer;
+}
+#double-next-button:hover{
+  color: #FFFFFF;
+  background: var(--color-brand-secondary-6, #EC5E2A);
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid transparent;
+}
+
+#back-button{
+  width: 44px;
+  height: 44px;
+  
+  display: flex;
+  padding: 10px;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-16-x, 16px);
+
+  border-radius: 8px;
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+  background: var(--color-bg-default, #FFF);
+  color: #6B7280;
+  cursor: pointer;
+}
+
+#back-button:hover{
+  color: #FFFFFF;
+  background: var(--color-brand-secondary-6, #EC5E2A);
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid transparent;
+}
+
+#double-back-button{
+  width: 44px;
+  height: 44px;
+  
+  display: flex;
+  padding: 10px;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-16-x, 16px);
+
+  border-radius: 8px;
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+  background: var(--color-bg-default, #FFF);
+  color: #6B7280;
+  cursor: pointer;
+}
+
+#double-back-button:hover{
+  color: #FFFFFF;
+  background: var(--color-brand-secondary-6, #EC5E2A);
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid transparent;
 }
 </style>
