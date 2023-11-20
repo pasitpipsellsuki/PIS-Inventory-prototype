@@ -28,6 +28,7 @@
 
 <script setup lang="ts">
 
+
 </script>
 
 <style scoped>
@@ -41,7 +42,6 @@
   height: 80px;
 
   border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
-
 }
 
 .product-category-selection{  
@@ -58,7 +58,7 @@
 
   /* custom arrow icon*/ 
   appearance: none;
-  background-image: url("../../../assets/images/ChevronDown.svg");
+  background-image: url("../../../assets/images/ChevronDownSmall.svg");
   background-repeat: no-repeat;
   background-position: right 1.0rem top 50%;
   background-size: 24px 24px;
@@ -95,39 +95,38 @@
    /* Reset. */
    border: unset;
 
-/* Style */
-width: 100%;
-width: 166px;
-height: 40px;
-border-radius: var(--radius-rounded-8-px, 8px);
-border: 1px solid var(--color-stroke-hover, #D1D5DB);
-background: var(--color-bg-default, #FFF);
+    /* Style */
+    width: 100%;
+    width: 166px;
+    height: 40px;
+    border-radius: var(--radius-rounded-8-px, 8px);
+    border: 1px solid var(--color-stroke-hover, #D1D5DB);
+    background: var(--color-bg-default, #FFF);
 
-/* custom arrow icon*/ 
-appearance: none;
-background-image: url("../../../assets/images/ChevronDown.svg");
-background-repeat: no-repeat;
-background-position: right 1.0rem top 50%;
-background-size: 24px 24px;
+    /* custom arrow icon*/ 
+    appearance: none;
+    background-image: url("../../../assets/images/ChevronDownSmall.svg");
+    background-repeat: no-repeat;
+    background-position: right 1.0rem top 50%;
+    background-size: 24px 24px;
 
-/* layout */ 
+    /* layout */ 
+    padding: 8px 16px;
 
-padding: 8px 16px;
 
+    /* text */
+    overflow: hidden;
+    color: var(--color-text-default, #1F2937);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 
-/* text */
-overflow: hidden;
-color: var(--color-text-default, #1F2937);
-text-overflow: ellipsis;
-white-space: nowrap;
-
-/* DB HeaventRounded/Base/24px - Regular */
-font-family: DB HeaventRounded;
-font-size: 23px;
-font-style: normal;
-font-weight: 400;
-line-height: 100%; /* 24px */ 
-}
+    /* DB HeaventRounded/Base/24px - Regular */
+    font-family: DB HeaventRounded;
+    font-size: 23px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 100%; /* 24px */ 
+  }
 
 .product-filter-selection:focus,
 .product-filter-selection:active {

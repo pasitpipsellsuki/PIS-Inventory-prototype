@@ -17,10 +17,14 @@
         <tbody>
           <tr v-for="(item, index) in dataTable" :key="index" id="table-row-data" >
           <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data" :class="getTableDataClass(columnIndex)"> 
-              <!-- Conditionally render an image tag for the productImage column -->
               <img v-if="columnIndex  === 'productImage'" :src="data" alt="Product Image"  class="fit-image"/>
-              <!-- Display other data as text -->
-              <span v-else>{{ data }}</span>
+              <div v-if="columnIndex  === 'productCode'" class="product-code-column">
+                <span >{{ data }}</span>
+                <span class="skk-icon-copy" @click="onClickCopyProductCode(data)">
+                  <ssk-icon name="outline-clipboard-document" Size="xs"></ssk-icon>
+                </span>
+              </div>
+              <span v-if="columnIndex !== 'productImage' && columnIndex !== 'productCode'">{{ data }}</span>
           </td> 
           <td id="table-data-action"> 
             <ssk-icon name="solid-ellipsis-vertical" class="icon-action"></ssk-icon>
@@ -63,15 +67,15 @@ const headTable = {
 
 const dataTable: Ref<Product[]>  = ref([ 
   {id: "1", productImage:"src/assets/images/1.jpg", productName: "S1", productCode: "684-8735", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
-  {id: "2", productImage:"src/assets/images/2.jpg", productName: "S2", productCode: "684-8735", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
-  {id: "3", productImage:"src/assets/images/3.jpg", productName: "S3", productCode: "684-8735", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
-  {id: "4", productImage:"src/assets/images/4.jpg", productName: "S4", productCode: "684-8735", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
-  {id: "5", productImage:"src/assets/images/5.jpg", productName: "S5", productCode: "684-8735", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
-  {id: "6", productImage:"src/assets/images/6.jpg", productName: "S6", productCode: "684-8735", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
-  {id: "7", productImage:"src/assets/images/7.jpg", productName: "S7", productCode: "684-8735", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
-  {id: "8", productImage:"src/assets/images/8.jpg", productName: "S8", productCode: "684-8735", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
-  {id: "9", productImage:"src/assets/images/9.jpg", productName: "S9", productCode: "684-8735", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
-  {id: "10", productImage:"src/assets/images/9.jpg", productName: "S10", productCode: "684-8735", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
+  {id: "2", productImage:"src/assets/images/2.jpg", productName: "S2", productCode: "684-8736", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
+  {id: "3", productImage:"src/assets/images/3.jpg", productName: "S3", productCode: "684-8737", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
+  {id: "4", productImage:"src/assets/images/4.jpg", productName: "S4", productCode: "684-8738", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
+  {id: "5", productImage:"src/assets/images/5.jpg", productName: "S5", productCode: "684-8739", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
+  {id: "6", productImage:"src/assets/images/6.jpg", productName: "S6", productCode: "684-8740", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
+  {id: "7", productImage:"src/assets/images/7.jpg", productName: "S7", productCode: "684-8741", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
+  {id: "8", productImage:"src/assets/images/8.jpg", productName: "S8", productCode: "684-8742", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
+  {id: "9", productImage:"src/assets/images/9.jpg", productName: "S9", productCode: "684-8743", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
+  {id: "10", productImage:"src/assets/images/9.jpg", productName: "S10", productCode: "684-8744", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
 
 
 ]);
@@ -84,6 +88,17 @@ const getHeaderClass = (index: string) => {
 const getTableDataClass = (columnIndex: string) => {
   return `table-${columnIndex}`;
 };
+
+async function onClickCopyProductCode(productCode: string){
+  try {
+    const textToCopy = productCode;
+    await navigator.clipboard.writeText(textToCopy);
+    //@TODO Post API to success message to the user
+  } catch (error) {
+    console.error('Error copying text to clipboard:', error);
+    //@TODO Post API show an error message to the user
+  }
+}
 </script>
 
 <style scoped>
@@ -312,10 +327,12 @@ border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
 
   width: 238px;
   padding: var(--space-16-x, 16px) 24px;
-  align-items: center;
+
+  
   gap: 8px;
   align-self: stretch;
   color: #6B7280;
+  
 }
 
 .table-productSKU{
@@ -398,5 +415,28 @@ border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
   line-height: 100%; 
 }
 
+
+
+.product-code-column{
+  display: flex;
+
+  width: 100%;
+  height: 100%;
+  
+  align-items: center;
+  justify-content: space-between;
+}
+
+.product-code-column .skk-icon-copy ssk-icon {
+  display: none;
+  width: 16px; /* Set your desired width */
+  height: 16px; /* Set your desired height */
+  margin-bottom: 8px;
+}
+
+.product-code-column:hover .skk-icon-copy ssk-icon {
+  display: block; /* or block, depending on your needs */
+  cursor: pointer;
+}
 
 </style>
