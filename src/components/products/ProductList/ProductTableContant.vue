@@ -27,7 +27,15 @@
               <span v-if="columnIndex !== 'productImage' && columnIndex !== 'productCode'">{{ data }}</span>
           </td> 
           <td id="table-data-action"> 
-            <ssk-icon name="solid-ellipsis-vertical" class="icon-action"></ssk-icon>
+            <ssk-icon name="solid-ellipsis-vertical" class="icon-action" @click="toggleModal(item.id, $event)" ></ssk-icon>
+            <EditAndDeleteProductModal 
+            v-if="modalStates[item.id]" 
+            @close="closeModal(item.id)"
+            @outsideClick="closeModal(item.id)"
+            :iconPosition="iconPosition"
+            :key="item.id"
+            >
+            </EditAndDeleteProductModal>
           </td>
           </tr>
         </tbody>
@@ -52,6 +60,7 @@
 import { ref } from 'vue'
 import type { Ref } from 'vue'
 import type { Product } from "../../../entity//Type/Product/Product"
+import  EditAndDeleteProductModal from '../../basecomponents/EditAndDeleteProductModal.vue'
 
 const headTable = {
   id : "#",
@@ -63,7 +72,6 @@ const headTable = {
   productDate: "วันที่เพิ่ม/แก้ไขล่าสุด",
   actioncolumn: ""
 }
-
 
 const dataTable: Ref<Product[]>  = ref([ 
   {id: "1", productImage:"src/assets/images/1.jpg", productName: "S1", productCode: "684-8735", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
@@ -77,11 +85,10 @@ const dataTable: Ref<Product[]>  = ref([
   {id: "9", productImage:"src/assets/images/9.jpg", productName: "S9", productCode: "684-8743", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
   {id: "10", productImage:"src/assets/images/9.jpg", productName: "S10", productCode: "684-8744", productSKU: "SK684", productPrice: "7,000", productDate: "2020-05-01 06:05:46"},
 
-
 ]);
 
+
 const getHeaderClass = (index: string) => {
-  // Return a different class based on the index
   return `header-${index}`;
 };
 
@@ -99,10 +106,29 @@ async function onClickCopyProductCode(productCode: string){
     //@TODO Post API show an error message to the user
   }
 }
+
+const modalStates = ref<object|any>({});
+const iconPosition = ref({ top: 0, left: 0 });
+
+const toggleModal = (itemId: string, event: MouseEvent) => {
+  iconPosition.value = {
+    top: event.clientY,
+    left: event.clientX,
+  };
+  modalStates.value[itemId] = !modalStates.value[itemId];
+};
+
+const closeModal = (itemId: string) => {
+  modalStates.value[itemId] = false;
+};
+
+
 </script>
 
 <style scoped>
-
+.icon-action{
+  position: relative;
+}
 .icon-action:hover{
   cursor: pointer;
 }
