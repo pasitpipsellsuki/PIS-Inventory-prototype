@@ -34,4 +34,15 @@ export class AddProductProvider extends HttpRequest {
     return instance.axios.get(`/products/code/${productCode}`)
   }
 
+  static async uploadProductImage(productimage : any){
+    const instance = this.getInstance();
+    const formData = new FormData();
+    formData.append('image', productimage);
+
+    return instance.axios.post('/files', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  }
 }
