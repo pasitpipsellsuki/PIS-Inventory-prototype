@@ -1,5 +1,5 @@
 <template>
-  <div class="table-contant-container">
+  <div class="table-content-container">
     <div class="table">
       <table>
         <thead>
@@ -137,7 +137,7 @@ const closeModal = (itemId: string) => {
   cursor: pointer;
 }
 
-.table-contant-container{
+.table-content-container{
   width: 1274px;
   height: 764px;
   display: flex;

@@ -3,36 +3,36 @@
 
     <div class="item-per-page">
        <p id="item-per-page-text">แสดงต่อหน้า :</p>
-       <select class="item-per-page-selection" >
-          <option >5</option>
-          <option default selected>10</option>
-          <option >15</option>
+       <select class="item-per-page-selection" ref="limitItemPerPage" @change="onSelectLimitItemPerPage">
+          <option value="5">5</option>
+          <option default selected value="10">10</option>
+          <option value="15">15</option>
         </select> 
     </div>
 
     <div class="pagination-section">
       <div class="back-navigation">
-        <button id="double-back-button"> <ssk-icon name="solid-chevron-double-left"></ssk-icon></button>
-        <button id="back-button"> <ssk-icon name="solid-chevron-left"></ssk-icon></button>
+        <button id="double-back-button" @click="goToFirstPage"> <ssk-icon name="solid-chevron-double-left"></ssk-icon></button>
+        <button id="back-button" @click="prevPage"> <ssk-icon name="solid-chevron-left"></ssk-icon></button>
       </div>
 
       <div class="page-navigation">
-        <button v-for="pageNumber in totalPages" :key="pageNumber" id="page-navigation-button">
+        <button v-for="pageNumber in pagesToShow" :key="pageNumber" class="page-navigation-button" @click="goToPage(pageNumber)" :class="{ 'current-page-navigation-button': pageNumber === currentPage }">
           {{pageNumber}}
         </button>
      </div>
 
       <div class="next-navigation">
-        <button id="next-button"> <ssk-icon name="solid-chevron-right"></ssk-icon></button>
-        <button id="double-next-button"> <ssk-icon name="solid-chevron-double-right" id="double-next-icon"></ssk-icon></button>
+        <button id="next-button" @click="nextPage"> <ssk-icon name="solid-chevron-right"></ssk-icon></button>
+        <button id="double-next-button" @click="goToLastPage"> <ssk-icon name="solid-chevron-double-right" id="double-next-icon"></ssk-icon></button>
       </div>
     </div>
 
     <div class="go-to-page">
        <p id="go-to-page-text">ไปที่หน้า:</p>
 
-       <input type="text" id="go-to-page-input" value="1">
-       <button class="go-to-page-button" >
+       <input type="text" id="go-to-page-input" v-model="goToPageInput">
+       <button class="go-to-page-button" @click="goToPageFromInput">
           <ssk-icon name="solid-arrow-right" id="arrow-icon"></ssk-icon>
         </button> 
     </div>
@@ -40,8 +40,142 @@
 </template>
 
 <script setup lang="ts">
-  
-const totalPages = 10;
+import { ref, computed, onMounted } from 'vue';
+import { useProductList } from '@/stores/ProductList/ProductListModule';
+
+const productListStore= useProductList();
+
+onMounted(async () => {
+  await Initialize();
+});
+
+const Initialize = async () => {
+  // eslint-disable-next-line no-useless-catch
+  try {
+    await getProductItem();
+  } catch (e) {
+    throw e;
+  }
+};
+
+const offset = ref(0);
+const limit = ref(10);
+const tablePage = ref(1);
+const currentPage = ref(1);
+const limitItemPerPage = ref(5);
+const goToPageInput = ref("1");
+
+const totalPages = computed(() => Math.ceil(1000 / limit.value));
+// const totalPages2 = computed(() => Math.ceil(affiliateMembersStore.affiliateMembersItemTotal / limit.value));
+
+const pagesToShow = computed(() => {
+  const maxPagesToShow = 6; 
+  const pages = [];
+  const startPage = Math.max(1, currentPage.value - Math.floor(maxPagesToShow / 2));
+  const endPage = Math.min(totalPages.value, startPage + maxPagesToShow - 1);
+
+  // If there are more pages to the left, add '...'
+  if (startPage > 1) {
+    pages.push('...');
+  }
+
+  for (let page = startPage; page <= endPage; page++) {
+    pages.push(page);
+  }
+
+   // If there are more pages to the right, add '...' and the last page
+   if (endPage < totalPages.value) {
+    pages.push('...');
+    pages.push(totalPages.value);
+  }
+
+  console.log(pages);
+  return pages;
+});
+
+const prevPage = () => {
+  if (currentPage.value > 1) {
+    currentPage.value--;
+    offset.value = (currentPage.value - 1) * limit.value;
+    refreshRemoteProductItemData();
+  }
+};
+
+const nextPage = () => {
+  if (currentPage.value < totalPages.value) {
+    currentPage.value++;
+    offset.value = (currentPage.value - 1) * limit.value;
+    refreshRemoteProductItemData();
+  }
+};
+
+const goToFirstPage = () => {
+  currentPage.value = 1;
+  offset.value = 0; // Assuming the first page starts with an offset of 0
+  refreshRemoteProductItemData();
+};
+
+const goToLastPage = () => {
+  currentPage.value = totalPages.value;
+  offset.value = (currentPage.value - 1) * limit.value;
+  refreshRemoteProductItemData();
+};
+
+const goToPage = (page : any) => {
+  console.log(page)
+  if (page !== '...'){
+    currentPage.value = page;
+    offset.value = (page - 1) * limit.value;
+    refreshRemoteProductItemData();
+  }
+};
+
+const goToPageFromInput = () => {
+  const page = parseInt(goToPageInput.value, 10);
+
+  if (!isNaN(page) && page >= 1 && page <= totalPages.value) {
+    currentPage.value = page;
+    offset.value = (page - 1) * limit.value;
+
+    // Refresh data or perform other actions as needed
+    refreshRemoteProductItemData();
+  } else {
+    console.error('Invalid page number');
+  }
+};
+
+function onSelectLimitItemPerPage(event :any){
+  const itemPerPage = parseInt(event.target.value, 10);
+  limitItemPerPage.value = itemPerPage;
+  // set pinnia data to st limit of the item in table
+  console.log(limitItemPerPage.value)
+}
+
+async function refreshRemoteProductItemData() {
+      // eslint-disable-next-line no-useless-catch
+      try {
+        await getProductItem()
+      } catch (e) {
+        throw e
+      }
+}
+
+async function getProductItem() {
+      const params = {
+        offset: offset.value,
+        limit: limit.value,
+        // sortBy: filter.value.sort.by,
+        // sortDir: filter.value.sort.direction,
+        // keyword: filter.value.keyword
+      }
+      try {
+        await productListStore.getProductItem(params)
+      } catch (e : any) {
+        if (e.message !== 'canceled') {
+          throw e
+        }
+      } 
+}
 
 </script>
 
@@ -145,11 +279,12 @@ const totalPages = 10;
   height: 44px;
 
   display: flex;
-  padding: 12px var(--space-16-x, 16px);
+  padding: 12px var(--space-16-x, 10px);
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 12px;
+  text-align: center;
 
   border-radius: 8px 0px 0px 8px;
   border: 1px solid  #E5E7EB;
@@ -200,7 +335,7 @@ const totalPages = 10;
   flex-direction: row;
 }
 
-#page-navigation-button{
+.page-navigation-button{
   margin-right: 4px;
   height: 44px;
 
@@ -221,13 +356,19 @@ const totalPages = 10;
   cursor: pointer;
 }
 
-#page-navigation-button:hover{
+.page-navigation-button:hover{
   color: #FFFFFF;
   background: var(--color-brand-secondary-6, #EC5E2A);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
 }
 
+.current-page-navigation-button{
+  color: #FFFFFF;
+  background: var(--color-brand-secondary-6, #EC5E2A);
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid transparent;
+}
 .back-navigation{
   display: flex;
   align-items: flex-start;
@@ -333,5 +474,14 @@ const totalPages = 10;
   background: var(--color-brand-secondary-6, #EC5E2A);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
+}
+
+.current-page {
+  /* Styles for the current page when not hovered */
+  color: #FFFFFF;
+  background: var(--color-brand-secondary-6, #EC5E2A);
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid transparent;
+
 }
 </style>

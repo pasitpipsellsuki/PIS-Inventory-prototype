@@ -22,9 +22,14 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import BadgeBaseComponent from "../../basecomponents/BadgeBaseComponent.vue"
+import { useProductList } from '@/stores/ProductList/ProductListModule';
 
-const numberOfItems = 20
+const productStore = useProductList()
+const numberOfItems = computed(() => {
+  return productStore.productItemTotal;
+});
 const badgeText = " รายการ"
 
 </script>

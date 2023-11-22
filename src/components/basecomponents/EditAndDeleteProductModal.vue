@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, defineProps} from 'vue';
+import { ref } from 'vue';
 
 const { iconPosition } = defineProps(['iconPosition']);
 const emit = defineEmits(['close', 'outsideClick'])
