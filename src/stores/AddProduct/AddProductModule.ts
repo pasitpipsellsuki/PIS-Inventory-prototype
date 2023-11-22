@@ -1,6 +1,7 @@
 
 import { defineStore } from 'pinia';
 import { AddProductProvider } from './AddProductProvider';
+import type { ProductImage } from '../../entity/Type/Product/ProductImage'
 
 export const useAddProduct = defineStore('add-product', {
     state: () => ({
@@ -8,8 +9,7 @@ export const useAddProduct = defineStore('add-product', {
         productCode: '',
         productDescription: '',
         productPrice: '',
-        productImages:[{}],
-
+        productImages:[] as ProductImage[], 
       }),
       actions: {
         async addProduct(body : any){
@@ -18,7 +18,6 @@ export const useAddProduct = defineStore('add-product', {
             return resp.data
           }catch (err : any) {
             if (err.response?.data) {
-              // const code = err.response?.data.error_code
               const message = err.response?.data.error
               throw new Error(`unknown error: ${message}`)
             }
@@ -43,6 +42,7 @@ export const useAddProduct = defineStore('add-product', {
         async uploadProductImage(productImage : any){
           try{
             const resp = await AddProductProvider.uploadProductImage(productImage)
+            this.SET_PRODUCT_IMAGE(resp.data)
             return resp.data
           }catch (err : any) {
             if (err.response?.data) {
@@ -53,8 +53,6 @@ export const useAddProduct = defineStore('add-product', {
             throw new Error(`unknown error: ${err}`)
           }
         },
-
-
         SET_PRODUCT_NAME(value: string){
           this.productName = value;
         },

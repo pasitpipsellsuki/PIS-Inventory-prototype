@@ -3,7 +3,7 @@
     <div class="page-title">เพิ่มสินค้า</div>
 
     <CenterContainer>
-      <product-images />
+      <product-images ref="productImageRef"/>
     </CenterContainer>
     
     <CenterContainer>
@@ -62,30 +62,21 @@ import ProductInfo from '@/components/products/ProductInfo.vue'
 import ProductCat from '@/components/products/ProductCat.vue'
 import ProductPrice from '@/components/products/ProductPrice.vue'
 import ProductMulti from '@/components/products/ProductMulti/ProductMulti.vue'
-
 import { ref, computed } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
+import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 
 const store = useAddProduct();
 
 const productPriceRef = ref<InstanceType<typeof ProductPrice> | null>(null)
 const productInfoRef = ref<InstanceType<typeof ProductInfo> | null>(null)
 
-// const baseForm = computed(() => ({
-//   productCode: store.productCode,
-//   productName: store.productName,
-//   productDescription: store.productDescription,
-//   productPrice: store.productPrice,
-// }));
-
 const isButtonSubmitDisabled = computed(() => {
   return !(store.productCode && store.productName && store.productDescription && store.productPrice);
 });
 
 function submitForm(){
-  // console.log(toRaw(baseForm.value))
-
   const validationResults = [];
   validationResults.push(productInfoRef.value?.validateProductName());
   validationResults.push(productInfoRef.value?.validateProductCode());
@@ -104,12 +95,10 @@ const cancleAddProduct = ref({
 })
 
 function onAddProductModalCancel(){
-  console.log('cancle add product')
   cancleAddProduct.value.show = false;
 }
 
 function onAddProductModalConfrim(){
-  console.log('confirm add product')
   cancleAddProduct.value.show = false;
 }
 
@@ -118,6 +107,11 @@ function onCancelAddProduct(){
 }
 
 function createRequestBody(){
+  const images: ProductImage[] = store.productImages.map((image: any) => ({
+    id: image.id,
+    image_url: image.image_url,
+  }));
+
   const requestBody : ProductRequestBody = {
     name: store.productName,
     code: store.productCode,
@@ -125,14 +119,10 @@ function createRequestBody(){
     price: store.productPrice,
     categoryId: "",
     sku: "",
-    images: [
-        {
-            id: "",
-            url: ""
-        }
-    ],
+    images:images,
     metaData: {}
   }
+    // console.log(requestBody)
     return requestBody
   }
 

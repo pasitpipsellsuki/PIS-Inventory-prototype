@@ -134,19 +134,13 @@ const numberOfItems = computed(() => items.value.length - 1);
 const setHoveredItem = (index : any) => {
   hoveredItem.value = index;
 };
-const imageFile = ref<File | null>();
+// const imageFile = ref<File | null>();
+// const isUploadError = ref(false);
 const fileInput = ref<HTMLInputElement | null>(null);
-const isUploadError = ref(false);
+
 
 const items= ref([
-        { id: 1, content: '1', img_url: '/src/assets/images/1.jpg' },
-        { id: 2, content: '2', img_url: '/src/assets/images/2.jpg' },
-        { id: 3, content: '3', img_url: '/src/assets/images/3.jpg' },
-        { id: 4, content: '4', img_url: '/src/assets/images/4.jpg' }, 
-        { id: 5, content: '5', img_url: '/src/assets/images/5.jpg' },
-        { id: 6, content: '6', img_url: '/src/assets/images/6.jpg' },
-        { id: 7, content: '7', img_url: '/src/assets/images/7.jpg' },
-        { id: 8, content: 'add-image-template', img_url: '' },
+        { id: 1, content: 'add-image-template', img_url: '' },
 ])
 
 const handleDragChange = () => {
@@ -201,7 +195,6 @@ const handleFileUpload = async ($event: any) => {
             items.value[templateIndex] = { id: newId, content: newId.toString(), img_url: response.image_url };
           }
           });
-          console.log(items.value)
       }
         else{
           const response = await productStore.uploadProductImage(selectedFile.files[0]);
@@ -216,11 +209,8 @@ const handleFileUpload = async ($event: any) => {
           if (addImageTemplateIndex === -1) {
             items.value.push({ id: newId, content: 'add-image-template', img_url: '' });
           }
-          console.log(items.value)
       }
       } catch (error) {
-        console.error('Error uploading product image:', error);
-        
         const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
         if (errorImageTemplateIndex === -1) {
         const newId = calculateNextId(items.value);
@@ -234,8 +224,6 @@ const handleFileUpload = async ($event: any) => {
       }
     } 
     else if (!isValidFileType){
-      console.log('Invalid file type. Please select a valid image file.', isUploadError.value);
-      
       const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
       if (errorImageTemplateIndex === -1) {
         const newId = calculateNextId(items.value);
@@ -250,9 +238,9 @@ const handleFileUpload = async ($event: any) => {
   }
 };
 
-function imageFileSelected(selectedFile:any){
-  imageFile.value = selectedFile;
-}
+// function imageFileSelected(selectedFile:any){
+//   imageFile.value = selectedFile;
+// }
 
 function deleteImage(index: number) {
   if (items.value[index].content !== 'add-image-template' && items.value[index].content !== 'error-image-template') {
@@ -262,7 +250,6 @@ function deleteImage(index: number) {
     const newId = calculateNextId(items.value);
     items.value.push({ id: newId, content: 'add-image-template', img_url: '' });
   } 
-  console.log(items.value);
 }
 
 function findIndexByContent(content: string, array: Item[]): number {

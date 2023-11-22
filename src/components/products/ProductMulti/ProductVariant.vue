@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 function test() {
-  console.log("Testing")
+  // console.log("Testing")
 }
 </script>
 
