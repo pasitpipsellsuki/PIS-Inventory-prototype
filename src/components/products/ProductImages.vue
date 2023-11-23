@@ -2,133 +2,264 @@
   <section>
     <p class="topic-text">รูปภาพสินค้า</p>
     <div class="main-container">
-      <draggable 
-      :list="items" 
-      draggable=".image-container-item:not(.add-image-container)" 
-      item-key="name"
-      class="image-container" 
-      ghost-class="ghost" 
-      animation="200" 
-      @start="dragging = true" 
-      @end="dragging = false"
-      @change="handleDragChange">
-        <template #item="{ element, index }">
-          <div 
-          class="image-container-item" 
-          :class="{'thumbnail-item': index === 0,'add-image-container': element.content === 'add-image-template'}" 
-          :style="{
-                   backgroundImage: `url('${element.img_url}')`,
-                   backgroundRepeat: 'no-repeat',
-                   backgroundSize: element.img_url ? 'cover' : 'auto',
-                  }">
-            <div 
-            class="image-container-item-content" 
-            :class="{
-                     'thumbnail-item-content': index === 0,
-                     'add-image-container-content': element.content === 'add-image-template'
-                    }" 
-            @mouseover="setHoveredItem(index)" 
-            @mouseleave="setHoveredItem(null)">
+            <draggable
+                :list="items"
+                draggable=".image-container-item:not(.add-image-container):not(.error-image-container-content)"
+                item-key="name"
+                class="image-container"
+                ghost-class="ghost"
+                animation="200"
+                @start="dragging = true"
+                @end="dragging = false"
+                @change="handleDragChange"
+                >
+                <template #item="{ element, index}" >
+                  <div 
+                  class="image-container-item"
+                  :class="{ 
+                  'thumbnail-item': index === 0, 
+                  'add-image-container' : element.content === 'add-image-template',
+                  'error-image-container-content' : element.content === 'error-image-template'
+                  }"
+                  :style="{ 
+                  backgroundImage: `url('${element.img_url}')`, 
+                  backgroundRepeat: 'no-repeat',
+                  backgroundSize: element.img_url ? 'cover' : 'auto',
+                  }"
+                  >
+                    <div 
+                    class="image-container-item-content"
+                    :class="{ 
+                    'thumbnail-item-content': index === 0,
+                    'add-image-container-content' : element.content === 'add-image-template',
+                    'error-image-container-content' : element.content === 'error-image-template'
+                    }"
+                      @mouseover="setHoveredItem(index)"
+                      @mouseleave="setHoveredItem(null)"
+                    >
+                        <button 
+                        class="edit-button"
+                        v-if="index === hoveredItem && element.content !== 'add-image-template' && element.content !=='error-image-template'"
+                        >
+                        <ssk-icon 
+                        name="outline-pencil" color="#EC5E2A" size="xs"
+                        backgroundColor="#ffffff"
+                        ></ssk-icon>
+                        </button>
 
-              <button class="edit-button" v-if="index === hoveredItem && element.content !== 'add-image-template'">
-                <ssk-icon name="outline-pencil" color="#EC5E2A" size="xs" backgroundColor="#ffffff"></ssk-icon>
-              </button>
+                        <button  
+                        class="delete-button"
+                        v-show="index === hoveredItem && element.content !== 'add-image-template' && element.content !=='error-image-template'"
+                        @click="deleteImage(index)"
+                        >
+                        <ssk-icon 
+                        name="outline-trash" color="#E11D48" size="xs"
+                        backgroundColor="#ffffff"
+                        ></ssk-icon>
+                        </button>
+                        
+                        <div 
+                        class="add-image-text-button-container"
+                        v-if="element.content === 'add-image-template'"
+                        >
+                          <div
+                          class="add-image-text"                        
+                          >
+                            รูปภาพ({{numberOfItems}}/9)
+                          </div>
 
-              <button class="delete-button" v-show="index === hoveredItem && element.content !== 'add-image-template'"
-                @click="deleteImage(index)">
-                <ssk-icon name="outline-trash" color="#E11D48" size="xs" backgroundColor="#ffffff"></ssk-icon>
-              </button>
+                          <button 
+                          class="add-image-button"
+                          :class="{ 'add-image-button-expanded': index === 0 }"
+                          @click="uploadImage"
+                          >
+                            เพิ่มรูปภาพ
+                          </button>
+                          <input 
+                            type="file" 
+                            style="display: none" 
+                            ref="fileInput" 
+                            @change="handleFileUpload($event)"
+                            accept="image/*"
+                          >
+                        </div>
 
-              <div class="add-image-text-button-container" v-if="element.content === 'add-image-template'">
-                <div class="add-image-text">
-                  รูปภาพ({{ numberOfItems }}/9)
-                </div>
-
-                <button class="add-image-button" :class="{ 'add-image-button-expanded': index === 0 }"
-                  @click="uploadImage">
-                  เพิ่มรูปภาพ
-                </button>
-              </div>
-
-            </div>
-
-            <div class="thumbnail-banner" v-if="index === 0 && element.content !== 'add-image-template'">
-              ภาพปก
-            </div>
-            
-          </div>
-        </template>
-      </draggable>
+                        <div 
+                        class="add-image-text-button-container"
+                        v-if="element.content === 'error-image-template'"
+                        >
+                          <div>                       
+                            <ssk-icon name="outline-x-mark" class="x-mark-icon" @click="onCloseUploadImageAgainTemplate"></ssk-icon>
+                            <button 
+                            class="upload-image-button-again"
+                            :class="{ 'upload-image-button-again-expanded': index === 0 }"
+                            @click="uploadImage"
+                            >
+                              อับโหลดใหม่
+                            </button>
+                            <input 
+                              type="file" 
+                              style="display: none" 
+                              ref="fileInput" 
+                              @change="handleFileUpload($event)"
+                              accept="image/*"
+                            >
+                          </div>  
+                        </div>
+                    </div>
+                    <div
+                    class="thumbnail-banner"
+                    v-if="index === 0 && element.content !== 'add-image-template'"
+                    >
+                    ภาพปก
+                    </div>
+                  </div>
+                </template>
+            </draggable>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
 import draggable from 'vuedraggable'
-import { ref, computed, watchEffect } from 'vue'
+import { ref, computed } from 'vue'
+import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
+import type { Item } from '@/entity/Type/Product/ProductItem'
+
+const productStore = useAddProduct()
 
 const dragging = ref(false);
 const hoveredItem = ref(null);
 const numberOfItems = computed(() => items.value.length - 1);
-
-const setHoveredItem = (index: any) => {
+const setHoveredItem = (index : any) => {
   hoveredItem.value = index;
 };
+// const imageFile = ref<File | null>();
+// const isUploadError = ref(false);
+const fileInput = ref<HTMLInputElement | null>(null);
 
-const items = ref([
-  { id: 1, content: '1', img_url: '/src/assets/images/1.jpg' },
-  { id: 2, content: '2', img_url: '/src/assets/images/2.jpg' },
-  { id: 3, content: '3', img_url: '/src/assets/images/3.jpg' },
-  { id: 4, content: '4', img_url: '/src/assets/images/4.jpg' },
-  { id: 5, content: '5', img_url: '/src/assets/images/5.jpg' },
-  { id: 6, content: '6', img_url: '/src/assets/images/6.jpg' },
-  { id: 7, content: '7', img_url: '/src/assets/images/7.jpg' },
-  { id: 8, content: '8', img_url: '/src/assets/images/8.jpg' },
-  { id: 9, content: 'add-image-template', img_url: '' },
+
+const items= ref([
+        { id: 1, content: 'add-image-template', img_url: '' },
 ])
 
-const handleDragChange = (event: any) => {
-  // Ensure that the item with content: 'add-image-template' stays at the last index
-  const childAddImageContainerIndex = items.value.findIndex(item => item.content === 'add-image-template');
-  if (childAddImageContainerIndex !== -1) {
-    // Move the item to the last index
-    items.value.splice(childAddImageContainerIndex, 1);
-    items.value.push({ id: 9, content: 'add-image-template', img_url: '' });
+const handleDragChange = () => {
+  const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
+  if (addImageTemplateIndex !== -1) {
+    const newId = calculateNextId(items.value);
+    items.value.splice(addImageTemplateIndex, 1);
+    items.value.push({ id: newId, content: 'add-image-template', img_url: '' });
+  }
+
+  const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
+  if (errorImageTemplateIndex !== -1) {
+    const newId = calculateNextId(items.value);
+    items.value.splice(errorImageTemplateIndex, 1);
+    items.value.push({ id: newId, content: 'error-image-template', img_url: '' });
   }
 };
 
-// Log items array whenever it changes
-watchEffect(() => {
-  console.log('Items array:', items.value);
-});
-
-// add or upload image
 function uploadImage() {
-  if (items.value.length < 9) {
-    // Add a new item to the array
-    const newId = Math.max(...items.value.map(item => item.id));
-    items.value.splice(-1, 0, { id: newId, content: newId.toString(), img_url: `/src/assets/images/${newId}.jpg` });
-  } else {
-    // Replace the placeholder with a new item
-    const newId = Math.max(...items.value.map(item => item.id)) + 1;
-    const placeholderIndex = items.value.findIndex(item => item.content === 'add-image-template');
-    items.value[placeholderIndex] = { id: newId, content: newId.toString(), img_url: `/src/assets/images/${newId}.jpg` };
+  // using funtion handleFileUpload
+  fileInput.value?.click();
+}
+
+function onCloseUploadImageAgainTemplate(){
+  const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
+  if (errorImageTemplateIndex !== -1) {
+    items.value.splice(errorImageTemplateIndex, 1);
+  }
+
+  const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
+  if (addImageTemplateIndex === -1) {
+    const newId = calculateNextId(items.value);
+    items.value.push({ id: newId, content: 'add-image-template', img_url: '' });
   }
 }
+
+const handleFileUpload = async ($event: any) => {
+  const selectedFile = $event.target as HTMLInputElement;
+  
+  if (selectedFile && selectedFile.files) {
+    const isValidFileType = ['image/png', 'image/jpeg', 'image/jpg'].includes(selectedFile.files[0].type);
+
+    if (isValidFileType) {
+      try {
+        if(items.value.length === 9){  
+          const response = await productStore.uploadProductImage(selectedFile.files[0]);
+          const newId = calculateNextId(items.value);
+
+          ['add-image-template', 'error-image-template'].forEach(templateType => {
+          const templateIndex = findIndexByContent(templateType, items.value);
+          if (templateIndex !== -1) {
+            items.value[templateIndex] = { id: newId, content: newId.toString(), img_url: response.image_url };
+          }
+          });
+      }
+        else{
+          const response = await productStore.uploadProductImage(selectedFile.files[0]);
+          const newId = calculateNextId(items.value);
+          items.value.splice(-1, 0, { id: newId, content: newId.toString(), img_url: response.image_url });
+
+          const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
+          if(errorImageTemplateIndex !== -1){
+            items.value.splice(errorImageTemplateIndex, 1);
+          }
+          const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
+          if (addImageTemplateIndex === -1) {
+            items.value.push({ id: newId, content: 'add-image-template', img_url: '' });
+          }
+      }
+      } catch (error) {
+        const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
+        if (errorImageTemplateIndex === -1) {
+        const newId = calculateNextId(items.value);
+        items.value.splice(-1, 0, { id: newId, content: 'error-image-template', img_url: '' });
+      }
+
+        const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
+        if (addImageTemplateIndex !== -1) {
+          items.value.splice(addImageTemplateIndex, 1);
+          }
+      }
+    } 
+    else if (!isValidFileType){
+      const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
+      if (errorImageTemplateIndex === -1) {
+        const newId = calculateNextId(items.value);
+        items.value.splice(-1, 0, { id: newId, content: 'error-image-template', img_url: '' });
+      }
+
+      const addImageTemplateIndex = items.value.findIndex(item => item.content === 'add-image-template');
+      if (addImageTemplateIndex !== -1) {
+        items.value.splice(addImageTemplateIndex, 1);
+      }
+    }
+  }
+};
+
+// function imageFileSelected(selectedFile:any){
+//   imageFile.value = selectedFile;
+// }
 
 function deleteImage(index: number) {
-  // Ensure that the item being deleted is not the placeholder item
-  if (items.value[index].content !== 'add-image-template') {
+  if (items.value[index].content !== 'add-image-template' && items.value[index].content !== 'error-image-template') {
     items.value.splice(index, 1);
   }
-  // Check if the array length is less than 9, add the placeholder item back
-  if (items.value.length < 9 && !items.value.some(item => item.content === 'add-image-template')) {
-    items.value.push({ id: 9, content: 'add-image-template', img_url: '' });
-  }
+  if (items.value.length < 9 && !items.value.some(item => item.content === 'add-image-template') && !items.value.some(item => item.content === 'error-image-template')){
+    const newId = calculateNextId(items.value);
+    items.value.push({ id: newId, content: 'add-image-template', img_url: '' });
+  } 
 }
 
-</script>
+function findIndexByContent(content: string, array: Item[]): number {
+  return array.findIndex(item => item.content === content);
+}
 
+function calculateNextId(array: Item[]): number {
+  return Math.max(...array.map(item => item.id)) + 1;
+}
+</script>
 <style scoped>
 .main-container {
   display: flex;
@@ -218,7 +349,15 @@ function deleteImage(index: number) {
 
 }
 
-.image-container-item {
+.error-image-container-content{
+  border-radius: var(--radius-rounded-4-px, 4px);
+  border: 1px solid var(--color-stroke-error, #E11D48);
+
+  background-image: url('src/assets/images/UploadImage.png') ;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+.image-container-item{
   /* this class will effect each item in the container */
   border-radius: var(--radius-rounded-4-px, 4px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
@@ -226,9 +365,9 @@ function deleteImage(index: number) {
   position: relative;
 }
 
-.image-container-item :hover:not(.thumbnail-banner):not(.edit-button):not(.delete-button):not(.add-image-container-content):not(.add-image-text-button-container):not(.add-image-text):not(.add-image-button) {
+.image-container-item :hover:not(.thumbnail-banner):not(.edit-button):not(.delete-button):not(.add-image-container-content):not(.add-image-text-button-container):not(.add-image-text):not(.add-image-button):not(.error-image-container-content):not(.x-mark-icon):not(.upload-image-button-again):not(.upload-image-button-again-expanded){
   /* this class excluded the components that do not need hover background */
-  border-radius: var(--radius-rounded-4-px, 4px);
+  border-radius: var(--radius-rounded-8-px, 8px);
   background-color: rgba(0, 0, 0, 0.5);
 }
 
@@ -301,7 +440,58 @@ function deleteImage(index: number) {
   background: var(--color-bg-default, #FFF);
 }
 
-.edit-button {
+.upload-image-button-again{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 74px; 
+  height: 26px; 
+
+  text-align: center;
+  font-family: DB HeaventRounded;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%; 
+  color: #E11D48;
+
+  border-radius: var(--radius-rounded-4-px, 4px);
+  border: 1px solid var(--color-stroke-error, #E11D48);
+  background: var(--color-bg-default, #FFF);
+
+  cursor: pointer;
+}
+
+.upload-image-button-again-expanded{
+  color: var(--color-text-link, #E11D48);
+  width: 109px; 
+  height: 40px; 
+
+  text-align: center;
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%; 
+
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid var(--color-stroke-error, #E11D48);
+  background: var(--color-bg-default, #FFF);
+}
+.x-mark-icon{
+  position: absolute; 
+  top: 0; 
+  right: 0; 
+  width: 24px; 
+  height: 24px; 
+  color:#E11D48; 
+  margin-right: 5px; 
+  margin-top: 5px ;
+  cursor: pointer;
+}
+
+.edit-button{
   display: flex;
   padding: 8px;
   justify-content: center;

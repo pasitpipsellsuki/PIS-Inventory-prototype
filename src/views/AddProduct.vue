@@ -3,7 +3,7 @@
     <div class="page-title">เพิ่มสินค้า</div>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-images />
+      <product-images ref="productImageRef"/>
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
@@ -48,30 +48,21 @@ import ProductInfo from '@/components/products/ProductInfo.vue'
 import ProductCat from '@/components/products/ProductCat.vue'
 import ProductPrice from '@/components/products/ProductPrice.vue'
 import ProductMulti from '@/components/products/ProductMulti/ProductMulti.vue'
-
 import { ref, computed } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
+import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 
 const store = useAddProduct();
 
 const productPriceRef = ref<InstanceType<typeof ProductPrice> | null>(null)
 const productInfoRef = ref<InstanceType<typeof ProductInfo> | null>(null)
 
-// const baseForm = computed(() => ({
-//   productCode: store.productCode,
-//   productName: store.productName,
-//   productDescription: store.productDescription,
-//   productPrice: store.productPrice,
-// }));
-
 const isButtonSubmitDisabled = computed(() => {
   return !(store.productCode && store.productName && store.productDescription && store.productPrice);
 });
 
-function submitForm() {
-  // console.log(toRaw(baseForm.value))
-
+function submitForm(){
   const validationResults = [];
   validationResults.push(productInfoRef.value?.validateProductName());
   validationResults.push(productInfoRef.value?.validateProductCode());
@@ -89,13 +80,11 @@ const cancleAddProduct = ref({
   text: "คุณต้องการยกเลิกการเพิ่มสินค้าหรือไม่",
 })
 
-function onAddProductModalCancel() {
-  console.log('cancle add product')
+function onAddProductModalCancel(){
   cancleAddProduct.value.show = false;
 }
 
-function onAddProductModalConfrim() {
-  console.log('confirm add product')
+function onAddProductModalConfrim(){
   cancleAddProduct.value.show = false;
 }
 
@@ -103,24 +92,25 @@ function onCancelAddProduct() {
   cancleAddProduct.value.show = true;
 }
 
-function createRequestBody() {
-  const requestBody: ProductRequestBody = {
+function createRequestBody(){
+  const images: ProductImage[] = store.productImages.map((image: any) => ({
+    id: image.id,
+    image_url: image.image_url,
+  }));
+
+  const requestBody : ProductRequestBody = {
     name: store.productName,
     code: store.productCode,
     description: store.productDescription,
     price: store.productPrice,
     categoryId: "",
     sku: "",
-    images: [
-      {
-        id: "",
-        url: ""
-      }
-    ],
+    images:images,
     metaData: {}
   }
-  return requestBody
-}
+    // console.log(requestBody)
+    return requestBody
+  }
 
 async function onSubmitForm() {
   try {
