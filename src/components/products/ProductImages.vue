@@ -24,7 +24,7 @@
                   :style="{ 
                   backgroundImage: `url('${element.img_url}')`, 
                   backgroundRepeat: 'no-repeat',
-                  backgroundSize: element.img_url ? 'cover' : 'auto',
+                  backgroundSize: element.img_url ? '100% 100%' : '100% 100%',
                   }"
                   >
                     <div 
@@ -123,8 +123,8 @@
 <script setup lang="ts">
 import draggable from 'vuedraggable'
 import { ref, computed } from 'vue'
-import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
 import type { Item } from '@/entity/Type/Product/ProductItem'
+import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
 
 const productStore = useAddProduct()
 
@@ -157,6 +157,7 @@ const handleDragChange = () => {
     items.value.splice(errorImageTemplateIndex, 1);
     items.value.push({ id: newId, content: 'error-image-template', img_url: '' });
   }
+  console.log(items.value)
 };
 
 function uploadImage() {
@@ -343,7 +344,7 @@ function calculateNextId(array: Item[]): number {
   border-radius: var(--radius-rounded-4-px, 4px);
   border: 1px dashed var(--color-stroke-link, #1B8BF5);
 
-  background-image: url('src/assets/images/UploadImage.png');
+  background-image: url('/src/assets/images/UploadImage.png');
   background-repeat: no-repeat;
   background-size: cover;
 
@@ -353,7 +354,7 @@ function calculateNextId(array: Item[]): number {
   border-radius: var(--radius-rounded-4-px, 4px);
   border: 1px solid var(--color-stroke-error, #E11D48);
 
-  background-image: url('src/assets/images/UploadImage.png') ;
+  background-image: url('/src/assets/images/UploadImage.png') ;
   background-repeat: no-repeat;
   background-size: cover;
 }
@@ -367,7 +368,7 @@ function calculateNextId(array: Item[]): number {
 
 .image-container-item :hover:not(.thumbnail-banner):not(.edit-button):not(.delete-button):not(.add-image-container-content):not(.add-image-text-button-container):not(.add-image-text):not(.add-image-button):not(.error-image-container-content):not(.x-mark-icon):not(.upload-image-button-again):not(.upload-image-button-again-expanded){
   /* this class excluded the components that do not need hover background */
-  border-radius: var(--radius-rounded-8-px, 8px);
+  border-radius: var(--radius-rounded-4-px, 4px);
   background-color: rgba(0, 0, 0, 0.5);
 }
 

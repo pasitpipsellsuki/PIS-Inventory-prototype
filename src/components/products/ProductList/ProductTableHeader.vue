@@ -13,7 +13,7 @@
     </div>
 
     <div class="right-container">
-      <ssk-button>
+      <ssk-button  @click="navigateToAddProduct">
         <ssk-icon name="solid-plus-small"></ssk-icon> 
         เพิ่มสินค้า 
       </ssk-button>
@@ -22,15 +22,23 @@
 </template>
 
 <script setup lang="ts">
+import { useRouter } from 'vue-router';
 import { computed } from 'vue'
 import BadgeBaseComponent from "../../basecomponents/BadgeBaseComponent.vue"
 import { useProductList } from '@/stores/ProductList/ProductListModule';
+
+const router = useRouter();
 
 const productStore = useProductList()
 const numberOfItems = computed(() => {
   return productStore.productItemTotal;
 });
 const badgeText = " รายการ"
+
+function navigateToAddProduct(){
+  router.push('/add-product');
+}
+
 
 </script>
 

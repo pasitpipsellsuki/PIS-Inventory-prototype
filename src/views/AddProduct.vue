@@ -108,7 +108,6 @@ function createRequestBody(){
     images:images,
     metaData: {}
   }
-    // console.log(requestBody)
     return requestBody
   }
 

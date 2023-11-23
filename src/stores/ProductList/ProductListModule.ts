@@ -1,35 +1,39 @@
 import { defineStore } from 'pinia';
 import { ProductListProvider } from './ProductListProvider';
+import type { Product } from "../../entity//Type/Product/Product"
+import type { ProductItemParams } from "../../entity/Interface/Product/ProductItemParams"
 
 export const useProductList = defineStore('productlist', {
   state: () => ({
-    productItem: [],
-    productItemTotal: 10,
+    productItem: [] as Product[],
+    productItemTotal: 0,
   }),
   actions: {
-    async getProductItem(params : any) {
+    async getProductItem(params : ProductItemParams) {
       const query : any = {
         offset: params.offset,
         limit: params.limit,
+        sort_dir: params.sortDir,
+        sort_by: params.sortBy,
+        keyword: params.keyword,
       };
 
       try {
         const resp = await ProductListProvider.getProduct(query);
-
+       
         const results = resp.data.results.map((item :any) => ({
           id: item.id,
-          productImage: item.productImage,
-          productName: item.productName,
-          productCode: item.productCode,
-          productSKUL: item.productSKUL,
-          productPrice: item.productPrice,
-          productDate: item.productData,
-
+          productImage: item.images.length > 0 ? item.images[0].image_url : "",
+          productName: item.name,
+          productCode: item.code,
+          productSKU: '',
+          productPrice: item.price,
+          productDate: item.created_at,
         }));
-
+        console.log(results);
         this.SET_PRODUCT_ITEM(results);
-        // this.SET_PRODUCT_ITEM_TOTAL(resp.data.total);
-        console.log(resp.data.total);
+        console.log(this.productItem);
+        this.SET_PRODUCT_ITEM_TOTAL(resp.data.total);
       } catch (err) {
         throw new Error(`get product item failed: ${err}`);
       }

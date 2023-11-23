@@ -3,7 +3,7 @@
 
     <div class="item-per-page">
        <p id="item-per-page-text">แสดงต่อหน้า :</p>
-       <select class="item-per-page-selection" ref="limitItemPerPage" @change="onSelectLimitItemPerPage">
+       <select disabled="true" class="item-per-page-selection" ref="limitItemPerPage" @change="onSelectLimitItemPerPage">
           <option value="5">5</option>
           <option default selected value="10">10</option>
           <option value="15">15</option>
@@ -42,6 +42,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useProductList } from '@/stores/ProductList/ProductListModule';
+import { SortDirection } from '@/utils/constants'
 
 const productListStore= useProductList();
 
@@ -60,13 +61,25 @@ const Initialize = async () => {
 
 const offset = ref(0);
 const limit = ref(10);
-const tablePage = ref(1);
+// const tablePage = ref(1);
 const currentPage = ref(1);
 const limitItemPerPage = ref(5);
 const goToPageInput = ref("1");
-
-const totalPages = computed(() => Math.ceil(1000 / limit.value));
-// const totalPages2 = computed(() => Math.ceil(affiliateMembersStore.affiliateMembersItemTotal / limit.value));
+const totalPages = computed(() => Math.ceil(productListStore.productItemTotal / limit.value));
+const filter = ref({
+  keyword: '',
+  updatedAtDate: {
+    from: '',
+    to: ''
+  },
+  sort: {
+    by: 'created_at',
+    createdAtDirection: SortDirection.Descending,
+    expriedAtDirection: SortDirection.Descending,
+    direction: SortDirection.Descending
+  },
+  status: ''
+});
 
 const pagesToShow = computed(() => {
   const maxPagesToShow = 6; 
@@ -88,8 +101,6 @@ const pagesToShow = computed(() => {
     pages.push('...');
     pages.push(totalPages.value);
   }
-
-  console.log(pages);
   return pages;
 });
 
@@ -111,7 +122,7 @@ const nextPage = () => {
 
 const goToFirstPage = () => {
   currentPage.value = 1;
-  offset.value = 0; // Assuming the first page starts with an offset of 0
+  offset.value = 0; 
   refreshRemoteProductItemData();
 };
 
@@ -122,7 +133,6 @@ const goToLastPage = () => {
 };
 
 const goToPage = (page : any) => {
-  console.log(page)
   if (page !== '...'){
     currentPage.value = page;
     offset.value = (page - 1) * limit.value;
@@ -147,8 +157,6 @@ const goToPageFromInput = () => {
 function onSelectLimitItemPerPage(event :any){
   const itemPerPage = parseInt(event.target.value, 10);
   limitItemPerPage.value = itemPerPage;
-  // set pinnia data to st limit of the item in table
-  console.log(limitItemPerPage.value)
 }
 
 async function refreshRemoteProductItemData() {
@@ -164,9 +172,9 @@ async function getProductItem() {
       const params = {
         offset: offset.value,
         limit: limit.value,
-        // sortBy: filter.value.sort.by,
-        // sortDir: filter.value.sort.direction,
-        // keyword: filter.value.keyword
+        sortBy: filter.value.sort.by,
+        sortDir: filter.value.sort.direction,
+        keyword: filter.value.keyword
       }
       try {
         await productListStore.getProductItem(params)
