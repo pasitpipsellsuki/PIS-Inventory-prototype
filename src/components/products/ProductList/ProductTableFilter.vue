@@ -12,7 +12,7 @@
         id="search-field"
         placeholder="ชื่อสินค้า,รหัสสินค้า"
         />
-        <img src="../../../assets/images/MagnifyingGlass.svg" id="input-img">
+        <img src="/MagnifyingGlass.svg" id="input-img">
 
         </div>
        
@@ -58,7 +58,7 @@
 
   /* custom arrow icon*/ 
   appearance: none;
-  background-image: url("../../../assets/images/ChevronDownSmall.svg");
+  background-image: url("/ChevronDownSmall.svg");
   background-repeat: no-repeat;
   background-position: right 1.0rem top 50%;
   background-size: 24px 24px;
@@ -105,7 +105,7 @@
 
     /* custom arrow icon*/ 
     appearance: none;
-    background-image: url("../../../assets/images/ChevronDownSmall.svg");
+    background-image: url("/ChevronDownSmall.svg");
     background-repeat: no-repeat;
     background-position: right 1.0rem top 50%;
     background-size: 24px 24px;

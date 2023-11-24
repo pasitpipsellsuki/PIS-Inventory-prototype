@@ -18,7 +18,7 @@
           <tr v-for="(item, index) in productItemStore.productItem" :key="index" id="table-row-data" >
           <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data" :class="getTableDataClass(columnIndex)"> 
               <div v-if="columnIndex  === 'id'"><span>{{ index + 1  }}</span></div>
-              <img v-if="columnIndex  === 'productImage'" :src="data || '/src/assets/images/UploadImage.png'" alt="Product Image"  class="fit-image"/>
+              <img v-if="columnIndex  === 'productImage'" :src="data || '/UploadImage.png'" alt="Product Image"  class="fit-image"/>
               <div v-if="columnIndex  === 'productCode'" class="product-code-column">
                 <span >{{ data }}</span>
                 <span class="skk-icon-copy" @click="onClickCopyProductCode(data)">
@@ -44,7 +44,7 @@
 
           <div v-if="!productItemStore.productItem.length" class="no-table-content">
             <div id="no-table-content-inner-box">
-              <img src="src/assets/images/Search.svg">
+              <img src="/Search.svg">
               <p id="no-table-content-text">ไม่มีรายการสินค้า กรุณาเพิ่มสินค้าใหม่</p>
               <ssk-button  themeColor="secondary" variant="outline" @click="navigateToAddProduct">
                 <ssk-icon name="solid-plus-small"></ssk-icon>
@@ -61,8 +61,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router';
-import type { Ref } from 'vue'
-import type { Product } from "../../../entity//Type/Product/Product"
 import  EditAndDeleteProductModal from '../../basecomponents/EditAndDeleteProductModal.vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { isoToDate, isoToTime } from '@/plugins/filters/date';
@@ -80,8 +78,6 @@ const headTable = {
   productDate: "วันที่เพิ่ม/แก้ไขล่าสุด",
   actioncolumn: ""
 }
-
-const itemInTable = productItemStore.productItem
 
 const router = useRouter();
 

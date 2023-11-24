@@ -344,7 +344,7 @@ function calculateNextId(array: Item[]): number {
   border-radius: var(--radius-rounded-4-px, 4px);
   border: 1px dashed var(--color-stroke-link, #1B8BF5);
 
-  background-image: url('/src/assets/images/UploadImage.png');
+  background-image: url('/UploadImage.png');
   background-repeat: no-repeat;
   background-size: cover;
 
@@ -354,7 +354,7 @@ function calculateNextId(array: Item[]): number {
   border-radius: var(--radius-rounded-4-px, 4px);
   border: 1px solid var(--color-stroke-error, #E11D48);
 
-  background-image: url('/src/assets/images/UploadImage.png') ;
+  background-image: url('/UploadImage.png') ;
   background-repeat: no-repeat;
   background-size: cover;
 }

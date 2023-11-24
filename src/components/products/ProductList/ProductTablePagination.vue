@@ -230,7 +230,7 @@ async function getProductItem() {
 
   /* custom arrow icon*/ 
   appearance: none;
-  background-image: url("../../../assets/images/CheveronDown.svg");
+  background-image: url("/CheveronDown.svg");
   background-repeat: no-repeat;
   background-position: left 42px top 50%;
   background-size: 20px 20px;
