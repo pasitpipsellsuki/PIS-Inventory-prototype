@@ -56,6 +56,13 @@
               <p v-else-if="productCodeValidation.lengthMoreThan30">รหัสสินค้ารองรับสูงสุด 30 ตัวอักษร</p>
               <p v-else-if="productCodeValidation.identicalProductCode">รหัสสินค้าซ้ำ</p>
             </div>   
+            <p class="character-count"
+                 :class="{
+                  'on-error-validation-text': 
+                  productNameValidation.require || 
+                  productNameValidation.containsSymbols}"
+              >({{productCodeCount}}/30)
+              </p> 
           </div>
       </div>
   </div>
@@ -91,7 +98,7 @@ import { ref } from "vue"
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { generateRandomProductCodeString } from "../../utils/generateRandomProductCode"
 import { isContainsSymbols , filteredProductName } from '../../utils/ValidationRules/Product/NameValidation'
-import { filteredProductCode, isLengthLessThan2, isLengthMoreThan30 } from '../../utils/ValidationRules/Product/CodeValidation'
+import { filteredProductCode, isLengthLessThan2 } from '../../utils/ValidationRules/Product/CodeValidation'
 import { filteredProductDescription } from '../../utils/ValidationRules/Product/DescriptionValidation'
 
 
@@ -104,6 +111,7 @@ const isProductCodeAvailable = ref(true);
 const nameTimer = ref<number | any>(null);
 const nameCharacterCount = ref(0);
 const descriptionCharacterCount = ref(0);
+const productCodeCount = ref(0);
 
 function initialize() { setproductCode() }
 
@@ -159,10 +167,6 @@ function validateProductCode() {
   } else if (isLengthLessThan2(productCode.value)) {
     productCodeValidation.value.lengthLessThan2 = true;
     productCodeValidation.value.require = false;
-  } else if (isLengthMoreThan30(productCode.value)) {
-    productCodeValidation.value.lengthMoreThan30 = true;
-    productCodeValidation.value.lengthLessThan2 = false;
-    productCodeValidation.value.require = false;
   } else if (isProductCodeAvailable.value === false) {
     productCodeValidation.value.identicalProductCode = true; 
     productCodeValidation.value.lengthMoreThan30 = false;
@@ -200,6 +204,7 @@ const updateProductName = () => {
 
 const updateProductCode = () => {
   store.SET_PRODUCT_CODE(productCode.value)
+  productCodeCount.value = productCode.value.length
 }
 
 const updateProductDescription = () => {
@@ -209,6 +214,7 @@ const updateProductDescription = () => {
 
 function setproductCode(){
   store.SET_PRODUCT_CODE(productCode.value)
+  productCodeCount.value = productCode.value.length
 }
 
 function checkAvailableProductCode(){

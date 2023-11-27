@@ -1,12 +1,11 @@
 export function filteredProductCode(value: string): string {
-  const cleanedValue = value.replace(/[^a-zA-Z0-9-_ ]/g, '');
+  let cleanedValue = value.replace(/[^a-zA-Z0-9-_ ]/g, '');
+  if (cleanedValue.length > 30) {
+    cleanedValue = cleanedValue.slice(0, 30); 
+}
   return cleanedValue;
 }
 
 export function isLengthLessThan2(code: string): boolean {
   return code.length < 2;
-}
-
-export function isLengthMoreThan30(code: string): boolean {
-  return code.length > 30;
 }

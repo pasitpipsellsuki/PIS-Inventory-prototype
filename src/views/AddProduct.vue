@@ -138,4 +138,8 @@ async function onSubmitForm() {
   display: flex;
   justify-content: space-between;
 }
+
+.submit-cancel-section{
+  z-index: 1;
+}
 </style>

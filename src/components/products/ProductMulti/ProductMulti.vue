@@ -1,5 +1,6 @@
 <template>
   <section>
+    
     <product-variant></product-variant>
   </section>
 </template>

@@ -17,7 +17,7 @@ export const useProductList = defineStore('productlist', {
         sort_by: params.sortBy,
         keyword: params.keyword,
       };
-
+    
       try {
         const resp = await ProductListProvider.getProduct(query);
        
