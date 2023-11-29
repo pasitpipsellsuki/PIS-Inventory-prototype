@@ -34,7 +34,7 @@ import { ref, watch, nextTick, onMounted, computed, defineProps, defineEmits } f
 // Props
 
 const emit = defineEmits(['modelValue'])
-const { name,modelValue, options, allowCustom ,showCount  } = defineProps(['name' , 'modelValue', 'options', 'allowCustom', 'showCount']);
+const { name, modelValue, options, allowCustom ,showCount } = defineProps(['name' , 'modelValue', 'options', 'allowCustom', 'showCount']);
 // Tags
 const tags = ref(modelValue);
 const newTag = ref("");
@@ -54,7 +54,7 @@ const addTag = (tag: string) => {
 };
 
 const removeTag = (index: number) => {
-  tags.value.splice(index, 1);
+  tags.value.splice(index, -1);
 };
 
 // handling duplicates
@@ -75,7 +75,6 @@ const onTagsChange = () => {
   // scroll to end of tags
   tagsUl.value?.scrollTo(tagsUl.value.scrollWidth, 0);
   // emit value on tags change
-  console.log(tagsUl.value?.scrollWidth)
   emit("modelValue", tags.value);
 };
 watch(tags, () => nextTick(onTagsChange), { deep: true });
@@ -139,7 +138,6 @@ ul {
   max-width: 85%; 
 
   overflow-x:auto;
-  overflow-y: visible;
 
 }
 

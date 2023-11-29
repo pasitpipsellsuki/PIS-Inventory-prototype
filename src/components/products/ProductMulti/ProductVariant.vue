@@ -33,22 +33,67 @@
         </div>
 
         <div class="middle-variant-container">
-          <Testtag v-model="tags"/>
+          <Testtag 
+          v-model="item.subVariant"
+          
+          />
         </div>
 
-        <div class="right-variant-container">
-          <button @click="deleteProductVariant(item)" class="button-delete-variant">ลบ</button>
+        <div class="right-variant-container" :key="index">
+          <button @click="deleteProductVariant(item)" class="button-delete-variant" >ลบ</button>
         </div>
 
       </div>
-      <button @click="addProductVariant('', ['Option1', 'Option2'])" class="button-add-variant"> <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon> เพิ่มตัวเลือก</button>
+      <button @click="addProductVariant('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon> เพิ่มตัวเลือก</button>
+    </div>
+
+    <!-- table-variant v-if="variantItems.length"-->
+    <div class="inner-container-table-variant">
+        <p class="topic-input-text">ใช้ราคากับตัวเลือกสินค้าทั้งหมด</p>
+        <div class="variant-price-container">
+        <input
+        class="price-variant-input"
+        placeholder="กรอกราคาสินค้า"
+        />
+        <button
+        class="price-variant-button"
+        >
+        ตกลง
+        </button>
+      </div>
+      <div class="variant-table-container" v-if="subVariantArrays[0] !== ''">
+        <table class="table-variant" >
+          <thead class="variant-table-header">
+            <tr>
+              <th id="table-header-order">#</th>
+              <th id="table-header-image"></th>
+              <th id="table-header-variant-name">ชื่อตัวเลือก</th>
+              <th id="table-header-price">ราคาสินค้า</th>
+              <th id="table-header-sku">SKU</th>
+            </tr>
+        </thead>
+        <tbody class="variant-table-body"  id="table-row-data" >
+          <tr v-for="(item, index) in subVariantArrays" :key="index">
+            <td>{{ index + 1 }}</td>
+            <td></td>
+            <td>{{item}}</td>
+            <td>
+              <input>
+            </td>
+            <td>
+              <input>
+            </td>
+          </tr>
+        </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
 </template>
 
 <script setup lang="ts">
-import { ref, watch, nextTick, onMounted   } from 'vue';
+import { ref, computed   } from 'vue';
 import type { VariantItems } from '../../../entity/Type/Product/VariantItems'
 import Testtag from '../../../components/basecomponents/TestTag.vue'
 
@@ -60,29 +105,50 @@ const defaultSuggestions = [
     { id: 3, name: 'ขนาด'},
     { id: 4, name: 'รุ่น',}
 ]
+const subVariantArrays = computed(() => {
+  const subVariants = variantItems.value.map((variant) => variant.subVariant);
+  console.log(subVariants,'subVariants')
+  const resultArray: string[] = generateCombinations2(subVariants);
+  console.log(resultArray,'subVariantArrayscomputed')
+  return resultArray
+});
+
+function generateCombinations(
+  arrays: string[][],
+  currentIndex = 0,
+  currentCombination: string[] = []
+): string[] {
+  if (currentIndex === arrays.length) {
+    return [currentCombination.join('/')];
+  }
+
+  const currentArray = arrays[currentIndex];
+  const combinations: string[] = [];
+
+  for (const option of currentArray) {
+    const newCombination = [...currentCombination, option];
+    const recursiveCombinations = generateCombinations(arrays, currentIndex + 1, newCombination);
+    combinations.push(...recursiveCombinations);
+  }
+
+  return combinations;
+}
+
+function generateCombinations2(arrays:any[][]) {
+  return arrays.reduce((combinations, currentArray) => {
+    if (currentArray.length === 0) {
+      // If the current array is empty, treat it as having a single empty string element
+      return combinations.map(combination => combination.concat(''));
+    }
+
+    return combinations.flatMap(combination =>
+      currentArray.map(option => combination.concat(option))
+    );
+  }, [[]]).map(combination => combination.join('/'));
+}
+
+
 const tags = ref([]);
-const paddingLeft = ref(10);
-const tagsUl = ref<HTMLUListElement| null>(null)
-const newTag = ref('')
-
-const addTag = (tag : any) => {
-    tags.value.push(tag); // add the new tag to the tags array
-    newTag.value = "";
-};
-
-const removeTag = (index : number) => {
-  tags.value.splice(index, 1);
-};
-
-const onTagsChange = () => {
-  // position cursor
-  const extraCushion = 15;
-  paddingLeft.value = tagsUl.value?.clientWidth || 10 + extraCushion;
-  // scroll to end of tags
-  tagsUl.value?.scrollTo(tagsUl.value.scrollWidth, 0);
-};
-watch(tags, () => nextTick(onTagsChange), { deep: true });
-onMounted(onTagsChange);
 
 const filteredItems = (item : any) => {
   if (item.length == 0){
@@ -106,13 +172,16 @@ function onClickSelectVariant (item:any, variant :string) {
   showSuggestions.value = null;
 }
 function addProductVariant(selectedSearchVariant: any, subVariantValue :any) {
-  let newVariant = { variant: selectedSearchVariant, subVariant: subVariantValue};
+  const id = variantItems.value.length > 0 ? variantItems.value[variantItems.value.length - 1].id + 1 : 1;
+
+  let newVariant = { _id:id,variant: selectedSearchVariant, subVariant: subVariantValue};
   variantItems.value.push(newVariant);
   console.log(variantItems.value)
 }
 
-function deleteProductVariant(item : any) {
-  const index = variantItems.value.indexOf(item);
+function deleteProductVariant(item:any) {
+  const index = variantItems.value.findIndex((i) => i._id === item._id);
+  console.log(index);
   if (index !== -1) {
     variantItems.value.splice(index, 1);
   }
@@ -142,6 +211,14 @@ function deleteProductVariant(item : any) {
   background-color: #F9FAFB;
 }
 
+.inner-container-table-variant{
+  border: 1px #E5E7EB solid;
+  border-radius: 8px;
+  margin-top: 40px;
+  padding: 24px;
+  background-color: #F9FAFB;
+}
+
 .input-variant-container {
   position: relative;
 
@@ -156,6 +233,108 @@ function deleteProductVariant(item : any) {
   align-items: self-end;
 }
 
+.price-variant-input{
+  display: flex;
+  width: 786px;
+  height: 40px;
+  padding: 8px 8px 8px var(--space-16-x, 16px);
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 0 0;
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px #E5E7EB solid;
+
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-top: 8px; 
+  padding-bottom: 8px;
+
+  font-size: 24px;
+  font-family: DB HeaventRounded;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%; 
+}
+.price-variant-input:focus{
+  border-color: #1B8BF5;
+  outline: none;
+}
+.price-variant-input:hover {
+  cursor: pointer;
+}
+.price-variant::placeholder {
+  font-size: 24px; 
+  color: #6B7280; 
+  visibility: visible;
+}
+.price-variant-button{
+  display: flex;
+  padding: 8px 16px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-left: 16px;
+  border-radius: var(--radius-rounded-8-px, 8px);
+  /* opacity: 0.5; when the diasble button */
+  background: var(--color-brand-secondary-6, #EC5E2A);
+
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+
+  color: var(--color-text-inverse, #FFF);
+  text-align: center;
+
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%; 
+}
+
+.price-variant-button:hover{
+  cursor: pointer;
+}
+.variant-price-container{
+ display: flex;
+ flex-direction: row;
+}
+.variant-table-container{
+  margin-top: 24px;
+
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+}
+
+.table-variant{
+  border-collapse: collapse;
+
+}
+.variant-table-header{
+  color: var(--color-text-default, #1F2937);
+
+  font-family: DB HeaventRounded;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 100%; 
+
+  border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
+
+}
+
+#table-header-order{
+  display: flex;
+  height: 48px;
+  padding: 12px 24px;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+}
+
+
+.variant-table-body{
+  background: var(--color-bg-default, #FFF);
+}
 .topic-add-variant {
   font-size: 24px;
   width: 300px;
@@ -290,9 +469,13 @@ function deleteProductVariant(item : any) {
   font-size: 24px;
 }
 
-.left-variant-container {}
+.left-variant-container {
 
-.search-variant {}
+}
+
+.search-variant {
+
+}
 
 .li-search-variant {
   display: flex;
