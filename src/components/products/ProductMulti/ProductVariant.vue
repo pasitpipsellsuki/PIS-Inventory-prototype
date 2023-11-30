@@ -9,7 +9,7 @@
         <p v-if="variantItems.length >= 1" class="topic-add-sub-variant">ตัวเลือกย่อย (เคาะ Enter เพื่อสร้างตัวเลือกย่อย สูงสุด 10 ตัวเลือก)</p>
       </div>
 
-      <div v-for="(item, index) in variantItems" :key="index" class="input-variant-container">
+      <div v-for="(item, index) in variantItems" :key="item._id" class="input-variant-container">
 
         <div class="left-variant-container">
           <input 
@@ -35,11 +35,10 @@
         <div class="middle-variant-container">
           <Testtag 
           v-model="item.subVariant"
-          
           />
         </div>
 
-        <div class="right-variant-container" :key="index">
+        <div class="right-variant-container" >
           <button @click="deleteProductVariant(item)" class="button-delete-variant" >ลบ</button>
         </div>
 
@@ -48,40 +47,52 @@
     </div>
 
     <!-- table-variant v-if="variantItems.length"-->
-    <div class="inner-container-table-variant">
+    <div class="inner-container-table-variant" v-if="Object.keys(subVariantArrays).length >= 1 && Object.keys(subVariantArrays).some(key => key !== '')">
         <p class="topic-input-text">ใช้ราคากับตัวเลือกสินค้าทั้งหมด</p>
         <div class="variant-price-container">
         <input
         class="price-variant-input"
         placeholder="กรอกราคาสินค้า"
+        v-model="applyProductprice"
         />
         <button
         class="price-variant-button"
+        @click="applyPriceToAllProducts(applyProductprice)"
         >
         ตกลง
         </button>
       </div>
-      <div class="variant-table-container" v-if="subVariantArrays[0] !== ''">
+      <div class="variant-table-container" v-if="Object.keys(subVariantArrays).length >= 1 && Object.keys(subVariantArrays).some(key => key !== '')">
         <table class="table-variant" >
           <thead class="variant-table-header">
             <tr>
               <th id="table-header-order">#</th>
               <th id="table-header-image"></th>
               <th id="table-header-variant-name">ชื่อตัวเลือก</th>
-              <th id="table-header-price">ราคาสินค้า</th>
-              <th id="table-header-sku">SKU</th>
+              <th id="table-header-price">ราคาสินค้า<span style="color: red;"> *</span></th>
+              <th id="table-header-sku">SKU<span style="color: red;"> *</span></th>
             </tr>
         </thead>
         <tbody class="variant-table-body"  id="table-row-data" >
-          <tr v-for="(item, index) in subVariantArrays" :key="index">
-            <td>{{ index + 1 }}</td>
-            <td></td>
-            <td>{{item}}</td>
-            <td>
-              <input>
+          <tr v-for="(item, index) in Object.entries(subVariantArrays)" :key="index" class="table-data-row">
+            <td id="table-data-order">{{ index + 1 }}</td>
+            <td id="table-data-image">
+              <img :src="'/UploadImage.png'" alt="Product Image"  class="fit-image"/>
             </td>
-            <td>
-              <input>
+            <td id="table-data-variant-name">{{item[0]}}</td>
+            <td id="table-data-price">
+              <input
+              id="table-data-price-input"
+              placeholder="กรอกราคาสินค้า"
+              :value="item[1].variantPrice"
+              >
+            </td>
+            <td id="table-data-sku">
+              <input
+              id="table-data-sku-input"
+              placeholder="กรอกรหัส SKU"
+              :value="item[1].variantSKU"
+              >
             </td>
           </tr>
         </tbody>
@@ -96,7 +107,10 @@
 import { ref, computed   } from 'vue';
 import type { VariantItems } from '../../../entity/Type/Product/VariantItems'
 import Testtag from '../../../components/basecomponents/TestTag.vue'
+import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 
+const store = useAddProduct();
+const applyProductprice = ref(0)
 const variantItems = ref<VariantItems[]>([])
 const showSuggestions = ref<number | null>(null);
 const defaultSuggestions = [
@@ -105,36 +119,36 @@ const defaultSuggestions = [
     { id: 3, name: 'ขนาด'},
     { id: 4, name: 'รุ่น',}
 ]
+
 const subVariantArrays = computed(() => {
-  const subVariants = variantItems.value.map((variant) => variant.subVariant);
-  console.log(subVariants,'subVariants')
-  const resultArray: string[] = generateCombinations2(subVariants);
-  console.log(resultArray,'subVariantArrayscomputed')
-  return resultArray
+  const subVariantsBeforeCombination = variantItems.value.map((variant) => variant.subVariant);
+  console.log(subVariantsBeforeCombination,'BeforeCombination')
+
+  const resultArray: string[] = generateCombinations(subVariantsBeforeCombination);
+  console.log(resultArray,'AfterCombination')
+
+  const mappedVariants = ref<Record<string, any>>({});
+  resultArray.forEach((variant,index) => {
+    // Check if the variant name has a slash ('/') if yes user cant send submit 
+    // ถ้ายังมีช่องให้กรอกให้ submit ไม่ได้ 
+      mappedVariants.value[variant] = {
+        variantImage: [
+        {
+          id: '',
+          image: '',
+        }
+        ],
+        variantPrice: '',
+        variantSKU: store.productCode+`-${index + 1}`,
+      };
+   
 });
 
-function generateCombinations(
-  arrays: string[][],
-  currentIndex = 0,
-  currentCombination: string[] = []
-): string[] {
-  if (currentIndex === arrays.length) {
-    return [currentCombination.join('/')];
-  }
+  console.log(mappedVariants.value, 'Mapped Variants');
+  return mappedVariants.value
+});
 
-  const currentArray = arrays[currentIndex];
-  const combinations: string[] = [];
-
-  for (const option of currentArray) {
-    const newCombination = [...currentCombination, option];
-    const recursiveCombinations = generateCombinations(arrays, currentIndex + 1, newCombination);
-    combinations.push(...recursiveCombinations);
-  }
-
-  return combinations;
-}
-
-function generateCombinations2(arrays:any[][]) {
+function generateCombinations(arrays:any[][],) {
   return arrays.reduce((combinations, currentArray) => {
     if (currentArray.length === 0) {
       // If the current array is empty, treat it as having a single empty string element
@@ -146,9 +160,6 @@ function generateCombinations2(arrays:any[][]) {
     );
   }, [[]]).map(combination => combination.join('/'));
 }
-
-
-const tags = ref([]);
 
 const filteredItems = (item : any) => {
   if (item.length == 0){
@@ -172,18 +183,30 @@ function onClickSelectVariant (item:any, variant :string) {
   showSuggestions.value = null;
 }
 function addProductVariant(selectedSearchVariant: any, subVariantValue :any) {
-  const id = variantItems.value.length > 0 ? variantItems.value[variantItems.value.length - 1].id + 1 : 1;
+  const id = variantItems.value.length > 0 ? variantItems.value[variantItems.value.length - 1]._id + 1 : 1;
 
   let newVariant = { _id:id,variant: selectedSearchVariant, subVariant: subVariantValue};
   variantItems.value.push(newVariant);
-  console.log(variantItems.value)
 }
 
-function deleteProductVariant(item:any) {
-  const index = variantItems.value.findIndex((i) => i._id === item._id);
-  console.log(index);
+const deleteProductVariant = (item :any) => {
+  const index = variantItems.value.indexOf(item);
   if (index !== -1) {
     variantItems.value.splice(index, 1);
+  }
+};
+
+function applyPriceToAllProducts(newPrice :any) {
+  // Convert the new price to a valid float
+  newPrice = parseFloat(newPrice);
+  
+  if (!isNaN(newPrice)) {
+    Object.keys(subVariantArrays.value).forEach(variant => {
+      if (subVariantArrays.value[variant].variantPrice !== undefined) {
+        // Update the variantPrice for each product
+        subVariantArrays.value[variant].variantPrice = newPrice.toFixed(2);
+      }
+    });
   }
 }
 
@@ -299,9 +322,9 @@ function deleteProductVariant(item:any) {
  flex-direction: row;
 }
 .variant-table-container{
+  overflow: hidden;
   margin-top: 24px;
-
-  border-radius: var(--radius-rounded-8-px, 8px);
+  border-radius: 8px;
   border: 1px solid var(--color-stroke-default, #E5E7EB);
 }
 
@@ -322,15 +345,124 @@ function deleteProductVariant(item:any) {
 
 }
 
-#table-header-order{
-  display: flex;
-  height: 48px;
+#table-header-order,
+#table-header-variant-name,
+#table-header-price,
+#table-header-sku
+{
+  color: var(--color-text-default, #1F2937);
+  font-family: DB HeaventRounded;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 100%; 
+  text-align: start;
   padding: 12px 24px;
-  align-items: center;
-  gap: 8px;
-  align-self: stretch;
+  height: 48px;
 }
 
+#table-header-order{
+  width: 58px;
+}
+
+#table-header-image{
+  width: 96px;
+  height: 48px;
+}
+#table-header-variant-name{
+  width: 255.5px;
+}
+
+#table-header-price{
+  width: 255.5px;
+
+}
+#table-header-sku{
+  width: 207px;
+}
+
+.table-data-row{
+  border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
+
+}
+#table-data-order,
+#table-data-image,
+#table-data-variant-name,
+#table-data-price,
+#table-data-sku{
+  color: var(--color-text-default, #1F2937);
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%; 
+  
+}
+
+#table-data-order{
+  height: 72px;
+  padding: 16px 24px;
+}
+
+#table-data-image{
+  display: flex;
+  height: 72px;
+  min-height: 72px;
+  padding: var(--space-16-x, 16px) 24px;
+  align-items: center;
+  gap: 8px;
+}
+
+#table-data-variant-name{
+  padding: 16px 24px;
+}
+#table-data-price{
+  padding: 16px 24px;
+
+}
+
+#table-data-sku{
+  padding: 16px 24px;
+}
+
+#table-data-price-input,
+#table-data-sku-input{
+  display: flex;
+  height: 40px;
+  align-items: flex-start;
+  flex: 1 0 0;
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px #E5E7EB solid;
+
+  padding: 8px;
+  padding-left: 16px;
+
+  font-size: 24px;
+  font-family: DB HeaventRounded;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%; 
+}
+#table-data-price-input:focus,
+#table-data-sku-input:focus{
+  border-color: #1B8BF5;
+  outline: none;
+}
+
+#table-data-price-input:hover,
+#table-data-sku-input:hover{
+  cursor: pointer;
+}
+
+
+
+#table-data-price-input{
+  width: 207.5px;
+}
+
+#table-data-sku-input{
+  width: 159px;
+}
 
 .variant-table-body{
   background: var(--color-bg-default, #FFF);
@@ -517,30 +649,14 @@ function deleteProductVariant(item:any) {
   background: var(--color-bg-default, #FFF);
   margin-top: 2px;
 }
-
-.badge-variant{
-  display: flex;
-  height: 24px;
-  width: auto;
-  min-width: 24px;
-  padding: 0px 8px;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
-
-  border-radius: var(--radius-rounded-8-px, 8px);
-  background: var(--color-brand-secondary-1, #FCEFE7);
-  color: var(--color-brand-secondary-6, #EC5E2A);
-
-  text-align: center;
-  /* DB HeaventRounded/X - Small/20px - Regular */
-  font-family: DB HeaventRounded;
-  font-size: 20px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%; /* 20px */
+/* Image Styles */
+.fit-image{
+  width: 100%;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
 }
-
 
 
 </style>

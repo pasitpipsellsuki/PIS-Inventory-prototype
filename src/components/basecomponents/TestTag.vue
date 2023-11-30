@@ -31,10 +31,18 @@
 <script setup lang="ts">
 import { ref, watch, nextTick, onMounted, computed, defineProps, defineEmits } from "vue";
 
-// Props
+interface Props {
+  name: string;
+  modelValue: Array<string>;
+  options: Array<string> | boolean;
+  allowCustom: boolean;
+  showCount: boolean;
+}
 
+// Props
 const emit = defineEmits(['modelValue'])
 const { name, modelValue, options, allowCustom ,showCount } = defineProps(['name' , 'modelValue', 'options', 'allowCustom', 'showCount']);
+
 // Tags
 const tags = ref(modelValue);
 const newTag = ref("");
@@ -54,7 +62,7 @@ const addTag = (tag: string) => {
 };
 
 const removeTag = (index: number) => {
-  tags.value.splice(index, -1);
+  tags.value.splice(index, 1);
 };
 
 // handling duplicates
@@ -75,9 +83,10 @@ const onTagsChange = () => {
   // scroll to end of tags
   tagsUl.value?.scrollTo(tagsUl.value.scrollWidth, 0);
   // emit value on tags change
+  console.log('onTagsChange')
   emit("modelValue", tags.value);
 };
-watch(tags, () => nextTick(onTagsChange), { deep: true });
+watch(() => modelValue, () => { tags.value = modelValue;nextTick(onTagsChange);}, { deep: true });
 onMounted(onTagsChange);
 
 // options
