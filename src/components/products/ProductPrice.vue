@@ -70,7 +70,15 @@ function validateProductPrice(){
 };
 
 const updateProductPrice = () => {
-    store.SET_PRODUCT_PRICE(productPrice.value);
+  const inputPrice = productPrice.value;
+  const formattedPrice = parseFloat(inputPrice).toFixed(2);
+  const numericPrice = parseFloat(formattedPrice);
+
+  if (!isNaN(numericPrice)) {
+    store.SET_PRODUCT_PRICE(numericPrice);
+  } else {
+    console.error('Invalid price input:', inputPrice);
+  }
 };
 
 defineExpose({

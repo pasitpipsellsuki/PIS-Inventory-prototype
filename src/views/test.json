@@ -1,0 +1,7 @@
+{
+  "varaint_options" : [
+    {"key": "สี",
+     "values": ["red", "green", "yellow"]
+    }
+  ]
+}

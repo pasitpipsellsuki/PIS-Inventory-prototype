@@ -2,14 +2,16 @@
 import { defineStore } from 'pinia';
 import { AddProductProvider } from './AddProductProvider';
 import type { ProductImage } from '../../entity/Type/Product/ProductImage'
+import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant';
 
 export const useAddProduct = defineStore('add-product', {
     state: () => ({
         productName: '',
         productCode: '',
         productDescription: '',
-        productPrice: '',
+        productPrice: 0,
         productImages:[] as ProductImage[], 
+        productVariant: [] as ProductVariantItem[],
       }),
       actions: {
         async addProduct(body : any){
@@ -62,11 +64,16 @@ export const useAddProduct = defineStore('add-product', {
         SET_PRODUCT_DESCRIPTION(value: string){
           this.productDescription = value;
         },
-        SET_PRODUCT_PRICE(value: string) {
+        SET_PRODUCT_PRICE(value: number) {
           this.productPrice = value;
         },
         SET_PRODUCT_IMAGE(value: any) {
           this.productImages.push(value);
+        },
+        SET_PRODUCT_VARIANT(value: any) {
+          // Keep only one item in the array
+          this.productVariant = value;
+          console.log(this.productVariant,'this productVariant')
         },
       },
 });

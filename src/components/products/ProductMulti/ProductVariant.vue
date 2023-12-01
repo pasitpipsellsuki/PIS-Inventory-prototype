@@ -51,6 +51,7 @@
         <p class="topic-input-text">ใช้ราคากับตัวเลือกสินค้าทั้งหมด</p>
         <div class="variant-price-container">
         <input
+        type="number"
         class="price-variant-input"
         placeholder="กรอกราคาสินค้า"
         v-model="applyProductprice"
@@ -82,9 +83,11 @@
             <td id="table-data-variant-name">{{item[0]}}</td>
             <td id="table-data-price">
               <input
+              type="number"
               id="table-data-price-input"
               placeholder="กรอกราคาสินค้า"
-              :value="item[1].variantPrice"
+              v-model="item[1].variantPrice"
+             
               >
             </td>
             <td id="table-data-sku">
@@ -110,7 +113,7 @@ import Testtag from '../../../components/basecomponents/TestTag.vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 
 const store = useAddProduct();
-const applyProductprice = ref(0)
+const applyProductprice = ref<number | null>(0)
 const variantItems = ref<VariantItems[]>([])
 const showSuggestions = ref<number | null>(null);
 const defaultSuggestions = [
@@ -138,13 +141,14 @@ const subVariantArrays = computed(() => {
           image: '',
         }
         ],
-        variantPrice: '',
+        variantPrice: 0.00,
         variantSKU: store.productCode+`-${index + 1}`,
       };
-   
 });
 
   console.log(mappedVariants.value, 'Mapped Variants');
+  store.SET_PRODUCT_VARIANT(mappedVariants.value)
+  console.log(store.productVariant);
   return mappedVariants.value
 });
 
@@ -209,6 +213,7 @@ function applyPriceToAllProducts(newPrice :any) {
     });
   }
 }
+
 
 </script>
 <style scoped>
