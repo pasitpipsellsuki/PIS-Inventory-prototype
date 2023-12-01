@@ -5,12 +5,12 @@ export interface ProductImage {
 
 export interface ProductVariantItem {
   name: string
-  variantSKU: string
+  sku: string
   description: string
-  variantPrice: number
-  variantImage: {
+  price: number
+  images: {
     id: string
-    imageurl: string
+    image_url: string
   }[]
 }
 

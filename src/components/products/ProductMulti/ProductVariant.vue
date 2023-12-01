@@ -6,21 +6,22 @@
     <div class="inner-container" ref="innerContainerRef">
       <div class="topic-text-container ">
         <p class="topic-add-variant">ตัวเลือกสินค้า</p>
-        <p v-if="variantItems.length >= 1" class="topic-add-sub-variant">ตัวเลือกย่อย (เคาะ Enter เพื่อสร้างตัวเลือกย่อย สูงสุด 10 ตัวเลือก)</p>
+        <p  class="topic-add-sub-variant">ตัวเลือกย่อย (เคาะ Enter เพื่อสร้างตัวเลือกย่อย สูงสุด 10 ตัวเลือก)</p>
       </div>
-
-      <div v-for="(item, index) in variantItems" :key="item._id" class="input-variant-container">
-
-        <div class="left-variant-container">
-          <input 
+ 
+    
+    <div v-for="(item, index) in variantOptions" :key="item._id" class="input-variant-container">
+    
+      <div class="left-variant-container">
+        <input 
           type="text" 
           class="text-input-variant"
           placeholder="สี,รูปแบบ,ขนาด,รุ่น"
           v-model="item.variant"
           @focus="onInputFocus(index)"
           >
-          <!-- suggestion -->
-          <template v-if="showSuggestions === index">
+        <!-- suggestion bar -->
+        <template v-if="showSuggestions === index">
             <ul class="ul-search-variant">
               <li class="li-search-variant"
               v-for="(obj,objIndex) in filteredItems(item.variant)" :key="objIndex"
@@ -29,43 +30,45 @@
               {{ obj.name }}
               </li>
             </ul>
-          </template>
-        </div>
+        </template>
+      </div>
 
-        <div class="middle-variant-container">
-          <Testtag 
+      <div class="middle-variant-container">
+        <Testtag 
           v-model="item.subVariant"
           />
-        </div>
-
-        <div class="right-variant-container" >
-          <button @click="deleteProductVariant(item)" class="button-delete-variant" >ลบ</button>
-        </div>
-
       </div>
-      <button @click="addProductVariant('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon> เพิ่มตัวเลือก</button>
-    </div>
 
-    <!-- table-variant v-if="variantItems.length"-->
-    <div class="inner-container-table-variant" v-if="Object.keys(subVariantArrays).length >= 1 && Object.keys(subVariantArrays).some(key => key !== '')">
-        <p class="topic-input-text">ใช้ราคากับตัวเลือกสินค้าทั้งหมด</p>
-        <div class="variant-price-container">
-        <input
+
+      <div class="right-variant-container" >
+        <button @click="deleteProductVariant(item)" class="button-delete-variant" >ลบ</button>
+      </div>
+
+    </div>
+    <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon> เพิ่มตัวเลือก</button>
+  </div>
+
+  <div class="inner-container-table-variant"  v-if="Object.keys(subVariantItems).length >= 1 && Object.keys(subVariantItems).some(key => key !== '')">
+    <p class="topic-input-text">ใช้ราคากับตัวเลือกสินค้าทั้งหมด</p>
+    <div class="variant-price-container">
+      <input
         type="number"
         class="price-variant-input"
         placeholder="กรอกราคาสินค้า"
         v-model="applyProductprice"
+        @input="updateFormattedPrice"
         />
-        <button
+      <button
         class="price-variant-button"
-        @click="applyPriceToAllProducts(applyProductprice)"
+        @click="applyPriceToAllProducts"
         >
         ตกลง
-        </button>
-      </div>
-      <div class="variant-table-container" v-if="Object.keys(subVariantArrays).length >= 1 && Object.keys(subVariantArrays).some(key => key !== '')">
-        <table class="table-variant" >
-          <thead class="variant-table-header">
+      </button>
+    </div>
+
+    <div class="variant-table-container"  v-if="Object.keys(subVariantItems).length >= 1 && Object.keys(subVariantItems).some(key => key !== '')">
+      <table class="table-variant" >
+        <thead class="variant-table-header">
             <tr>
               <th id="table-header-order">#</th>
               <th id="table-header-image"></th>
@@ -75,46 +78,46 @@
             </tr>
         </thead>
         <tbody class="variant-table-body"  id="table-row-data" >
-          <tr v-for="(item, index) in Object.entries(subVariantArrays)" :key="index" class="table-data-row">
+          <tr v-for="(item, index) in Object.entries(subVariantItems)" :key="index" class="table-data-row">
             <td id="table-data-order">{{ index + 1 }}</td>
             <td id="table-data-image">
               <img :src="'/UploadImage.png'" alt="Product Image"  class="fit-image"/>
             </td>
-            <td id="table-data-variant-name">{{item[0]}}</td>
+            <td id="table-data-variant-name">{{item[1].name}}</td>
             <td id="table-data-price">
               <input
               type="number"
               id="table-data-price-input"
               placeholder="กรอกราคาสินค้า"
-              v-model="item[1].variantPrice"
-             
+              v-model="item[1].price"
               >
             </td>
             <td id="table-data-sku">
               <input
               id="table-data-sku-input"
               placeholder="กรอกรหัส SKU"
-              :value="item[1].variantSKU"
+              v-model="item[1].sku"
               >
             </td>
           </tr>
-        </tbody>
-        </table>
-      </div>
+        </tbody>  
+      </table>
     </div>
   </div>
+
+</div>
 
 </template>
 
 <script setup lang="ts">
-import { ref, computed   } from 'vue';
+import { ref, computed } from 'vue';
 import type { VariantItems } from '../../../entity/Type/Product/VariantItems'
 import Testtag from '../../../components/basecomponents/TestTag.vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 
 const store = useAddProduct();
-const applyProductprice = ref<number | null>(0)
-const variantItems = ref<VariantItems[]>([])
+const applyProductprice = ref<number>(0)
+const variantOptions = ref<VariantItems[]>([])
 const showSuggestions = ref<number | null>(null);
 const defaultSuggestions = [
     { id: 1, name: 'สี'},
@@ -123,34 +126,36 @@ const defaultSuggestions = [
     { id: 4, name: 'รุ่น',}
 ]
 
-const subVariantArrays = computed(() => {
-  const subVariantsBeforeCombination = variantItems.value.map((variant) => variant.subVariant);
-  console.log(subVariantsBeforeCombination,'BeforeCombination')
+const subVariantItems = computed(() => {
+  // map subvariants from variantOptions
+  const subVariants = variantOptions.value.map((variant) => variant.subVariant);
+  console.log(subVariants,'subVariants from variantOptions')
 
-  const resultArray: string[] = generateCombinations(subVariantsBeforeCombination);
-  console.log(resultArray,'AfterCombination')
+  // combine subvariants to make variant combinations
+  const combinedVariantsArray: string[] = generateCombinations(subVariants);
+  console.log(combinedVariantsArray,'combinedVariants')
 
-  const mappedVariants = ref<Record<string, any>>({});
-  resultArray.forEach((variant,index) => {
-    // Check if the variant name has a slash ('/') if yes user cant send submit 
-    // ถ้ายังมีช่องให้กรอกให้ submit ไม่ได้ 
-      mappedVariants.value[variant] = {
-        variantImage: [
+  // make sub variants object from combinedVariantsArray
+  const subVariantDetails = ref<Record<string, any>>({});
+  combinedVariantsArray.forEach((item,index) => {
+    subVariantDetails.value[index] = {
+      name: item,
+      sku: store.productCode+`-${index + 1}`,
+      description: '',
+      price: '',
+      images: [
         {
           id: '',
-          image: '',
+          image_url: '',
         }
         ],
-        variantPrice: 0.00,
-        variantSKU: store.productCode+`-${index + 1}`,
-      };
-});
+    }
+  })
 
-  console.log(mappedVariants.value, 'Mapped Variants');
-  store.SET_PRODUCT_VARIANT(mappedVariants.value)
-  console.log(store.productVariant);
-  return mappedVariants.value
-});
+  console.log(subVariantDetails.value, 'subVariantDetails');
+  store.SET_PRODUCT_VARIANT(subVariantDetails.value)
+  return subVariantDetails.value
+})
 
 function generateCombinations(arrays:any[][],) {
   return arrays.reduce((combinations, currentArray) => {
@@ -165,7 +170,38 @@ function generateCombinations(arrays:any[][],) {
   }, [[]]).map(combination => combination.join('/'));
 }
 
-const filteredItems = (item : any) => {
+function addProductVariantOption( mainVariant: any, subVariant :any) {
+  const id = variantOptions.value.length > 0 ? variantOptions.value[variantOptions.value.length - 1]._id + 1 : 1;
+
+  let newVariantOption = { _id:id,variant: mainVariant, subVariant: subVariant};
+  variantOptions.value.push(newVariantOption);
+  console.log(variantOptions.value)
+}
+
+function deleteProductVariant(item :any) {
+  const index = variantOptions.value.indexOf(item);
+  if (index !== -1) {
+    variantOptions.value.splice(index, 1);
+  }
+};
+
+const updateFormattedPrice = () => {
+  const formattedPrice = applyProductprice.value === null
+    ? '0.00'
+    : applyProductprice.value.toFixed(2);
+  applyProductprice.value = parseFloat(formattedPrice);
+};
+
+const applyPriceToAllProducts = () => {
+  const numericPrice = applyProductprice.value;
+  
+  if (!isNaN(numericPrice)) {
+    Object.values(subVariantItems.value).forEach(variant => {
+      variant.price = numericPrice;
+    });
+  }
+};
+function filteredItems(item : any) {
   if (item.length == 0){
     return defaultSuggestions
   }
@@ -178,7 +214,7 @@ const filteredItems = (item : any) => {
   }
 };
 
-const onInputFocus = (index : number) => {
+function onInputFocus (index : number) {
   showSuggestions.value = index;
 };
 
@@ -186,33 +222,8 @@ function onClickSelectVariant (item:any, variant :string) {
   item.variant = variant;
   showSuggestions.value = null;
 }
-function addProductVariant(selectedSearchVariant: any, subVariantValue :any) {
-  const id = variantItems.value.length > 0 ? variantItems.value[variantItems.value.length - 1]._id + 1 : 1;
 
-  let newVariant = { _id:id,variant: selectedSearchVariant, subVariant: subVariantValue};
-  variantItems.value.push(newVariant);
-}
 
-const deleteProductVariant = (item :any) => {
-  const index = variantItems.value.indexOf(item);
-  if (index !== -1) {
-    variantItems.value.splice(index, 1);
-  }
-};
-
-function applyPriceToAllProducts(newPrice :any) {
-  // Convert the new price to a valid float
-  newPrice = parseFloat(newPrice);
-  
-  if (!isNaN(newPrice)) {
-    Object.keys(subVariantArrays.value).forEach(variant => {
-      if (subVariantArrays.value[variant].variantPrice !== undefined) {
-        // Update the variantPrice for each product
-        subVariantArrays.value[variant].variantPrice = newPrice.toFixed(2);
-      }
-    });
-  }
-}
 
 
 </script>

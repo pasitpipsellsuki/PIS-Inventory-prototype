@@ -106,69 +106,7 @@ function createRequestBody(){
     image_url: image.image_url,
   }));
   
-// const variants = [];
-// for (const key in store.productVariant) {
-//   console.log(key)
-//   // eslint-disable-next-line no-prototype-builtins
-//   if (store.productVariant.hasOwnProperty(key)) {
-//     const variant  = store.productVariant[key];
-
-//     // Handle undefined or missing properties if needed
-//     const name = key;
-//     const sku = variant.variantSKU || '';
-//     const description = '';
-//     const price = variant.variantPrice || '';
-//     const images = Array.isArray(variant.variantImage)
-//       ? variant.variantImage.map((image : any ) => ({
-//           id: image.id || '',
-//           imageurl: image.image || '',
-//         }))
-//       : [];
-
-//     // Create a new variant object and push it to the array
-//     variants.push({
-//       name,
-//       sku,
-//       description,
-//       price,
-//       images,
-//     });
-//   }
-// }
-
-
-  // const variants = Object.entries(store.productVariant).map(([key, variant]) => ({
-  // name: variant,
-  // sku: variant.variantSKU || '', // Handle the case where variantSKU might be undefined
-  // description: '',
-  // price: variant.variantPrice || '', // Handle the case where variantPrice might be undefined
-  // images: Array.isArray(variant.variantImage)
-  //   ? variant.variantImage.map((image: any) => ({
-  //       id: image.id || '', // Handle the case where image.id might be undefined
-  //       imageurl: image.image || '', // Handle the case where image.image might be undefined
-  //     }))
-  //   : [],
-  // }));
-
-  const variants: Variant[] = Object.entries(store.productVariant).map(([key, variant]) => {
-  const variantObject: Variant = {
-    name: key,
-    variantSKU: variant.variantSKU || '',
-    description: '',
-    variantPrice: typeof variant.variantPrice === 'string'
-      ? parseFloat(variant.variantPrice) // Convert to number with 2 decimal places
-      : 0, // Default value if variantPrice is not a valid number
-    variantImage: Array.isArray(variant.variantImage)
-      ? variant.variantImage.map((image: any) => ({
-          id: image.id || '',
-          imageurl: image.image || '',
-        }))
-      : [],
-  };
-
-  return variantObject;
-});
-  console.log(variants,'variants payload');
+  console.log(store.productVariant)
   const requestBody : ProductRequestBody = {
     name: store.productName,
     code: store.productCode,
@@ -177,12 +115,12 @@ function createRequestBody(){
     categoryId: "",
     sku: "",
     images:images,
-    variant: variants.map((variant) => ({
+    variant:Object.values(store.productVariant).map((variant) => ({
     name: variant.name,
-    sku: variant.variantSKU,
+    sku: variant.sku,
     description: variant.description,
-    price: variant.variantPrice ? parseFloat(variant.variantPrice):0,
-    images: variant.variantImage,
+    price: variant.price,
+    images: variant.images,
   })),
     metaData: {}
   }

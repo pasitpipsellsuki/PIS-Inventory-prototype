@@ -102,7 +102,7 @@ const availableOptions = computed(() => {
   background: white;
   width: 488px;
   
-
+  height: 40px;
   padding-right: 16px;
   padding-top: 8px;
   padding-bottom: 8px;
