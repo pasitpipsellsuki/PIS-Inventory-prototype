@@ -2,4 +2,5 @@
 
 ## Product Information Service
 
-## Feature Search
+## Feature Search and Sort
+
