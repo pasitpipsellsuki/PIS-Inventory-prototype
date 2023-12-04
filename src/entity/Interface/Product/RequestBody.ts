@@ -13,6 +13,11 @@ export interface ProductVariantItem {
     image_url: string
   }[]
 }
+export interface VariantItems {
+  key: string
+  values: string[]
+  type: string
+}
 
 export interface ProductRequestBody {
   name: string
@@ -23,5 +28,6 @@ export interface ProductRequestBody {
   sku: string
   images: ProductImage[]
   variant: ProductVariantItem[]
+  variant_option: VariantItems[]
   metaData: {}
 }

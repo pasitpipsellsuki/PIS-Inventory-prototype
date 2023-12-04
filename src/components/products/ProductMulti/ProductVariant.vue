@@ -48,7 +48,7 @@
     <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon> เพิ่มตัวเลือก</button>
   </div>
 
-  <div class="inner-container-table-variant"  v-if="Object.keys(subVariantItems).length >= 1 && Object.keys(subVariantItems).some(key => key !== '')">
+  <div class="inner-container-table-variant"  v-if="!(subVariantItems[0].name === '') && !(variantOptions[0].variant === '')">
     <p class="topic-input-text">ใช้ราคากับตัวเลือกสินค้าทั้งหมด</p>
     <div class="variant-price-container">
       <input
@@ -66,7 +66,7 @@
       </button>
     </div>
 
-    <div class="variant-table-container"  v-if="Object.keys(subVariantItems).length >= 1 && Object.keys(subVariantItems).some(key => key !== '')">
+    <div class="variant-table-container"  v-if="!(subVariantItems[0].name === '') && !(variantOptions[0].variant === '')">
       <table class="table-variant" >
         <thead class="variant-table-header">
             <tr>
@@ -127,6 +127,9 @@ const defaultSuggestions = [
 ]
 
 const subVariantItems = computed(() => {
+  // log variantOptions
+
+
   // map subvariants from variantOptions
   const subVariants = variantOptions.value.map((variant) => variant.subVariant);
   console.log(subVariants,'subVariants from variantOptions')
@@ -142,7 +145,7 @@ const subVariantItems = computed(() => {
       name: item,
       sku: store.productCode+`-${index + 1}`,
       description: '',
-      price: '',
+      price: 'ๅ',
       images: [
         {
           id: '',
@@ -151,7 +154,8 @@ const subVariantItems = computed(() => {
         ],
     }
   })
-
+  console.log(variantOptions.value,'variantOptions')
+  store.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
   console.log(subVariantDetails.value, 'subVariantDetails');
   store.SET_PRODUCT_VARIANT(subVariantDetails.value)
   return subVariantDetails.value

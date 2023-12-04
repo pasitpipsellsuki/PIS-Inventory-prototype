@@ -73,7 +73,7 @@ const filter = ref({
     to: ''
   },
   sort: {
-    by: 'created_at',
+    by: 'updated_at',
     createdAtDirection: SortDirection.Descending,
     expriedAtDirection: SortDirection.Descending,
     direction: SortDirection.Descending
@@ -175,7 +175,8 @@ async function getProductItem() {
         limit: limit.value,
         sortBy: filter.value.sort.by,
         sortDir: filter.value.sort.direction,
-        keyword: filter.value.keyword
+        keyword: filter.value.keyword,
+        updated_at: 'desc'
       }
       try {
         await productListStore.getProductItem(params)

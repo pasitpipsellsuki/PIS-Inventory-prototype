@@ -1,5 +1,5 @@
-export type VariantItems={
-  _id: number;
-  variant : string;
-  subVariant : any[];
-} 
+export type VariantItems = {
+  _id: any
+  variant: string
+  subVariant: any[]
+}

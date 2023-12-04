@@ -29,7 +29,7 @@
           ยกเลิก
         </ssk-button>
 
-        <ssk-button @click="onSubmitForm" :disabled="isButtonSubmitDisabled">บันทึกสินค้า</ssk-button>
+        <ssk-button @click="submitForm" :disabled="isButtonSubmitDisabled">บันทึกสินค้า</ssk-button>
       </div>
     </SubmitCancelContainer>
 
@@ -52,7 +52,6 @@ import { ref, computed } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
-import type { ProductVariantItem } from 'src/entity/Interface/Product/RequestBody'
 
 const store = useAddProduct();
 
@@ -92,13 +91,6 @@ function onAddProductModalConfrim(){
 function onCancelAddProduct() {
   cancleAddProduct.value.show = true;
 }
-interface Variant {
-  name: string;
-  variantSKU?: string;
-  description?: string;
-  variantPrice?:  number;
-  variantImage?: { id: string; imageurl: string }[];
-}
 
 function createRequestBody(){
   const images: ProductImage[] = store.productImages.map((image: any) => ({
@@ -122,6 +114,11 @@ function createRequestBody(){
     price: variant.price,
     images: variant.images,
   })),
+    variant_option: Object.values(store.productMainVariant).map((value) => ({
+      key : value.variant,
+      values : value.subVariant,
+      type : 'input-text'
+    })),
     metaData: {}
   }
   console.log(requestBody,'request body');

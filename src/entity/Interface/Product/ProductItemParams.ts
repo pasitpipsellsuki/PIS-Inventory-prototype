@@ -4,4 +4,5 @@ export interface ProductItemParams {
   sortDir: string;
   sortBy: string;
   keyword: string;
+  updated_at: string;
 }

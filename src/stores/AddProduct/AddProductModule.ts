@@ -3,7 +3,7 @@ import { defineStore } from 'pinia';
 import { AddProductProvider } from './AddProductProvider';
 import type { ProductImage } from '../../entity/Type/Product/ProductImage'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant';
-
+import type { VariantItems } from '../../entity/Type/Product/VariantItems';
 export const useAddProduct = defineStore('add-product', {
     state: () => ({
         productName: '',
@@ -11,6 +11,7 @@ export const useAddProduct = defineStore('add-product', {
         productDescription: '',
         productPrice: 0,
         productImages:[] as ProductImage[], 
+        productMainVariant: [] as VariantItems[],
         productVariant: [] as ProductVariantItem[],
       }),
       actions: {
@@ -69,6 +70,10 @@ export const useAddProduct = defineStore('add-product', {
         },
         SET_PRODUCT_IMAGE(value: any) {
           this.productImages.push(value);
+        },
+        SET_PRODUCT_MAIN_VARIANT(value: any) {
+          this.productMainVariant = value;
+          console.log(this.productMainVariant,'this productVariant')
         },
         SET_PRODUCT_VARIANT(value: any) {
           // Keep only one item in the array

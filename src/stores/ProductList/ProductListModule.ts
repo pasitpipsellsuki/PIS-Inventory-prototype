@@ -16,6 +16,7 @@ export const useProductList = defineStore('productlist', {
         sort_dir: params.sortDir,
         sort_by: params.sortBy,
         keyword: params.keyword,
+        updated_at: params.updated_at
       };
     
       try {
