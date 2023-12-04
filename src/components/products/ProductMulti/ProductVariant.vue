@@ -34,7 +34,7 @@
       </div>
 
       <div class="middle-variant-container">
-        <Testtag 
+        <Inputtag 
           v-model="item.subVariant"
           />
       </div>
@@ -112,7 +112,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import type { VariantItems } from '../../../entity/Type/Product/VariantItems'
-import Testtag from '../../../components/basecomponents/TestTag.vue'
+import Inputtag from '../../../components/basecomponents/InputTag.vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 
 const store = useAddProduct();
