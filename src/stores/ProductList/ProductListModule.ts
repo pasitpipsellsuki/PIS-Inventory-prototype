@@ -30,6 +30,7 @@ export const useProductList = defineStore('productlist', {
           productSKU: '',
           productPrice: item.price,
           productDate: item.created_at,
+          productAction: '',
         }));
         console.log(results);
         this.SET_PRODUCT_ITEM(results);

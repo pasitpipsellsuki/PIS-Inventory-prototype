@@ -9,10 +9,12 @@
                 class="image-container"
                 ghost-class="ghost"
                 animation="200"
+                :move="handleMove"
                 @start="dragging = true"
-                @end="dragging = false"
+                @end="handleDragEnd"
                 @change="handleDragChange"
                 >
+
                 <template #item="{ element, index}" >
                   <div 
                   class="image-container-item"
@@ -139,7 +141,7 @@ const setHoveredItem = (index : any) => {
 const fileInput = ref<HTMLInputElement | null>(null);
 
 
-const items= ref([
+const items= ref<Item[]>([
         { id: 1, content: 'add-image-template', img_url: '' },
 ])
 
@@ -157,8 +159,32 @@ const handleDragChange = () => {
     items.value.splice(errorImageTemplateIndex, 1);
     items.value.push({ id: newId, content: 'error-image-template', img_url: '' });
   }
-  console.log(items.value)
 };
+
+const movingIndex = ref(0)
+const futureIndex = ref(0)
+
+const index = ref(0)
+
+function handleMove(e :any) {
+      index.value = e.draggedContext.index;
+      futureIndex.value = e.draggedContext.futureIndex;
+      movingIndex.value = index.value;
+      return false; // disable sort
+}
+
+function  handleDragEnd() {
+  let futureItem = items.value[futureIndex.value]
+  let movingItem = items.value[movingIndex.value]
+
+  const newItemsList: Item[] = [...items.value]
+
+  newItemsList[futureIndex.value] = movingItem
+  newItemsList[movingIndex.value] = futureItem
+
+  items.value = newItemsList
+
+}
 
 function uploadImage() {
   // using funtion handleFileUpload
@@ -281,6 +307,7 @@ function calculateNextId(array: Item[]): number {
   margin: 0;
 }
 
+
 .image-container {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -291,6 +318,11 @@ function calculateNextId(array: Item[]): number {
   width: 873px;
 
 }
+.image-container-move {
+  transition: all 0.3s;
+}
+
+
 
 .thumbnail-item {
   grid-column: 1 / span 2;
@@ -364,6 +396,7 @@ function calculateNextId(array: Item[]): number {
   border: 1px solid var(--color-stroke-default, #E5E7EB);
   cursor: all-scroll;
   position: relative;
+
 }
 
 .image-container-item :hover:not(.thumbnail-banner):not(.edit-button):not(.delete-button):not(.add-image-container-content):not(.add-image-text-button-container):not(.add-image-text):not(.add-image-button):not(.error-image-container-content):not(.x-mark-icon):not(.upload-image-button-again):not(.upload-image-button-again-expanded){

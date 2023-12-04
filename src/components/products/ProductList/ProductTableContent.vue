@@ -6,7 +6,7 @@
             <tr id="table-row-header">
               <th v-for="(column, index) in headTable" :key="index" id="table-header" :class="getHeaderClass(index)"> 
                 {{ column }}
-                <ssk-icon v-if="index !== 'id' && index !== 'productImage'&& index !== 'actioncolumn' " name="solid-bars-arrow-down"
+                <ssk-icon v-if="index !== 'id' && index !== 'productImage'&& index !== 'productAction' " name="solid-bars-arrow-down"
                 color="#6B7280" class="icon-sort"
                 ></ssk-icon>
 
@@ -17,7 +17,8 @@
         <tbody>
           <tr v-for="(item, index) in productItemStore.productItem" :key="index" id="table-row-data" >
           <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data" :class="getTableDataClass(columnIndex)"> 
-              <div v-if="columnIndex  === 'id'"><span>{{ index + 1  }}</span></div>
+              <div v-if="columnIndex  === 'id'" class="table-id">{{ index + 1  }}</div>
+              <div v-if="columnIndex  === 'productName'">{{  truncateText(data) }}</div>
               <img v-if="columnIndex  === 'productImage'" :src="data || '/UploadImage.png'" alt="Product Image"  class="fit-image"/>
               <div v-if="columnIndex  === 'productCode'" class="product-code-column">
                 <span >{{ data }}</span>
@@ -26,30 +27,22 @@
                 </span>
               </div>
               <div v-if="columnIndex  === 'productDate'">{{isoToDate(data)}} {{ isoToTime(data)  }}</div>
-              <span v-if="columnIndex !== 'productImage' && columnIndex !== 'productCode' && columnIndex !== 'productDate' && columnIndex !== 'id'" >{{ data }}</span>
-            </td> 
-          <td id="table-data-action"> 
-            <ssk-icon name="solid-ellipsis-vertical" class="icon-action" @click="toggleModal(item.id, $event)" ></ssk-icon>
-          <EditAndDeleteProductModal 
-            v-if="modalStates[item.id]" 
-            @close="closeModal(item.id)"
-            @outsideClick="closeModal(item.id)"
-            :iconPosition="iconPosition"
-            :key="item.id"
-            >
-            </EditAndDeleteProductModal>
-            <!-- <Menu>
-              <MenuButton class="icon-action" > <ssk-icon name="solid-ellipsis-vertical"></ssk-icon></MenuButton>
-                <MenuItems>
-                  <MenuItem
-                  v-for=" menu in  menuEditItem"
-                  :key="menu.value"
-                  as="div"
-                  >
-                   {{ menu.name }}
-                  </MenuItem>
+              <span v-if="columnIndex !== 'productImage' && columnIndex !== 'productCode' && columnIndex !== 'productDate' && columnIndex !== 'id' && columnIndex !== 'productName'" >{{ data }}</span>
+
+              <Menu v-if="columnIndex  === 'productAction'">
+                <MenuButton class="icon-action"><ssk-icon name="solid-ellipsis-vertical" ></ssk-icon></MenuButton>
+                  <MenuItems  class="modal">
+                    <MenuItem
+                      v-for="obj in menuEditItem"
+                      :key="obj.name"
+                      as="div"
+                      class="edit-product-option"
+                      @click="onEditProduct(obj.name,item.id)"
+                    >
+                    {{ obj.name }}
+                    </MenuItem>
                 </MenuItems>
-            </Menu> -->
+            </Menu>
           </td>
           </tr>
         </tbody>
@@ -73,9 +66,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router';
-import  EditAndDeleteProductModal from '../../basecomponents/EditAndDeleteProductModal.vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { isoToDate, isoToTime } from '@/plugins/filters/date';
+import { truncateText } from '@/plugins/filters/text';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
 
 const productItemStore = useProductList()
@@ -88,7 +81,7 @@ const headTable = {
   productSKU : "SKU",
   productPrice: "ราคา", 
   productDate: "วันที่เพิ่ม/แก้ไขล่าสุด",
-  actioncolumn: ""
+  productAction: ""
 }
 
 const router = useRouter();
@@ -112,42 +105,40 @@ async function onClickCopyProductCode(productCode: string){
   }
 }
 
-const modalStates = ref<object|any>({});
-const iconPosition = ref({ top: 0, left: 0 });
-
-const toggleModal = (itemId: string, event: MouseEvent) => {
-  iconPosition.value = {
-    top: event.clientY,
-    left: event.clientX,
-  };
-  modalStates.value[itemId] = !modalStates.value[itemId];
-};
-
-const closeModal = (itemId: string) => {
-  modalStates.value[itemId] = false;
-};
-
 function navigateToAddProduct(){
   router.push('/add-product');
 }
 
+function onEditProduct(name: string, productID: string){
+  console.log('Edit product', name);
+  console.log('ProductID', productID);
+  if(name === 'แก้ไขสินค้า'){
+  const route = {
+    name: 'add-product', 
+    params: {
+      id: productID,
+    },
+  };
+  router.push(route);
+  }
+}
+
 const menuEditItem = [
-    { name: 'แก้ไขสินค้า', value: '' },
-    { name: 'ลบสินค้า', value: '' },
+  {name : 'แก้ไขสินค้า', productId :''},
+  {name : 'ลบสินค้า', productId :''}
 ]
 </script>
 
 <style scoped>
 /* Base Styles */
-.icon-action{
-  background-color: white;
-  border: none;
-}
-
 .icon-action:hover,
 .icon-sort:hover {
   position: relative;
   cursor: pointer;
+}
+.icon-action{
+  border: none;
+  background-color: white;
 }
 
 .table-content-container{
@@ -197,7 +188,7 @@ th {
 .header-productSKU,
 .header-productPrice,
 .header-productDate,
-.header-actioncolumn{
+.header-productAction{
   display: flex;
   align-items: flex-end;
   align-self: stretch;
@@ -243,24 +234,13 @@ th {
   gap: 4px;
 }
 
-.header-actioncolumn{
+.header-productAction{
   height: 48px;
   width: 70px;
   padding: 12px 24px;
   justify-content: center;
   align-items: center;
   gap: 4px;
-}
-
-#header-action{
-  width: 72px;
-  height: 42px;
-  display: flex;
-  padding: 12px 24px;
-  align-items: flex-end;
-  gap: 8px;
-  align-self: stretch;
-  border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
 }
 
 #table-data {
@@ -283,13 +263,11 @@ th {
 }
 
 .table-id{
-  display: flex;
   width: 43px;
   justify-content: center;
-  align-items: center;
-  align-self: stretch;
   gap: 8px;
   color: var(--color-text-secondary, #6B7280);
+  padding: var(--space-16-x, 16px) 20px;
 }
 
 .table-id,
@@ -299,50 +277,57 @@ th {
 .table-productSKU,
 .table-productPrice,
 .table-productDate,
-#table-data-action {
+.table-productAction {
   display: flex;
   align-self: stretch;
   align-items: center;
-  padding: var(--space-16-x, 16px) 24px;
 }
 
 .table-productImage{
   width: 96px;
   gap: 8px;
+  padding: var(--space-16-x, 16px) 24px;
 }
 .table-productName{
   width: 238px;
+  
   justify-content: space-between;
+  padding: var(--space-16-x, 16px) 24px;
 }
 
 .table-productCode{
   width: 238px;
   gap: 8px;
+  padding: var(--space-16-x, 16px) 24px;
 }
 
 .table-productSKU{
   width: 238px;
   gap: 8px;
+  padding: var(--space-16-x, 16px) 24px;
 }
 
 .table-productPrice{
   width: 146px;
   gap: 8px;
+  padding: var(--space-16-x, 16px) 24px;
 }
 
 .table-productDate{
   width: 203px;
   padding: 16px 24px;
   gap: 8px;
+  padding: var(--space-16-x, 16px) 24px;
 }
 
-#table-data-action{
+.table-productAction{
   height: 72px;
   width: 71px;
   padding: 12px 24px;
   justify-content: center;
   gap: 4px;
   border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
+  padding: var(--space-16-x, 16px) 24px;
 }
 
 /* No Content Styles */
@@ -419,5 +404,42 @@ th {
 .table-productPrice,
 .table-productDate {
   color: #6B7280;
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: 102px;
+  height: 104px;
+  align-items:center;
+  justify-content: space-between;
+
+
+  padding: 18px 14px;
+
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+  background: var(--color-bg-default, #FFF);
+
+  position: absolute;
+
+  z-index: 1001;
+
+  background: white;
+
+  color: var(--color-text-default, #1F2937);
+
+  /* DB HeaventRounded/Base/24px - Regular */
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%; /* 24px */
+}
+.edit-product-option{
+  max-height: 48px;
+  width: 100%;
+  margin-bottom: 5px;
+  cursor: pointer;
 }
 </style>

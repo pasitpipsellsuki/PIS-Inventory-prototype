@@ -116,6 +116,7 @@ import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 
 const store = useAddProduct();
+
 const applyProductprice = ref<number>(0)
 const variantOptions = ref<VariantItems[]>([])
 const showSuggestions = ref<number | null>(null);
@@ -125,10 +126,22 @@ const defaultSuggestions = [
     { id: 3, name: 'ขนาด'},
     { id: 4, name: 'รุ่น',}
 ]
+// let ProductId = ref(route.params.id);
+
+enum FormMode {
+  Add = 'add',
+  Edit = 'edit'
+}
+
+const isMode = (mode: FormMode): boolean => (store.productItemIdOnEdit != ''
+    ? mode === FormMode.Edit
+    : mode === FormMode.Add)
 
 const subVariantItems = computed(() => {
   // log variantOptions
-
+  console.log(isMode(FormMode.Edit),'edit mode')
+  console.log(isMode(FormMode.Add),'add mode')
+  console.log(store.productItemIdOnEdit)
 
   // map subvariants from variantOptions
   const subVariants = variantOptions.value.map((variant) => variant.subVariant);
@@ -176,7 +189,6 @@ function generateCombinations(arrays:any[][],) {
 
 function addProductVariantOption( mainVariant: any, subVariant :any) {
   const id = variantOptions.value.length > 0 ? variantOptions.value[variantOptions.value.length - 1]._id + 1 : 1;
-
   let newVariantOption = { _id:id,variant: mainVariant, subVariant: subVariant};
   variantOptions.value.push(newVariantOption);
   console.log(variantOptions.value)

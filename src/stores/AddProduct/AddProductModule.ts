@@ -13,6 +13,7 @@ export const useAddProduct = defineStore('add-product', {
         productImages:[] as ProductImage[], 
         productMainVariant: [] as VariantItems[],
         productVariant: [] as ProductVariantItem[],
+        productItemIdOnEdit: '',
       }),
       actions: {
         async addProduct(body : any){
@@ -73,13 +74,17 @@ export const useAddProduct = defineStore('add-product', {
         },
         SET_PRODUCT_MAIN_VARIANT(value: any) {
           this.productMainVariant = value;
-          console.log(this.productMainVariant,'this productVariant')
+          console.log(this.productMainVariant,'this productVariant pinia')
         },
         SET_PRODUCT_VARIANT(value: any) {
           // Keep only one item in the array
           this.productVariant = value;
-          console.log(this.productVariant,'this productVariant')
+          console.log(this.productVariant,'this productVariant pinia')
         },
+        SET_PRODUCT_ITEM_ID_ON_EDIT(value : string) {
+          this.productItemIdOnEdit = value;
+          console.log(this.productItemIdOnEdit,'this productItemIdOnEdit pinia')
+        }
       },
 });
 

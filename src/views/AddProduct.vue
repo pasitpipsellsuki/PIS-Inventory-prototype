@@ -48,18 +48,25 @@ import ProductInfo from '@/components/products/ProductInfo.vue'
 import ProductCat from '@/components/products/ProductCat.vue'
 import ProductPrice from '@/components/products/ProductPrice.vue'
 import ProductVariant from '@/components/products/ProductMulti/ProductVariant.vue'
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
+import { useRoute } from 'vue-router';
 
 const store = useAddProduct();
+const route = useRoute()
 
 const productPriceRef = ref<InstanceType<typeof ProductPrice> | null>(null)
 const productInfoRef = ref<InstanceType<typeof ProductInfo> | null>(null)
 const productVariantRef = ref<InstanceType<typeof ProductVariant> | null>(null)
 const isButtonSubmitDisabled = computed(() => {
   return !(store.productCode && store.productName && store.productDescription && store.productPrice);
+});
+const productIdOnEdit = ref(route.params.id);
+
+onMounted(() => {
+      initialize();
 });
 
 function submitForm(){
@@ -138,6 +145,10 @@ async function onSubmitForm() {
   catch (error) {
     return error
   }
+}
+
+function initialize(){
+  store.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
 }
 </script>
 

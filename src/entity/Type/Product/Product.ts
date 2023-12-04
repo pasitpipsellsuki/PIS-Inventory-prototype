@@ -6,4 +6,5 @@ export type Product = {
   productSKU: string;
   productPrice: string;
   productDate: string;
+  productAction: string;
 };
