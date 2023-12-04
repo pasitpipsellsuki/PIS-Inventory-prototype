@@ -30,7 +30,7 @@
             </td> 
           <td id="table-data-action"> 
             <ssk-icon name="solid-ellipsis-vertical" class="icon-action" @click="toggleModal(item.id, $event)" ></ssk-icon>
-            <EditAndDeleteProductModal 
+          <EditAndDeleteProductModal 
             v-if="modalStates[item.id]" 
             @close="closeModal(item.id)"
             @outsideClick="closeModal(item.id)"
@@ -38,6 +38,18 @@
             :key="item.id"
             >
             </EditAndDeleteProductModal>
+            <!-- <Menu>
+              <MenuButton class="icon-action" > <ssk-icon name="solid-ellipsis-vertical"></ssk-icon></MenuButton>
+                <MenuItems>
+                  <MenuItem
+                  v-for=" menu in  menuEditItem"
+                  :key="menu.value"
+                  as="div"
+                  >
+                   {{ menu.name }}
+                  </MenuItem>
+                </MenuItems>
+            </Menu> -->
           </td>
           </tr>
         </tbody>
@@ -64,7 +76,7 @@ import { useRouter } from 'vue-router';
 import  EditAndDeleteProductModal from '../../basecomponents/EditAndDeleteProductModal.vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { isoToDate, isoToTime } from '@/plugins/filters/date';
-
+import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
 
 const productItemStore = useProductList()
 
@@ -119,11 +131,20 @@ function navigateToAddProduct(){
   router.push('/add-product');
 }
 
+const menuEditItem = [
+    { name: 'แก้ไขสินค้า', value: '' },
+    { name: 'ลบสินค้า', value: '' },
+]
 </script>
 
 <style scoped>
 /* Base Styles */
-.icon-action,
+.icon-action{
+  background-color: white;
+  border: none;
+}
+
+.icon-action:hover,
 .icon-sort:hover {
   position: relative;
   cursor: pointer;
