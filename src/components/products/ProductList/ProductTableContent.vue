@@ -70,12 +70,14 @@ import { isoToDate, isoToTime } from '@/plugins/filters/date';
 
 
 
+const sort_by = ref("")
 
 
 const productItemStore = useProductList()
 
 
 // const iconName = ref("solid-bars-arrow-down");
+const sort_dir = ref("");
 
 const iconName =
   ref(
@@ -95,20 +97,36 @@ const headTable = [
   "SKU",
   "ราคา",
   "วันที่เพิ่ม/แก้ไขล่าสุด",
-  ""
-]
+  ""]
+
+const headersName = [
+  "id",
+  "productImage",
+  "name",
+  "code",
+  "productSKU",
+  "price",
+  "updated_at",
+  "actioncolumn"]
+
 const toggleIcon = (index: number) => {
 
   iconName.value[index] = (iconName.value[index] === "solid-bars-arrow-down") ? "solid-bars-arrow-up" : "solid-bars-arrow-down";
-
+  sort_by.value = headersName[index];
+  sort_dir.value = (iconName.value[index] === "solid-bars-arrow-down") ? "desc" : "asc";
+  const query: any = {
+    offset: 0,
+    limit: 10,
+    sortDir: sort_dir.value,
+    sortBy: sort_by.value,
+    keyword: productItemStore.productFilter.keyword,
+  }
+  productItemStore.getProductItem(query)
 }
 
 
 const router = useRouter();
 
-const getHeaderClass = (index: string) => {
-  return `header-${index}`;
-};
 
 const getTableDataClass = (columnIndex: string) => {
   return `table-${columnIndex}`;
