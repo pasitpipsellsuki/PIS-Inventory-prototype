@@ -112,7 +112,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import type { VariantItems } from '../../../entity/Type/Product/VariantItems'
-import Inputtag from '../../../components/basecomponents/InputTag.vue'
+import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 
 const store = useAddProduct();
