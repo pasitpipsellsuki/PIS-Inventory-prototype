@@ -3,54 +3,55 @@
     <div class="table">
       <table>
         <thead>
-            <tr id="table-row-header">
-              <th v-for="(column, index) in headTable" :key="index" id="table-header" :class="getHeaderClass(index)"> 
-                {{ column }}
-                <ssk-icon v-if="index !== 'id' && index !== 'productImage'&& index !== 'actioncolumn' " name="solid-bars-arrow-down"
-                color="#6B7280" class="icon-sort"
-                ></ssk-icon>
+          <tr id="table-row-header">
+            <th v-for="(column, index) in headTable" :key="index" id="table-header" class="column-header">
+              {{ column }}
 
-              </th>
-            
-            </tr>
+              <ssk-icon v-if="column !== '' && column !== '#'" :name="iconName[index]" color="#6B7280" class="icon-sort"
+                @click="toggleIcon(index)">
+              </ssk-icon>
+
+            </th>
+          </tr>
         </thead>
         <tbody>
-          <tr v-for="(item, index) in productItemStore.productItem" :key="index" id="table-row-data" >
-          <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data" :class="getTableDataClass(columnIndex)"> 
-              <div v-if="columnIndex  === 'id'"><span>{{ index + 1  }}</span></div>
-              <img v-if="columnIndex  === 'productImage'" :src="data || '/UploadImage.png'" alt="Product Image"  class="fit-image"/>
-              <div v-if="columnIndex  === 'productCode'" class="product-code-column">
-                <span >{{ data }}</span>
+          <tr v-for="(item, index) in productItemStore.productItem" :key="index" id="table-row-data">
+
+            <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data"
+              :class="getTableDataClass(columnIndex)">
+              <div v-if="columnIndex === 'id'"><span>{{ index + 1 }}</span></div>
+              <img v-if="columnIndex === 'productImage'" :src="data || '/UploadImage.png'" alt="Product Image"
+                class="fit-image" />
+              <div v-if="columnIndex === 'productCode'" class="product-code-column">
+                <span>{{ data }}</span>
                 <span class="skk-icon-copy" @click="onClickCopyProductCode(data)">
                   <ssk-icon name="outline-clipboard-document" Size="xs"></ssk-icon>
                 </span>
               </div>
-              <div v-if="columnIndex  === 'productDate'">{{isoToDate(data)}} {{ isoToTime(data)  }}</div>
-              <span v-if="columnIndex !== 'productImage' && columnIndex !== 'productCode' && columnIndex !== 'productDate' && columnIndex !== 'id'" >{{ data }}</span>
-            </td> 
-          <td id="table-data-action"> 
-            <ssk-icon name="solid-ellipsis-vertical" class="icon-action" @click="toggleModal(item.id, $event)" ></ssk-icon>
-            <EditAndDeleteProductModal 
-            v-if="modalStates[item.id]" 
-            @close="closeModal(item.id)"
-            @outsideClick="closeModal(item.id)"
-            :iconPosition="iconPosition"
-            :key="item.id"
-            >
-            </EditAndDeleteProductModal>
-          </td>
+              <div v-if="columnIndex === 'productDate'">{{ isoToDate(data) }} {{ isoToTime(data) }}</div>
+              <span
+                v-if="columnIndex !== 'productImage' && columnIndex !== 'productCode' && columnIndex !== 'productDate' && columnIndex !== 'id'">{{
+                  data }}</span>
+            </td>
+            <td id="table-data-action">
+              <ssk-icon name="solid-ellipsis-vertical" class="icon-action"
+                @click="toggleModal(item.id, $event)"></ssk-icon>
+              <EditAndDeleteProductModal v-if="modalStates[item.id]" @close="closeModal(item.id)"
+                @outsideClick="closeModal(item.id)" :iconPosition="iconPosition" :key="item.id">
+              </EditAndDeleteProductModal>
+            </td>
           </tr>
         </tbody>
 
-          <div v-if="!productItemStore.productItem.length" class="no-table-content">
-            <div id="no-table-content-inner-box">
-              <img src="/Search.svg">
-              <p id="no-table-content-text">ไม่มีรายการสินค้า กรุณาเพิ่มสินค้าใหม่</p>
-              <ssk-button  themeColor="secondary" variant="outline" @click="navigateToAddProduct">
-                <ssk-icon name="solid-plus-small"></ssk-icon>
-                เพิ่มสินค้า
-              </ssk-button>
-            </div>
+        <div v-if="!productItemStore.productItem.length" class="no-table-content">
+          <div id="no-table-content-inner-box">
+            <img src="/Search.svg">
+            <p id="no-table-content-text">ไม่มีรายการสินค้า กรุณาเพิ่มสินค้าใหม่</p>
+            <ssk-button themeColor="secondary" variant="outline" @click="navigateToAddProduct">
+              <ssk-icon name="solid-plus-small"></ssk-icon>
+              เพิ่มสินค้า
+            </ssk-button>
+          </div>
         </div>
       </table>
     </div>
@@ -61,23 +62,47 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router';
-import  EditAndDeleteProductModal from '../../basecomponents/EditAndDeleteProductModal.vue'
+import EditAndDeleteProductModal from '../../basecomponents/EditAndDeleteProductModal.vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { isoToDate, isoToTime } from '@/plugins/filters/date';
 
 
+
+
+
+
+
 const productItemStore = useProductList()
 
-const headTable = {
-  id : "#",
-  productImage: "",
-  productName : "ชื่อ/ข้อมูลสินค้า/ตัวเลือก",
-  productCode : "รหัสสินค้า",
-  productSKU : "SKU",
-  productPrice: "ราคา", 
-  productDate: "วันที่เพิ่ม/แก้ไขล่าสุด",
-  actioncolumn: ""
+
+// const iconName = ref("solid-bars-arrow-down");
+
+const iconName =
+  ref(
+    ["solid-bars-arrow-down",
+      "solid-bars-arrow-down",
+      "solid-bars-arrow-down",
+      "solid-bars-arrow-down",
+      "solid-bars-arrow-down",
+      "solid-bars-arrow-down",
+      "solid-bars-arrow-down"]);
+
+const headTable = [
+  "#",
+  "",
+  "ชื่อ/ข้อมูลสินค้า/ตัวเลือก",
+  "รหัสสินค้า",
+  "SKU",
+  "ราคา",
+  "วันที่เพิ่ม/แก้ไขล่าสุด",
+  ""
+]
+const toggleIcon = (index: number) => {
+
+  iconName.value[index] = (iconName.value[index] === "solid-bars-arrow-down") ? "solid-bars-arrow-up" : "solid-bars-arrow-down";
+
 }
+
 
 const router = useRouter();
 
@@ -89,7 +114,7 @@ const getTableDataClass = (columnIndex: string) => {
   return `table-${columnIndex}`;
 };
 
-async function onClickCopyProductCode(productCode: string){
+async function onClickCopyProductCode(productCode: string) {
   try {
     const textToCopy = productCode;
     await navigator.clipboard.writeText(textToCopy);
@@ -100,7 +125,7 @@ async function onClickCopyProductCode(productCode: string){
   }
 }
 
-const modalStates = ref<object|any>({});
+const modalStates = ref<object | any>({});
 const iconPosition = ref({ top: 0, left: 0 });
 
 const toggleModal = (itemId: string, event: MouseEvent) => {
@@ -115,7 +140,7 @@ const closeModal = (itemId: string) => {
   modalStates.value[itemId] = false;
 };
 
-function navigateToAddProduct(){
+function navigateToAddProduct() {
   router.push('/add-product');
 }
 
@@ -129,17 +154,18 @@ function navigateToAddProduct(){
   cursor: pointer;
 }
 
-.table-content-container{
+.table-content-container {
   width: 1274px;
   height: 764px;
   display: flex;
-  
+
 }
 
 table {
   width: 1274px;
   height: 764px;
   border-collapse: collapse;
+  table-layout: auto;
 }
 
 th {
@@ -164,65 +190,60 @@ th {
   border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
 }
 
-#table-row-header{
+#table-row-header {
   display: flex;
   height: 48px;
 }
 
-.header-id,
-.header-productImage,
-.header-productName,
-.header-productCode,
-.header-productSKU,
-.header-productPrice,
-.header-productDate,
-.header-actioncolumn{
+.column-header {
   display: flex;
   align-items: flex-end;
   align-self: stretch;
-}
-.header-id {
-  max-width: 43px;
-  padding: 12px 20px; 
+  width: 100%;
 }
 
-.header-productImage {
+.column-header:nth-child(1) {
+  max-width: 43px;
+  padding: 12px 20px;
+}
+
+.column-header:nth-child(2) {
   width: 96px;
   padding: 12px 24px;
 }
 
-.header-productName {
+.column-header:nth-child(3) {
   width: 238px;
   padding: 12px 24px;
   gap: 4px;
 }
 
-.header-productCode {
+.column-header:nth-child(4) {
   width: 238px;
   height: 48px;
   padding: 12px 24px;
   gap: 4px;
 }
 
-.header-productSKU {
+.column-header:nth-child(5) {
   width: 238px;
   padding: 12px 24px;
   gap: 4px;
 }
 
-.header-productPrice {
+.column-header:nth-child(6) {
   width: 146px;
   padding: 12px 24px;
   gap: 4px;
 }
 
-.header-productDate {
+.column-header:nth-child(7) {
   width: 203px;
   padding: 12px 24px;
   gap: 4px;
 }
 
-.header-actioncolumn{
+.column-header:nth-child(8) {
   height: 48px;
   width: 70px;
   padding: 12px 24px;
@@ -231,7 +252,7 @@ th {
   gap: 4px;
 }
 
-#header-action{
+#header-action {
   width: 72px;
   height: 42px;
   display: flex;
@@ -246,7 +267,7 @@ th {
   max-height: 72px;
   border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
   display: flex;
-  align-items: center; 
+  align-items: center;
   font-size: 24px;
 }
 
@@ -254,14 +275,14 @@ th {
 #table-row-data {
   height: 72px;
   display: flex;
-  align-items: center; 
- 
-  /* Font in Data Table */ 
+  align-items: center;
+
+  /* Font in Data Table */
   font-family: DB HeaventRounded;
   font-size: 24px;
 }
 
-.table-id{
+.table-id {
   display: flex;
   width: 43px;
   justify-content: center;
@@ -285,37 +306,38 @@ th {
   padding: var(--space-16-x, 16px) 24px;
 }
 
-.table-productImage{
+.table-productImage {
   width: 96px;
   gap: 8px;
 }
-.table-productName{
+
+.table-productName {
   width: 238px;
   justify-content: space-between;
 }
 
-.table-productCode{
+.table-productCode {
   width: 238px;
   gap: 8px;
 }
 
-.table-productSKU{
+.table-productSKU {
   width: 238px;
   gap: 8px;
 }
 
-.table-productPrice{
+.table-productPrice {
   width: 146px;
   gap: 8px;
 }
 
-.table-productDate{
+.table-productDate {
   width: 203px;
   padding: 16px 24px;
   gap: 8px;
 }
 
-#table-data-action{
+#table-data-action {
   height: 72px;
   width: 71px;
   padding: 12px 24px;
@@ -325,7 +347,7 @@ th {
 }
 
 /* No Content Styles */
-.no-table-content{
+.no-table-content {
   width: 100%;
   height: 100%;
   display: flex;
@@ -344,18 +366,18 @@ th {
   text-align: center;
 }
 
-#no-table-content-text{
+#no-table-content-text {
   color: var(--color-text-secondary, #6B7280);
   text-align: center;
   font-family: DB HeaventRounded;
   font-size: 24px;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; 
+  line-height: 100%;
 }
 
 /* Product Code Column Styles */
-.product-code-column{
+.product-code-column {
   display: flex;
   width: 100%;
   height: 100%;
@@ -366,17 +388,17 @@ th {
 .product-code-column .skk-icon-copy ssk-icon {
   display: none;
   width: 16px;
-  height: 16px; 
+  height: 16px;
   margin-bottom: 8px;
 }
 
 .product-code-column:hover .skk-icon-copy ssk-icon {
-  display: block; 
+  display: block;
   cursor: pointer;
 }
 
 /* Image Styles */
-.fit-image{
+.fit-image {
   width: 100%;
   height: 48px;
   object-fit: cover;
