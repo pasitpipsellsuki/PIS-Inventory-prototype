@@ -4,4 +4,4 @@
 
 ## Feature Search and Sort
 
-## Fix Bug
+## Fix Bugs
