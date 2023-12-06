@@ -202,6 +202,4 @@ const Search = () => {
   display: flex;
   gap: 16px;
 }
-
-.right-container {}
 </style>
