@@ -101,12 +101,13 @@ import { isContainsSymbols , filteredProductName } from '../../utils/ValidationR
 import { filteredProductCode, isLengthLessThan2 } from '../../utils/ValidationRules/Product/CodeValidation'
 import { filteredProductDescription } from '../../utils/ValidationRules/Product/DescriptionValidation'
 
+const { productNameProp,productCodeProp,productDescriptionProp } = defineProps(['productNameProp','productCodeProp','productDescriptionProp']);
 
 const store = useAddProduct();
 
-const productName = ref('');
-const productCode = ref(generateRandomProductCodeString(16));
-const productDescription = ref('');
+const productName = ref(productNameProp == null ? '' : productNameProp);
+const productCode = ref(productCodeProp == null ? generateRandomProductCodeString(16) : productCodeProp);
+const productDescription = ref(productDescriptionProp == null ? '' : productDescriptionProp);
 const isProductCodeAvailable = ref(true);
 const nameTimer = ref<number | any>(null);
 const nameCharacterCount = ref(0);

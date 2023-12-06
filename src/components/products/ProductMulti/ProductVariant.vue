@@ -128,20 +128,10 @@ const defaultSuggestions = [
 ]
 // let ProductId = ref(route.params.id);
 
-enum FormMode {
-  Add = 'add',
-  Edit = 'edit'
-}
-
-const isMode = (mode: FormMode): boolean => (store.productItemIdOnEdit != ''
-    ? mode === FormMode.Edit
-    : mode === FormMode.Add)
 
 const subVariantItems = computed(() => {
   // log variantOptions
-  console.log(isMode(FormMode.Edit),'edit mode')
-  console.log(isMode(FormMode.Add),'add mode')
-  console.log(store.productItemIdOnEdit)
+
 
   // map subvariants from variantOptions
   const subVariants = variantOptions.value.map((variant) => variant.subVariant);
@@ -158,7 +148,7 @@ const subVariantItems = computed(() => {
       name: item,
       sku: store.productCode+`-${index + 1}`,
       description: '',
-      price: 'ๅ',
+      price: '',
       images: [
         {
           id: '',

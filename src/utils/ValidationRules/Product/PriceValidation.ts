@@ -22,6 +22,6 @@ export function filteredProductPrice(value: string): string {
   const formattedValue = parts.length > 2
     ? parts[0] + '.' + parts[1]
     : parts.join('.');
-
+  
   return formattedValue;
 }

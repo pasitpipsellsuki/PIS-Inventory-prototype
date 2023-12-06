@@ -124,11 +124,16 @@
 
 <script setup lang="ts">
 import draggable from 'vuedraggable'
-import { ref, computed } from 'vue'
+import { ref, computed,onMounted, onBeforeMount } from 'vue'
 import type { Item } from '@/entity/Type/Product/ProductItem'
 import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
+import { useProductList } from "@/stores/ProductList/ProductListModule"
 
-const productStore = useAddProduct()
+const { imageItems } = defineProps(['imageItems',]);
+const storeAddProduct = useAddProduct()
+const storeListProduct = useProductList()
+
+// const productIdOnEdit = ref(route.params.id);
 
 const dragging = ref(false);
 const hoveredItem = ref(null);
@@ -140,11 +145,31 @@ const setHoveredItem = (index : any) => {
 // const isUploadError = ref(false);
 const fileInput = ref<HTMLInputElement | null>(null);
 
+onMounted(async()=>{
+  await initialize();
 
-const items= ref<Item[]>([
-        { id: 1, content: 'add-image-template', img_url: '' },
-])
+})
 
+async function initialize(){
+ items.value = imageItems
+}
+
+const items = ref<Item[]>([]);
+console.log(imageItems,'imageItems')
+function getItems(): Item[] {
+  console.log(storeAddProduct.isFormModeEdit,'storeAddProduct.isFormModeEdit')
+  
+  const productImageArray = (storeAddProduct.isFormModeEdit
+    ? storeListProduct.productItemById.productImage
+    : []) as Item[];
+  console.log(productImageArray)
+  // If the length is less than 9, push the default item
+  return productImageArray.length < 9 || []
+    ? [...productImageArray, { id: 1, content: 'add-image-template', img_url: '' }]
+    : productImageArray;
+}   
+   
+   
 const handleDragChange = () => {
   const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
   if (addImageTemplateIndex !== -1) {
@@ -213,7 +238,7 @@ const handleFileUpload = async ($event: any) => {
     if (isValidFileType) {
       try {
         if(items.value.length === 9){  
-          const response = await productStore.uploadProductImage(selectedFile.files[0]);
+          const response = await storeAddProduct .uploadProductImage(selectedFile.files[0]);
           const newId = calculateNextId(items.value);
 
           ['add-image-template', 'error-image-template'].forEach(templateType => {
@@ -224,7 +249,7 @@ const handleFileUpload = async ($event: any) => {
           });
       }
         else{
-          const response = await productStore.uploadProductImage(selectedFile.files[0]);
+          const response = await storeAddProduct .uploadProductImage(selectedFile.files[0]);
           const newId = calculateNextId(items.value);
           items.value.splice(-1, 0, { id: newId, content: newId.toString(), img_url: response.image_url });
 

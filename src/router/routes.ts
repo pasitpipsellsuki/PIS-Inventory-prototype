@@ -15,6 +15,14 @@ export const routes = [
       header: 'AddProduct'
     }
   },
+  // {
+  //   path: '/product/:id?',
+  //   name: 'edit-product',
+  //   component: () => import('@/views/EditProduct.vue'),
+  //   meta: {
+  //     header: 'EditProduct'
+  //   }
+  // },
   {
     path: '/product-list',
     name: 'product-list',

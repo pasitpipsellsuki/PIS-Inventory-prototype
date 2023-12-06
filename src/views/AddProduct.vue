@@ -3,11 +3,21 @@
     <div class="page-title">เพิ่มสินค้า</div>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-images ref="productImageRef"/>
+      <product-images 
+      ref="productImageRef"
+      v-if="storeProductList.productItemById.productImage "
+      :image-items="storeProductList.productItemById.productImage"
+      />
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-info ref="productInfoRef" />
+      <product-info 
+      ref="productInfoRef" 
+      v-if="storeProductList.productItemById.productName && storeProductList.productItemById.productCode && storeProductList.productItemById.productDescription"
+      :product-name-prop="storeProductList.productItemById.productName"
+      :product-code-prop="storeProductList.productItemById.productCode"
+      :product-description-prop="storeProductList.productItemById.productDescription"
+      />
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
@@ -15,7 +25,11 @@
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-price ref="productPriceRef" />
+      <product-price 
+      ref="productPriceRef" 
+      v-if="storeProductList.productItemById.productPrice"
+      :prodcut-price-prop="storeProductList.productItemById.productPrice"
+      />
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
@@ -40,6 +54,8 @@
 </template>
 
 <script setup lang="ts">
+import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
+import { useProductList } from "@/stores/ProductList/ProductListModule"
 import CenterContainer from '../components/basecomponents/CenterContainer.vue';
 import SubmitCancelContainer from '../components/basecomponents/SubmitCancelContainer.vue'
 import BasicModal from '@/components/modals/BasicModal.vue'
@@ -49,25 +65,70 @@ import ProductCat from '@/components/products/ProductCat.vue'
 import ProductPrice from '@/components/products/ProductPrice.vue'
 import ProductVariant from '@/components/products/ProductMulti/ProductVariant.vue'
 import { ref, computed, onMounted } from 'vue'
-import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 import { useRoute } from 'vue-router';
 
-const store = useAddProduct();
-const route = useRoute()
 
+const storeAddProduct = useAddProduct();
+const storeProductList = useProductList();
+const route = useRoute()
 const productPriceRef = ref<InstanceType<typeof ProductPrice> | null>(null)
 const productInfoRef = ref<InstanceType<typeof ProductInfo> | null>(null)
 const productVariantRef = ref<InstanceType<typeof ProductVariant> | null>(null)
 const isButtonSubmitDisabled = computed(() => {
-  return !(store.productCode && store.productName && store.productDescription && store.productPrice);
+  return !(storeAddProduct.productCode && storeAddProduct.productName && storeAddProduct.productDescription && storeAddProduct.productPrice);
 });
 const productIdOnEdit = ref(route.params.id);
 
-onMounted(() => {
-      initialize();
-});
+onMounted(async()=>{
+  await initialize();
+})
+
+enum FormMode {
+  Add = 'add',
+  Edit = 'edit'
+}
+
+const isMode = (mode: FormMode): boolean => (storeAddProduct.productItemIdOnEdit != ''
+    ? mode === FormMode.Edit
+    : mode === FormMode.Add)
+
+async function initialize(){
+  storeAddProduct.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
+  console.log('init at add product')
+  setFormMode()
+  // setFromMode(checkFormMode(FormMode.Edit,FormMode.Add));
+}
+
+async function setFormMode(){
+  if(isMode(FormMode.Edit)){
+    await storeProductList.getProductItemById(storeAddProduct.productItemIdOnEdit)
+  }
+}
+
+// function checkFormMode(formModeEdit: any, formModeAdd: any){
+//   if (isMode(formModeEdit)) {
+//     console.log('Checking form mode edit')
+//     storeProductList.getProductItemById(storeAddProduct.productItemIdOnEdit)
+//     return 'edit'
+//   }
+//   else if (isMode(formModeAdd)) {
+//     console.log('add mode')
+//     return 'add'
+//   }
+// }
+
+// function setFromMode(mode: any){
+//   if (mode == 'edit'){
+//     storeAddProduct.isFormModeEdit = true;
+//     storeAddProduct.isFormModeAdd = false;
+//   }
+//   else if (mode == 'add'){
+//     storeAddProduct.isFormModeEdit = false;
+//     storeAddProduct.isFormModeAdd = true;
+//   }
+// }
 
 function submitForm(){
   const validationResults = [];
@@ -100,28 +161,28 @@ function onCancelAddProduct() {
 }
 
 function createRequestBody(){
-  const images: ProductImage[] = store.productImages.map((image: any) => ({
+  const images: ProductImage[] = storeAddProduct.productImages.map((image: any) => ({
     id: image.id,
     image_url: image.image_url,
   }));
   
-  console.log(store.productVariant)
+  console.log(storeAddProduct.productVariant)
   const requestBody : ProductRequestBody = {
-    name: store.productName,
-    code: store.productCode,
-    description: store.productDescription,
-    price: store.productPrice,
+    name: storeAddProduct.productName,
+    code: storeAddProduct.productCode,
+    description: storeAddProduct.productDescription,
+    price: storeAddProduct.productPrice,
     categoryId: "",
     sku: "",
     images:images,
-    variant:Object.values(store.productVariant).map((variant) => ({
+    variant:Object.values(storeAddProduct.productVariant).map((variant) => ({
     name: variant.name,
     sku: variant.sku,
     description: variant.description,
     price: variant.price,
     images: variant.images,
   })),
-    variant_option: Object.values(store.productMainVariant).map((value) => ({
+    variant_option: Object.values(storeAddProduct.productMainVariant).map((value) => ({
       key : value.variant,
       values : value.subVariant,
       type : 'input-text'
@@ -140,16 +201,13 @@ async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
     console.log(requestBody,'test')
-    await store.addProduct(requestBody)
+    await storeAddProduct.addProduct(requestBody)
   }
   catch (error) {
     return error
   }
 }
 
-function initialize(){
-  store.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
-}
 </script>
 
 <style>

@@ -14,6 +14,8 @@ export const useAddProduct = defineStore('add-product', {
         productMainVariant: [] as VariantItems[],
         productVariant: [] as ProductVariantItem[],
         productItemIdOnEdit: '',
+        isFormModeEdit: false,
+        isFormModeAdd: false, 
       }),
       actions: {
         async addProduct(body : any){
@@ -77,7 +79,6 @@ export const useAddProduct = defineStore('add-product', {
           console.log(this.productMainVariant,'this productVariant pinia')
         },
         SET_PRODUCT_VARIANT(value: any) {
-          // Keep only one item in the array
           this.productVariant = value;
           console.log(this.productVariant,'this productVariant pinia')
         },

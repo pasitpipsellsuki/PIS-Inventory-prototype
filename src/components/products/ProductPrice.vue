@@ -30,9 +30,11 @@ import { ref } from "vue"
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { hasLeadingZero, isInvalidNumber, isLengthMoreThan10, filteredProductPrice } from '../../utils/ValidationRules/Product/PriceValidation'
 
+const { prodcutPriceProp } = defineProps(['prodcutPriceProp',]);
+
 const store = useAddProduct();
 
-const productPrice = ref('');
+const productPrice = ref(prodcutPriceProp == null ? '' : prodcutPriceProp);
 const productPriceValidation  = ref({
     require : false,
     lengthMoreThan10 : false,

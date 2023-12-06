@@ -2,10 +2,15 @@ import { defineStore } from 'pinia';
 import { ProductListProvider } from './ProductListProvider';
 import type { Product } from "../../entity//Type/Product/Product"
 import type { ProductItemParams } from "../../entity/Interface/Product/ProductItemParams"
-
+interface Item {
+  id: number;
+  content: string;
+  img_url: string;
+}
 export const useProductList = defineStore('productlist', {
   state: () => ({
     productItem: [] as Product[],
+    productItemById:{} as Product,
     productItemTotal: 0,
   }),
   actions: {
@@ -40,11 +45,46 @@ export const useProductList = defineStore('productlist', {
         throw new Error(`get product item failed: ${err}`);
       }
     },
+    async getProductItemById(id: string){
+      try{
+        this.SET_PRODUCT_ITEM_BY_ID([])
+        const resp = await ProductListProvider.getProductById(id);
+
+        const productImage =
+        resp.data.images.length < 9
+          ? [...resp.data.images, { id: 1, content: 'add-image-template', img_url: '' }]
+          : resp.data.images;
+
+        const results = {
+          id : resp.data.id,
+          productImage :productImage.flatMap((data :any) => (
+            {id : data.id , content : data.content, img_url : data.image_url }
+          )),
+          productName : resp.data.name,
+          productCode : resp.data.code,
+          productSKU : '',
+          productDescription : resp.data.description,
+          productPrice : resp.data.price.toString(),
+          productDate :  resp.data.created_at,
+          productVariant : resp.data.varaint,
+          productAction: '',
+        }
+        this.SET_PRODUCT_ITEM_BY_ID(results)
+      
+  
+        console.log(results, 'GET FROM API SET_PRODUCT_ITEM_BY_ID at ProductListModile');
+      }catch (err) {
+        throw new Error(`get product item failed: ${err}`);
+      }
+    },
     SET_PRODUCT_ITEM(data : any) {
       this.productItem = data;
     },
     SET_PRODUCT_ITEM_TOTAL(data : number) {
       this.productItemTotal = data;
+    },
+    SET_PRODUCT_ITEM_BY_ID(data : any) {
+      this.productItemById = data;
     }
 
   }
