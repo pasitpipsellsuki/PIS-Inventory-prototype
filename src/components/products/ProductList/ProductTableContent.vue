@@ -19,7 +19,7 @@
 
             <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data"
               :class="getTableDataClass(columnIndex)">
-              <div v-if="columnIndex === 'id'"><span>{{ index + 1 }}</span></div>
+              <div v-if="columnIndex === 'id'"><span>{{ productItemStore.productFilter.offset + index + 1 }}</span></div>
               <img v-if="columnIndex === 'productImage'" :src="data || '/UploadImage.png'" alt="Product Image"
                 class="fit-image" />
               <div v-if="columnIndex === 'productCode'" class="product-code-column">
@@ -65,6 +65,7 @@ import { useRouter } from 'vue-router';
 import EditAndDeleteProductModal from '../../basecomponents/EditAndDeleteProductModal.vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { isoToDate, isoToTime } from '@/plugins/filters/date';
+import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams';
 
 
 
@@ -114,14 +115,17 @@ const toggleIcon = (index: number) => {
   iconName.value[index] = (iconName.value[index] === "solid-bars-arrow-down") ? "solid-bars-arrow-up" : "solid-bars-arrow-down";
   sort_by.value = headersName[index];
   sort_dir.value = (iconName.value[index] === "solid-bars-arrow-down") ? "desc" : "asc";
-  const query: any = {
+  const query: ProductItemParams = {
     offset: 0,
     limit: 10,
     sortDir: sort_dir.value,
     sortBy: sort_by.value,
     keyword: productItemStore.productFilter.keyword,
+    updated_at: ''
   }
-  productItemStore.getProductItem(query)
+  productItemStore.SET_PRODUCT_FILTER(query)
+  productItemStore.SET_CURRENT_PAGE(1)
+  productItemStore.getProductItem(productItemStore.productFilter)
 }
 
 

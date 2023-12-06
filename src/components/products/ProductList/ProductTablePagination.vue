@@ -21,7 +21,8 @@
 
       <div class="page-navigation">
         <button v-for="pageNumber in pagesToShow" :key="pageNumber" class="page-navigation-button"
-          @click="goToPage(pageNumber)" :class="{ 'current-page-navigation-button': pageNumber === currentPage }">
+          @click="goToPage(pageNumber)"
+          :class="{ 'current-page-navigation-button': pageNumber === productListStore.currentPage }">
           {{ pageNumber }}
         </button>
       </div>
@@ -70,7 +71,6 @@ const Initialize = async () => {
 const offset = ref(0)
 const limit = ref(10)
 // const tablePage = ref(1);
-const currentPage = ref(1)
 const limitItemPerPage = ref(5)
 const goToPageInput = ref('1')
 const totalPages = computed(() => Math.ceil(productListStore.productItemTotal / limit.value))
@@ -92,7 +92,7 @@ const filter = ref({
 const pagesToShow = computed(() => {
   const maxPagesToShow = 6
   const pages = []
-  const startPage = Math.max(1, currentPage.value - Math.floor(maxPagesToShow / 2))
+  const startPage = Math.max(1, productListStore.currentPage - Math.floor(maxPagesToShow / 2))
   const endPage = Math.min(totalPages.value, startPage + maxPagesToShow - 1)
 
   // If there are more pages to the left, add '...'
@@ -113,36 +113,36 @@ const pagesToShow = computed(() => {
 })
 
 const prevPage = () => {
-  if (currentPage.value > 1) {
-    currentPage.value--
-    offset.value = (currentPage.value - 1) * limit.value
+  if (productListStore.currentPage > 1) {
+    productListStore.SET_CURRENT_PAGE(productListStore.currentPage - 1)
+    offset.value = (productListStore.currentPage - 1) * limit.value
     refreshRemoteProductItemData()
   }
 }
 
 const nextPage = () => {
-  if (currentPage.value < totalPages.value) {
-    currentPage.value++
-    offset.value = (currentPage.value - 1) * limit.value
+  if (productListStore.currentPage < totalPages.value) {
+    productListStore.currentPage++
+    offset.value = (productListStore.currentPage - 1) * limit.value
     refreshRemoteProductItemData()
   }
 }
 
 const goToFirstPage = () => {
-  currentPage.value = 1
+  productListStore.SET_CURRENT_PAGE(1)
   offset.value = 0
   refreshRemoteProductItemData()
 }
 
 const goToLastPage = () => {
-  currentPage.value = totalPages.value
-  offset.value = (currentPage.value - 1) * limit.value
+  productListStore.SET_CURRENT_PAGE(totalPages.value)
+  offset.value = (productListStore.currentPage - 1) * limit.value
   refreshRemoteProductItemData()
 }
 
 const goToPage = (page: any) => {
   if (page !== '...') {
-    currentPage.value = page
+    productListStore.SET_CURRENT_PAGE(page)
     offset.value = (page - 1) * limit.value
     refreshRemoteProductItemData()
   }
@@ -152,7 +152,7 @@ const goToPageFromInput = () => {
   const page = parseInt(goToPageInput.value, 10)
 
   if (!isNaN(page) && page >= 1 && page <= totalPages.value) {
-    currentPage.value = page
+    productListStore.SET_CURRENT_PAGE(page)
     offset.value = (page - 1) * limit.value
 
     // Refresh data or perform other actions as needed
@@ -178,15 +178,12 @@ async function refreshRemoteProductItemData() {
 
 async function getProductItem() {
   const params = {
+    ...productListStore.productFilter,
     offset: offset.value,
-    limit: limit.value,
-    sortBy: filter.value.sort.by,
-    sortDir: filter.value.sort.direction,
-    keyword: filter.value.keyword,
-    updated_at: 'desc'
   }
+  productListStore.SET_PRODUCT_FILTER(params)
   try {
-    await productListStore.getProductItem(params)
+    await productListStore.getProductItem(productListStore.productFilter)
   } catch (e: any) {
     if (e.message !== 'canceled') {
       throw e

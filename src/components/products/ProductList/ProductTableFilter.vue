@@ -24,7 +24,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
-import { SortDirection } from '@/utils/constants';
+
 
 
 
@@ -35,16 +35,16 @@ const searchfield = ref('')
 let timer: ReturnType<typeof setTimeout>;
 const Search = () => {
   clearTimeout(timer);
-  productItemStore.SET_PRODUCT_FILTER(searchfield.value)
+  // productItemStore.SET_PRODUCT_FILTER(searchfield.value)
   timer = setTimeout(() => {
     const query: any = {
-      offset: 0,
-      limit: 10,
-      sort_dir: SortDirection.Descending,
-      sort_by: 'updated_at',
-      keyword: productItemStore.productFilter.keyword,
+      ...productItemStore.productFilter,// ใช้ spread operator ในการรวมค่า
+      keyword: searchfield.value,
+      offset: 0
     }
-    productItemStore.getProductItem(query)
+    productItemStore.SET_CURRENT_PAGE(1)
+    productItemStore.SET_PRODUCT_FILTER(query)
+    productItemStore.getProductItem(productItemStore.productFilter)
   }, 500);
 };
 

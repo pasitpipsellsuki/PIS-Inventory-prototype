@@ -7,7 +7,13 @@ export const useProductList = defineStore('productlist', {
   state: () => ({
     productItem: [] as Product[],
     productItemTotal: 0,
-    productFilter: {keyword: ''}
+    productFilter: {offset: 0,
+      limit: 10,
+      sortDir: '',
+      sortBy: '',
+      keyword: '',
+      updated_at: '',},
+    currentPage: 1
   }),
   actions: {
     async getProductItem(params : ProductItemParams) {
@@ -46,8 +52,11 @@ export const useProductList = defineStore('productlist', {
     SET_PRODUCT_ITEM_TOTAL(data : number) {
       this.productItemTotal = data;
     },
-    SET_PRODUCT_FILTER(data : string) {
-      this.productFilter.keyword = data;
+    SET_PRODUCT_FILTER(data : ProductItemParams) {
+      this.productFilter = data;
+    },
+    SET_CURRENT_PAGE(data: number) {
+      this.currentPage = data;
     }
 
   }
