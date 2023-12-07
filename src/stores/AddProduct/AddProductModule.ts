@@ -30,7 +30,18 @@ export const useAddProduct = defineStore('add-product', {
             throw new Error(`unknown error: ${err}`)
           }
         },
-
+        async editProduct(body : any, productId : string){
+          try{
+            const resp = await AddProductProvider.editProduct(body,productId)
+            return resp.data
+          }catch (err : any) {
+            if (err.response?.data) {
+              const message = err.response?.data.error
+              throw new Error(`unknown error: ${message}`)
+            }
+            throw new Error(`unknown error: ${err}`)
+          }
+        },
         async checkAvailableProductCode(productCode : string){
           try{
             const resp = await AddProductProvider.checkAvailableProductCode(productCode)

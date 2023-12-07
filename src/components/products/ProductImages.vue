@@ -124,7 +124,7 @@
 
 <script setup lang="ts">
 import draggable from 'vuedraggable'
-import { ref, computed,onMounted, onBeforeMount } from 'vue'
+import { ref, computed,onMounted } from 'vue'
 import type { Item } from '@/entity/Type/Product/ProductItem'
 import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
 import { useProductList } from "@/stores/ProductList/ProductListModule"
@@ -132,8 +132,6 @@ import { useProductList } from "@/stores/ProductList/ProductListModule"
 const { imageItems } = defineProps(['imageItems',]);
 const storeAddProduct = useAddProduct()
 const storeListProduct = useProductList()
-
-// const productIdOnEdit = ref(route.params.id);
 
 const dragging = ref(false);
 const hoveredItem = ref(null);
@@ -163,7 +161,6 @@ function getItems(): Item[] {
     ? storeListProduct.productItemById.productImage
     : []) as Item[];
   console.log(productImageArray)
-  // If the length is less than 9, push the default item
   return productImageArray.length < 9 || []
     ? [...productImageArray, { id: 1, content: 'add-image-template', img_url: '' }]
     : productImageArray;

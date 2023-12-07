@@ -1,4 +1,5 @@
 import type { Item } from '@/entity/Type/Product/ProductItem'
+import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 
 
 export type Product = {
@@ -10,5 +11,8 @@ export type Product = {
   productDescription: string
   productPrice: string;
   productDate: string;
+  productVariantOption: VariantItems;
+  productVariantDetails: any;
   productAction: string;
 };
+

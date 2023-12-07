@@ -115,10 +115,12 @@ import type { VariantItems } from '../../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 
+const { prodcutVariantDetailsProp,prodcutVariantOptionProp  } = defineProps(['prodcutVariantDetailsProp','prodcutVariantOptionProp']);
+
 const store = useAddProduct();
 
 const applyProductprice = ref<number>(0)
-const variantOptions = ref<VariantItems[]>([])
+const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp === null ? [] : prodcutVariantOptionProp)
 const showSuggestions = ref<number | null>(null);
 const defaultSuggestions = [
     { id: 1, name: 'สี'},
@@ -127,7 +129,7 @@ const defaultSuggestions = [
     { id: 4, name: 'รุ่น',}
 ]
 // let ProductId = ref(route.params.id);
-
+console.log(prodcutVariantDetailsProp,'prodcutVariantDetailsProp')
 
 const subVariantItems = computed(() => {
   // log variantOptions
@@ -143,12 +145,15 @@ const subVariantItems = computed(() => {
 
   // make sub variants object from combinedVariantsArray
   const subVariantDetails = ref<Record<string, any>>({});
-  combinedVariantsArray.forEach((item,index) => {
+  if(prodcutVariantDetailsProp == ''){
+  console.log('xxxxxxxxxxxx')
+    // use combinedVariantsArray here in previos version
+    combinedVariantsArray.forEach((item :any,index :any) => {
     subVariantDetails.value[index] = {
       name: item,
       sku: store.productCode+`-${index + 1}`,
       description: '',
-      price: '',
+      price:'',
       images: [
         {
           id: '',
@@ -157,6 +162,24 @@ const subVariantItems = computed(() => {
         ],
     }
   })
+  }
+  else{
+    prodcutVariantDetailsProp.forEach((item :any,index :any) => {
+    subVariantDetails.value[index] = {
+      name: item.name,
+      sku: item.sku,
+      description: '',
+      price:item.price,
+      images: [
+        {
+          id: '',
+          image_url: '',
+        }
+        ],
+    }
+  })
+  }
+
   console.log(variantOptions.value,'variantOptions')
   store.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
   console.log(subVariantDetails.value, 'subVariantDetails');

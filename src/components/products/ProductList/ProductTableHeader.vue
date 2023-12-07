@@ -26,6 +26,7 @@ import { useRouter } from 'vue-router';
 import { computed } from 'vue'
 import BadgeBaseComponent from "../../basecomponents/BadgeBaseComponent.vue"
 import { useProductList } from '@/stores/ProductList/ProductListModule';
+import { generateRandomProductCodeString } from "@/utils/generateRandomProductCode"
 
 const router = useRouter();
 
@@ -36,6 +37,14 @@ const numberOfItems = computed(() => {
 const badgeText = " รายการ"
 
 function navigateToAddProduct(){
+  //@TODO reset the state edit value make independent component 
+  productStore.productItemById.productName = ''
+  productStore.productItemById.productDescription = '' 
+  productStore.productItemById.productCode = generateRandomProductCodeString(16) 
+  productStore.productItemById.productImage  = [{ id: 1, content: 'add-image-template', img_url: '' }]
+  productStore.productItemById.productPrice = ''
+  productStore.productItemById.productVariantOption = [] 
+  productStore.productItemById.productVariantDetails = ['']
   router.push('/add-product');
 }
 

@@ -13,7 +13,12 @@
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
       <product-info 
       ref="productInfoRef" 
-      v-if="storeProductList.productItemById.productName && storeProductList.productItemById.productCode && storeProductList.productItemById.productDescription"
+      v-if=" (storeProductList.productItemById.productName &&
+     storeProductList.productItemById.productCode &&
+     storeProductList.productItemById.productDescription) ||
+     (storeProductList.productItemById.productName === '' &&
+     storeProductList.productItemById.productDescription === '')
+      "
       :product-name-prop="storeProductList.productItemById.productName"
       :product-code-prop="storeProductList.productItemById.productCode"
       :product-description-prop="storeProductList.productItemById.productDescription"
@@ -27,13 +32,18 @@
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
       <product-price 
       ref="productPriceRef" 
-      v-if="storeProductList.productItemById.productPrice"
+      v-if="storeProductList.productItemById.productPrice || storeProductList.productItemById.productPrice === ''"
       :prodcut-price-prop="storeProductList.productItemById.productPrice"
       />
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-variant ref="productVariantRef"/>
+      <product-variant 
+      ref="productVariantRef"
+      v-if="storeProductList.productItemById.productVariantOption"
+      :prodcut-variant-option-prop="storeProductList.productItemById.productVariantOption"
+      v-bind:prodcut-variant-details-prop="storeProductList.productItemById.productVariantDetails"
+      />
     </CenterContainer>
 
     <SubmitCancelContainer class="submit-cancel-section">
@@ -68,7 +78,7 @@ import { ref, computed, onMounted } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 import { useRoute } from 'vue-router';
-
+import { generateRandomProductCodeString } from "../utils/generateRandomProductCode"
 
 const storeAddProduct = useAddProduct();
 const storeProductList = useProductList();
@@ -96,39 +106,24 @@ const isMode = (mode: FormMode): boolean => (storeAddProduct.productItemIdOnEdit
 
 async function initialize(){
   storeAddProduct.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
-  console.log('init at add product')
   setFormMode()
-  // setFromMode(checkFormMode(FormMode.Edit,FormMode.Add));
 }
 
 async function setFormMode(){
   if(isMode(FormMode.Edit)){
     await storeProductList.getProductItemById(storeAddProduct.productItemIdOnEdit)
+  }else{
+    console.log('form add')
+    storeProductList.productItemById.productName = ''
+    storeProductList.productItemById.productDescription = '' 
+    storeProductList.productItemById.productCode = generateRandomProductCodeString(16) 
+    storeProductList.productItemById.productImage  = [{ id: 1, content: 'add-image-template', img_url: '' }]
+    storeProductList.productItemById.productPrice = ''
+    storeProductList.productItemById.productVariantOption = [] 
+    storeProductList.productItemById.productVariantDetails = ['']
   }
 }
 
-// function checkFormMode(formModeEdit: any, formModeAdd: any){
-//   if (isMode(formModeEdit)) {
-//     console.log('Checking form mode edit')
-//     storeProductList.getProductItemById(storeAddProduct.productItemIdOnEdit)
-//     return 'edit'
-//   }
-//   else if (isMode(formModeAdd)) {
-//     console.log('add mode')
-//     return 'add'
-//   }
-// }
-
-// function setFromMode(mode: any){
-//   if (mode == 'edit'){
-//     storeAddProduct.isFormModeEdit = true;
-//     storeAddProduct.isFormModeAdd = false;
-//   }
-//   else if (mode == 'add'){
-//     storeAddProduct.isFormModeEdit = false;
-//     storeAddProduct.isFormModeAdd = true;
-//   }
-// }
 
 function submitForm(){
   const validationResults = [];
@@ -198,7 +193,17 @@ function test(){
 }
 
 async function onSubmitForm() {
-  try {
+  if(isMode(FormMode.Edit)){
+    try {
+    const requestBody = createRequestBody();
+    console.log(requestBody,'test')
+    await storeAddProduct.editProduct(requestBody,storeAddProduct.productItemIdOnEdit);
+  }
+  catch (error) {
+    return error
+  }
+  } else{
+    try {
     const requestBody = createRequestBody();
     console.log(requestBody,'test')
     await storeAddProduct.addProduct(requestBody)
@@ -206,7 +211,11 @@ async function onSubmitForm() {
   catch (error) {
     return error
   }
-}
+
+  }
+
+  }
+
 
 </script>
 

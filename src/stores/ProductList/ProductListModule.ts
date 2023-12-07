@@ -2,11 +2,10 @@ import { defineStore } from 'pinia';
 import { ProductListProvider } from './ProductListProvider';
 import type { Product } from "../../entity//Type/Product/Product"
 import type { ProductItemParams } from "../../entity/Interface/Product/ProductItemParams"
-interface Item {
-  id: number;
-  content: string;
-  img_url: string;
-}
+import type { Item } from '@/entity/Type/Product/ProductItem'
+import type { VariantItems } from '@/entity/Type/Product/VariantItems'
+
+
 export const useProductList = defineStore('productlist', {
   state: () => ({
     productItem: [] as Product[],
@@ -50,7 +49,7 @@ export const useProductList = defineStore('productlist', {
         this.SET_PRODUCT_ITEM_BY_ID([])
         const resp = await ProductListProvider.getProductById(id);
 
-        const productImage =
+        const productImage : Item[] =
         resp.data.images.length < 9
           ? [...resp.data.images, { id: 1, content: 'add-image-template', img_url: '' }]
           : resp.data.images;
@@ -59,14 +58,19 @@ export const useProductList = defineStore('productlist', {
           id : resp.data.id,
           productImage :productImage.flatMap((data :any) => (
             {id : data.id , content : data.content, img_url : data.image_url }
-          )),
+          )) ,
           productName : resp.data.name,
           productCode : resp.data.code,
           productSKU : '',
           productDescription : resp.data.description,
           productPrice : resp.data.price.toString(),
           productDate :  resp.data.created_at,
-          productVariant : resp.data.varaint,
+          productVariantOption: resp.data.variant_option.map((data: any, index: number) => ({
+            _id: index,
+            variant: data.key,
+            subVariant: data.values,
+          })) as VariantItems[],
+          productVariantDetails : resp.data.variant,
           productAction: '',
         }
         this.SET_PRODUCT_ITEM_BY_ID(results)
@@ -85,8 +89,8 @@ export const useProductList = defineStore('productlist', {
     },
     SET_PRODUCT_ITEM_BY_ID(data : any) {
       this.productItemById = data;
-    }
-
+    },
+    
   }
 
 })
