@@ -1,12 +1,12 @@
 <template>
   <div class="table-pagination">
     <div class="item-per-page">
-      <p id="item-per-page-text">แสดงต่อหน้า :</p>
+      <!-- <p id="item-per-page-text">แสดงต่อหน้า :</p>
       <select disabled="true" class="item-per-page-selection" ref="limitItemPerPage" @change="onSelectLimitItemPerPage">
         <option value="5">5</option>
         <option default selected value="10">10</option>
         <option value="15">15</option>
-      </select>
+      </select> -->
     </div>
 
     <div class="pagination-section">
@@ -40,7 +40,9 @@
     <div class="go-to-page">
       <p id="go-to-page-text">ไปที่หน้า:</p>
 
-      <input type="text" id="go-to-page-input" v-model="goToPageInput" />
+      <input type="text" id="go-to-page-input" v-model="goToPageInput" 
+      @keydown.enter.exact.prevent="goToPageFromInput" 
+      />
       <button class="go-to-page-button" @click="goToPageFromInput">
         <ssk-icon name="solid-arrow-right" id="arrow-icon"></ssk-icon>
       </button>
