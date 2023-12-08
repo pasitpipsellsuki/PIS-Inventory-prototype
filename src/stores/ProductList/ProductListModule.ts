@@ -11,6 +11,13 @@ export const useProductList = defineStore('productlist', {
     productItem: [] as Product[],
     productItemById:{} as Product,
     productItemTotal: 0,
+    productFilter: {offset: 0,
+      limit: 10,
+      sortDir: '',
+      sortBy: '',
+      keyword: '',
+      updated_at: '',},
+    currentPage: 1
   }),
   actions: {
     async getProductItem(params : ProductItemParams) {
@@ -89,6 +96,13 @@ export const useProductList = defineStore('productlist', {
       this.productItemById.productImage.push(data) 
     },
     
+    SET_PRODUCT_FILTER(data : ProductItemParams) {
+      this.productFilter = data;
+    },
+    SET_CURRENT_PAGE(data: number) {
+      this.currentPage = data;
+    }
+
   }
 
 })

@@ -1,73 +1,81 @@
 <template>
   <div class="table-pagination">
-
     <div class="item-per-page">
-       <p id="item-per-page-text">แสดงต่อหน้า :</p>
-       <select disabled="true" class="item-per-page-selection" ref="limitItemPerPage" @change="onSelectLimitItemPerPage">
-          <option value="5">5</option>
-          <option default selected value="10">10</option>
-          <option value="15">15</option>
-        </select> 
+      <p id="item-per-page-text">แสดงต่อหน้า :</p>
+      <select disabled="true" class="item-per-page-selection" ref="limitItemPerPage" @change="onSelectLimitItemPerPage">
+        <option value="5">5</option>
+        <option default selected value="10">10</option>
+        <option value="15">15</option>
+      </select>
     </div>
 
     <div class="pagination-section">
       <div class="back-navigation">
-        <button id="double-back-button" @click="goToFirstPage"> <ssk-icon name="solid-chevron-double-left"></ssk-icon></button>
-        <button id="back-button" @click="prevPage"> <ssk-icon name="solid-chevron-left"></ssk-icon></button>
+        <button id="double-back-button" @click="goToFirstPage">
+          <ssk-icon name="solid-chevron-double-left"></ssk-icon>
+        </button>
+        <button id="back-button" @click="prevPage">
+          <ssk-icon name="solid-chevron-left"></ssk-icon>
+        </button>
       </div>
 
       <div class="page-navigation">
-        <button v-for="pageNumber in pagesToShow" :key="pageNumber" class="page-navigation-button" @click="goToPage(pageNumber)" :class="{ 'current-page-navigation-button': pageNumber === currentPage }">
-          {{pageNumber}}
+        <button v-for="pageNumber in pagesToShow" :key="pageNumber" class="page-navigation-button"
+          @click="goToPage(pageNumber)"
+          :class="{ 'current-page-navigation-button': pageNumber === productListStore.currentPage }">
+          {{ pageNumber }}
         </button>
-     </div>
+      </div>
 
       <div class="next-navigation">
-        <button id="next-button" @click="nextPage"> <ssk-icon name="solid-chevron-right"></ssk-icon></button>
-        <button id="double-next-button" @click="goToLastPage"> <ssk-icon name="solid-chevron-double-right" id="double-next-icon"></ssk-icon></button>
+        <button id="next-button" @click="nextPage">
+          <ssk-icon name="solid-chevron-right"></ssk-icon>
+        </button>
+        <button id="double-next-button" @click="goToLastPage">
+          <ssk-icon name="solid-chevron-double-right" id="double-next-icon"></ssk-icon>
+        </button>
       </div>
     </div>
 
     <div class="go-to-page">
-       <p id="go-to-page-text">ไปที่หน้า:</p>
+      <p id="go-to-page-text">ไปที่หน้า:</p>
 
-       <input type="text" id="go-to-page-input" v-model="goToPageInput">
-       <button class="go-to-page-button" @click="goToPageFromInput">
-          <ssk-icon name="solid-arrow-right" id="arrow-icon"></ssk-icon>
-        </button> 
+      <input type="text" id="go-to-page-input" v-model="goToPageInput" />
+      <button class="go-to-page-button" @click="goToPageFromInput">
+        <ssk-icon name="solid-arrow-right" id="arrow-icon"></ssk-icon>
+      </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
-import { useProductList } from '@/stores/ProductList/ProductListModule';
+import { ref, computed, onMounted } from 'vue'
+import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { SortDirection } from '@/utils/constants'
 
-const productListStore= useProductList();
+const productListStore = useProductList()
 
 onMounted(async () => {
-  await Initialize();
-});
+  await Initialize()
+})
 
 const Initialize = async () => {
   // eslint-disable-next-line no-useless-catch
   try {
-    await getProductItem();
+    await getProductItem()
   } catch (e) {
-    throw e;
+    throw e
   }
-};
+}
 
-const offset = ref(0);
-const limit = ref(10);
+const offset = ref(0)
+const limit = ref(10)
 // const tablePage = ref(1);
-const currentPage = ref(1);
-const limitItemPerPage = ref(5);
-const goToPageInput = ref("1");
-const totalPages = computed(() => Math.ceil(productListStore.productItemTotal / limit.value));
+const limitItemPerPage = ref(5)
+const goToPageInput = ref('1')
+const totalPages = computed(() => Math.ceil(productListStore.productItemTotal / limit.value))
 const filter = ref({
-  keyword: '',
+  keyword: productListStore.productFilter.keyword,
   updatedAtDate: {
     from: '',
     to: ''
@@ -79,117 +87,113 @@ const filter = ref({
     direction: SortDirection.Descending
   },
   status: ''
-});
+})
 
 const pagesToShow = computed(() => {
-  const maxPagesToShow = 6; 
-  const pages = [];
-  const startPage = Math.max(1, currentPage.value - Math.floor(maxPagesToShow / 2));
-  const endPage = Math.min(totalPages.value, startPage + maxPagesToShow - 1);
+  const maxPagesToShow = 6
+  const pages = []
+  const startPage = Math.max(1, productListStore.currentPage - Math.floor(maxPagesToShow / 2))
+  const endPage = Math.min(totalPages.value, startPage + maxPagesToShow - 1)
 
   // If there are more pages to the left, add '...'
   if (startPage > 1) {
-    pages.push('...');
+    pages.push('...')
   }
 
   for (let page = startPage; page <= endPage; page++) {
-    pages.push(page);
+    pages.push(page)
   }
 
-   // If there are more pages to the right, add '...' and the last page
-   if (endPage < totalPages.value) {
-    pages.push('...');
-    pages.push(totalPages.value);
+  // If there are more pages to the right, add '...' and the last page
+  if (endPage < totalPages.value) {
+    pages.push('...')
+    pages.push(totalPages.value)
   }
-  return pages;
-});
+  return pages
+})
 
 const prevPage = () => {
-  if (currentPage.value > 1) {
-    currentPage.value--;
-    offset.value = (currentPage.value - 1) * limit.value;
-    refreshRemoteProductItemData();
+  if (productListStore.currentPage > 1) {
+    productListStore.SET_CURRENT_PAGE(productListStore.currentPage - 1)
+    offset.value = (productListStore.currentPage - 1) * limit.value
+    refreshRemoteProductItemData()
   }
-};
+}
 
 const nextPage = () => {
-  if (currentPage.value < totalPages.value) {
-    currentPage.value++;
-    offset.value = (currentPage.value - 1) * limit.value;
-    refreshRemoteProductItemData();
+  if (productListStore.currentPage < totalPages.value) {
+    productListStore.currentPage++
+    offset.value = (productListStore.currentPage - 1) * limit.value
+    refreshRemoteProductItemData()
   }
-};
+}
 
 const goToFirstPage = () => {
-  currentPage.value = 1;
-  offset.value = 0; 
-  refreshRemoteProductItemData();
-};
+  productListStore.SET_CURRENT_PAGE(1)
+  offset.value = 0
+  refreshRemoteProductItemData()
+}
 
 const goToLastPage = () => {
-  currentPage.value = totalPages.value;
-  offset.value = (currentPage.value - 1) * limit.value;
-  refreshRemoteProductItemData();
-};
+  productListStore.SET_CURRENT_PAGE(totalPages.value)
+  offset.value = (productListStore.currentPage - 1) * limit.value
+  refreshRemoteProductItemData()
+}
 
-const goToPage = (page : any) => {
-  if (page !== '...'){
-    currentPage.value = page;
-    offset.value = (page - 1) * limit.value;
-    refreshRemoteProductItemData();
+const goToPage = (page: any) => {
+  if (page !== '...') {
+    productListStore.SET_CURRENT_PAGE(page)
+    offset.value = (page - 1) * limit.value
+    refreshRemoteProductItemData()
   }
-};
+}
 
 const goToPageFromInput = () => {
-  const page = parseInt(goToPageInput.value, 10);
+  const page = parseInt(goToPageInput.value, 10)
 
   if (!isNaN(page) && page >= 1 && page <= totalPages.value) {
-    currentPage.value = page;
-    offset.value = (page - 1) * limit.value;
+    productListStore.SET_CURRENT_PAGE(page)
+    offset.value = (page - 1) * limit.value
 
     // Refresh data or perform other actions as needed
-    refreshRemoteProductItemData();
+    refreshRemoteProductItemData()
   } else {
-    console.error('Invalid page number');
+    console.error('Invalid page number')
   }
-};
+}
 
-function onSelectLimitItemPerPage(event :any){
-  const itemPerPage = parseInt(event.target.value, 10);
-  limitItemPerPage.value = itemPerPage;
+function onSelectLimitItemPerPage(event: any) {
+  const itemPerPage = parseInt(event.target.value, 10)
+  limitItemPerPage.value = itemPerPage
 }
 
 async function refreshRemoteProductItemData() {
-      // eslint-disable-next-line no-useless-catch
-      try {
-        await getProductItem()
-      } catch (e) {
-        throw e
-      }
+  // eslint-disable-next-line no-useless-catch
+  try {
+    await getProductItem()
+  } catch (e) {
+    throw e
+  }
 }
 
 async function getProductItem() {
-      const params = {
-        offset: offset.value,
-        limit: limit.value,
-        sortBy: filter.value.sort.by,
-        sortDir: filter.value.sort.direction,
-        keyword: filter.value.keyword,
-        updated_at: 'desc'
-      }
-      try {
-        await productListStore.getProductItem(params)
-      } catch (e : any) {
-        if (e.message !== 'canceled') {
-          throw e
-        }
-      } 
+  const params = {
+    ...productListStore.productFilter,
+    offset: offset.value,
+  }
+  productListStore.SET_PRODUCT_FILTER(params)
+  try {
+    await productListStore.getProductItem(productListStore.productFilter)
+  } catch (e: any) {
+    if (e.message !== 'canceled') {
+      throw e
+    }
+  }
 }
-
 </script>
 
 <style scoped>
-.table-pagination{
+.table-pagination {
   display: flex;
   padding: 20px 24px;
   justify-content: space-between;
@@ -198,7 +202,7 @@ async function getProductItem() {
   align-self: stretch;
 }
 
-.item-per-page{
+.item-per-page {
   display: flex;
   width: 200px;
   height: 44px;
@@ -206,18 +210,20 @@ async function getProductItem() {
   align-items: center;
   justify-items: center;
 }
-#item-per-page-text{
+
+#item-per-page-text {
   width: 79px;
   height: 20px;
-  color: var(--color-text-default, #1F2937);
+  color: var(--color-text-default, #1f2937);
   font-family: DB HeaventRounded;
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
-  line-height: 100%; 
+  line-height: 100%;
   margin-right: 8px;
 }
-.item-per-page-selection{  
+
+.item-per-page-selection {
   /* Reset. */
   border: unset;
 
@@ -226,23 +232,23 @@ async function getProductItem() {
   width: 78px;
   height: 44px;
   border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid var(--color-stroke-hover, #D1D5DB);
-  background: var(--color-bg-default, #FFF);
+  border: 1px solid var(--color-stroke-hover, #d1d5db);
+  background: var(--color-bg-default, #fff);
 
-  /* custom arrow icon*/ 
+  /* custom arrow icon*/
   appearance: none;
-  background-image: url("/CheveronDown.svg");
+  background-image: url('/CheveronDown.svg');
   background-repeat: no-repeat;
   background-position: left 42px top 50%;
   background-size: 20px 20px;
   cursor: pointer;
 
-  /* layout */ 
+  /* layout */
   padding: 8px 16px;
- 
+
   /* text */
   overflow: hidden;
-  color: var(--color-text-default, #1F2937);
+  color: var(--color-text-default, #1f2937);
   text-overflow: ellipsis;
   white-space: nowrap;
 
@@ -251,17 +257,17 @@ async function getProductItem() {
   font-size: 20px;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; 
+  line-height: 100%;
 }
 
 .item-per-page-selection:focus,
 .item-per-page-selection:active {
-  outline: none; 
+  outline: none;
   border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid var(--color-state-default, #32A9FF);
+  border: 1px solid var(--color-state-default, #32a9ff);
 }
 
-.go-to-page{
+.go-to-page {
   display: flex;
   width: 200px;
   height: 44px;
@@ -271,19 +277,18 @@ async function getProductItem() {
   justify-content: flex-end;
 }
 
-#go-to-page-text{
-  color: var(--color-text-default, #1F2937);
+#go-to-page-text {
+  color: var(--color-text-default, #1f2937);
 
   font-family: DB HeaventRounded;
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
-  line-height: 100%; 
+  line-height: 100%;
   margin-right: 8px;
-
 }
 
-#go-to-page-input{
+#go-to-page-input {
   width: 44px;
   height: 44px;
 
@@ -296,19 +301,19 @@ async function getProductItem() {
   text-align: center;
 
   border-radius: 8px 0px 0px 8px;
-  border: 1px solid  #E5E7EB;
-  border-right: none; 
-  background: var(--color-bg-default, #FFF);
+  border: 1px solid #e5e7eb;
+  border-right: none;
+  background: var(--color-bg-default, #fff);
 
-  color: var(--color-text-default, #1F2937);
+  color: var(--color-text-default, #1f2937);
   font-family: DB HeaventRounded;
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
-  line-height: 100%; 
+  line-height: 100%;
 }
 
-.go-to-page-button{
+.go-to-page-button {
   width: 44px;
   height: 44px;
 
@@ -319,11 +324,11 @@ async function getProductItem() {
   gap: 10px;
 
   border-radius: 0px 8px 8px 0px;
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  background: var(--color-bg-default, #FFF);
+  border: 1px solid var(--color-stroke-default, #e5e7eb);
+  background: var(--color-bg-default, #fff);
 }
 
-#arrow-icon{
+#arrow-icon {
   width: 20px;
   height: 20px;
 
@@ -331,20 +336,19 @@ async function getProductItem() {
   align-items: center;
   gap: 10px;
 
-  color: #6B7280;
-  
+  color: #6b7280;
 }
 
-#arrow-icon:hover{
+#arrow-icon:hover {
   cursor: pointer;
 }
 
-.pagination-section{
+.pagination-section {
   display: flex;
   flex-direction: row;
 }
 
-.page-navigation-button{
+.page-navigation-button {
   margin-right: 4px;
   height: 44px;
 
@@ -354,10 +358,10 @@ async function getProductItem() {
   gap: 10px;
 
   border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  background: var(--color-bg-default, #FFF);
-  
-  color: var(--color-text-default, #1F2937);
+  border: 1px solid var(--color-stroke-default, #e5e7eb);
+  background: var(--color-bg-default, #fff);
+
+  color: var(--color-text-default, #1f2937);
   font-size: 14px;
   font-style: normal;
   font-weight: 600;
@@ -365,36 +369,37 @@ async function getProductItem() {
   cursor: pointer;
 }
 
-.page-navigation-button:hover{
-  color: #FFFFFF;
-  background: var(--color-brand-secondary-6, #EC5E2A);
+.page-navigation-button:hover {
+  color: #ffffff;
+  background: var(--color-brand-secondary-6, #ec5e2a);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
 }
 
-.current-page-navigation-button{
-  color: #FFFFFF;
-  background: var(--color-brand-secondary-6, #EC5E2A);
+.current-page-navigation-button {
+  color: #ffffff;
+  background: var(--color-brand-secondary-6, #ec5e2a);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
 }
-.back-navigation{
+
+.back-navigation {
   display: flex;
   align-items: flex-start;
   gap: 4px;
   margin-right: 4px;
 }
-.next-navigation{
+
+.next-navigation {
   display: flex;
   align-items: flex-start;
   gap: 4px;
-  
 }
 
-#next-button{
+#next-button {
   width: 44px;
   height: 44px;
-  
+
   display: flex;
   padding: 10px;
   justify-content: center;
@@ -402,22 +407,23 @@ async function getProductItem() {
   gap: var(--space-16-x, 16px);
 
   border-radius: 8px;
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  background: var(--color-bg-default, #FFF);
-  color: #6B7280;
+  border: 1px solid var(--color-stroke-default, #e5e7eb);
+  background: var(--color-bg-default, #fff);
+  color: #6b7280;
   cursor: pointer;
 }
-#next-button:hover{
-  color: #FFFFFF;
-  background: var(--color-brand-secondary-6, #EC5E2A);
+
+#next-button:hover {
+  color: #ffffff;
+  background: var(--color-brand-secondary-6, #ec5e2a);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
 }
 
-#double-next-button{
+#double-next-button {
   width: 44px;
   height: 44px;
-  
+
   display: flex;
   padding: 10px;
   justify-content: center;
@@ -425,22 +431,23 @@ async function getProductItem() {
   gap: var(--space-16-x, 16px);
 
   border-radius: 8px;
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  background: var(--color-bg-default, #FFF);
-  color: #6B7280;
+  border: 1px solid var(--color-stroke-default, #e5e7eb);
+  background: var(--color-bg-default, #fff);
+  color: #6b7280;
   cursor: pointer;
 }
-#double-next-button:hover{
-  color: #FFFFFF;
-  background: var(--color-brand-secondary-6, #EC5E2A);
+
+#double-next-button:hover {
+  color: #ffffff;
+  background: var(--color-brand-secondary-6, #ec5e2a);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
 }
 
-#back-button{
+#back-button {
   width: 44px;
   height: 44px;
-  
+
   display: flex;
   padding: 10px;
   justify-content: center;
@@ -448,23 +455,23 @@ async function getProductItem() {
   gap: var(--space-16-x, 16px);
 
   border-radius: 8px;
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  background: var(--color-bg-default, #FFF);
-  color: #6B7280;
+  border: 1px solid var(--color-stroke-default, #e5e7eb);
+  background: var(--color-bg-default, #fff);
+  color: #6b7280;
   cursor: pointer;
 }
 
-#back-button:hover{
-  color: #FFFFFF;
-  background: var(--color-brand-secondary-6, #EC5E2A);
+#back-button:hover {
+  color: #ffffff;
+  background: var(--color-brand-secondary-6, #ec5e2a);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
 }
 
-#double-back-button{
+#double-back-button {
   width: 44px;
   height: 44px;
-  
+
   display: flex;
   padding: 10px;
   justify-content: center;
@@ -472,25 +479,24 @@ async function getProductItem() {
   gap: var(--space-16-x, 16px);
 
   border-radius: 8px;
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  background: var(--color-bg-default, #FFF);
-  color: #6B7280;
+  border: 1px solid var(--color-stroke-default, #e5e7eb);
+  background: var(--color-bg-default, #fff);
+  color: #6b7280;
   cursor: pointer;
 }
 
-#double-back-button:hover{
-  color: #FFFFFF;
-  background: var(--color-brand-secondary-6, #EC5E2A);
+#double-back-button:hover {
+  color: #ffffff;
+  background: var(--color-brand-secondary-6, #ec5e2a);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
 }
 
 .current-page {
   /* Styles for the current page when not hovered */
-  color: #FFFFFF;
-  background: var(--color-brand-secondary-6, #EC5E2A);
+  color: #ffffff;
+  background: var(--color-brand-secondary-6, #ec5e2a);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
-
 }
 </style>
