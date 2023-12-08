@@ -1,5 +1,5 @@
 export type Item = {
   id: number
   content: string
-  img_url?: string
+  image_url?: string
 }

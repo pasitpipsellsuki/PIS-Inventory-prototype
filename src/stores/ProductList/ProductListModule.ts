@@ -36,9 +36,7 @@ export const useProductList = defineStore('productlist', {
           productDate: item.created_at,
           productAction: '',
         }));
-        console.log(results);
         this.SET_PRODUCT_ITEM(results);
-        console.log(this.productItem);
         this.SET_PRODUCT_ITEM_TOTAL(resp.data.total);
       } catch (err) {
         throw new Error(`get product item failed: ${err}`);
@@ -73,10 +71,7 @@ export const useProductList = defineStore('productlist', {
           productVariantDetails : resp.data.variant,
           productAction: '',
         }
-        this.SET_PRODUCT_ITEM_BY_ID(results)
-      
-  
-        console.log(results, 'GET FROM API SET_PRODUCT_ITEM_BY_ID at ProductListModile');
+        this.SET_PRODUCT_ITEM_BY_ID(results)     
       }catch (err) {
         throw new Error(`get product item failed: ${err}`);
       }
@@ -89,6 +84,9 @@ export const useProductList = defineStore('productlist', {
     },
     SET_PRODUCT_ITEM_BY_ID(data : any) {
       this.productItemById = data;
+    },
+    SET_PRODUCT_ITEM_IMAGE_BY_ID(data : any) {
+      this.productItemById.productImage.push(data) 
     },
     
   }

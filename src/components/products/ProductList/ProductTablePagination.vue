@@ -135,7 +135,6 @@ const goToLastPage = () => {
 const goToPage = (page : any) => {
   if (page !== '...'){
     currentPage.value = page;
-    console.log(page);
     offset.value = (page - 1) * limit.value;
     refreshRemoteProductItemData();
   }

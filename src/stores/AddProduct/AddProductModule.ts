@@ -4,6 +4,7 @@ import { AddProductProvider } from './AddProductProvider';
 import type { ProductImage } from '../../entity/Type/Product/ProductImage'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant';
 import type { VariantItems } from '../../entity/Type/Product/VariantItems';
+
 export const useAddProduct = defineStore('add-product', {
     state: () => ({
         productName: '',
@@ -16,6 +17,7 @@ export const useAddProduct = defineStore('add-product', {
         productItemIdOnEdit: '',
         isFormModeEdit: false,
         isFormModeAdd: false, 
+        productImagesOnEdit:[] as ProductImage[], 
       }),
       actions: {
         async addProduct(body : any){
@@ -60,6 +62,7 @@ export const useAddProduct = defineStore('add-product', {
           try{
             const resp = await AddProductProvider.uploadProductImage(productImage)
             this.SET_PRODUCT_IMAGE(resp.data)
+            
             return resp.data
           }catch (err : any) {
             if (err.response?.data) {
@@ -87,16 +90,16 @@ export const useAddProduct = defineStore('add-product', {
         },
         SET_PRODUCT_MAIN_VARIANT(value: any) {
           this.productMainVariant = value;
-          console.log(this.productMainVariant,'this productVariant pinia')
         },
         SET_PRODUCT_VARIANT(value: any) {
           this.productVariant = value;
-          console.log(this.productVariant,'this productVariant pinia')
         },
         SET_PRODUCT_ITEM_ID_ON_EDIT(value : string) {
           this.productItemIdOnEdit = value;
-          console.log(this.productItemIdOnEdit,'this productItemIdOnEdit pinia')
-        }
+        },
+        SET_PRODUCT_IMAGE_ON_EDIT(value: any) {
+          this.productImagesOnEdit.push = value
+        },
       },
 });
 

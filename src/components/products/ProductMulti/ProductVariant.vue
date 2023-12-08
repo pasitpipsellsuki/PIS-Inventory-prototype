@@ -120,7 +120,7 @@ const { prodcutVariantDetailsProp,prodcutVariantOptionProp  } = defineProps(['pr
 const store = useAddProduct();
 
 const applyProductprice = ref<number>(0)
-const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp === null ? [] : prodcutVariantOptionProp)
+const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp == '' ? [] : prodcutVariantOptionProp)
 const showSuggestions = ref<number | null>(null);
 const defaultSuggestions = [
     { id: 1, name: 'สี'},
@@ -128,25 +128,17 @@ const defaultSuggestions = [
     { id: 3, name: 'ขนาด'},
     { id: 4, name: 'รุ่น',}
 ]
-// let ProductId = ref(route.params.id);
-console.log(prodcutVariantDetailsProp,'prodcutVariantDetailsProp')
 
 const subVariantItems = computed(() => {
-  // log variantOptions
-
-
   // map subvariants from variantOptions
   const subVariants = variantOptions.value.map((variant) => variant.subVariant);
-  console.log(subVariants,'subVariants from variantOptions')
 
   // combine subvariants to make variant combinations
   const combinedVariantsArray: string[] = generateCombinations(subVariants);
-  console.log(combinedVariantsArray,'combinedVariants')
 
   // make sub variants object from combinedVariantsArray
   const subVariantDetails = ref<Record<string, any>>({});
   if(prodcutVariantDetailsProp == ''){
-  console.log('xxxxxxxxxxxx')
     // use combinedVariantsArray here in previos version
     combinedVariantsArray.forEach((item :any,index :any) => {
     subVariantDetails.value[index] = {
@@ -180,9 +172,8 @@ const subVariantItems = computed(() => {
   })
   }
 
-  console.log(variantOptions.value,'variantOptions')
+
   store.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
-  console.log(subVariantDetails.value, 'subVariantDetails');
   store.SET_PRODUCT_VARIANT(subVariantDetails.value)
   return subVariantDetails.value
 })
@@ -204,7 +195,6 @@ function addProductVariantOption( mainVariant: any, subVariant :any) {
   const id = variantOptions.value.length > 0 ? variantOptions.value[variantOptions.value.length - 1]._id + 1 : 1;
   let newVariantOption = { _id:id,variant: mainVariant, subVariant: subVariant};
   variantOptions.value.push(newVariantOption);
-  console.log(variantOptions.value)
 }
 
 function deleteProductVariant(item :any) {

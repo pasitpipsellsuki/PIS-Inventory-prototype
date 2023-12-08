@@ -24,9 +24,9 @@
                   'error-image-container-content' : element.content === 'error-image-template'
                   }"
                   :style="{ 
-                  backgroundImage: `url('${element.img_url}')`, 
+                  backgroundImage: `url('${element.image_url}')`, 
                   backgroundRepeat: 'no-repeat',
-                  backgroundSize: element.img_url ? '100% 100%' : '100% 100%',
+                  backgroundSize: element.image_url ? '100% 100%' : '100% 100%',
                   }"
                   >
                     <div 
@@ -128,10 +128,12 @@ import { ref, computed,onMounted } from 'vue'
 import type { Item } from '@/entity/Type/Product/ProductItem'
 import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
 import { useProductList } from "@/stores/ProductList/ProductListModule"
+import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 
-const { imageItems } = defineProps(['imageItems',]);
+const { imageItems, onEdit } = defineProps(['imageItems','onEdit']);
 const storeAddProduct = useAddProduct()
 const storeListProduct = useProductList()
+const storeEditProduct = useEditProduct()
 
 const dragging = ref(false);
 const hoveredItem = ref(null);
@@ -143,43 +145,21 @@ const setHoveredItem = (index : any) => {
 // const isUploadError = ref(false);
 const fileInput = ref<HTMLInputElement | null>(null);
 
-onMounted(async()=>{
-  await initialize();
+const items = ref<Item[]>(imageItems);
 
-})
-
-async function initialize(){
- items.value = imageItems
-}
-
-const items = ref<Item[]>([]);
-console.log(imageItems,'imageItems')
-function getItems(): Item[] {
-  console.log(storeAddProduct.isFormModeEdit,'storeAddProduct.isFormModeEdit')
-  
-  const productImageArray = (storeAddProduct.isFormModeEdit
-    ? storeListProduct.productItemById.productImage
-    : []) as Item[];
-  console.log(productImageArray)
-  return productImageArray.length < 9 || []
-    ? [...productImageArray, { id: 1, content: 'add-image-template', img_url: '' }]
-    : productImageArray;
-}   
-   
-   
 const handleDragChange = () => {
   const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
   if (addImageTemplateIndex !== -1) {
     const newId = calculateNextId(items.value);
     items.value.splice(addImageTemplateIndex, 1);
-    items.value.push({ id: newId, content: 'add-image-template', img_url: '' });
+    items.value.push({ id: newId, content: 'add-image-template', image_url: '' });
   }
 
   const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
   if (errorImageTemplateIndex !== -1) {
     const newId = calculateNextId(items.value);
     items.value.splice(errorImageTemplateIndex, 1);
-    items.value.push({ id: newId, content: 'error-image-template', img_url: '' });
+    items.value.push({ id: newId, content: 'error-image-template', image_url: '' });
   }
 };
 
@@ -222,7 +202,7 @@ function onCloseUploadImageAgainTemplate(){
   const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
   if (addImageTemplateIndex === -1) {
     const newId = calculateNextId(items.value);
-    items.value.push({ id: newId, content: 'add-image-template', img_url: '' });
+    items.value.push({ id: newId, content: 'add-image-template', image_url: '' });
   }
 }
 
@@ -235,35 +215,61 @@ const handleFileUpload = async ($event: any) => {
     if (isValidFileType) {
       try {
         if(items.value.length === 9){  
-          const response = await storeAddProduct .uploadProductImage(selectedFile.files[0]);
-          const newId = calculateNextId(items.value);
-
+          if(onEdit){
+            const response = await storeEditProduct.uploadProductImageOnEdit(selectedFile.files[0]);
+            const newId = calculateNextId(items.value);
           ['add-image-template', 'error-image-template'].forEach(templateType => {
           const templateIndex = findIndexByContent(templateType, items.value);
           if (templateIndex !== -1) {
-            items.value[templateIndex] = { id: newId, content: newId.toString(), img_url: response.image_url };
+            items.value[templateIndex] = { id: newId, content: newId.toString(), image_url: response.image_url };
           }
           });
+          }else{
+            const response = await storeAddProduct.uploadProductImage(selectedFile.files[0]);
+            const newId = calculateNextId(items.value);
+          ['add-image-template', 'error-image-template'].forEach(templateType => {
+          const templateIndex = findIndexByContent(templateType, items.value);
+          if (templateIndex !== -1) {
+            items.value[templateIndex] = { id: newId, content: newId.toString(), image_url: response.image_url };
+          }
+          });
+          }
       }
         else{
-          const response = await storeAddProduct .uploadProductImage(selectedFile.files[0]);
-          const newId = calculateNextId(items.value);
-          items.value.splice(-1, 0, { id: newId, content: newId.toString(), img_url: response.image_url });
+          if(onEdit){
+            const response = await storeEditProduct.uploadProductImageOnEdit(selectedFile.files[0]);
+            const newId = calculateNextId(items.value);
+            items.value.splice(-1, 0, { id: newId, content: newId.toString(), image_url: response.image_url });
+            
+            const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
+            if(errorImageTemplateIndex !== -1){
+              items.value.splice(errorImageTemplateIndex, 1);
+            }
+            const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
+            if (addImageTemplateIndex === -1) {
+              items.value.push({ id: newId, content: 'add-image-template', image_url: '' });
+            }
+          }else{
+            const response = await storeAddProduct.uploadProductImage(selectedFile.files[0]);
+            const newId = calculateNextId(items.value);
+            items.value.splice(-1, 0, { id: newId, content: newId.toString(), image_url: response.image_url });
 
-          const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
-          if(errorImageTemplateIndex !== -1){
-            items.value.splice(errorImageTemplateIndex, 1);
+            const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
+            if(errorImageTemplateIndex !== -1){
+              items.value.splice(errorImageTemplateIndex, 1);
+            }
+            const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
+            if (addImageTemplateIndex === -1) {
+              items.value.push({ id: newId, content: 'add-image-template', image_url: '' });
+            }
           }
-          const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
-          if (addImageTemplateIndex === -1) {
-            items.value.push({ id: newId, content: 'add-image-template', img_url: '' });
-          }
+
       }
       } catch (error) {
         const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
         if (errorImageTemplateIndex === -1) {
         const newId = calculateNextId(items.value);
-        items.value.splice(-1, 0, { id: newId, content: 'error-image-template', img_url: '' });
+        items.value.splice(-1, 0, { id: newId, content: 'error-image-template', image_url: '' });
       }
 
         const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
@@ -276,7 +282,7 @@ const handleFileUpload = async ($event: any) => {
       const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
       if (errorImageTemplateIndex === -1) {
         const newId = calculateNextId(items.value);
-        items.value.splice(-1, 0, { id: newId, content: 'error-image-template', img_url: '' });
+        items.value.splice(-1, 0, { id: newId, content: 'error-image-template', image_url: '' });
       }
 
       const addImageTemplateIndex = items.value.findIndex(item => item.content === 'add-image-template');
@@ -297,7 +303,7 @@ function deleteImage(index: number) {
   }
   if (items.value.length < 9 && !items.value.some(item => item.content === 'add-image-template') && !items.value.some(item => item.content === 'error-image-template')){
     const newId = calculateNextId(items.value);
-    items.value.push({ id: newId, content: 'add-image-template', img_url: '' });
+    items.value.push({ id: newId, content: 'add-image-template', image_url: '' });
   } 
 }
 

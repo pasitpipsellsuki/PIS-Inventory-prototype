@@ -83,7 +83,6 @@ const onTagsChange = () => {
   // scroll to end of tags
   tagsUl.value?.scrollTo(tagsUl.value.scrollWidth, 0);
   // emit value on tags change
-  console.log('onTagsChange')
   emit("modelValue", tags.value);
 };
 watch(() => modelValue, () => { tags.value = modelValue;nextTick(onTagsChange);}, { deep: true });

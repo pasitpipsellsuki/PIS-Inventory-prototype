@@ -1,0 +1,107 @@
+import { defineStore } from 'pinia'
+import { EditProductProvider } from './EditProductProvider'
+import type { ProductImage } from '../../entity/Type/Product/ProductImage'
+import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
+import type { VariantItems } from '../../entity/Type/Product/VariantItems'
+import type { Product } from '../../entity//Type/Product/Product'
+
+export const useEditProduct = defineStore('edit-product', {
+  state: () => ({
+    productName: '',
+    productCode: '',
+    productDescription: '',
+    productPrice: 0,
+    productImages: [] as ProductImage[],
+    productMainVariant: [] as VariantItems[],
+    productVariant: [] as ProductVariantItem[],
+    productItemById: {} as Product
+  }),
+  actions: {
+    async editProduct(body: any, productId: string) {
+      try {
+        const resp = await EditProductProvider.editProduct(body, productId)
+        return resp.data
+      } catch (err: any) {
+        if (err.response?.data) {
+          const message = err.response?.data.error
+          throw new Error(`unknown error: ${message}`)
+        }
+        throw new Error(`unknown error: ${err}`)
+      }
+    },
+    async uploadProductImageOnEdit(productImage: any) {
+      try {
+        const resp = await EditProductProvider.uploadProductImage(productImage)
+        this.SET_PRODUCT_IMAGE_ON_EDIT(resp.data)
+        return resp.data
+      } catch (err: any) {
+        if (err.response?.data) {
+          const code = err.response?.data.error_code
+          const message = err.response?.data.error
+          throw new Error(`unknown error: ${message} code : ${code}`)
+        }
+        throw new Error(`unknown error: ${err}`)
+      }
+    },
+    async getProductItemById(id: string) {
+      try {
+        this.SET_PRODUCT_ITEM_BY_ID([])
+        const resp = await EditProductProvider.getProductById(id)
+
+        const productImage = resp.data.images.length < 9 ? [...resp.data.images] : resp.data.images
+
+        const results = {
+          id: resp.data.id,
+          productImage: resp.data.images.map((data: any) => ({
+            id: data.id,
+            content: '',
+            image_url: data.image_url
+          })),
+          productName: resp.data.name,
+          productCode: resp.data.code,
+          productSKU: '',
+          productDescription: resp.data.description,
+          productPrice: resp.data.price.toString(),
+          productDate: resp.data.created_at,
+          productVariantOption: resp.data.variant_option.map((data: any, index: number) => ({
+            _id: index,
+            variant: data.key,
+            subVariant: data.values
+          })) as VariantItems[],
+          productVariantDetails: resp.data.variant,
+          productAction: ''
+        }
+        this.SET_PRODUCT_ITEM_BY_ID(results)
+      } catch (err) {
+        throw new Error(`get product item failed: ${err}`)
+      }
+    },
+    SET_PRODUCT_NAME(value: string) {
+      this.productName = value
+    },
+    SET_PRODUCT_CODE(value: string) {
+      this.productCode = value
+    },
+    SET_PRODUCT_DESCRIPTION(value: string) {
+      this.productDescription = value
+    },
+    SET_PRODUCT_PRICE(value: number) {
+      this.productPrice = value
+    },
+    SET_PRODUCT_IMAGE(value: any) {
+      this.productImages.push(value)
+    },
+    SET_PRODUCT_MAIN_VARIANT(value: any) {
+      this.productMainVariant = value
+    },
+    SET_PRODUCT_VARIANT(value: any) {
+      this.productVariant = value
+    },
+    SET_PRODUCT_ITEM_BY_ID(data: any) {
+      this.productItemById = data
+    },
+    SET_PRODUCT_IMAGE_ON_EDIT(value: any) {
+      this.productItemById.productImage.push(value)
+    }
+  }
+})

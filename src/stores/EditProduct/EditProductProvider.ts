@@ -1,0 +1,53 @@
+import axios from 'axios'
+import type { AxiosInstance} from 'axios'
+import { HTTP_REQUEST_TIMEOUT, BASE_API_URL, API_KEY } from '@/utils/constants'
+import HttpRequest from '../http_request'
+
+export class EditProductProvider extends HttpRequest {
+  private static instance: EditProductProvider | null = null;
+  axios: AxiosInstance
+  constructor() {
+    super()
+    this.axios = axios.create({
+      baseURL: BASE_API_URL,
+      timeout: HTTP_REQUEST_TIMEOUT
+    })
+
+    this.axios.defaults.headers = HttpRequest.getInstanceHeaders()
+    this.setHeader('x-api-key', API_KEY)
+  }
+
+  static getInstance() {
+    if (!this.instance) {
+      this.instance = new EditProductProvider();
+    }
+    return this.instance;
+  }
+
+  static async getProductById(id : string) {
+    const instance = this.getInstance();
+    return instance.axios.get(`/products/${id}`)
+  }
+
+  static async editProduct(body : any, id : string) {
+    const instance = this.getInstance();
+    return instance.axios.patch(`/products/${id}`, body)
+  }
+
+  static async checkAvailableProductCode(productCode : string){
+    const instance = this.getInstance();
+    return instance.axios.get(`/products/code/${productCode}`)
+  }
+
+  static async uploadProductImage(productimage : any){
+    const instance = this.getInstance();
+    const formData = new FormData();
+    formData.append('image', productimage);
+
+    return instance.axios.post('/files', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  }
+}

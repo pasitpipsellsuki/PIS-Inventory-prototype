@@ -105,9 +105,9 @@ const { productNameProp,productCodeProp,productDescriptionProp } = defineProps([
 
 const store = useAddProduct();
 
-const productName = ref(productNameProp === null ? '' : productNameProp);
-const productCode = ref(productCodeProp === null ? generateRandomProductCodeString(16) : productCodeProp);
-const productDescription = ref(productDescriptionProp == null ? '' : productDescriptionProp);
+const productName = ref(productNameProp == '' ? '' : productNameProp);
+const productCode = ref(productCodeProp == '' ? generateRandomProductCodeString(16) : productCodeProp);
+const productDescription = ref(productDescriptionProp == '' ? '' : productDescriptionProp);
 const isProductCodeAvailable = ref(true);
 const nameTimer = ref<number | any>(null);
 const nameCharacterCount = ref(0);

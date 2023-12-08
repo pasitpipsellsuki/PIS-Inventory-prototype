@@ -110,11 +110,9 @@ function navigateToAddProduct(){
 }
 
 function onEditProduct(name: string, productID: string){
-  console.log('Edit product', name);
-  console.log('ProductID', productID);
   if(name === 'แก้ไขสินค้า'){
   const route = {
-    name: 'add-product', 
+    name: 'edit-product', 
     params: {
       id: productID,
     },

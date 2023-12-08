@@ -4,7 +4,7 @@ import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 
 export type Product = {
   id: string;
-  productImage: Item;
+  productImage: Item[];
   productName: string;
   productCode: string;
   productSKU: string;

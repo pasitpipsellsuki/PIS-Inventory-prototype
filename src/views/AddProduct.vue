@@ -5,23 +5,16 @@
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
       <product-images 
       ref="productImageRef"
-      v-if="storeProductList.productItemById.productImage "
-      :image-items="storeProductList.productItemById.productImage"
+      :image-items="[{ id: 1, content: 'add-image-template', img_url: '' }]"
       />
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
       <product-info 
-      ref="productInfoRef" 
-      v-if=" (storeProductList.productItemById.productName &&
-     storeProductList.productItemById.productCode &&
-     storeProductList.productItemById.productDescription) ||
-     (storeProductList.productItemById.productName === '' &&
-     storeProductList.productItemById.productDescription === '')
-      "
-      :product-name-prop="storeProductList.productItemById.productName"
-      :product-code-prop="storeProductList.productItemById.productCode"
-      :product-description-prop="storeProductList.productItemById.productDescription"
+      ref="productInfoRef"
+      product-name-prop=""
+      product-code-prop=""
+      product-description-prop=""
       />
     </CenterContainer>
 
@@ -32,17 +25,15 @@
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
       <product-price 
       ref="productPriceRef" 
-      v-if="storeProductList.productItemById.productPrice || storeProductList.productItemById.productPrice === ''"
-      :prodcut-price-prop="storeProductList.productItemById.productPrice"
+      prodcut-price-prop=""
       />
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
       <product-variant 
       ref="productVariantRef"
-      v-if="storeProductList.productItemById.productVariantOption"
-      :prodcut-variant-option-prop="storeProductList.productItemById.productVariantOption"
-      v-bind:prodcut-variant-details-prop="storeProductList.productItemById.productVariantDetails"
+      :prodcut-variant-option-prop="[] as VariantItems[]"
+      prodcut-variant-details-prop=""
       />
     </CenterContainer>
 
@@ -65,7 +56,6 @@
 
 <script setup lang="ts">
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
-import { useProductList } from "@/stores/ProductList/ProductListModule"
 import CenterContainer from '../components/basecomponents/CenterContainer.vue';
 import SubmitCancelContainer from '../components/basecomponents/SubmitCancelContainer.vue'
 import BasicModal from '@/components/modals/BasicModal.vue'
@@ -74,56 +64,18 @@ import ProductInfo from '@/components/products/ProductInfo.vue'
 import ProductCat from '@/components/products/ProductCat.vue'
 import ProductPrice from '@/components/products/ProductPrice.vue'
 import ProductVariant from '@/components/products/ProductMulti/ProductVariant.vue'
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed  } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
-import { useRoute } from 'vue-router';
-import { generateRandomProductCodeString } from "../utils/generateRandomProductCode"
+import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 
 const storeAddProduct = useAddProduct();
-const storeProductList = useProductList();
-const route = useRoute()
 const productPriceRef = ref<InstanceType<typeof ProductPrice> | null>(null)
 const productInfoRef = ref<InstanceType<typeof ProductInfo> | null>(null)
 const productVariantRef = ref<InstanceType<typeof ProductVariant> | null>(null)
 const isButtonSubmitDisabled = computed(() => {
   return !(storeAddProduct.productCode && storeAddProduct.productName && storeAddProduct.productDescription && storeAddProduct.productPrice);
 });
-const productIdOnEdit = ref(route.params.id);
-
-onMounted(async()=>{
-  await initialize();
-})
-
-enum FormMode {
-  Add = 'add',
-  Edit = 'edit'
-}
-
-const isMode = (mode: FormMode): boolean => (storeAddProduct.productItemIdOnEdit != ''
-    ? mode === FormMode.Edit
-    : mode === FormMode.Add)
-
-async function initialize(){
-  storeAddProduct.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
-  setFormMode()
-}
-
-async function setFormMode(){
-  if(isMode(FormMode.Edit)){
-    await storeProductList.getProductItemById(storeAddProduct.productItemIdOnEdit)
-  }else{
-    console.log('form add')
-    storeProductList.productItemById.productName = ''
-    storeProductList.productItemById.productDescription = '' 
-    storeProductList.productItemById.productCode = generateRandomProductCodeString(16) 
-    storeProductList.productItemById.productImage  = [{ id: 1, content: 'add-image-template', img_url: '' }]
-    storeProductList.productItemById.productPrice = ''
-    storeProductList.productItemById.productVariantOption = [] 
-    storeProductList.productItemById.productVariantDetails = ['']
-  }
-}
-
 
 function submitForm(){
   const validationResults = [];
@@ -156,12 +108,12 @@ function onCancelAddProduct() {
 }
 
 function createRequestBody(){
+
   const images: ProductImage[] = storeAddProduct.productImages.map((image: any) => ({
     id: image.id,
     image_url: image.image_url,
-  }));
+    }));
   
-  console.log(storeAddProduct.productVariant)
   const requestBody : ProductRequestBody = {
     name: storeAddProduct.productName,
     code: storeAddProduct.productCode,
@@ -184,8 +136,8 @@ function createRequestBody(){
     })),
     metaData: {}
   }
-  console.log(requestBody,'request body');
     return requestBody
+  
 }
 
 function test(){
@@ -193,28 +145,15 @@ function test(){
 }
 
 async function onSubmitForm() {
-  if(isMode(FormMode.Edit)){
-    try {
+  try {
     const requestBody = createRequestBody();
-    console.log(requestBody,'test')
-    await storeAddProduct.editProduct(requestBody,storeAddProduct.productItemIdOnEdit);
-  }
-  catch (error) {
-    return error
-  }
-  } else{
-    try {
-    const requestBody = createRequestBody();
-    console.log(requestBody,'test')
     await storeAddProduct.addProduct(requestBody)
   }
   catch (error) {
     return error
   }
 
-  }
-
-  }
+}
 
 
 </script>

@@ -34,7 +34,7 @@ const { prodcutPriceProp } = defineProps(['prodcutPriceProp',]);
 
 const store = useAddProduct();
 
-const productPrice = ref(prodcutPriceProp == null ? '' : prodcutPriceProp);
+const productPrice = ref(prodcutPriceProp == '' ? '' : prodcutPriceProp);
 const productPriceValidation  = ref({
     require : false,
     lengthMoreThan10 : false,
