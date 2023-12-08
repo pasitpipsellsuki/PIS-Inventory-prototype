@@ -119,7 +119,7 @@ const { prodcutVariantDetailsProp,prodcutVariantOptionProp  } = defineProps(['pr
 
 const store = useAddProduct();
 
-const applyProductprice = ref<number>(0)
+const applyProductprice = ref<any>('')
 const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp == '' ? [] : prodcutVariantOptionProp)
 const showSuggestions = ref<number | null>(null);
 const defaultSuggestions = [
@@ -171,7 +171,6 @@ const subVariantItems = computed(() => {
     }
   })
   }
-
 
   store.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
   store.SET_PRODUCT_VARIANT(subVariantDetails.value)
