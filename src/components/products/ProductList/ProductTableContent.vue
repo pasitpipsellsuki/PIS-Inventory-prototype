@@ -31,21 +31,24 @@
               </div>
               <div v-if="columnIndex  === 'productDate'">{{isoToDate(data)}} {{ isoToTime(data)  }}</div>
               <span v-if="columnIndex !== 'productImage' && columnIndex !== 'productCode' && columnIndex !== 'productDate' && columnIndex !== 'id' && columnIndex !== 'productName'" >{{ data }}</span>
-
-              <Menu v-if="columnIndex  === 'productAction'">
-                <MenuButton class="icon-action"><ssk-icon name="solid-ellipsis-vertical" ></ssk-icon></MenuButton>
-                  <MenuItems  class="modal">
-                    <MenuItem
-                      v-for="obj in menuEditItem"
-                      :key="obj.name"
-                      as="div"
-                      class="edit-product-option"
-                      @click="onEditProduct(obj.name,item.id)"
-                    >
-                    {{ obj.name }}
-                    </MenuItem>
-                </MenuItems>
-            </Menu>
+              <div id="table-data-action" v-if="columnIndex  === 'productAction'">
+                <Menu >
+                  <MenuButton class="icon-action"><ssk-icon name="solid-ellipsis-vertical" ></ssk-icon></MenuButton>
+                    <MenuItems  class="modal">
+                      <MenuItem
+                        v-for="obj in menuEditItem"
+                        :key="obj.name"
+                        as="div"
+                        class="edit-product-option"
+                        @click="onEditProduct(obj.name,item.id)"
+                      >
+                      {{ obj.name }}
+                      </MenuItem>
+                  </MenuItems>
+              </Menu>
+              </div>  
+             
+       
           </td>
           </tr>
         </tbody>
@@ -321,7 +324,7 @@ th {
   height: 72px;
   display: flex;
   align-items: center;
-
+  
   /* Font in Data Table */
   font-family: DB HeaventRounded;
   font-size: 24px;
@@ -333,7 +336,7 @@ th {
   justify-content: center;
   gap: 8px;
   color: var(--color-text-secondary, #6B7280);
-  padding: var(--space-16-x, 16px) 20px;
+  padding: var(--space-16-x, 16px) 17px;
 }
 
 .table-id,
@@ -342,10 +345,9 @@ th {
 .table-productCode,
 .table-productSKU,
 .table-productPrice,
-.table-productDate,
-.table-productAction {
+.table-productDate
+ {
   display: flex;
-  width: 57px;
   height:72px;
   align-self: stretch;
   align-items: center;
@@ -390,13 +392,12 @@ th {
 }
 
 #table-data-action {
+  display: flex;
   height: 72px;
-  width: 71px;
+  width: 70px;
   padding: 12px 24px;
   justify-content: center;
   gap: 4px;
-  border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
-  padding: var(--space-16-x, 16px) 24px;
 }
 
 /* No Content Styles */

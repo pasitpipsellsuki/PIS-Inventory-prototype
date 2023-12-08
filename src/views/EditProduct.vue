@@ -6,8 +6,7 @@
       <product-images 
       ref="productImageRef"
       v-if="storeProductOnEdit.productItemById.productImage"
-      :image-items="[...storeProductOnEdit.productItemById.productImage,{ id: 1, content: 'add-image-template', image_url: '' }]"
-      :onEdit="true"
+      :image-items="storeProductOnEdit.productItemById.productImage.length === 9 ? [...storeProductOnEdit.productItemById.productImage] : [...storeProductOnEdit.productItemById.productImage, { id: 1, content: 'add-image-template', image_url: '' }]"      :onEdit="true"
       />
     </CenterContainer>
 
