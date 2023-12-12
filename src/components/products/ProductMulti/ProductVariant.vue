@@ -36,6 +36,7 @@
       <div class="middle-variant-container">
         <Inputtag 
           v-model="item.subVariant"
+          
           />
       </div>
 

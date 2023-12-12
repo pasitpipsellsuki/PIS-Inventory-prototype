@@ -6,7 +6,8 @@
       <product-images 
       ref="productImageRef"
       v-if="storeProductOnEdit.productItemById.productImage"
-      :image-items="storeProductOnEdit.productItemById.productImage.length === 9 ? [...storeProductOnEdit.productItemById.productImage] : [...storeProductOnEdit.productItemById.productImage, { id: 1, content: 'add-image-template', image_url: '' }]"      :onEdit="true"
+      :image-items="storeProductOnEdit.productItemById.productImage.length === 9 ? [...storeProductOnEdit.productItemById.productImage] : [...storeProductOnEdit.productItemById.productImage, { id: 1, content: 'add-image-template', image_url: '' }]"      
+      :onEdit="true"
       />
     </CenterContainer>
 
@@ -43,6 +44,7 @@
       v-if="storeProductOnEdit.productItemById.productVariantOption"
       :prodcut-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
       :prodcut-variant-details-prop="storeProductOnEdit.productItemById.productVariantDetails"
+      :onEdit="true"
       />
     </CenterContainer>
 
