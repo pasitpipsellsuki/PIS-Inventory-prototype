@@ -39,14 +39,19 @@ export class EditProductProvider extends HttpRequest {
     return instance.axios.get(`/products/code/${productCode}`)
   }
 
-  static async uploadProductImage(productimage : any){
+  static async uploadProductImage(productimage : any, onUploadProgress: (progress: number) => void){
     const instance = this.getInstance();
     const formData = new FormData();
     formData.append('image', productimage);
 
-    return instance.axios.post('/files', formData, {
+    return instance.axios.post('/files', formData,{
       headers: {
         'Content-Type': 'multipart/form-data',
+      },
+      onUploadProgress: (progressEvent :any) => {
+        // Calculate and call the callback with the upload progress
+        const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+        onUploadProgress(progress);
       },
     });
   }

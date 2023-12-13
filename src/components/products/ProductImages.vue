@@ -24,12 +24,12 @@
               'error-image-container-content': element.content === 'error-image-template',
               'upload-in-progress-content': element.content === 'upload-in-progress-template',
             }" @mouseover="setHoveredItem(index)" @mouseleave="setHoveredItem(null)">
-              <button class="edit-button"
+              <button class="edit-button" :disabled="onEdit === true ? isImageOnUploadOnEdit : isImageOnUpload"
                 v-if="index === hoveredItem && element.content !== 'add-image-template' && element.content !== 'error-image-template' && element.content !== 'upload-in-progress-template'">
                 <ssk-icon name="outline-pencil" color="#EC5E2A" size="xs" backgroundColor="#ffffff"></ssk-icon>
               </button>
 
-              <button class="delete-button"
+              <button class="delete-button" :disabled="onEdit === true ? isImageOnUploadOnEdit : isImageOnUpload"
                 v-show="index === hoveredItem && element.content !== 'add-image-template' && element.content !== 'error-image-template' && element.content !== 'upload-in-progress-template'"
                 @click="deleteImage(index)">
                 <ssk-icon name="outline-trash" color="#E11D48" size="xs" backgroundColor="#ffffff"></ssk-icon>
@@ -60,11 +60,15 @@
                 </div>
               </div>
 
-              <div class="upload-in-progress-bar-percents-container" v-if="element.content === 'upload-in-progress-template'">
-                  <div id="upload-in-progress-bar-percents-container-child">
-                  <progress id="progress-bar" :value="storeAddProduct.productImageStatusPercents" max="100"></progress>
-                  <label for="progress-bar" id="label-progress-bar">{{ storeAddProduct.productImageStatusPercents }}%</label>
-                  </div>
+              <div class="upload-in-progress-bar-percents-container"
+                v-if="element.content === 'upload-in-progress-template'">
+                <div class="upload-in-progress-bar-percents-container-child">
+                  <progress id="progress-bar"
+                    :value="onEdit === true ? storeEditProduct.productImageStatusPercents : storeAddProduct.productImageStatusPercents"
+                    max="100"></progress>
+                  <label for="progress-bar" id="label-progress-bar">{{ onEdit === true
+                    ? storeEditProduct.productImageStatusPercents : storeAddProduct.productImageStatusPercents }}%</label>
+                </div>
               </div>
 
             </div>
@@ -80,15 +84,13 @@
 
 <script setup lang="ts">
 import draggable from 'vuedraggable'
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import type { Item } from '@/entity/Type/Product/ProductItem'
 import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
-import { useProductList } from "@/stores/ProductList/ProductListModule"
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 
 const { imageItems, onEdit } = defineProps(['imageItems', 'onEdit']);
 const storeAddProduct = useAddProduct()
-const storeListProduct = useProductList()
 const storeEditProduct = useEditProduct()
 
 const dragging = ref(false);
@@ -100,9 +102,9 @@ const setHoveredItem = (index: any) => {
 // const imageFile = ref<File | null>();
 // const isUploadError = ref(false);
 const fileInput = ref<HTMLInputElement | null>(null);
-
-
 const items = ref<Item[]>(imageItems);
+const isImageOnUpload = computed(() => storeAddProduct.isOnUploadImage)
+const isImageOnUploadOnEdit = computed(() => storeEditProduct.isOnUploadImage)
 
 const handleDragChange = () => {
   const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
@@ -122,7 +124,6 @@ const handleDragChange = () => {
 
 const movingIndex = ref(0)
 const futureIndex = ref(0)
-
 const index = ref(0)
 
 function handleMove(e: any) {
@@ -171,90 +172,93 @@ const handleFileUpload = async ($event: any) => {
 
     if (isValidFileType) {
       try {
+        const uploadFunction = onEdit ? storeEditProduct.uploadProductImageOnEdit : storeAddProduct.uploadProductImage;
+        const store = onEdit ? storeEditProduct : storeAddProduct;
 
         const newId = calculateNextId(items.value);
-        items.value.push({ id: newId, content: 'upload-in-progress-template', image_url: '' });
-     
+        items.value.splice(-1, 0, { id: newId, content: 'upload-in-progress-template', image_url: '' });
 
-        if (items.value.length === 9) {
-          if (onEdit) {
-            const response = await storeEditProduct.uploadProductImageOnEdit(selectedFile.files[0]);
-            const newId = calculateNextId(items.value);
-            ['add-image-template', 'error-image-template'].forEach(templateType => {
-              const templateIndex = findIndexByContent(templateType, items.value);
-              if (templateIndex !== -1) {
-                items.value[templateIndex] = { id: newId, content: newId.toString(), image_url: response.image_url };
-              }
-            });
-          } else {
-            const response = await storeAddProduct.uploadProductImage(selectedFile.files[0]);
-            const newId = calculateNextId(items.value);
-            ['add-image-template', 'error-image-template'].forEach(templateType => {
-              const templateIndex = findIndexByContent(templateType, items.value);
-              if (templateIndex !== -1) {
-                items.value[templateIndex] = { id: newId, content: newId.toString(), image_url: response.image_url };
-              }
-            });
+        if (items.value.length > 9) {
+
+          ['add-image-template', 'error-image-template'].forEach(templateType => {
+            const templateIndex = findIndexByContent(templateType, items.value);
+            if (templateIndex !== -1) {
+              items.value.splice(templateIndex, 1);
+            }
+          });
+          const response = await uploadFunction(selectedFile.files[0]);
+          store.SET_IS_ON_UPLOAD_IMAGE(false)
+
+          const progressBarTemplateIndex = findIndexByContent('upload-in-progress-template', items.value);
+
+          if (progressBarTemplateIndex !== -1) {
+            items.value[progressBarTemplateIndex] = { id: newId, content: newId.toString(), image_url: response.image_url };
           }
+
         }
         else {
-          if (onEdit) {
-            const response = await storeEditProduct.uploadProductImageOnEdit(selectedFile.files[0]);
-            const newId = calculateNextId(items.value);
-            items.value.splice(-1, 0, { id: newId, content: newId.toString(), image_url: response.image_url });
-
-            const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
-            if (errorImageTemplateIndex !== -1) {
-              items.value.splice(errorImageTemplateIndex, 1);
-            }
-            const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
-            if (addImageTemplateIndex === -1) {
-              items.value.push({ id: newId, content: 'add-image-template', image_url: '' });
-            }
-          } else {
-            const response = await storeAddProduct.uploadProductImage(selectedFile.files[0]);
-            const newId = calculateNextId(items.value);
-            const progressTemplateIndex = items.value.findIndex(item => item.content === 'upload-in-progress-template');
-            items.value[progressTemplateIndex] = { id: newId, content: newId.toString(), image_url: response.image_url };
-
-            // items.value.splice(-1, 0, { id: newId, content: newId.toString(), image_url: response.image_url });
-            
-            const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
-            if (errorImageTemplateIndex !== -1) {
-              items.value.splice(errorImageTemplateIndex, 1);
-            }
-            const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
-            if (addImageTemplateIndex === -1) {
-              items.value.push({ id: newId, content: 'add-image-template', image_url: '' });
-            }
+          const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
+          if (errorImageTemplateIndex !== -1) {
+            items.value.splice(errorImageTemplateIndex, 1);
           }
 
+          const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
+          if (addImageTemplateIndex !== -1) {
+            items.value.splice(addImageTemplateIndex, 1);
+          }
+
+          const response = await uploadFunction(selectedFile.files[0]);
+          store.SET_IS_ON_UPLOAD_IMAGE(false)
+
+          items.value.push({ id: newId, content: 'add-image-template', image_url: '' });
+
+          const progressBarTemplateIndex = findIndexByContent('upload-in-progress-template', items.value);
+          if (progressBarTemplateIndex !== -1) {
+            items.value[progressBarTemplateIndex] = { id: newId, content: newId.toString(), image_url: response.image_url };
+          }
         }
       } catch (error) {
-        const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
-        if (errorImageTemplateIndex === -1) {
-          const newId = calculateNextId(items.value);
-          items.value.splice(-1, 0, { id: newId, content: 'error-image-template', image_url: '' });
-        }
-
-        const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
-        if (addImageTemplateIndex !== -1) {
-          items.value.splice(addImageTemplateIndex, 1);
-        }
+        const store = onEdit ? storeEditProduct : storeAddProduct;
+        handleUploadError(items.value, store);
       }
     }
     else if (!isValidFileType) {
-      const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
-      if (errorImageTemplateIndex === -1) {
-        const newId = calculateNextId(items.value);
-        items.value.splice(-1, 0, { id: newId, content: 'error-image-template', image_url: '' });
-      }
-
-      const addImageTemplateIndex = items.value.findIndex(item => item.content === 'add-image-template');
-      if (addImageTemplateIndex !== -1) {
-        items.value.splice(addImageTemplateIndex, 1);
-      }
+      handleInvalidFileType(items.value);
     }
+  }
+};
+
+
+const handleUploadError = (itemsValue: Item[], store: any) => {
+  store.SET_IS_ON_UPLOAD_IMAGE(false);
+
+  const errorImageTemplateIndex = findIndexByContent('error-image-template', itemsValue);
+  if (errorImageTemplateIndex === -1) {
+    const newId = calculateNextId(itemsValue);
+    itemsValue.splice(-1, 0, { id: newId, content: 'error-image-template', image_url: '' });
+  }
+
+  const addImageTemplateIndex = findIndexByContent('add-image-template', itemsValue);
+  if (addImageTemplateIndex !== -1) {
+    itemsValue.splice(addImageTemplateIndex, 1);
+  }
+
+  const progressBarTemplateIndex = findIndexByContent('upload-in-progress-template', itemsValue);
+  if (progressBarTemplateIndex !== -1) {
+    itemsValue.splice(progressBarTemplateIndex, 1);
+  }
+};
+
+const handleInvalidFileType = (itemsValue: Item[]) => {
+  const errorImageTemplateIndex = findIndexByContent('error-image-template', itemsValue);
+  if (errorImageTemplateIndex === -1) {
+    const newId = calculateNextId(itemsValue);
+    itemsValue.splice(-1, 0, { id: newId, content: 'error-image-template', image_url: '' });
+  }
+
+  const addImageTemplateIndex = itemsValue.findIndex(item => item.content === 'add-image-template');
+  if (addImageTemplateIndex !== -1) {
+    itemsValue.splice(addImageTemplateIndex, 1);
   }
 };
 
@@ -384,47 +388,50 @@ function calculateNextId(array: Item[]): number {
   background-size: cover;
 }
 
-.upload-in-progress-content{
+.upload-in-progress-content {
   border: 1px solid var(--color-stroke-default, #FFFFFF);
   border-radius: var(--radius-rounded-4-px, 4px);
   background: linear-gradient(0deg, rgba(0, 0, 0, 0.50) 0%, rgba(0, 0, 0, 0.50) 100%), url('/UploadImage.png');
   background-repeat: no-repeat;
-  background-size: cover; 
+  background-size: cover;
 }
 
-.upload-in-progress-bar-percents-container{
+.upload-in-progress-bar-percents-container {
   display: flex;
 
 }
-#upload-in-progress-bar-percents-container-child{
+
+.upload-in-progress-bar-percents-container-child {
   display: flex;
   align-items: center;
   gap: var(--space-8-x, 8px);
   width: 100px;
 }
-#progress-bar{
+
+#progress-bar {
   border: none;
- 
   height: 6px;
 }
-progress::-webkit-progress-bar { 
-  background-color: #eeeeee; 
+
+progress::-webkit-progress-bar {
+  background-color: #eeeeee;
   border-radius: 30px;
-} 
-  
-progress::-webkit-progress-value { 
-  background-color: #EC5E2A !important; 
-  border-radius: 30px;
-} 
-  
-#label-progress-bar{
-color: var(--color-text-inverse, #FFF);
-font-family: DB HeaventRounded;
-font-size: 14px;
-font-style: normal;
-font-weight: 500;
-line-height: 100%; 
 }
+
+progress::-webkit-progress-value {
+  background-color: #EC5E2A !important;
+  border-radius: 30px;
+}
+
+#label-progress-bar {
+  color: var(--color-text-inverse, #FFF);
+  font-family: DB HeaventRounded;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 100%;
+}
+
 .image-container-item {
   /* this class will effect each item in the container */
   border-radius: var(--radius-rounded-4-px, 4px);
@@ -433,7 +440,7 @@ line-height: 100%;
   position: relative;
 }
 
-.image-container-item :hover:not(.thumbnail-banner):not(.edit-button):not(.delete-button):not(.add-image-container-content):not(.add-image-text-button-container):not(.add-image-text):not(.add-image-button):not(.error-image-container-content):not(.x-mark-icon):not(.upload-image-button-again):not(.upload-image-button-again-expanded):not(.upload-in-progress-content) {
+.image-container-item :hover:not(.thumbnail-banner):not(.edit-button):not(.delete-button):not(.add-image-container-content):not(.add-image-text-button-container):not(.add-image-text):not(.add-image-button):not(.error-image-container-content):not(.x-mark-icon):not(.upload-image-button-again):not(.upload-image-button-again-expanded):not(.upload-in-progress-content):not(.upload-in-progress-bar-percents-container):not(.upload-in-progress-bar-percents-container-child):not(#label-progress-bar) {
   /* this class excluded the components that do not need hover background */
   border-radius: var(--radius-rounded-4-px, 4px);
   background-color: rgba(0, 0, 0, 0.5);

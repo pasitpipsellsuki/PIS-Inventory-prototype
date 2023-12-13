@@ -14,7 +14,9 @@ export const useEditProduct = defineStore('edit-product', {
     productImages: [] as ProductImage[],
     productMainVariant: [] as VariantItems[],
     productVariant: [] as ProductVariantItem[],
-    productItemById: {} as Product
+    productItemById: {} as Product,
+    productImageStatusPercents: 0,
+    isOnUploadImage: false
   }),
   actions: {
     async editProduct(body: any, productId: string) {
@@ -31,8 +33,15 @@ export const useEditProduct = defineStore('edit-product', {
     },
     async uploadProductImageOnEdit(productImage: any) {
       try {
-        const resp = await EditProductProvider.uploadProductImage(productImage)
-        this.SET_PRODUCT_IMAGE_ON_EDIT(resp.data)
+        let uploadProgress = 0
+
+        const resp = await EditProductProvider.uploadProductImage(productImage, (progress) => {
+          // Callback function to update the progress
+          uploadProgress = progress
+          this.SET_PRODUCT_IMAGE_STATUS_PERCENTS(uploadProgress)
+          this.SET_IS_ON_UPLOAD_IMAGE(true)
+        })
+        this.SET_PRODUCT_IMAGE(resp.data)
         return resp.data
       } catch (err: any) {
         if (err.response?.data) {
@@ -47,8 +56,6 @@ export const useEditProduct = defineStore('edit-product', {
       try {
         this.SET_PRODUCT_ITEM_BY_ID([])
         const resp = await EditProductProvider.getProductById(id)
-
-        const productImage = resp.data.images.length < 9 ? [...resp.data.images] : resp.data.images
 
         const results = {
           id: resp.data.id,
@@ -102,6 +109,12 @@ export const useEditProduct = defineStore('edit-product', {
     },
     SET_PRODUCT_IMAGE_ON_EDIT(value: any) {
       this.productItemById.productImage.push(value)
+    },
+    SET_PRODUCT_IMAGE_STATUS_PERCENTS(value: number) {
+      this.productImageStatusPercents = value
+    },
+    SET_IS_ON_UPLOAD_IMAGE(value: boolean) {
+      this.isOnUploadImage = value
     }
   }
 })
