@@ -58,7 +58,6 @@ export class EditProductProvider extends HttpRequest {
 
   static async deleteProductImageOnFileSystem(image_url : string){
     const instance = this.getInstance();
-    console.log(image_url)
     return instance.axios.delete(`${image_url}`)
   }
 }

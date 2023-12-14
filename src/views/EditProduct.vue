@@ -137,7 +137,7 @@ function onCancelAddProduct() {
 function createRequestBody(){
 
   const images: any[] = [...storeProductOnEdit.productItemById.productImage]
-    
+  storeProductOnEdit.SET_PRODUCT_IMAGE_ON_EDIT(images)   
     const requestBody : ProductRequestBody = {
     name: storeAddProduct.productName,
     code: storeAddProduct.productCode,
@@ -160,6 +160,14 @@ function createRequestBody(){
     })),
     metaData: {}
   }
+  if (
+    requestBody.variant &&
+    requestBody.variant.length === 1 &&
+    (requestBody.variant[0].name === '' || requestBody.variant[0].name.startsWith('/'))
+  ) {
+    requestBody.variant = [];
+  }
+
     return requestBody
 
 }

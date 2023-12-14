@@ -24,13 +24,13 @@
               'error-image-container-content': element.content === 'error-image-template',
               'upload-in-progress-content': element.content === 'upload-in-progress-template',
             }" @mouseover="setHoveredItem(index)" @mouseleave="setHoveredItem(null)">
-              <button class="edit-button" 
+              <button class="edit-button"
                 v-if="index === hoveredItem && element.content !== 'add-image-template' && element.content !== 'error-image-template' && element.content !== 'upload-in-progress-template'">
                 <ssk-icon name="outline-pencil" color="#EC5E2A" size="xs" backgroundColor="#ffffff"></ssk-icon>
               </button>
 
               <button class="delete-button"
-                v-show="index === hoveredItem && element.content !== 'add-image-template' && element.content !== 'error-image-template'"
+                v-show="index === hoveredItem && element.content !== 'add-image-template' && element.content !== 'error-image-template' && element.content !== 'upload-in-progress-template'"
                 @click="deleteImage(index, element.image_url)">
                 <ssk-icon name="outline-trash" color="#E11D48" size="xs" backgroundColor="#ffffff"></ssk-icon>
               </button>
@@ -62,12 +62,14 @@
 
               <div class="upload-in-progress-bar-percents-container"
                 v-if="element.content === 'upload-in-progress-template'">
-                <div class="upload-in-progress-bar-percents-container-child" :class="{'upload-in-progress-bar-percents-container-child-first-item' : index === 0}">
-                  <progress class="progress-bar"  :class="{'progress-bar-first-item' : index === 0}"
+                <div class="upload-in-progress-bar-percents-container-child"
+                  :class="{ 'upload-in-progress-bar-percents-container-child-first-item': index === 0 }">
+                  <progress class="progress-bar" :class="{ 'progress-bar-first-item': index === 0 }"
                     :value="onEdit === true ? storeEditProduct.productImageStatusPercents : storeAddProduct.productImageStatusPercents"
                     max="100"></progress>
-                  <label for="progress-bar" class="label-progress-bar" :class="{'label-progress-bar-first-item' : index===0}">{{ onEdit === true
-                    ? storeEditProduct.productImageStatusPercents : storeAddProduct.productImageStatusPercents }}%</label>
+                  <label for="progress-bar" class="label-progress-bar"
+                    :class="{ 'label-progress-bar-first-item': index === 0 }">{{ onEdit === true
+                      ? storeEditProduct.productImageStatusPercents : storeAddProduct.productImageStatusPercents }}%</label>
                 </div>
               </div>
 
@@ -103,8 +105,6 @@ const setHoveredItem = (index: any) => {
 // const isUploadError = ref(false);
 const fileInput = ref<HTMLInputElement | null>(null);
 const items = ref<Item[]>(imageItems);
-const isImageOnUpload = computed(() => storeAddProduct.isOnUploadImage)
-const isImageOnUploadOnEdit = computed(() => storeEditProduct.isOnUploadImage)
 
 const handleDragChange = () => {
   const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
@@ -266,13 +266,24 @@ const handleInvalidFileType = (itemsValue: Item[]) => {
 //   imageFile.value = selectedFile;
 // }
 
-function deleteImage(index: number, image_url: string) {
-  // delete the image 
+async function deleteImage(index: number, image_url: string) {
+  const store = onEdit ? storeEditProduct : storeAddProduct;
+
   if (items.value[index].content !== 'add-image-template' && items.value[index].content !== 'error-image-template') {
-    console.log(image_url)
-    storeEditProduct.deleteProductImageOnFileSystem(image_url)
-    //@TODO API for delete item on pis product mongo 
-    items.value.splice(index, 1);
+
+    if (store === storeAddProduct) {
+      storeAddProduct.productImages.splice(index);
+      items.value.splice(index, 1);
+    } else {
+      await storeEditProduct.deleteProductImageOnFileSystem(image_url)
+
+      const imageIndex = storeEditProduct.productItemById.productImage.findIndex(item => item.image_url === image_url);
+      if (imageIndex !== -1) {
+        storeEditProduct.productItemById.productImage.splice(imageIndex, 1);
+        items.value.splice(index, 1);
+      }
+    }
+
   }
   if (items.value.length < 9 && !items.value.some(item => item.content === 'add-image-template') && !items.value.some(item => item.content === 'error-image-template')) {
     const newId = calculateNextId(items.value);
@@ -412,7 +423,7 @@ function calculateNextId(array: Item[]): number {
   width: 100px;
 }
 
-.upload-in-progress-bar-percents-container-child-first-item{
+.upload-in-progress-bar-percents-container-child-first-item {
   display: flex;
   align-items: center;
   gap: var(--space-8-x, 8px);
@@ -465,7 +476,7 @@ progress::-webkit-progress-value {
   position: relative;
 }
 
-.image-container-item :hover:not(.thumbnail-banner):not(.edit-button):not(.delete-button):not(.add-image-container-content):not(.add-image-text-button-container):not(.add-image-text):not(.add-image-button):not(.error-image-container-content):not(.x-mark-icon):not(.upload-image-button-again):not(.upload-image-button-again-expanded):not(.upload-in-progress-content):not(.upload-in-progress-bar-percents-container):not(.upload-in-progress-bar-percents-container-child):not(#label-progress-bar) {
+.image-container-item :hover:not(.thumbnail-banner):not(.edit-button):not(.delete-button):not(.add-image-container-content):not(.add-image-text-button-container):not(.add-image-text):not(.add-image-button):not(.error-image-container-content):not(.x-mark-icon):not(.upload-image-button-again):not(.upload-image-button-again-expanded):not(.upload-in-progress-content):not(.upload-in-progress-bar-percents-container):not(.upload-in-progress-bar-percents-container-child):not(.label-progress-bar) {
   /* this class excluded the components that do not need hover background */
   border-radius: var(--radius-rounded-4-px, 4px);
   background-color: rgba(0, 0, 0, 0.5);

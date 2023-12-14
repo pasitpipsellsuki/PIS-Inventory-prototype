@@ -41,6 +41,7 @@ export const useEditProduct = defineStore('edit-product', {
           this.SET_PRODUCT_IMAGE_STATUS_PERCENTS(uploadProgress)
           this.SET_IS_ON_UPLOAD_IMAGE(true)
         })
+        this.SET_PRODUCT_IMAGE_ON_EDIT(resp.data)
         this.SET_PRODUCT_IMAGE(resp.data)
         return resp.data
       } catch (err: any) {
@@ -77,9 +78,8 @@ export const useEditProduct = defineStore('edit-product', {
           })) as VariantItems[],
           productVariantDetails: resp.data.variant,
           productAction: ''
-        }
+        }  
 
-        console.log(results.productImage)
         this.SET_PRODUCT_ITEM_BY_ID(results)
       } catch (err) {
         throw new Error(`get product item failed: ${err}`)
@@ -88,7 +88,6 @@ export const useEditProduct = defineStore('edit-product', {
     async deleteProductImageOnFileSystem(image_url: string){
       try{
         const resp = await EditProductProvider.deleteProductImageOnFileSystem(image_url)
-        console.log(resp)
       }catch (err) {
         throw new Error(`delete image item failed: ${err}`)
 
@@ -127,6 +126,9 @@ export const useEditProduct = defineStore('edit-product', {
     },
     SET_IS_ON_UPLOAD_IMAGE(value: boolean) {
       this.isOnUploadImage = value
-    }
+    },
+    DELETE_PRODUCT_IMAGE_ON_EDIT(image_url: any) {
+
+    },
   }
 })
