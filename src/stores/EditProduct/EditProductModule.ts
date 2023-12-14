@@ -78,11 +78,23 @@ export const useEditProduct = defineStore('edit-product', {
           productVariantDetails: resp.data.variant,
           productAction: ''
         }
+
+        console.log(results.productImage)
         this.SET_PRODUCT_ITEM_BY_ID(results)
       } catch (err) {
         throw new Error(`get product item failed: ${err}`)
       }
     },
+    async deleteProductImageOnFileSystem(image_url: string){
+      try{
+        const resp = await EditProductProvider.deleteProductImageOnFileSystem(image_url)
+        console.log(resp)
+      }catch (err) {
+        throw new Error(`delete image item failed: ${err}`)
+
+      }
+    },
+
     SET_PRODUCT_NAME(value: string) {
       this.productName = value
     },

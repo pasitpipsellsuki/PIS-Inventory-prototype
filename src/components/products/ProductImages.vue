@@ -30,8 +30,8 @@
               </button>
 
               <button class="delete-button"
-                v-show="index === hoveredItem && element.content !== 'add-image-template' && element.content !== 'error-image-template' && element.content !== 'upload-in-progress-template'"
-                @click="deleteImage(index)">
+                v-show="index === hoveredItem && element.content !== 'add-image-template' && element.content !== 'error-image-template'"
+                @click="deleteImage(index, element.image_url)">
                 <ssk-icon name="outline-trash" color="#E11D48" size="xs" backgroundColor="#ffffff"></ssk-icon>
               </button>
 
@@ -266,8 +266,12 @@ const handleInvalidFileType = (itemsValue: Item[]) => {
 //   imageFile.value = selectedFile;
 // }
 
-function deleteImage(index: number) {
+function deleteImage(index: number, image_url: string) {
+  // delete the image 
   if (items.value[index].content !== 'add-image-template' && items.value[index].content !== 'error-image-template') {
+    console.log(image_url)
+    storeEditProduct.deleteProductImageOnFileSystem(image_url)
+    //@TODO API for delete item on pis product mongo 
     items.value.splice(index, 1);
   }
   if (items.value.length < 9 && !items.value.some(item => item.content === 'add-image-template') && !items.value.some(item => item.content === 'error-image-template')) {
