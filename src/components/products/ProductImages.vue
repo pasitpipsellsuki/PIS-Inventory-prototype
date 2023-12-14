@@ -24,12 +24,12 @@
               'error-image-container-content': element.content === 'error-image-template',
               'upload-in-progress-content': element.content === 'upload-in-progress-template',
             }" @mouseover="setHoveredItem(index)" @mouseleave="setHoveredItem(null)">
-              <button class="edit-button" :disabled="onEdit === true ? isImageOnUploadOnEdit : isImageOnUpload"
+              <button class="edit-button" 
                 v-if="index === hoveredItem && element.content !== 'add-image-template' && element.content !== 'error-image-template' && element.content !== 'upload-in-progress-template'">
                 <ssk-icon name="outline-pencil" color="#EC5E2A" size="xs" backgroundColor="#ffffff"></ssk-icon>
               </button>
 
-              <button class="delete-button" :disabled="onEdit === true ? isImageOnUploadOnEdit : isImageOnUpload"
+              <button class="delete-button"
                 v-show="index === hoveredItem && element.content !== 'add-image-template' && element.content !== 'error-image-template' && element.content !== 'upload-in-progress-template'"
                 @click="deleteImage(index)">
                 <ssk-icon name="outline-trash" color="#E11D48" size="xs" backgroundColor="#ffffff"></ssk-icon>
@@ -62,11 +62,11 @@
 
               <div class="upload-in-progress-bar-percents-container"
                 v-if="element.content === 'upload-in-progress-template'">
-                <div class="upload-in-progress-bar-percents-container-child">
-                  <progress id="progress-bar"
+                <div class="upload-in-progress-bar-percents-container-child" :class="{'upload-in-progress-bar-percents-container-child-first-item' : index === 0}">
+                  <progress class="progress-bar"  :class="{'progress-bar-first-item' : index === 0}"
                     :value="onEdit === true ? storeEditProduct.productImageStatusPercents : storeAddProduct.productImageStatusPercents"
                     max="100"></progress>
-                  <label for="progress-bar" id="label-progress-bar">{{ onEdit === true
+                  <label for="progress-bar" class="label-progress-bar" :class="{'label-progress-bar-first-item' : index===0}">{{ onEdit === true
                     ? storeEditProduct.productImageStatusPercents : storeAddProduct.productImageStatusPercents }}%</label>
                 </div>
               </div>
@@ -202,13 +202,13 @@ const handleFileUpload = async ($event: any) => {
             items.value.splice(errorImageTemplateIndex, 1);
           }
 
+          const response = await uploadFunction(selectedFile.files[0]);
+          store.SET_IS_ON_UPLOAD_IMAGE(false)
+
           const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
           if (addImageTemplateIndex !== -1) {
             items.value.splice(addImageTemplateIndex, 1);
           }
-
-          const response = await uploadFunction(selectedFile.files[0]);
-          store.SET_IS_ON_UPLOAD_IMAGE(false)
 
           items.value.push({ id: newId, content: 'add-image-template', image_url: '' });
 
@@ -408,9 +408,21 @@ function calculateNextId(array: Item[]): number {
   width: 100px;
 }
 
-#progress-bar {
+.upload-in-progress-bar-percents-container-child-first-item{
+  display: flex;
+  align-items: center;
+  gap: var(--space-8-x, 8px);
+  width: 200px;
+}
+
+.progress-bar {
   border: none;
   height: 6px;
+}
+
+.progress-bar-first-item {
+  border: none;
+  height: 8px;
 }
 
 progress::-webkit-progress-bar {
@@ -423,10 +435,19 @@ progress::-webkit-progress-value {
   border-radius: 30px;
 }
 
-#label-progress-bar {
+.label-progress-bar {
   color: var(--color-text-inverse, #FFF);
   font-family: DB HeaventRounded;
   font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 100%;
+}
+
+.label-progress-bar-first-item {
+  color: var(--color-text-inverse, #FFF);
+  font-family: DB HeaventRounded;
+  font-size: 20px;
   font-style: normal;
   font-weight: 500;
   line-height: 100%;
