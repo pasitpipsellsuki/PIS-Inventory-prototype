@@ -6,70 +6,56 @@
     <div class="inner-container" ref="innerContainerRef">
       <div class="topic-text-container ">
         <p class="topic-add-variant">ตัวเลือกสินค้า</p>
-        <p  class="topic-add-sub-variant">ตัวเลือกย่อย (เคาะ Enter เพื่อสร้างตัวเลือกย่อย สูงสุด 10 ตัวเลือก)</p>
+        <p v-if="variantOptions.length !== 0" class="topic-add-sub-variant">ตัวเลือกย่อย (เคาะ Enter
+          เพื่อสร้างตัวเลือกย่อย สูงสุด 10 ตัวเลือก)</p>
       </div>
- 
-    
-    <div v-for="(item, index) in variantOptions" :key="item._id" class="input-variant-container">
-    
-      <div class="left-variant-container">
-        <input 
-          type="text" 
-          class="text-input-variant"
-          placeholder="สี,รูปแบบ,ขนาด,รุ่น"
-          v-model="item.variant"
-          @focus="onInputFocus(index)"
-          >
-        <!-- suggestion bar -->
-        <template v-if="showSuggestions === index">
+
+
+      <div v-for="(item, index) in variantOptions" :key="item._id" class="input-variant-container">
+
+        <div class="left-variant-container">
+          <input type="text" class="text-input-variant" placeholder="สี,รูปแบบ,ขนาด,รุ่น" v-model="item.variant"
+            @focus="onInputFocus(index)">
+          <!-- suggestion bar -->
+          <template v-if="showSuggestions === index">
             <ul class="ul-search-variant">
-              <li class="li-search-variant"
-              v-for="(obj,objIndex) in filteredItems(item.variant)" :key="objIndex"
-              @click="onClickSelectVariant(item,obj.name)"
-              >
-              {{ obj.name }}
+              <li class="li-search-variant" v-for="(obj, objIndex) in filteredItems(item.variant)" :key="objIndex"
+                @click="onClickSelectVariant(item, obj.name)">
+                {{ obj.name }}
               </li>
             </ul>
-        </template>
+          </template>
+        </div>
+
+        <div class="middle-variant-container">
+          <Inputtag v-model="item.subVariant" />
+        </div>
+
+
+        <div class="right-variant-container">
+          <button @click="deleteProductVariant(item)" class="button-delete-variant">ลบ</button>
+        </div>
+
       </div>
-
-      <div class="middle-variant-container">
-        <Inputtag 
-          v-model="item.subVariant"
-          
-          />
-      </div>
-
-
-      <div class="right-variant-container" >
-        <button @click="deleteProductVariant(item)" class="button-delete-variant" >ลบ</button>
-      </div>
-
-    </div>
-    <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon> เพิ่มตัวเลือก</button>
-  </div>
-
-  <div class="inner-container-table-variant"  v-if="!(subVariantItems[0].name === '') && !(variantOptions[0].variant === '')">
-    <p class="topic-input-text">ใช้ราคากับตัวเลือกสินค้าทั้งหมด</p>
-    <div class="variant-price-container">
-      <input
-        type="number"
-        class="price-variant-input"
-        placeholder="กรอกราคาสินค้า"
-        v-model="applyProductprice"
-        @input="updateFormattedPrice"
-        />
-      <button
-        class="price-variant-button"
-        @click="applyPriceToAllProducts"
-        >
-        ตกลง
-      </button>
+      <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
+          themeColor="scondary"></ssk-icon> เพิ่มตัวเลือก</button>
     </div>
 
-    <div class="variant-table-container"  v-if="!(subVariantItems[0].name === '') && !(variantOptions[0].variant === '')">
-      <table class="table-variant" >
-        <thead class="variant-table-header">
+    <div class="inner-container-table-variant"
+      v-if="!(subVariantItems[0].name === '') && !(variantOptions[0].variant === '')">
+      <p class="topic-input-text">ใช้ราคากับตัวเลือกสินค้าทั้งหมด</p>
+      <div class="variant-price-container">
+        <input type="number" class="price-variant-input" placeholder="กรอกราคาสินค้า" v-model="applyProductprice"
+          @input="updateFormattedPrice" />
+        <button class="price-variant-button" @click="applyPriceToAllProducts">
+          ตกลง
+        </button>
+      </div>
+
+      <div class="variant-table-container"
+        v-if="!(subVariantItems[0].name === '') && !(variantOptions[0].variant === '')">
+        <table class="table-variant">
+          <thead class="variant-table-header">
             <tr>
               <th id="table-header-order">#</th>
               <th id="table-header-image"></th>
@@ -77,37 +63,27 @@
               <th id="table-header-price">ราคาสินค้า<span style="color: red;"> *</span></th>
               <th id="table-header-sku">SKU<span style="color: red;"> *</span></th>
             </tr>
-        </thead>
-        <tbody class="variant-table-body"  id="table-row-data" >
-          <tr v-for="(item, index) in Object.entries(subVariantItems)" :key="index" class="table-data-row">
-            <td id="table-data-order">{{ index + 1 }}</td>
-            <td id="table-data-image">
-              <img :src="'/UploadImage.png'" alt="Product Image"  class="fit-image"/>
-            </td>
-            <td id="table-data-variant-name">{{item[1].name}}</td>
-            <td id="table-data-price">
-              <input
-              type="number"
-              id="table-data-price-input"
-              placeholder="กรอกราคาสินค้า"
-              v-model="item[1].price"
-              >
-            </td>
-            <td id="table-data-sku">
-              <input
-              id="table-data-sku-input"
-              placeholder="กรอกรหัส SKU"
-              v-model="item[1].sku"
-              >
-            </td>
-          </tr>
-        </tbody>  
-      </table>
+          </thead>
+          <tbody class="variant-table-body" id="table-row-data">
+            <tr v-for="(item, index) in Object.entries(subVariantItems)" :key="index" class="table-data-row">
+              <td id="table-data-order">{{ index + 1 }}</td>
+              <td id="table-data-image">
+                <img :src="'/UploadImage.png'" alt="Product Image" class="fit-image" />
+              </td>
+              <td id="table-data-variant-name">{{ item[1].name }}</td>
+              <td id="table-data-price">
+                <input type="number" id="table-data-price-input" placeholder="กรอกราคาสินค้า" v-model="item[1].price">
+              </td>
+              <td id="table-data-sku">
+                <input id="table-data-sku-input" placeholder="กรอกรหัส SKU" v-model="item[1].sku">
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
+
   </div>
-
-</div>
-
 </template>
 
 <script setup lang="ts">
@@ -116,7 +92,7 @@ import type { VariantItems } from '../../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 
-const { prodcutVariantDetailsProp,prodcutVariantOptionProp  } = defineProps(['prodcutVariantDetailsProp','prodcutVariantOptionProp']);
+const { prodcutVariantDetailsProp, prodcutVariantOptionProp } = defineProps(['prodcutVariantDetailsProp', 'prodcutVariantOptionProp']);
 
 const store = useAddProduct();
 
@@ -124,10 +100,10 @@ const applyProductprice = ref<any>('')
 const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp == '' ? [] : prodcutVariantOptionProp)
 const showSuggestions = ref<number | null>(null);
 const defaultSuggestions = [
-    { id: 1, name: 'สี'},
-    { id: 2, name: 'รูปแบบ' },
-    { id: 3, name: 'ขนาด'},
-    { id: 4, name: 'รุ่น',}
+  { id: 1, name: 'สี' },
+  { id: 2, name: 'รูปแบบ' },
+  { id: 3, name: 'ขนาด' },
+  { id: 4, name: 'รุ่น', }
 ]
 
 const subVariantItems = computed(() => {
@@ -139,46 +115,45 @@ const subVariantItems = computed(() => {
 
   // make sub variants object from combinedVariantsArray
   const subVariantDetails = ref<Record<string, any>>({});
-  if(prodcutVariantDetailsProp == ''){
+  if (prodcutVariantDetailsProp == '') {
     // use combinedVariantsArray here in previos version
-    combinedVariantsArray.forEach((item :any,index :any) => {
-    subVariantDetails.value[index] = {
-      name: item,
-      sku: store.productCode+`-${index + 1}`,
-      description: '',
-      price:'',
-      images: [
-        {
-          id: '',
-          image_url: '',
-        }
+    combinedVariantsArray.forEach((item: any, index: any) => {
+      subVariantDetails.value[index] = {
+        name: item,
+        sku: store.productCode + `-${index + 1}`,
+        description: '',
+        price: '',
+        images: [
+          {
+            id: '',
+            image_url: '',
+          }
         ],
-    }
-  })
+      }
+    })
   }
-  else{
-    prodcutVariantDetailsProp.forEach((item :any,index :any) => {
-    subVariantDetails.value[index] = {
-      name: item.name,
-      sku: item.sku,
-      description: '',
-      price:item.price,
-      images: [
-        {
-          id: '',
-          image_url: '',
-        }
+  else {
+    prodcutVariantDetailsProp.forEach((item: any, index: any) => {
+      subVariantDetails.value[index] = {
+        name: item.name,
+        sku: item.sku,
+        description: '',
+        price: item.price,
+        images: [
+          {
+            id: '',
+            image_url: '',
+          }
         ],
-    }
-  })
+      }
+    })
   }
 
   store.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
   store.SET_PRODUCT_VARIANT(subVariantDetails.value)
   return subVariantDetails.value
 })
-
-function generateCombinations(arrays:any[][],) {
+function generateCombinations(arrays: any[][],) {
   return arrays.reduce((combinations, currentArray) => {
     if (currentArray.length === 0) {
       // If the current array is empty, treat it as having a single empty string element
@@ -191,13 +166,13 @@ function generateCombinations(arrays:any[][],) {
   }, [[]]).map(combination => combination.join('/'));
 }
 
-function addProductVariantOption( mainVariant: any, subVariant :any) {
+function addProductVariantOption(mainVariant: any, subVariant: any) {
   const id = variantOptions.value.length > 0 ? variantOptions.value[variantOptions.value.length - 1]._id + 1 : 1;
-  let newVariantOption = { _id:id,variant: mainVariant, subVariant: subVariant};
+  let newVariantOption = { _id: id, variant: mainVariant, subVariant: subVariant };
   variantOptions.value.push(newVariantOption);
 }
 
-function deleteProductVariant(item :any) {
+function deleteProductVariant(item: any) {
   const index = variantOptions.value.indexOf(item);
   if (index !== -1) {
     variantOptions.value.splice(index, 1);
@@ -213,15 +188,15 @@ const updateFormattedPrice = () => {
 
 const applyPriceToAllProducts = () => {
   const numericPrice = applyProductprice.value;
-  
+
   if (!isNaN(numericPrice)) {
     Object.values(subVariantItems.value).forEach(variant => {
       variant.price = numericPrice;
     });
   }
 };
-function filteredItems(item : any) {
-  if (item.length == 0){
+function filteredItems(item: any) {
+  if (item.length == 0) {
     return defaultSuggestions
   }
   if (item && item.length >= 1) {
@@ -233,11 +208,11 @@ function filteredItems(item : any) {
   }
 };
 
-function onInputFocus (index : number) {
+function onInputFocus(index: number) {
   showSuggestions.value = index;
 };
 
-function onClickSelectVariant (item:any, variant :string) {
+function onClickSelectVariant(item: any, variant: string) {
   item.variant = variant;
   showSuggestions.value = null;
 }
@@ -269,7 +244,7 @@ function onClickSelectVariant (item:any, variant :string) {
   background-color: #F9FAFB;
 }
 
-.inner-container-table-variant{
+.inner-container-table-variant {
   border: 1px #E5E7EB solid;
   border-radius: 8px;
   margin-top: 40px;
@@ -291,7 +266,7 @@ function onClickSelectVariant (item:any, variant :string) {
   align-items: self-end;
 }
 
-.price-variant-input{
+.price-variant-input {
   display: flex;
   width: 786px;
   height: 40px;
@@ -304,28 +279,32 @@ function onClickSelectVariant (item:any, variant :string) {
 
   padding-left: 16px;
   padding-right: 16px;
-  padding-top: 8px; 
+  padding-top: 8px;
   padding-bottom: 8px;
 
   font-size: 24px;
   font-family: DB HeaventRounded;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; 
+  line-height: 100%;
 }
-.price-variant-input:focus{
+
+.price-variant-input:focus {
   border-color: #1B8BF5;
   outline: none;
 }
+
 .price-variant-input:hover {
   cursor: pointer;
 }
+
 .price-variant::placeholder {
-  font-size: 24px; 
-  color: #6B7280; 
+  font-size: 24px;
+  color: #6B7280;
   visibility: visible;
 }
-.price-variant-button{
+
+.price-variant-button {
   display: flex;
   padding: 8px 16px;
   justify-content: center;
@@ -346,35 +325,38 @@ function onClickSelectVariant (item:any, variant :string) {
   font-size: 24px;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; 
+  line-height: 100%;
 }
 
-.price-variant-button:hover{
+.price-variant-button:hover {
   cursor: pointer;
 }
-.variant-price-container{
- display: flex;
- flex-direction: row;
+
+.variant-price-container {
+  display: flex;
+  flex-direction: row;
 }
-.variant-table-container{
+
+.variant-table-container {
   overflow: hidden;
   margin-top: 24px;
   border-radius: 8px;
   border: 1px solid var(--color-stroke-default, #E5E7EB);
 }
 
-.table-variant{
+.table-variant {
   border-collapse: collapse;
 
 }
-.variant-table-header{
+
+.variant-table-header {
   color: var(--color-text-default, #1F2937);
 
   font-family: DB HeaventRounded;
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
-  line-height: 100%; 
+  line-height: 100%;
 
   border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
 
@@ -383,63 +365,65 @@ function onClickSelectVariant (item:any, variant :string) {
 #table-header-order,
 #table-header-variant-name,
 #table-header-price,
-#table-header-sku
-{
+#table-header-sku {
   color: var(--color-text-default, #1F2937);
   font-family: DB HeaventRounded;
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
-  line-height: 100%; 
+  line-height: 100%;
   text-align: start;
   padding: 12px 24px;
   height: 48px;
 }
 
-#table-header-order{
+#table-header-order {
   width: 58px;
 }
 
-#table-header-image{
+#table-header-image {
   width: 96px;
   height: 48px;
 }
-#table-header-variant-name{
+
+#table-header-variant-name {
   width: 255.5px;
 }
 
-#table-header-price{
+#table-header-price {
   width: 255.5px;
 
 }
-#table-header-sku{
+
+#table-header-sku {
   width: 207px;
 }
 
-.table-data-row{
+.table-data-row {
   border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
 
 }
+
 #table-data-order,
 #table-data-image,
 #table-data-variant-name,
 #table-data-price,
-#table-data-sku{
+#table-data-sku {
   color: var(--color-text-default, #1F2937);
   font-family: DB HeaventRounded;
   font-size: 24px;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; 
-  
+  line-height: 100%;
+
 }
 
-#table-data-order{
+#table-data-order {
   height: 72px;
   padding: 16px 24px;
 }
 
-#table-data-image{
+#table-data-image {
   display: flex;
   height: 72px;
   min-height: 72px;
@@ -448,20 +432,21 @@ function onClickSelectVariant (item:any, variant :string) {
   gap: 8px;
 }
 
-#table-data-variant-name{
+#table-data-variant-name {
   padding: 16px 24px;
 }
-#table-data-price{
+
+#table-data-price {
   padding: 16px 24px;
 
 }
 
-#table-data-sku{
+#table-data-sku {
   padding: 16px 24px;
 }
 
 #table-data-price-input,
-#table-data-sku-input{
+#table-data-sku-input {
   display: flex;
   height: 40px;
   align-items: flex-start;
@@ -476,32 +461,34 @@ function onClickSelectVariant (item:any, variant :string) {
   font-family: DB HeaventRounded;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; 
+  line-height: 100%;
 }
+
 #table-data-price-input:focus,
-#table-data-sku-input:focus{
+#table-data-sku-input:focus {
   border-color: #1B8BF5;
   outline: none;
 }
 
 #table-data-price-input:hover,
-#table-data-sku-input:hover{
+#table-data-sku-input:hover {
   cursor: pointer;
 }
 
 
 
-#table-data-price-input{
+#table-data-price-input {
   width: 207.5px;
 }
 
-#table-data-sku-input{
+#table-data-sku-input {
   width: 159px;
 }
 
-.variant-table-body{
+.variant-table-body {
   background: var(--color-bg-default, #FFF);
 }
+
 .topic-add-variant {
   font-size: 24px;
   width: 300px;
@@ -611,7 +598,7 @@ function onClickSelectVariant (item:any, variant :string) {
   width: 488px;
   height: 40px;
 
-  
+
   padding-right: 16px;
   padding-top: 8px;
   padding-bottom: 8px;
@@ -636,13 +623,9 @@ function onClickSelectVariant (item:any, variant :string) {
   font-size: 24px;
 }
 
-.left-variant-container {
+.left-variant-container {}
 
-}
-
-.search-variant {
-
-}
+.search-variant {}
 
 .li-search-variant {
   display: flex;
@@ -684,14 +667,13 @@ function onClickSelectVariant (item:any, variant :string) {
   background: var(--color-bg-default, #FFF);
   margin-top: 2px;
 }
+
 /* Image Styles */
-.fit-image{
+.fit-image {
   width: 100%;
   height: 48px;
   object-fit: cover;
   border-radius: 4px;
   border: 1px solid var(--color-stroke-default, #E5E7EB);
 }
-
-
 </style>

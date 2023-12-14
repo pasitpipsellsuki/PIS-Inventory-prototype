@@ -3,19 +3,11 @@
     <div class="page-title">เพิ่มสินค้า</div>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-images 
-      ref="productImageRef"
-      :image-items="[{ id: 1, content: 'add-image-template', img_url: '' }]"
-      />
+      <product-images ref="productImageRef" :image-items="[{ id: 1, content: 'add-image-template', img_url: '' }]" />
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-info 
-      ref="productInfoRef"
-      product-name-prop=""
-      product-code-prop=""
-      product-description-prop=""
-      />
+      <product-info ref="productInfoRef" product-name-prop="" product-code-prop="" product-description-prop="" />
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
@@ -23,18 +15,12 @@
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-price 
-      ref="productPriceRef" 
-      prodcut-price-prop=""
-      />
+      <product-price ref="productPriceRef" prodcut-price-prop="" />
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-variant 
-      ref="productVariantRef"
-      :prodcut-variant-option-prop="[] as VariantItems[]"
-      prodcut-variant-details-prop=""
-      />
+      <product-variant ref="productVariantRef" :prodcut-variant-option-prop="[] as VariantItems[]"
+        prodcut-variant-details-prop="" />
     </CenterContainer>
 
     <SubmitCancelContainer class="submit-cancel-section">
@@ -64,7 +50,7 @@ import ProductInfo from '@/components/products/ProductInfo.vue'
 import ProductCat from '@/components/products/ProductCat.vue'
 import ProductPrice from '@/components/products/ProductPrice.vue'
 import ProductVariant from '@/components/products/ProductMulti/ProductVariant.vue'
-import { ref, computed  } from 'vue'
+import { ref, computed } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
@@ -77,7 +63,7 @@ const isButtonSubmitDisabled = computed(() => {
   return !(storeAddProduct.productCode && storeAddProduct.productName && storeAddProduct.productDescription && storeAddProduct.productPrice);
 });
 
-function submitForm(){
+function submitForm() {
   const validationResults = [];
   validationResults.push(productInfoRef.value?.validateProductName());
   validationResults.push(productInfoRef.value?.validateProductCode());
@@ -95,11 +81,11 @@ const cancleAddProduct = ref({
   text: "คุณต้องการยกเลิกการเพิ่มสินค้าหรือไม่",
 })
 
-function onAddProductModalCancel(){
+function onAddProductModalCancel() {
   cancleAddProduct.value.show = false;
 }
 
-function onAddProductModalConfrim(){
+function onAddProductModalConfrim() {
   cancleAddProduct.value.show = false;
 }
 
@@ -107,41 +93,44 @@ function onCancelAddProduct() {
   cancleAddProduct.value.show = true;
 }
 
-function createRequestBody(){
+function createRequestBody() {
 
   const images: ProductImage[] = storeAddProduct.productImages.map((image: any) => ({
     id: image.id,
     image_url: image.image_url,
-    }));
-  
-  const requestBody : ProductRequestBody = {
+  }));
+
+  const requestBody: ProductRequestBody = {
     name: storeAddProduct.productName,
     code: storeAddProduct.productCode,
     description: storeAddProduct.productDescription,
     price: storeAddProduct.productPrice,
     categoryId: "",
     sku: "",
-    images:images,
-    variant:Object.values(storeAddProduct.productVariant).map((variant) => ({
-    name: variant.name,
-    sku: variant.sku,
-    description: variant.description,
-    price: variant.price,
-    images: variant.images,
-  })),
+    images: images,
+    variant: Object.values(storeAddProduct.productVariant).map((variant) => ({
+      name: variant.name,
+      sku: variant.sku,
+      description: variant.description,
+      price: variant.price,
+      images: variant.images,
+    })),
     variant_option: Object.values(storeAddProduct.productMainVariant).map((value) => ({
-      key : value.variant,
-      values : value.subVariant,
-      type : 'input-text'
+      key: value.variant,
+      values: value.subVariant,
+      type: 'input-text'
     })),
     metaData: {}
   }
-    return requestBody
-  
-}
+  if (
+    requestBody.variant &&
+    requestBody.variant.length === 1 &&
+    (requestBody.variant[0].name === '' || requestBody.variant[0].name.startsWith('/'))
+  ) {
+    requestBody.variant = [];
+  }
+  return requestBody
 
-function test(){
-  createRequestBody()
 }
 
 async function onSubmitForm() {
@@ -175,7 +164,7 @@ async function onSubmitForm() {
   justify-content: space-between;
 }
 
-.submit-cancel-section{
+.submit-cancel-section {
   z-index: 1;
 }
 
