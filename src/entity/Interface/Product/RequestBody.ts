@@ -7,7 +7,7 @@ export interface ProductVariantItem {
   name: string
   sku: string
   description: string
-  price: number
+  price: any
   images: {
     id: string
     image_url: string

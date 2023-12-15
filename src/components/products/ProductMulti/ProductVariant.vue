@@ -48,8 +48,8 @@
       v-if="!(subVariantItems[0].name === '') && !(variantOptions[0].variant === '')">
       <p class="topic-input-text">ใช้ราคากับตัวเลือกสินค้าทั้งหมด</p>
       <div class="variant-price-container">
-        <input type="number" class="price-variant-input" placeholder="กรอกราคาสินค้า" v-model="applyProductprice"
-          @input="updateFormattedPrice" />
+        <input class="price-variant-input" placeholder="กรอกราคาสินค้า" v-model="applyProductprice"
+          @input="validateProductVariantPrice" />
         <button class="price-variant-button" @click="applyPriceToAllProducts">
           ตกลง
         </button>
@@ -75,10 +75,14 @@
               </td>
               <td id="table-data-variant-name">{{ item[1].name }}</td>
               <td id="table-data-price">
-                <input type="number" id="table-data-price-input" placeholder="กรอกราคาสินค้า" v-model="item[1].price">
+                <input class="table-data-price-input"
+                  :class="{ 'table-data-price-input-on-error': productVariantPriceValidationRequire }"
+                  placeholder="กรอกราคาสินค้า" v-model="item[1].price" @input="validateProductPriceSubVariant(item)">
               </td>
               <td id="table-data-sku">
-                <input id="table-data-sku-input" placeholder="กรอกรหัส SKU" v-model="item[1].sku">
+                <input class="table-data-sku-input"
+                  :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire }"
+                  placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCode(item)">
               </td>
             </tr>
           </tbody>
@@ -94,12 +98,15 @@ import { ref, computed } from 'vue';
 import type { VariantItems } from '../../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
+import { filteredProductPrice } from '@/utils/ValidationRules/Product/PriceValidation'
+import { filteredProductCode } from '@/utils/ValidationRules/Product/CodeValidation'
+import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/ProductSubVariantPriceValidation'
 
 const { prodcutVariantDetailsProp, prodcutVariantOptionProp, onEdit } = defineProps(['prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'onEdit']);
 
 const store = useAddProduct();
 
-const applyProductprice = ref<any>('')
+const applyProductprice = ref('')
 const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp == '' ? [] : prodcutVariantOptionProp)
 const showSuggestions = ref<number | null>(null);
 const defaultSuggestions = [
@@ -108,6 +115,8 @@ const defaultSuggestions = [
   { id: 3, name: 'ขนาด' },
   { id: 4, name: 'รุ่น', }
 ]
+const productVariantPriceValidationRequire = ref(false);
+const productVariantSkuValidationRequire = ref(false);
 
 const subVariantItems = computed(() => {
   // map subvariants from variantOptions
@@ -141,7 +150,7 @@ const subVariantItems = computed(() => {
         name: item.name,
         sku: item.sku,
         description: '',
-        price: item.price,
+        price: parseFloat(item.price),
         images: [
           {
             id: '',
@@ -182,15 +191,14 @@ function deleteProductVariant(item: any) {
   }
 };
 
-const updateFormattedPrice = () => {
-  const formattedPrice = applyProductprice.value === null
-    ? '0.00'
-    : applyProductprice.value.toFixed(2);
-  applyProductprice.value = parseFloat(formattedPrice);
+const validateProductVariantPrice = () => {
+  applyProductprice.value = filteredProductPrice(applyProductprice.value);
 };
 
 const applyPriceToAllProducts = () => {
-  const numericPrice = applyProductprice.value;
+  const inputPrice = applyProductprice.value;
+  const formattedPrice = parseFloat(inputPrice).toFixed(2);
+  const numericPrice = parseFloat(formattedPrice);
 
   if (!isNaN(numericPrice)) {
     Object.values(subVariantItems.value).forEach(variant => {
@@ -198,6 +206,28 @@ const applyPriceToAllProducts = () => {
     });
   }
 };
+
+function validateProductPriceSubVariant(item?: any) {
+  item[1].price = filteredProductSubVariantPrice(item[1].price);
+  if (item[1].price === '') {
+    productVariantPriceValidationRequire.value = true;
+  } else {
+    productVariantPriceValidationRequire.value = false;
+    
+    return true;
+  }
+  return false
+}
+
+function validateProductCode(item: any) {
+  item[1].sku = filteredProductCode(item[1].sku);
+  if (item[1].sku === '') {
+    productVariantSkuValidationRequire.value = true;
+  } else {
+    productVariantSkuValidationRequire.value = false;
+  }
+}
+
 function filteredItems(item: any) {
   if (item.length == 0) {
     return defaultSuggestions
@@ -220,8 +250,9 @@ function onClickSelectVariant(item: any, variant: string) {
   showSuggestions.value = null;
 }
 
-
-
+defineExpose({
+  validateProductPriceSubVariant
+})
 
 </script>
 <style scoped>
@@ -340,6 +371,10 @@ function onClickSelectVariant(item: any, variant: string) {
   flex-direction: row;
 }
 
+.error-border-sub-variant-price {
+  border: 1px solid #E11D48;
+}
+
 .variant-table-container {
   overflow: hidden;
   margin-top: 24px;
@@ -448,8 +483,8 @@ function onClickSelectVariant(item: any, variant: string) {
   padding: 16px 24px;
 }
 
-#table-data-price-input,
-#table-data-sku-input {
+.table-data-price-input,
+.table-data-sku-input {
   display: flex;
   height: 40px;
   align-items: flex-start;
@@ -467,25 +502,63 @@ function onClickSelectVariant(item: any, variant: string) {
   line-height: 100%;
 }
 
-#table-data-price-input:focus,
-#table-data-sku-input:focus {
+.table-data-price-input:focus,
+.table-data-sku-input:focus {
   border-color: #1B8BF5;
   outline: none;
 }
 
-#table-data-price-input:hover,
-#table-data-sku-input:hover {
+.table-data-price-input:hover,
+.table-data-sku-input:hover {
   cursor: pointer;
 }
 
 
 
-#table-data-price-input {
+.table-data-price-input {
   width: 207.5px;
 }
 
-#table-data-sku-input {
+.table-data-sku-input {
   width: 159px;
+}
+
+.table-data-price-input-on-error,
+.table-data-sku-input-on-error {
+  display: flex;
+  height: 40px;
+  align-items: flex-start;
+  flex: 1 0 0;
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px #E11D48 solid;
+
+  padding: 8px;
+  padding-left: 16px;
+
+  font-size: 24px;
+  font-family: DB HeaventRounded;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
+}
+
+.table-data-price-input-on-error {
+  width: 207.5px;
+}
+
+.table-data-sku-input-on-error {
+  width: 159px;
+}
+
+.table-data-price-input-on-error:hover,
+.table-data-sku-input-on-error:hover {
+  cursor: pointer;
+}
+
+.table-data-price-input-on-error:focus,
+.table-data-sku-input-on-error:focus {
+  border-color: #1B8BF5;
+  outline: none;
 }
 
 .variant-table-body {

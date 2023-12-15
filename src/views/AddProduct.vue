@@ -60,7 +60,29 @@ const productPriceRef = ref<InstanceType<typeof ProductPrice> | null>(null)
 const productInfoRef = ref<InstanceType<typeof ProductInfo> | null>(null)
 const productVariantRef = ref<InstanceType<typeof ProductVariant> | null>(null)
 const isButtonSubmitDisabled = computed(() => {
-  return !(storeAddProduct.productCode && storeAddProduct.productName && storeAddProduct.productDescription && storeAddProduct.productPrice);
+  const product = storeAddProduct;
+  
+  // Check if all required properties are present
+  const isBasicInfoComplete = !!(
+    product.productCode &&
+    product.productName &&
+    product.productDescription &&
+    product.productPrice
+  );
+
+  // Check if product variant has a variant and price validation passes
+  const isVariantValid = (
+    typeof product.productVariant === 'object' &&
+    product.productVariant !== null &&
+    Object.keys(product.productVariant).every((key) => (
+      key === 'name' ||
+      key === 'sku' ||
+      (key === 'price' && product.productVariant[key] !== '')  // Assuming price should not be an empty string
+    ))
+  );
+
+  // Combine the conditions
+  return !(isBasicInfoComplete && isVariantValid);
 });
 
 function submitForm() {
@@ -69,6 +91,7 @@ function submitForm() {
   validationResults.push(productInfoRef.value?.validateProductCode());
   validationResults.push(productPriceRef.value?.validateProductPrice());
   validationResults.push(productInfoRef.value?.validateProductDescription());
+  validationResults.push(productVariantRef.value?.validateProductPriceSubVariant());
 
   if (validationResults.every(result => result === true)) {
     onSubmitForm();
@@ -112,7 +135,7 @@ function createRequestBody() {
       name: variant.name,
       sku: variant.sku,
       description: variant.description,
-      price: variant.price,
+      price: parseFloat(variant.price),
       images: variant.images,
     })),
     variant_option: Object.values(storeAddProduct.productMainVariant).map((value) => ({
