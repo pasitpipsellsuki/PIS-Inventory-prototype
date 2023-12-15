@@ -275,7 +275,6 @@ async function deleteImage(index: number, image_url: string) {
       storeAddProduct.productImages.splice(index);
       items.value.splice(index, 1);
     } else {
-      await storeEditProduct.deleteProductImageOnFileSystem(image_url)
 
       const imageIndex = storeEditProduct.productItemById.productImage.findIndex(item => item.image_url === image_url);
       if (imageIndex !== -1) {
