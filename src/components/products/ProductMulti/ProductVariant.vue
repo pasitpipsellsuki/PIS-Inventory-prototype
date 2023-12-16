@@ -5,6 +5,7 @@
 
     <div class="inner-container" ref="innerContainerRef">
       <div class="topic-text-container ">
+        <button @click="logtest">test</button>
         <p class="topic-add-variant">ตัวเลือกสินค้า</p>
         <p v-if="variantOptions.length !== 0" class="topic-add-sub-variant">ตัวเลือกย่อย (เคาะ Enter
           เพื่อสร้างตัวเลือกย่อย สูงสุด 10 ตัวเลือก)</p>
@@ -77,7 +78,8 @@
               <td id="table-data-price">
                 <input class="table-data-price-input"
                   :class="{ 'table-data-price-input-on-error': productVariantPriceValidationRequire }"
-                  placeholder="กรอกราคาสินค้า" v-model="item[1].price" @input="validateProductPriceSubVariant(item)">
+                  placeholder="กรอกราคาสินค้า" v-model="item[1].price" @input="validateProductPriceSubVariant(item)"
+                  @blur="validateProductPriceSubVariant(item)">
               </td>
               <td id="table-data-sku">
                 <input class="table-data-sku-input"
@@ -101,6 +103,7 @@ import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { filteredProductPrice } from '@/utils/ValidationRules/Product/PriceValidation'
 import { filteredProductCode } from '@/utils/ValidationRules/Product/CodeValidation'
 import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/ProductSubVariantPriceValidation'
+import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 
 const { prodcutVariantDetailsProp, prodcutVariantOptionProp, onEdit } = defineProps(['prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'onEdit']);
 
@@ -191,6 +194,25 @@ function deleteProductVariant(item: any) {
   }
 };
 
+function logtest() {
+  console.log(subVariantItems.value, 'subVariantItems')
+  console.log(variantOptions.value, 'variantOptions.value')
+  console.log(variantOptions.value.length)
+}
+
+const validationVaraintState = ref({
+  isProductOptionsVariantValid: false,
+});
+
+function validateProductOptionVariant() {
+  if (variantOptions.value.length > 0 &&
+    Object.values(subVariantItems.value).some((item: ProductVariantItem) => item.name === "" || item.price === "" || item.sku === "")) {
+
+    return false
+  } else {
+    return true
+  }
+}
 const validateProductVariantPrice = () => {
   applyProductprice.value = filteredProductPrice(applyProductprice.value);
 };
@@ -208,15 +230,15 @@ const applyPriceToAllProducts = () => {
 };
 
 function validateProductPriceSubVariant(item?: any) {
-  item[1].price = filteredProductSubVariantPrice(item[1].price);
+  item[1].price = filteredProductSubVariantPrice(item[1]?.price);
   if (item[1].price === '') {
     productVariantPriceValidationRequire.value = true;
   } else {
     productVariantPriceValidationRequire.value = false;
-    
+
     return true;
   }
-  return false
+  return true
 }
 
 function validateProductCode(item: any) {
@@ -251,7 +273,8 @@ function onClickSelectVariant(item: any, variant: string) {
 }
 
 defineExpose({
-  validateProductPriceSubVariant
+  validateProductPriceSubVariant,
+  validateProductOptionVariant
 })
 
 </script>

@@ -50,7 +50,7 @@ import ProductInfo from '@/components/products/ProductInfo.vue'
 import ProductCat from '@/components/products/ProductCat.vue'
 import ProductPrice from '@/components/products/ProductPrice.vue'
 import ProductVariant from '@/components/products/ProductMulti/ProductVariant.vue'
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
@@ -59,31 +59,27 @@ const storeAddProduct = useAddProduct();
 const productPriceRef = ref<InstanceType<typeof ProductPrice> | null>(null)
 const productInfoRef = ref<InstanceType<typeof ProductInfo> | null>(null)
 const productVariantRef = ref<InstanceType<typeof ProductVariant> | null>(null)
+
+
 const isButtonSubmitDisabled = computed(() => {
-  const product = storeAddProduct;
-  
-  // Check if all required properties are present
+
   const isBasicInfoComplete = !!(
-    product.productCode &&
-    product.productName &&
-    product.productDescription &&
-    product.productPrice
+    productInfoRef.value?.validationInfoState?.isProductNameValid &&
+    productInfoRef.value?.validationInfoState?.isProductCodeValid &&
+    productInfoRef.value?.validationInfoState?.isProductDescriptionValid &&
+    productPriceRef.value?.validationPriceState?.isProductPriceValid
   );
 
-  // Check if product variant has a variant and price validation passes
-  const isVariantValid = (
-    typeof product.productVariant === 'object' &&
-    product.productVariant !== null &&
-    Object.keys(product.productVariant).every((key) => (
-      key === 'name' ||
-      key === 'sku' ||
-      (key === 'price' && product.productVariant[key] !== '')  // Assuming price should not be an empty string
-    ))
-  );
+  const isVariantInfoComplete = !!(
+    productVariantRef.value?.validateProductOptionVariant()
+  )
 
   // Combine the conditions
-  return !(isBasicInfoComplete && isVariantValid);
+  return !(isBasicInfoComplete && isVariantInfoComplete);
 });
+
+
+
 
 function submitForm() {
   const validationResults = [];
@@ -91,7 +87,6 @@ function submitForm() {
   validationResults.push(productInfoRef.value?.validateProductCode());
   validationResults.push(productPriceRef.value?.validateProductPrice());
   validationResults.push(productInfoRef.value?.validateProductDescription());
-  validationResults.push(productVariantRef.value?.validateProductPriceSubVariant());
 
   if (validationResults.every(result => result === true)) {
     onSubmitForm();

@@ -1,26 +1,21 @@
 <template>
   <section>
     <div>
-        <p class="topic-input-text">ราคาสินค้า <span style="color: red;">*</span></p>
-        <input 
-         class="text-input"
-         :class="
-         {'on-error-validation-border': 
-         productPriceValidation.require || 
-         productPriceValidation.invalidNumberFormat || 
-         productPriceValidation.lengthMoreThan10}"
-         placeholder="กรอกราคาสินค้า"
-         v-model="productPrice"
-         @input="validateProductPrice"
-         @blur="validateProductPrice"
-        >
-        <div class="helper-text"> 
-          <div class="validation-text">
-            <p v-if="productPriceValidation.require">กรุณาราคาสินค้า</p>
-            <p v-else-if="productPriceValidation.lengthMoreThan10">ราคาสินค้ารองรับสูงสุด10หลัก</p>
-            <p v-else-if="productPriceValidation.invalidNumberFormat">รองรับเฉพาะตัวเลขเท่านั้น (ทศนิยม2หลัก)</p>
-          </div>
+      <p class="topic-input-text">ราคาสินค้า <span style="color: red;">*</span></p>
+      <input class="text-input" :class="{
+          'on-error-validation-border':
+            productPriceValidation.require ||
+            productPriceValidation.invalidNumberFormat ||
+            productPriceValidation.lengthMoreThan10
+        }" placeholder="กรอกราคาสินค้า" v-model="productPrice"
+        @input="validateProductPrice" @blur="validateProductPrice">
+      <div class="helper-text">
+        <div class="validation-text">
+          <p v-if="productPriceValidation.require">กรุณาราคาสินค้า</p>
+          <p v-else-if="productPriceValidation.lengthMoreThan10">ราคาสินค้ารองรับสูงสุด10หลัก</p>
+          <p v-else-if="productPriceValidation.invalidNumberFormat">รองรับเฉพาะตัวเลขเท่านั้น (ทศนิยม2หลัก)</p>
         </div>
+      </div>
     </div>
   </section>
 </template>
@@ -35,39 +30,46 @@ const { prodcutPriceProp } = defineProps(['prodcutPriceProp',]);
 const store = useAddProduct();
 
 const productPrice = ref(prodcutPriceProp == '' ? '' : prodcutPriceProp);
-const productPriceValidation  = ref({
-    require : false,
-    lengthMoreThan10 : false,
-    invalidNumberFormat: false,
+const productPriceValidation = ref({
+  require: false,
+  lengthMoreThan10: false,
+  invalidNumberFormat: false,
 });
 
-function validateProductPrice(){
+const validationPriceState = ref({
+  isProductPriceValid: false,
+});
+
+function validateProductPrice() {
   productPrice.value = filteredProductPrice(productPrice.value);
   updateProductPrice()
 
   const trimmedPrice = productPrice.value.trim();
   const numberPart = trimmedPrice.includes('.') ? trimmedPrice.split('.')[0] : trimmedPrice;
 
-  if (isInvalidNumber(trimmedPrice)|| hasLeadingZero(trimmedPrice)) {
-      productPriceValidation.value.require = false;
-      productPriceValidation.value.lengthMoreThan10 = false;
-      productPriceValidation.value.invalidNumberFormat = true;
+  if (isInvalidNumber(trimmedPrice) || hasLeadingZero(trimmedPrice)) {
+    productPriceValidation.value.require = false;
+    productPriceValidation.value.lengthMoreThan10 = false;
+    productPriceValidation.value.invalidNumberFormat = true;
+    validationPriceState.value.isProductPriceValid = false;
   } else {
     if (trimmedPrice === '') {
       productPriceValidation.value.require = true;
+      validationPriceState.value.isProductPriceValid = false;
     } else if (isLengthMoreThan10(numberPart)) {
       productPriceValidation.value.require = false;
       productPriceValidation.value.invalidNumberFormat = false;
       productPriceValidation.value.lengthMoreThan10 = true;
-    } else{
+      validationPriceState.value.isProductPriceValid = false;
+    } else {
       productPriceValidation.value.require = false;
       productPriceValidation.value.lengthMoreThan10 = false;
       productPriceValidation.value.invalidNumberFormat = false;
-
-    return true
+      validationPriceState.value.isProductPriceValid = true;
+      return true
     }
   }
-
+  validationPriceState.value.isProductPriceValid = false;
   return false
 };
 
@@ -84,14 +86,15 @@ const updateProductPrice = () => {
 };
 
 defineExpose({
-  validateProductPrice
+  validateProductPrice,
+  validationPriceState
 })
 </script>
 
 <style scoped>
-@import '../../assets/input.css'; 
+@import '../../assets/input.css';
 
-.ssk-input{
+.ssk-input {
   border-color: #E5E7EB;
   width: 448px;
 }
