@@ -73,7 +73,9 @@ const isButtonSubmitDisabled = computed(() => {
   const isVariantInfoComplete = !!(
     productVariantRef.value?.validateProductOptionVariant()
   )
-
+  console.log(isBasicInfoComplete,'isBasicInfoComplete')
+  console.log(isVariantInfoComplete, 'isVariantInfoComplete')
+  console.log( !(isBasicInfoComplete && isVariantInfoComplete) , ' !(isBasicInfoComplete && isVariantInfoComplete);')
   // Combine the conditions
   return !(isBasicInfoComplete && isVariantInfoComplete);
 });

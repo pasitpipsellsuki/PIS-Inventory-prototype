@@ -196,7 +196,7 @@ function deleteProductVariant(item: any) {
 
 function logtest() {
   console.log(subVariantItems.value, 'subVariantItems')
-  console.log(variantOptions.value, 'variantOptions.value')
+  console.log(variantOptions.value, 'Optionsvaraint.value')
   console.log(variantOptions.value.length)
 }
 
@@ -204,15 +204,64 @@ const validationVaraintState = ref({
   isProductOptionsVariantValid: false,
 });
 
-function validateProductOptionVariant() {
-  if (variantOptions.value.length > 0 &&
-    Object.values(subVariantItems.value).some((item: ProductVariantItem) => item.name === "" || item.price === "" || item.sku === "")) {
+// function validateProductOptionVariant() {
+//   let isOptionVariantsEmpty = variantOptions.value.some(option => {
+//     return option.variant === "" || option.subVariant.length === 0;
+//   });
 
-    return false
-  } else {
-    return true
+//   let isSubVariantsEmpty = Object.values(subVariantItems.value).some((item: ProductVariantItem) => { 
+//     return item.name === "" || item.price === "" || item.sku === "" })
+
+//   console.log(isOptionVariantsEmpty, 'isOptionVariantsEmpty')
+//   console.log(isSubVariantsEmpty, 'isSubVariantsEmpty')
+//   console.log(variantOptions.value.length > 0 ,'variantOptions.value.length > 0 ')
+//   if (variantOptions.value.length > 0 &&
+//     Object.values(subVariantItems.value).some((item: ProductVariantItem) => item.name === "" || item.price === "" || item.sku === "")
+//     || isOptionVariantsEmpty
+//     ) {
+
+//     return false
+//   } else {
+//     // success condition enable button
+//     return true
+//   }
+// }
+
+function validateProductOptionVariant() {
+  // Check if any option variant is empty
+  const isOptionVariantsEmpty = variantOptions.value.some(option => {
+    return option.variant === "" || option.subVariant.length === 0;
+  });
+
+  // Check if any sub-variant item is empty
+  const isSubVariantsEmpty = Object.values(subVariantItems.value).some(item => {
+    return item.name === "" || item.price === "" || item.sku === "";
+  });
+
+  // Check if there are any variant options
+  const hasVariantOptions = variantOptions.value.length > 0;
+  console.log(isOptionVariantsEmpty, 'isOptionVariantsEmpty')
+  console.log(isSubVariantsEmpty, 'isSubVariantsEmpty')
+  console.log(hasVariantOptions,'variantOptions.value.length > 0 ')
+  // Check if any condition fails
+  if (hasVariantOptions)  {
+    if (isSubVariantsEmpty || isOptionVariantsEmpty) {
+    // if any empty or mean true = failed 
+    // Validation failed
+    return false;
+    } 
+    else{
+      // pass cause not empty 
+      return true
+    }
+  } 
+  else {
+    //ในกรณี ไม่เพิ่ม variant
+    // Validation successful
+    return true;
   }
 }
+
 const validateProductVariantPrice = () => {
   applyProductprice.value = filteredProductPrice(applyProductprice.value);
 };
