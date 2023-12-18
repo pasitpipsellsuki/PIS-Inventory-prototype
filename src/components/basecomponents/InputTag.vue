@@ -1,26 +1,14 @@
 <template>
   <div class="tag-input" :class="{ 'with-count': showCount }">
-    <input
-      :placeholder="tags.length ? '' : 'กรอกตัวเลือกย่อย'"
-      v-model="newTag"
-      type="text"
-      :list="id"
-      autocomplete="off"
-      @keydown.enter="addTag(newTag)"
-      @keydown.prevent.tab="addTag(newTag)"
-      @keydown.delete="newTag.length || removeTag(tags.length - 1)"
-      :style="{ 'padding-left': paddingLeft+'px' }"
-      class="text-input-sub-variant"
-    />
+    <input :placeholder="tags.length ? '' : 'กรอกตัวเลือกย่อย'" v-model="newTag" type="text" :list="id" autocomplete="off"
+      @keydown.enter="addTag(newTag)" @keydown.prevent.tab="addTag(newTag)"
+      @keydown.delete="newTag.length || removeTag(tags.length - 1)" :style="{ 'padding-left': paddingLeft + 'px' }"
+      class="text-input-sub-variant" :disabled="onEdit === true ? true : false" />
     <ul class="tags" ref="tagsUl">
-      <li
-        v-for="(tag, index) in tags"
-        :key="tag"
-        class="tag"
-        :class="{ duplicate: tag === duplicate }"
-      >
+      <li v-for="(tag, index) in tags" :key="tag" class="tag" :class="{ duplicate: tag === duplicate }">
         {{ tag }}
-        <button class="delete-button" @click="removeTag(index)"><ssk-icon size="12px" name="solid-x-mark" class="x-mark-icon"></ssk-icon></button>
+        <button class="delete-button" @click="removeTag(index)" :disabled="onEdit === true ? true : false"><ssk-icon
+            size="12px" name="solid-x-mark" class="x-mark-icon"></ssk-icon></button>
       </li>
     </ul>
     <div v-if="showCount" class="count">
@@ -41,7 +29,7 @@ interface Props {
 
 // Props
 const emit = defineEmits(['modelValue'])
-const { name, modelValue, options, allowCustom ,showCount } = defineProps(['name' , 'modelValue', 'options', 'allowCustom', 'showCount']);
+const { name, modelValue, options, allowCustom, showCount, onEdit } = defineProps(['name', 'modelValue', 'options', 'allowCustom', 'showCount', 'onEdit']);
 
 // Tags
 const tags = ref(modelValue);
@@ -79,13 +67,13 @@ const onTagsChange = () => {
   // position cursor
   const extraCushion = 0;
   const tagsUiWidth = tagsUl.value?.clientWidth
-  paddingLeft.value = (tagsUiWidth ?? 0) + 15 || 10 + extraCushion ;
+  paddingLeft.value = (tagsUiWidth ?? 0) + 15 || 10 + extraCushion;
   // scroll to end of tags
   tagsUl.value?.scrollTo(tagsUl.value.scrollWidth, 0);
   // emit value on tags change
   emit("modelValue", tags.value);
 };
-watch(() => modelValue, () => { tags.value = modelValue;nextTick(onTagsChange);}, { deep: true });
+watch(() => modelValue, () => { tags.value = modelValue; nextTick(onTagsChange); }, { deep: true });
 onMounted(onTagsChange);
 
 // options
@@ -95,12 +83,12 @@ const availableOptions = computed(() => {
 });
 </script>
 <style scoped>
-.text-input-sub-variant{
+.text-input-sub-variant {
   border: 1px #E5E7EB solid;
   border-radius: 8px;
   background: white;
   width: 488px;
-  
+
   height: 40px;
   padding-right: 16px;
   padding-top: 8px;
@@ -113,6 +101,7 @@ const availableOptions = computed(() => {
   line-height: 100%;
 
 }
+
 .text-input-sub-variant:focus {
   border-color: #1B8BF5;
   outline: none;
@@ -128,7 +117,7 @@ const availableOptions = computed(() => {
 
 .tag-input {
   position: relative;
-  
+
 }
 
 ul {
@@ -143,9 +132,9 @@ ul {
   bottom: 0;
   left: 10px;
   /* need to re change */
-  max-width: 85%; 
+  max-width: 85%;
 
-  overflow-x:auto;
+  overflow-x: auto;
 
 }
 
@@ -157,22 +146,23 @@ ul::-webkit-scrollbar {
 ul::-webkit-scrollbar-track {
   background-color: #ffffff;
 }
+
 ul::-webkit-scrollbar-thumb {
-  background-color: rgb(236,94,42);
+  background-color: rgb(236, 94, 42);
   border: 1px solid rgb(255, 255, 255);
 }
 
 .tag {
-  background: rgb(252,239,231);
+  background: rgb(252, 239, 231);
   padding: 0px 8px;
   height: 24px;
-  
+
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 4px;
   border-radius: 4px;
-  color: rgb(236,94,42);
+  color: rgb(236, 94, 42);
   white-space: nowrap;
   transition: 0.1s ease background;
 
@@ -184,10 +174,11 @@ ul::-webkit-scrollbar-thumb {
 input {
   width: 100%;
   padding: 10px;
-  
+
 }
 
 @keyframes shake {
+
   10%,
   90% {
     transform: scale(0.9) translate3d(-1px, 0, 0);
@@ -209,10 +200,12 @@ input {
     transform: scale(0.9) translate3d(4px, 0, 0);
   }
 }
+
 .tag.duplicate {
   background: rgb(235, 27, 27);
   animation: shake 1s;
 }
+
 .count {
   position: absolute;
   top: 50%;
@@ -222,19 +215,22 @@ input {
   font-size: 0.8rem;
   white-space: nowrap;
 }
+
 .count span {
   background: #eee;
   padding: 2px;
   border-radius: 2px;
 }
+
 .with-count input {
   padding-right: 60px;
 }
+
 .with-count ul {
   max-width: 60%;
 }
 
-.delete-button{
+.delete-button {
   color: #EC5E2A;
   background: none;
   outline: none;
@@ -243,9 +239,8 @@ input {
   padding: 0px;
 }
 
-.x-mark-icon{
+.x-mark-icon {
   cursor: pointer;
   margin-top: 3px;
 }
-
 </style>

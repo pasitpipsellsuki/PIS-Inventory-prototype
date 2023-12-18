@@ -15,7 +15,7 @@
 
         <div class="left-variant-container">
           <input type="text" class="text-input-variant" placeholder="สี,รูปแบบ,ขนาด,รุ่น" v-model="item.variant"
-            @focus="onInputFocus(index)">
+            @focus="onInputFocus(index)" :disabled="onEdit === true ? true : false">
           <!-- suggestion bar -->
           <template v-if="showSuggestions === index">
             <ul class="ul-search-variant">
@@ -28,17 +28,20 @@
         </div>
 
         <div class="middle-variant-container">
-          <Inputtag v-model="item.subVariant" />
+          <Inputtag v-model="item.subVariant" :onEdit="onEdit" />
         </div>
 
 
-        <div class="right-variant-container">
+        <div v-if="!onEdit" class="right-variant-container">
           <button @click="deleteProductVariant(item)" class="button-delete-variant">ลบ</button>
         </div>
 
       </div>
-      <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
-          themeColor="scondary"></ssk-icon> เพิ่มตัวเลือก</button>
+      <div v-if="!onEdit">
+        <button @click="addProductVariantOption('', [])" class="button-add-variant"
+          :disabled="onEdit === true ? true : false"> <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon>
+          เพิ่มตัวเลือก</button>
+      </div>
     </div>
 
     <div class="inner-container-table-variant"
@@ -92,7 +95,7 @@ import type { VariantItems } from '../../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 
-const { prodcutVariantDetailsProp, prodcutVariantOptionProp } = defineProps(['prodcutVariantDetailsProp', 'prodcutVariantOptionProp']);
+const { prodcutVariantDetailsProp, prodcutVariantOptionProp, onEdit } = defineProps(['prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'onEdit']);
 
 const store = useAddProduct();
 

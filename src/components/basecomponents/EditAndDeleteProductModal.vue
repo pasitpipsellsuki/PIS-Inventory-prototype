@@ -1,5 +1,4 @@
 <template>
-  
   <div class="modal" :style="{ top: iconPosition.top + 'px', left: iconPosition.left + 'px' }">
     <div class="edit-product-option">
       <option>แก้ไขสินค้า</option>
@@ -28,7 +27,7 @@ const handleClickOutside = (event: any) => {
   flex-direction: column;
   width: 102px;
   height: 104px;
-  align-items:center;
+  align-items: center;
   justify-content: space-between;
 
 
@@ -51,14 +50,16 @@ const handleClickOutside = (event: any) => {
   font-size: 24px;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; /* 24px */
+  line-height: 100%;
+  /* 24px */
 }
 
-.edit-product-option{
+.edit-product-option {
   height: 48px;
   width: 100%;
   margin-bottom: 5px;
 }
+
 .edit-product-option,
 .delete-product-option {
   height: 48px;
@@ -67,13 +68,18 @@ const handleClickOutside = (event: any) => {
 }
 
 .edit-product-option:hover,
-.delete-product-option:hover {
-}
+.delete-product-option:hover {}
 
-.fade-enter-active, .fade-leave-active {
+.fade-enter-active,
+.fade-leave-active {
   transition: opacity 0.5s;
 }
-.fade-enter, .fade-leave-to /* .fade-leave-active in <2.1.8 */ {
+
+.fade-enter,
+.fade-leave-to
+
+/* .fade-leave-active in <2.1.8 */
+  {
   opacity: 0;
 }
 </style>
