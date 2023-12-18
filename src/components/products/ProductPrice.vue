@@ -3,12 +3,12 @@
     <div>
       <p class="topic-input-text">ราคาสินค้า <span style="color: red;">*</span></p>
       <input class="text-input" :class="{
-          'on-error-validation-border':
-            productPriceValidation.require ||
-            productPriceValidation.invalidNumberFormat ||
-            productPriceValidation.lengthMoreThan10
-        }" placeholder="กรอกราคาสินค้า" v-model="productPrice"
-        @input="validateProductPrice" @blur="validateProductPrice">
+        'on-error-validation-border':
+          productPriceValidation.require ||
+          productPriceValidation.invalidNumberFormat ||
+          productPriceValidation.lengthMoreThan10
+      }" placeholder="กรอกราคาสินค้า" v-model="productPrice" @input="validateProductPrice"
+        @blur="validateProductPrice">
       <div class="helper-text">
         <div class="validation-text">
           <p v-if="productPriceValidation.require">กรุณาราคาสินค้า</p>
@@ -21,11 +21,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue"
+import { ref, onMounted } from "vue"
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { hasLeadingZero, isInvalidNumber, isLengthMoreThan10, filteredProductPrice } from '../../utils/ValidationRules/Product/PriceValidation'
 
-const { prodcutPriceProp } = defineProps(['prodcutPriceProp',]);
+const { prodcutPriceProp, onEdit } = defineProps(['prodcutPriceProp', 'onEdit']);
 
 const store = useAddProduct();
 
@@ -38,6 +38,16 @@ const productPriceValidation = ref({
 
 const validationPriceState = ref({
   isProductPriceValid: false,
+});
+
+function initialize() {
+  if (onEdit) {
+    setProductPrice()
+  }
+}
+
+onMounted(() => {
+  initialize();
 });
 
 function validateProductPrice() {
@@ -84,6 +94,11 @@ const updateProductPrice = () => {
     console.error('Invalid price input:', inputPrice);
   }
 };
+
+function setProductPrice() {
+  store.SET_PRODUCT_NAME(productPrice.value)
+  validateProductPrice()
+}
 
 defineExpose({
   validateProductPrice,

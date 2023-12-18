@@ -20,6 +20,7 @@
      (storeProductOnEdit.productItemById.productName === '' &&
      storeProductOnEdit.productItemById.productDescription === '')
       "
+      :onEdit="true"
       :product-name-prop="storeProductOnEdit.productItemById.productName"
       :product-code-prop="storeProductOnEdit.productItemById.productCode"
       :product-description-prop="storeProductOnEdit.productItemById.productDescription"
@@ -35,6 +36,7 @@
       ref="productPriceRef" 
       v-if="storeProductOnEdit.productItemById.productPrice || storeProductOnEdit.productItemById.productPrice === ''"
       :prodcut-price-prop="storeProductOnEdit.productItemById.productPrice"
+      :onEdit="true"
       />
     </CenterContainer>
 
@@ -67,7 +69,6 @@
 
 <script setup lang="ts">
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
-import { useProductList } from "@/stores/ProductList/ProductListModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import CenterContainer from '../components/basecomponents/CenterContainer.vue';
 import SubmitCancelContainer from '../components/basecomponents/SubmitCancelContainer.vue'
@@ -80,10 +81,8 @@ import ProductVariant from '@/components/products/ProductMulti/ProductVariant.vu
 import { ref, computed, onMounted } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 import { useRoute } from 'vue-router';
-import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 
 const storeAddProduct = useAddProduct();
-const storeProductList = useProductList();
 const storeProductOnEdit = useEditProduct();
 
 const route = useRoute()
@@ -91,8 +90,21 @@ const productPriceRef = ref<InstanceType<typeof ProductPrice> | null>(null)
 const productInfoRef = ref<InstanceType<typeof ProductInfo> | null>(null)
 const productVariantRef = ref<InstanceType<typeof ProductVariant> | null>(null)
 const isButtonSubmitDisabled = computed(() => {
-  return !(storeAddProduct.productCode && storeAddProduct.productName && storeAddProduct.productDescription && storeAddProduct.productPrice);
+
+const isBasicInfoComplete = !!(
+  productInfoRef.value?.validationInfoState?.isProductNameValid &&
+  productInfoRef.value?.validationInfoState?.isProductCodeValid &&
+  productInfoRef.value?.validationInfoState?.isProductDescriptionValid &&
+  productPriceRef.value?.validationPriceState?.isProductPriceValid
+);
+
+const isVariantInfoComplete = !!(
+  productVariantRef.value?.validateProductOptionVariant()
+)
+
+return !(isBasicInfoComplete && isVariantInfoComplete);  
 });
+
 const productIdOnEdit = ref(route.params.id);
 
 onMounted(async()=>{
@@ -107,7 +119,6 @@ async function initialize(){
 function submitForm(){
   const validationResults = [];
   validationResults.push(productInfoRef.value?.validateProductName());
-  validationResults.push(productInfoRef.value?.validateProductCode());
   validationResults.push(productPriceRef.value?.validateProductPrice());
   validationResults.push(productInfoRef.value?.validateProductDescription());
 
@@ -170,10 +181,6 @@ function createRequestBody(){
 
     return requestBody
 
-}
-
-function test(){
-  createRequestBody()
 }
 
 async function onSubmitForm() {

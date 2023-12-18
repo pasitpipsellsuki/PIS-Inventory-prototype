@@ -3,11 +3,10 @@
     <div class="product-name">
       <p class="topic-input-text">ชื่อสินค้า <span style="color: red;">*</span> </p>
       <input class="text-input" :class="{
-          'on-error-validation-border':
-            productNameValidation.require ||
-            productNameValidation.containsSymbols
-        }" placeholder="กรอกชื่อสินค้า" v-model="productName"
-        @input="validateProductName" @blur="validateProductName">
+        'on-error-validation-border':
+          productNameValidation.require ||
+          productNameValidation.containsSymbols
+      }" placeholder="กรอกชื่อสินค้า" v-model="productName" @input="validateProductName" @blur="validateProductName">
       <div class="helper-text">
         <div class="validation-text">
           <p v-if="productNameValidation.require">กรุณากรอกชื่อสินค้า</p>
@@ -34,9 +33,10 @@
           productCodeValidation.require ||
           productCodeValidation.identicalProductCode ||
           productCodeValidation.lengthLessThan2 ||
-          productCodeValidation.lengthMoreThan30
-      }" placeholder="F1233928402486948" v-model="productCode" @input="validateProductCode"
-        @blur="validateProductCode">
+          productCodeValidation.lengthMoreThan30,
+        'text-input-disabled': onEdit == true
+      }" placeholder="F1233928402486948" v-model="productCode" @input="validateProductCode" @blur="validateProductCode"
+        :disabled="onEdit == true ? true : false">
       <div class="helper-text" id="product-code-id">
         <div class="validation-text">
           <p v-if="productCodeValidation.require">กรุณากรอกรหัสสินค้า</p>
@@ -82,7 +82,7 @@ import { isContainsSymbols, filteredProductName } from '../../utils/ValidationRu
 import { filteredProductCode, isLengthLessThan2 } from '../../utils/ValidationRules/Product/CodeValidation'
 import { filteredProductDescription } from '../../utils/ValidationRules/Product/DescriptionValidation'
 
-const { productNameProp, productCodeProp, productDescriptionProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp']);
+const { productNameProp, productCodeProp, productDescriptionProp, onEdit } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit']);
 
 const store = useAddProduct();
 
@@ -95,10 +95,16 @@ const nameCharacterCount = ref(0);
 const descriptionCharacterCount = ref(0);
 const productCodeCount = ref(0);
 
-function initialize() { setproductCode() }
+function initialize() {
+  if (onEdit) {
+    setProductName()
+    setProductDescription()
+  }
+  setProductCode()
+}
 
 onMounted(() => {
-    initialize();
+  initialize();
 });
 
 const productNameValidation = ref({
@@ -119,7 +125,7 @@ const productDescriptionValidation = ref({
   lengthMoreThan1200: false,
 });
 
-const validationInfoState = ref({
+let validationInfoState = ref({
   isProductNameValid: false,
   isProductCodeValid: false,
   isProductPriceValid: false,
@@ -134,18 +140,18 @@ function validateProductName() {
   if (trimmedName === '') {
     productNameValidation.value.require = true;
     productNameValidation.value.containsSymbols = false;
-    validationInfoState.value.isProductNameValid =false
+    validationInfoState.value.isProductNameValid = false;
   } else if (isContainsSymbols(trimmedName)) {
     productNameValidation.value.require = false;
     productNameValidation.value.containsSymbols = true;
-    validationInfoState.value.isProductNameValid =false
+    validationInfoState.value.isProductNameValid = false;
   } else {
     productNameValidation.value.require = false;
     productNameValidation.value.containsSymbols = false;
-    validationInfoState.value.isProductNameValid = true
+    validationInfoState.value.isProductNameValid = true;
     return true
   }
-  validationInfoState.value.isProductNameValid =false
+  validationInfoState.value.isProductNameValid = false;
   return false
 }
 
@@ -188,13 +194,13 @@ function validateProductDescription() {
 
   if (productDescription.value.trim() === '') {
     productDescriptionValidation.value.require = true;
-    validationInfoState.value.isProductDescriptionValid =false;
+    validationInfoState.value.isProductDescriptionValid = false;
   } else {
     productDescriptionValidation.value.require = false;
-    validationInfoState.value.isProductDescriptionValid =true;
+    validationInfoState.value.isProductDescriptionValid = true;
     return true
   }
-  validationInfoState.value.isProductDescriptionValid =false
+  validationInfoState.value.isProductDescriptionValid = false
   return false
 }
 
@@ -213,10 +219,22 @@ const updateProductDescription = () => {
   descriptionCharacterCount.value = productDescription.value.length
 }
 
-function setproductCode() {
+function setProductCode() {
   store.SET_PRODUCT_CODE(productCode.value)
   productCodeCount.value = productCode.value.length
   validateProductCode()
+}
+
+function setProductName() {
+  store.SET_PRODUCT_NAME(productName.value)
+  nameCharacterCount.value = productName.value.length
+  validateProductName()
+}
+
+function setProductDescription() {
+  store.SET_PRODUCT_NAME(productDescription.value)
+  nameCharacterCount.value = productDescription.value.length
+  validateProductDescription()
 }
 
 function checkAvailableProductCode() {
@@ -226,6 +244,13 @@ function checkAvailableProductCode() {
   nameTimer.value = setTimeout(async () => {
     try {
       const result = await store.checkAvailableProductCode(productCode.value);
+
+
+      if (onEdit) {
+        if (result.code === productCode.value) {
+          isProductCodeAvailable.value = true;
+        }
+      }
 
       if (result.code) {
         isProductCodeAvailable.value = false;
@@ -241,6 +266,7 @@ defineExpose({
   validateProductName,
   validateProductCode,
   validateProductDescription,
+  updateProductName,
   validationInfoState,
 })
 

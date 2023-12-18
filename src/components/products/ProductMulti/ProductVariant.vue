@@ -5,7 +5,6 @@
 
     <div class="inner-container" ref="innerContainerRef">
       <div class="topic-text-container ">
-        <button @click="logtest">test</button>
         <p class="topic-add-variant">ตัวเลือกสินค้า</p>
         <p v-if="variantOptions.length !== 0" class="topic-add-sub-variant">ตัวเลือกย่อย (เคาะ Enter
           เพื่อสร้างตัวเลือกย่อย สูงสุด 10 ตัวเลือก)</p>
@@ -77,13 +76,13 @@
               <td id="table-data-variant-name">{{ item[1].name }}</td>
               <td id="table-data-price">
                 <input class="table-data-price-input"
-                  :class="{ 'table-data-price-input-on-error': productVariantPriceValidationRequire }"
+                  :class="{ 'table-data-price-input-on-error': productVariantPriceValidationRequire && item[1].price === '' }"
                   placeholder="กรอกราคาสินค้า" v-model="item[1].price" @input="validateProductPriceSubVariant(item)"
                   @blur="validateProductPriceSubVariant(item)">
               </td>
               <td id="table-data-sku">
                 <input class="table-data-sku-input"
-                  :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire }"
+                  :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire && item[1].sku === '' }"
                   placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCode(item)">
               </td>
             </tr>
@@ -96,14 +95,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import type { VariantItems } from '../../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { filteredProductPrice } from '@/utils/ValidationRules/Product/PriceValidation'
 import { filteredProductCode } from '@/utils/ValidationRules/Product/CodeValidation'
 import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/ProductSubVariantPriceValidation'
-import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 
 const { prodcutVariantDetailsProp, prodcutVariantOptionProp, onEdit } = defineProps(['prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'onEdit']);
 
@@ -120,6 +118,11 @@ const defaultSuggestions = [
 ]
 const productVariantPriceValidationRequire = ref(false);
 const productVariantSkuValidationRequire = ref(false);
+const subVariantDetails = ref<Record<string, any>>({});
+
+onMounted(() => {
+  initialize();
+});
 
 const subVariantItems = computed(() => {
   // map subvariants from variantOptions
@@ -129,7 +132,7 @@ const subVariantItems = computed(() => {
   const combinedVariantsArray: string[] = generateCombinations(subVariants);
 
   // make sub variants object from combinedVariantsArray
-  const subVariantDetails = ref<Record<string, any>>({});
+
   if (prodcutVariantDetailsProp == '') {
     // use combinedVariantsArray here in previos version
     combinedVariantsArray.forEach((item: any, index: any) => {
@@ -166,8 +169,16 @@ const subVariantItems = computed(() => {
 
   store.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
   store.SET_PRODUCT_VARIANT(subVariantDetails.value)
+
   return subVariantDetails.value
 })
+
+function initialize() {
+  if (onEdit) {
+    setProductVariant()
+  }
+}
+
 function generateCombinations(arrays: any[][],) {
   return arrays.reduce((combinations, currentArray) => {
     if (currentArray.length === 0) {
@@ -194,39 +205,6 @@ function deleteProductVariant(item: any) {
   }
 };
 
-function logtest() {
-  console.log(subVariantItems.value, 'subVariantItems')
-  console.log(variantOptions.value, 'Optionsvaraint.value')
-  console.log(variantOptions.value.length)
-}
-
-const validationVaraintState = ref({
-  isProductOptionsVariantValid: false,
-});
-
-// function validateProductOptionVariant() {
-//   let isOptionVariantsEmpty = variantOptions.value.some(option => {
-//     return option.variant === "" || option.subVariant.length === 0;
-//   });
-
-//   let isSubVariantsEmpty = Object.values(subVariantItems.value).some((item: ProductVariantItem) => { 
-//     return item.name === "" || item.price === "" || item.sku === "" })
-
-//   console.log(isOptionVariantsEmpty, 'isOptionVariantsEmpty')
-//   console.log(isSubVariantsEmpty, 'isSubVariantsEmpty')
-//   console.log(variantOptions.value.length > 0 ,'variantOptions.value.length > 0 ')
-//   if (variantOptions.value.length > 0 &&
-//     Object.values(subVariantItems.value).some((item: ProductVariantItem) => item.name === "" || item.price === "" || item.sku === "")
-//     || isOptionVariantsEmpty
-//     ) {
-
-//     return false
-//   } else {
-//     // success condition enable button
-//     return true
-//   }
-// }
-
 function validateProductOptionVariant() {
   // Check if any option variant is empty
   const isOptionVariantsEmpty = variantOptions.value.some(option => {
@@ -240,23 +218,19 @@ function validateProductOptionVariant() {
 
   // Check if there are any variant options
   const hasVariantOptions = variantOptions.value.length > 0;
-  console.log(isOptionVariantsEmpty, 'isOptionVariantsEmpty')
-  console.log(isSubVariantsEmpty, 'isSubVariantsEmpty')
-  console.log(hasVariantOptions,'variantOptions.value.length > 0 ')
+
   // Check if any condition fails
-  if (hasVariantOptions)  {
+  if (hasVariantOptions) {
     if (isSubVariantsEmpty || isOptionVariantsEmpty) {
-    // if any empty or mean true = failed 
-    // Validation failed
-    return false;
-    } 
-    else{
-      // pass cause not empty 
+      // Validation failed
+      return false;
+    }
+    else {
+      // Validation successful
       return true
     }
-  } 
+  }
   else {
-    //ในกรณี ไม่เพิ่ม variant
     // Validation successful
     return true;
   }
@@ -320,6 +294,13 @@ function onClickSelectVariant(item: any, variant: string) {
   item.variant = variant;
   showSuggestions.value = null;
 }
+
+function setProductVariant() {
+  store.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+  store.SET_PRODUCT_VARIANT(subVariantDetails.value)
+  validateProductOptionVariant()
+}
+
 
 defineExpose({
   validateProductPriceSubVariant,
