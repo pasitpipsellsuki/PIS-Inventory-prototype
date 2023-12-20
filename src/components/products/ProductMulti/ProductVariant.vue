@@ -95,20 +95,26 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import type { VariantItems } from '../../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
+import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import { filteredProductPrice } from '@/utils/ValidationRules/Product/PriceValidation'
 import { filteredProductCode } from '@/utils/ValidationRules/Product/CodeValidation'
 import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/ProductSubVariantPriceValidation'
+import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
+
 
 const { prodcutVariantDetailsProp, prodcutVariantOptionProp, onEdit } = defineProps(['prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'onEdit']);
 
-const store = useAddProduct();
+
+const storeAddProduct = useAddProduct();
+const storeProductOnEdit = useEditProduct();
 
 const applyProductprice = ref('')
 const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp == '' ? [] : prodcutVariantOptionProp)
+
 const showSuggestions = ref<number | null>(null);
 const defaultSuggestions = [
   { id: 1, name: 'สี' },
@@ -124,23 +130,23 @@ onMounted(() => {
   initialize();
 });
 
-const subVariantItems = computed(() => {
-  // map subvariants from variantOptions
-  const subVariants = variantOptions.value.map((variant) => variant.subVariant);
+function createSubVariantsFromVariantOptions(variantOptions : any) { 
+  return variantOptions.map((variant :any) => variant.subVariant);
+}
 
-  // combine subvariants to make variant combinations
+const subVariantItems = computed(() => {
+
+  const subVariants = createSubVariantsFromVariantOptions(variantOptions.value)
+
   const combinedVariantsArray: string[] = generateCombinations(subVariants);
 
-  // make sub variants object from combinedVariantsArray
-
-  if (prodcutVariantDetailsProp == '') {
-    // use combinedVariantsArray here in previos version
-    combinedVariantsArray.forEach((item: any, index: any) => {
-      subVariantDetails.value[index] = {
+  const subVariantDetails = ref<Record<string, any>>({});
+  combinedVariantsArray.forEach((item: any, index: any) => {
+    subVariantDetails.value[index] = {
         name: item,
-        sku: store.productCode + `-${index + 1}`,
+        sku: onEdit ? prodcutVariantDetailsProp[index].sku : storeAddProduct.productCode + `-${index + 1}`,
         description: '',
-        price: '',
+        price: onEdit ? prodcutVariantDetailsProp[index].price : '',
         images: [
           {
             id: '',
@@ -148,27 +154,13 @@ const subVariantItems = computed(() => {
           }
         ],
       }
-    })
-  }
-  else {
-    prodcutVariantDetailsProp.forEach((item: any, index: any) => {
-      subVariantDetails.value[index] = {
-        name: item.name,
-        sku: item.sku,
-        description: '',
-        price: parseFloat(item.price),
-        images: [
-          {
-            id: '',
-            image_url: '',
-          }
-        ],
-      }
-    })
-  }
+    }) 
 
-  store.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
-  store.SET_PRODUCT_VARIANT(subVariantDetails.value)
+  storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+  storeAddProduct.SET_PRODUCT_VARIANT(subVariantDetails.value)
+
+  storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+  storeProductOnEdit.SET_PRODUCT_VARIANT(subVariantDetails.value)
 
   return subVariantDetails.value
 })
@@ -177,19 +169,6 @@ function initialize() {
   if (onEdit) {
     setProductVariant()
   }
-}
-
-function generateCombinations(arrays: any[][],) {
-  return arrays.reduce((combinations, currentArray) => {
-    if (currentArray.length === 0) {
-      // If the current array is empty, treat it as having a single empty string element
-      return combinations.map(combination => combination.concat(''));
-    }
-
-    return combinations.flatMap(combination =>
-      currentArray.map(option => combination.concat(option))
-    );
-  }, [[]]).map(combination => combination.join('/'));
 }
 
 function addProductVariantOption(mainVariant: any, subVariant: any) {
@@ -207,7 +186,7 @@ function deleteProductVariant(item: any) {
 
 function validateProductOptionVariant() {
   // Check if any option variant is empty
-  const isOptionVariantsEmpty = variantOptions.value.some(option => {
+  const isOptionVariantsEmpty = variantOptions.value.some((option :any)=> {
     return option.variant === "" || option.subVariant.length === 0;
   });
 
@@ -254,6 +233,7 @@ const applyPriceToAllProducts = () => {
 
 function validateProductPriceSubVariant(item?: any) {
   item[1].price = filteredProductSubVariantPrice(item[1]?.price);
+
   if (item[1].price === '') {
     productVariantPriceValidationRequire.value = true;
   } else {
@@ -266,6 +246,7 @@ function validateProductPriceSubVariant(item?: any) {
 
 function validateProductCode(item: any) {
   item[1].sku = filteredProductCode(item[1].sku);
+  
   if (item[1].sku === '') {
     productVariantSkuValidationRequire.value = true;
   } else {
@@ -296,8 +277,8 @@ function onClickSelectVariant(item: any, variant: string) {
 }
 
 function setProductVariant() {
-  store.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
-  store.SET_PRODUCT_VARIANT(subVariantDetails.value)
+  storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+  storeAddProduct.SET_PRODUCT_VARIANT(subVariantDetails.value)
   validateProductOptionVariant()
 }
 

@@ -5,10 +5,15 @@
       @keydown.delete="newTag.length || removeTag(tags.length - 1)" :style="{ 'padding-left': paddingLeft + 'px' }"
       class="text-input-sub-variant" :disabled="onEdit === true ? true : false" />
     <ul class="tags" ref="tagsUl">
-      <li v-for="(tag, index) in tags" :key="tag" class="tag" :class="{ duplicate: tag === duplicate }">
-        {{ tag }}
-        <button class="delete-button" @click="removeTag(index)" :disabled="onEdit === true ? true : false"><ssk-icon
-            size="12px" name="solid-x-mark" class="x-mark-icon"></ssk-icon></button>
+      <li v-for="(tag, index) in tagsOnEdit" :key="tag" class="tag" :class="{ duplicate: tag === duplicate }">
+        <div v-if="!tag.isEdit">
+          {{ tag.subVarinatName }}
+        </div>
+        <input v-if="tag.isEdit" class="edit-tag-input" v-model="tag.subVarinatName" @blur="onFinishEdit(tag,index)"  @keydown.enter="onFinishEdit(tag,index)">
+        <button v-if="!onEdit" class="delete-button" @click="removeTag(index)"><ssk-icon size="12px" name="solid-x-mark"
+            class="x-mark-icon"></ssk-icon></button>
+        <button v-if="onEdit" class="delete-button" @click="EditTag(tag, index)"><ssk-icon size="12px"
+            :name="tag.isEdit ? '': 'solid-pencil-square'" class="x-mark-icon"></ssk-icon></button>
       </li>
     </ul>
     <div v-if="showCount" class="count">
@@ -33,6 +38,7 @@ const { name, modelValue, options, allowCustom, showCount, onEdit } = defineProp
 
 // Tags
 const tags = ref(modelValue);
+const tagsOnEdit = ref(modelValue.map((item: any) => ({ subVarinatName: item, isEdit: false })));
 const newTag = ref("");
 const id = Math.random().toString(36).substring(7);
 const paddingLeft = ref(10);
@@ -46,12 +52,24 @@ const addTag = (tag: string) => {
     return;
   }
   tags.value.push(tag);
+  tagsOnEdit.value.push({ subVarinatName: tag, isEdit: false });
   newTag.value = ""; // reset newTag
 };
 
 const removeTag = (index: number) => {
   tags.value.splice(index, 1);
+  tagsOnEdit.value.splice(index, 1);
+
 };
+const EditTag = (tag: string, index: number) => {
+  tagsOnEdit.value[index].isEdit = true;
+}
+
+const onFinishEdit = (tag: any, index: number) => {
+  tagsOnEdit.value[index].isEdit = false;
+  tags.value[index]= tag.subVarinatName
+
+}; 
 
 // handling duplicates
 const duplicate = ref<string | null>(null);
@@ -73,8 +91,10 @@ const onTagsChange = () => {
   // emit value on tags change
   emit("modelValue", tags.value);
 };
-watch(() => modelValue, () => { tags.value = modelValue; nextTick(onTagsChange); }, { deep: true });
-onMounted(onTagsChange);
+watch(() => modelValue, () => { tags.value = modelValue; nextTick(onTagsChange); }, { deep: true, immediate: true });
+onMounted(() => {
+  onTagsChange() // Trigger the watch callback on component mount
+});
 
 // options
 const availableOptions = computed(() => {
@@ -117,7 +137,6 @@ const availableOptions = computed(() => {
 
 .tag-input {
   position: relative;
-
 }
 
 ul {
@@ -168,7 +187,34 @@ ul::-webkit-scrollbar-thumb {
 
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid var(--color-stroke-default, #ffffff);
+  
+}
 
+.edit-tag-input{
+  border: none ;
+  outline: none;
+  border-radius: 4px;
+
+  color: rgb(236, 94, 42);
+  background-color: transparent;
+  padding: 0px 8px;
+  height: 20px;
+  width: 45px;
+  
+  padding-left: 0px;
+
+  font-size: 16px;
+  font-family: DB HeaventRounded;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
+  box-sizing: content-box; /* Ensure padding and border are not included in the width */
+
+}
+
+.edit-tag-input :focus{
+  border: none ;
+  outline: none;
 }
 
 input {
@@ -204,6 +250,7 @@ input {
 .tag.duplicate {
   background: rgb(235, 27, 27);
   animation: shake 1s;
+  
 }
 
 .count {
@@ -243,4 +290,6 @@ input {
   cursor: pointer;
   margin-top: 3px;
 }
+
+
 </style>

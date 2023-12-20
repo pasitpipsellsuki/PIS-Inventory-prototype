@@ -157,14 +157,14 @@ function createRequestBody(){
     categoryId: "",
     sku: "",
     images:images,
-    variant:Object.values(storeAddProduct.productVariant).map((variant) => ({
+    variant:Object.values(storeProductOnEdit.productVariant).map((variant) => ({
     name: variant.name,
     sku: variant.sku,
     description: variant.description,
     price: parseFloat(variant.price),
     images: variant.images,
   })),
-    variant_option: Object.values(storeAddProduct.productMainVariant).map((value) => ({
+    variant_option: Object.values(storeProductOnEdit.productMainVariant).map((value) => ({
       key : value.variant,
       values : value.subVariant,
       type : 'input-text'
@@ -176,6 +176,7 @@ function createRequestBody(){
     requestBody.variant.length === 1 &&
     (requestBody.variant[0].name === '' || requestBody.variant[0].name.startsWith('/'))
   ) {
+    console.log('test')
     requestBody.variant = [];
   }
 
