@@ -45,7 +45,7 @@ const paddingLeft = ref(10);
 
 const addTag = (tag: string) => {
   if (!tag) return; // prevent empty tag
-
+  if (tagsOnEdit.value.length < 10) {
   // return early if duplicate
   if (tags.value.includes(tag)) {
     handleDuplicate(tag);
@@ -54,6 +54,8 @@ const addTag = (tag: string) => {
   tags.value.push(tag);
   tagsOnEdit.value.push({ subVarinatName: tag, isEdit: false });
   newTag.value = ""; // reset newTag
+}
+  newTag.value = ""; 
 };
 
 const removeTag = (index: number) => {
