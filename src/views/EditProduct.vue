@@ -176,7 +176,6 @@ function createRequestBody(){
     requestBody.variant.length === 1 &&
     (requestBody.variant[0].name === '' || requestBody.variant[0].name.startsWith('/'))
   ) {
-    console.log('test')
     requestBody.variant = [];
   }
 
