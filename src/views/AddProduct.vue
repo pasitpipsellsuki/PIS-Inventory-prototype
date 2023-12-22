@@ -19,8 +19,10 @@
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-variant ref="productVariantRef" :prodcut-variant-option-prop="[] as VariantItems[]"
-        prodcut-variant-details-prop="" />
+      <product-variant ref="productVariantRef" 
+      :prodcut-variant-option-prop="[] as VariantItems[]"
+      :prodcut-variant-details-prop="[] as ProductVariantItem[]" 
+      />
     </CenterContainer>
 
     <SubmitCancelContainer class="submit-cancel-section">
@@ -54,6 +56,7 @@ import { ref, computed } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
+import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 
 const storeAddProduct = useAddProduct();
 const productPriceRef = ref<InstanceType<typeof ProductPrice> | null>(null)
@@ -116,7 +119,7 @@ function createRequestBody() {
     id: image.id,
     image_url: image.image_url,
   }));
-
+  
   const requestBody: ProductRequestBody = {
     name: storeAddProduct.productName,
     code: storeAddProduct.productCode,

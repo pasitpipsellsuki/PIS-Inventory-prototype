@@ -144,6 +144,13 @@ function handleDragEnd() {
 
   items.value = newItemsList
 
+  const filteredItems = items.value.filter(item => item.image_url !== "");
+
+  if(onEdit){
+    storeEditProduct.SET_PRODUCT_IMAGE_ARRAY(filteredItems)
+  }else{
+    storeAddProduct.SET_PRODUCT_IMAGE_ARRAY(filteredItems)
+  }
 }
 
 function uploadImage() {
@@ -192,7 +199,7 @@ const handleFileUpload = async ($event: any) => {
           const progressBarTemplateIndex = findIndexByContent('upload-in-progress-template', items.value);
 
           if (progressBarTemplateIndex !== -1) {
-            items.value[progressBarTemplateIndex] = { id: newId, content: newId.toString(), image_url: response.image_url };
+            items.value[progressBarTemplateIndex] = { id: response.id, content: newId.toString(), image_url: response.image_url };
           }
 
         }
@@ -214,7 +221,7 @@ const handleFileUpload = async ($event: any) => {
 
           const progressBarTemplateIndex = findIndexByContent('upload-in-progress-template', items.value);
           if (progressBarTemplateIndex !== -1) {
-            items.value[progressBarTemplateIndex] = { id: newId, content: newId.toString(), image_url: response.image_url };
+            items.value[progressBarTemplateIndex] = { id: response.id, content: newId.toString(), image_url: response.image_url };
           }
         }
       } catch (error) {
