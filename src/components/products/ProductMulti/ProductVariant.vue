@@ -15,7 +15,7 @@
 
         <div class="left-variant-container">
           <input type="text" class="text-input-variant" placeholder="สี,รูปแบบ,ขนาด,รุ่น" v-model="item.variant"
-            @focus="onInputFocus(index)" :disabled="onEdit === true ? true : false">
+            @focus="onInputFocus(index)" :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false">
           <!-- suggestion bar -->
           <template v-if="showSuggestions === index">
             <ul class="ul-search-variant">
@@ -28,18 +28,20 @@
         </div>
 
         <div class="middle-variant-container">
-          <Inputtag v-model="item.subVariant" :onEdit="onEdit" />
+          <Inputtag v-model="item.subVariant" :onEdit="onEdit"
+            :prodcut-variant-details-prop="prodcutVariantDetailsProp" />
         </div>
 
 
-        <div v-if="!onEdit" class="right-variant-container">
+        <div v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0" class="right-variant-container">
           <button @click="deleteProductVariant(item)" class="button-delete-variant">ลบ</button>
         </div>
 
       </div>
-      <div v-if="!onEdit">
+      <div v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0">
         <button @click="addProductVariantOption('', [])" class="button-add-variant"
-          :disabled="onEdit === true ? true : false"> <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon>
+          :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false"> <ssk-icon name="solid-plus-small"
+            themeColor="scondary"></ssk-icon>
           เพิ่มตัวเลือก</button>
       </div>
     </div>
@@ -95,7 +97,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import type { VariantItems } from '../../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
@@ -107,7 +109,6 @@ import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVari
 
 
 const { prodcutVariantDetailsProp, prodcutVariantOptionProp, onEdit } = defineProps(['prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'onEdit']);
-
 
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
@@ -130,8 +131,8 @@ onMounted(() => {
   initialize();
 });
 
-function createSubVariantsFromVariantOptions(variantOptions : any) { 
-  return variantOptions.map((variant :any) => variant.subVariant);
+function createSubVariantsFromVariantOptions(variantOptions: any) {
+  return variantOptions.map((variant: any) => variant.subVariant);
 }
 
 const subVariantItems = computed(() => {
@@ -139,22 +140,21 @@ const subVariantItems = computed(() => {
   const subVariants = createSubVariantsFromVariantOptions(variantOptions.value)
 
   const combinedVariantsArray: string[] = generateCombinations(subVariants);
-
   const subVariantDetails = ref<Record<string, any>>({});
   combinedVariantsArray.forEach((item: any, index: any) => {
     subVariantDetails.value[index] = {
-        name: item,
-        sku: onEdit ? prodcutVariantDetailsProp[index].sku : storeAddProduct.productCode + `-${index + 1}`,
-        description: '',
-        price: onEdit ? prodcutVariantDetailsProp[index].price : '',
-        images: [
-          {
-            id: '',
-            image_url: '',
-          }
-        ],
-      }
-    }) 
+      name: item,
+      sku: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].sku ?? '') : storeAddProduct.productCode + `-${index + 1}`,
+      description: '',
+      price: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].price ?? 0) : '',
+      images: [
+        {
+          id: '',
+          image_url: '',
+        }
+      ],
+    }
+  })
 
   storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
   storeAddProduct.SET_PRODUCT_VARIANT(subVariantDetails.value)
@@ -186,7 +186,7 @@ function deleteProductVariant(item: any) {
 
 function validateProductOptionVariant() {
   // Check if any option variant is empty
-  const isOptionVariantsEmpty = variantOptions.value.some((option :any)=> {
+  const isOptionVariantsEmpty = variantOptions.value.some((option: any) => {
     return option.variant === "" || option.subVariant.length === 0;
   });
 
@@ -246,7 +246,7 @@ function validateProductPriceSubVariant(item?: any) {
 
 function validateProductCode(item: any) {
   item[1].sku = filteredProductCode(item[1].sku);
-  
+
   if (item[1].sku === '') {
     productVariantSkuValidationRequire.value = true;
   } else {

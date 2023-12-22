@@ -109,6 +109,9 @@ export const useEditProduct = defineStore('edit-product', {
     SET_PRODUCT_IMAGE(value: any) {
       this.productImages.push(value)
     },
+    SET_PRODUCT_IMAGE_ARRAY(value: any) {
+      this.productItemById.productImage = value
+    },
     SET_PRODUCT_MAIN_VARIANT(value: any) {
       this.productMainVariant = value
     },
