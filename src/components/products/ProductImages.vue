@@ -5,7 +5,11 @@
       <draggable :list="items"
         draggable=".image-container-item:not(.add-image-container):not(.error-image-container-content)" item-key="name"
         class="image-container" ghost-class="ghost" animation="200" :move="handleMove" @start="dragging = true"
-        @end="handleDragEnd" @change="handleDragChange">
+        @end="handleDragEnd" @change="handleDragChange"
+        swapThreshold: 0.35
+        swap: true
+        swapClass='highlight'
+        >
 
         <template #item="{ element, index }">
           <div class="image-container-item" :class="{
