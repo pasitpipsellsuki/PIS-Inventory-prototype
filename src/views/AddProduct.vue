@@ -11,7 +11,10 @@
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-cat />
+      <!-- <product-cat /> -->
+      <ProductTest
+      :image-items="[{ id: 2, content: '1', image_url: 'https://fsapi.dev.sellsuki.com/files/6572dd05ccb95b71dcf4138d' },{ id: 3, content: '', image_url: 'https://fsapi.dev.sellsuki.com/files/6572dcfdccb95b71dcf41385' },{ id: 4, content: '', image_url: 'https://fsapi.dev.sellsuki.com/files/6572dcfdccb95b71dcf41385' },{ id: 5, content: '', image_url: 'https://fsapi.dev.sellsuki.com/files/6572dcfdccb95b71dcf41385' },{ id: 6, content: '', image_url: 'https://fsapi.dev.sellsuki.com/files/6572dcfdccb95b71dcf41385' },{ id: 1, content: 'add-image-template', image_url: '' },]"
+      ></ProductTest>
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
@@ -52,6 +55,7 @@ import ProductInfo from '@/components/products/ProductInfo.vue'
 import ProductCat from '@/components/products/ProductCat.vue'
 import ProductPrice from '@/components/products/ProductPrice.vue'
 import ProductVariant from '@/components/products/ProductMulti/ProductVariant.vue'
+import ProductTest from '@/components/products/ProductTest.vue'
 import { ref, computed } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
