@@ -2,128 +2,184 @@
   <section>
     <p class="topic-text">รูปภาพสินค้า</p>
     <div class="main-container">
-      <ul  ref="sortableList" class="image-container">
+      <ul ref="sortableListLeft" class="image-container-left">
+  
+          <ImageContainerItem  
+          v-for="(element, index) in leftImageItems" :key="element.id"
+          :element="element" 
+          :index="index" 
+          :shouldShowButton="shouldShowButton"
+          :setHoveredItem="setHoveredItemLeft"
+          :editImage="editImage"
+          :deleteImage="deleteImage"
+          :getBackgroundStyle="getBackgroundStyle"
+          :getImageContainerClass="getImageContainerClass"
+          :numberOfItems="numberOfItems"
+          :uploadImage="uploadImage"
+          :handleFileUpload="handleFileUpload"
+          @hovered="handleHoverEvent"
+          :isRight="false"
+          />
 
-        <li v-for="(element, index) in imageItems" :key="element.id"
-        class="image-container-item"
-          :class="{
-            'thumbnail-item': index === 0,
-            'add-image-container': element.content === 'add-image-template',
-            'error-image-container-content': element.content === 'error-image-template',
-            'upload-in-progress-content': element.content === 'upload-in-progress-template',
-          }"
-          :style="{
-            backgroundImage: `url('${element.image_url}')`,
-            backgroundRepeat: 'no-repeat',
-            backgroundSize: element.image_url ? '100% 100%' : '100% 100%',
-          }">
+        <div v-if="!leftImageItems.some(item => item.content === 'add-image-template')" class="thumbnail-banner">
+          ภาพปก     
+        </div>
 
-            <div class="image-container-item-content" :class="{
-              'thumbnail-item-content': index === 0,
-              'add-image-container-content': element.content === 'add-image-template',
-              'error-image-container-content': element.content === 'error-image-template',
-              'upload-in-progress-content': element.content === 'upload-in-progress-template',
-            }" @mouseover="setHoveredItem(index)" @mouseleave="setHoveredItem(null)">
-             <button class="edit-button"
-                v-if="index === hoveredItem && element.content !== 'add-image-template' && element.content !== 'error-image-template' && element.content !== 'upload-in-progress-template'">
-                <ssk-icon name="outline-pencil" color="#EC5E2A" size="xs" backgroundColor="#ffffff"></ssk-icon>
-              </button>
+        <!-- ถ้า imageItemsTwo มี item  ที่ มี content = add-imagetempalet ให้เอาปกออก
+        ต้องทำ การสลับไอเทมใน index ด้วย ของแต่ละ list 
+        -->
+      </ul>
 
-              <button class="delete-button"
-                v-show="index === hoveredItem && element.content !== 'add-image-template' && element.content !== 'error-image-template' && element.content !== 'upload-in-progress-template'"
-                @click="deleteImage(index, element.image_url)">
-                <ssk-icon name="outline-trash" color="#E11D48" size="xs" backgroundColor="#ffffff"></ssk-icon>
-              </button>
-          
-              <div class="add-image-text-button-container" v-if="element.content === 'add-image-template'">
-                <div class="add-image-text">
-                  รูปภาพ({{ numberOfItems }}/9)
-                </div>
+      <ul ref="sortableListRight" class="image-container-right">
 
-                <button class="add-image-button" :class="{ 'add-image-button-expanded': index === 0 }"
-                  @click="uploadImage">
-                  เพิ่มรูปภาพ
-                </button>
-                <input type="file" style="display: none" ref="fileInput" @change="handleFileUpload($event)"
-                  accept="image/*">
-              </div>
-
-              <div class="add-image-text-button-container" v-if="element.content === 'error-image-template'">
-                <div>
-                  <ssk-icon name="outline-x-mark" class="x-mark-icon" @click="onCloseUploadImageAgainTemplate"></ssk-icon>
-                  <button class="upload-image-button-again" :class="{ 'upload-image-button-again-expanded': index === 0 }"
-                    @click="uploadImage">
-                    อับโหลดใหม่
-                  </button>
-                  <input type="file" style="display: none" ref="fileInput" @change="handleFileUpload($event)"
-                    accept="image/*">
-                </div>
-              </div>
-
-              <div class="upload-in-progress-bar-percents-container"
-                v-if="element.content === 'upload-in-progress-template'">
-                <div class="upload-in-progress-bar-percents-container-child"
-                  :class="{ 'upload-in-progress-bar-percents-container-child-first-item': index === 0 }">
-                  <progress class="progress-bar" :class="{ 'progress-bar-first-item': index === 0 }"
-                    :value="onEdit === true ? storeEditProduct.productImageStatusPercents : storeAddProduct.productImageStatusPercents"
-                    max="100"></progress>
-                  <label for="progress-bar" class="label-progress-bar"
-                    :class="{ 'label-progress-bar-first-item': index === 0 }">{{ onEdit === true
-                      ? storeEditProduct.productImageStatusPercents : storeAddProduct.productImageStatusPercents }}%</label>
-                </div>
-              </div>
-   
-
-          </div>
-
-          <div class="thumbnail-banner" v-if="index === 0 && element.content !== 'add-image-template'">
-              ภาพปก
-          </div>
-        </li>
-
+        <ImageContainerItem  
+          v-for="(element, index) in rightImageItems" :key="element.id"
+          :element="element" 
+          :index="index" 
+          :shouldShowButton="shouldShowButton"
+          :setHoveredItem="setHoveredItemLeft"
+          :editImage="editImage"
+          :deleteImage="deleteImage"
+          :getBackgroundStyle="getBackgroundStyle"
+          :getImageContainerClass="getImageContainerClass"
+          :numberOfItems="numberOfItems"
+          :uploadImage="uploadImage"
+          :handleFileUpload="handleFileUpload"
+          @hovered="handleHoverEvent"
+          :isRight="true"
+          />
+       
       </ul>
     </div>
+
   </section>
 </template>
 <script setup lang="ts">
-import { onMounted, ref,nextTick,computed } from 'vue';
+import { onMounted, ref, nextTick, computed } from 'vue';
 import { Sortable, Swap } from 'sortablejs/modular/sortable.core.esm.js';
 import type { Item } from '@/entity/Type/Product/ProductItem'
 import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
+import ImageContainerItem from '@/components/basecomponents/ImageContainerItem.vue'
 
 const { imageItems, onEdit } = defineProps(['imageItems', 'onEdit']);
+
 const storeAddProduct = useAddProduct()
 const storeEditProduct = useEditProduct()
+const sortableListRight = ref<HTMLUListElement | null>(null);
+const sortableListLeft = ref<HTMLUListElement | null>(null);
+const rightImageItems = ref<Item[]>(imageItems);
+const leftImageItems = ref<Item[]>([{ id: 1, content: '', image_url: 'https://fsapi.dev.sellsuki.com/files/6572dd05ccb95b71dcf4138d' }])
 
-const numberOfItems = computed(() => items.value.length - 1);
-const items = ref<Item[]>(imageItems);
-
-let dragging = ref(false);
-
-const hoveredItem = ref(null);
-const setHoveredItem = (index: any) => {
-  hoveredItem.value = index;
-};
-const sortableList = ref<HTMLUListElement | null>(null);
 
 Sortable.mount(new Swap());
 onMounted(() => {
-  Sortable.create(sortableList.value, {
-  swap: true,
-  animation: 200,
-  swapThreshold: 0.5,
-  direction: 'horizontal',
-  // draggable: ".image-container-item:not(.add-image-container):not(.error-image-container-content):not(.thumbnail-item)",
-  onStart: onStart,
-  onEnd: onEnd,
-  onMove: onMove,
-  forceFallback: true, // Try using forceFallback to see if it helps
-});
+  Sortable.create(sortableListRight.value, {
+    swap: true,
+    animation: 250,
+    swapThreshold: 0.5,
+    direction: 'horizontal',
+    // draggable: ".image-container-item:not(.add-image-container):not(.error-image-container-content):not(.thumbnail-item)",
+    onStart: onStart,
+    onEnd: onEnd,
+    onMove: onMove,
+    group: 'shared',
+  });
+
+  Sortable.create(sortableListLeft.value, {
+    swap: true,
+    animation: 250,
+    swapThreshold: 0.5,
+    direction: 'horizontal',
+    // draggable: ".image-container-item:not(.add-image-container):not(.error-image-container-content):not(.thumbnail-item)",
+    // onStart: onStart,
+    // onEnd: onEnd,
+    // onMove: onMove,
+    group: 'shared',
+  });
+
 });
 
+const fileInput = ref<HTMLInputElement | null>(null);
+const numberOfItems = computed(() => rightImageItems.value.length - 1); // แก้ ด้วยเพราะว่าเป็น 2 list แล้ว เอาผลsum มา รวมกัน
+
+function getBackgroundStyle(element: Item) {
+  return {
+    backgroundImage: `url('${element.image_url}')`,
+    backgroundRepeat: 'no-repeat',
+    backgroundSize: element.image_url ? '100% 100%' : '100% 100%',
+  };
+}
+
+function getImageContainerClass(element: Item, index: number) {
+  return {
+    'thumbnail-item': index === 0,
+    'add-image-container': element.content === 'add-image-template',
+    'error-image-container-content': element.content === 'error-image-template',
+    'upload-in-progress-content': element.content === 'upload-in-progress-template',
+  };
+}
+
+function getImageContainerClassContent(element: Item, index: number) {
+  return {
+    'thumbnail-item-content': index === 0,
+    'add-image-container-content': element.content === 'add-image-template',
+    'error-image-container-content': element.content === 'error-image-template',
+    'upload-in-progress-content': element.content === 'upload-in-progress-template',
+  };
+}
+
+
+const handleHoverEvent = (index: number, isRight: boolean) => {
+  // Handling the 'hovered' event emitted by the child component
+  if(isRight) {
+    hoveredItemRight.value = index;
+  }else{
+    hoveredItemLeft.value = index;
+  }
+};
+
+const hoveredItemRight = ref<number | null>(null);
+const hoveredItemLeft = ref<number | null>(null);
+const setHoveredItemRight = (index: any) => {
+  hoveredItemRight.value = index;
+};
+const setHoveredItemLeft = (index: any) => {
+  hoveredItemLeft.value = index;
+};
+
+function shouldShowButton(element: Item, index: number, isRight: boolean) {
+  const hoveredItem = isRight ? hoveredItemRight.value : hoveredItemLeft.value;
+
+  return index === hoveredItem &&
+    element.content !== 'add-image-template' &&
+    element.content !== 'error-image-template' &&
+    element.content !== 'upload-in-progress-template';
+}
+
+function onCloseUploadImageAgainTemplate() {
+  const errorImageTemplateIndex = findIndexByContent('error-image-template', rightImageItems.value);
+  if (errorImageTemplateIndex !== -1) {
+    rightImageItems.value.splice(errorImageTemplateIndex, 1);
+  }
+
+  const addImageTemplateIndex = findIndexByContent('add-image-template', rightImageItems.value);
+  if (addImageTemplateIndex === -1) {
+    const newId = calculateNextId(rightImageItems.value);
+    rightImageItems.value.push({ id: newId, content: 'add-image-template', image_url: '' });
+  }
+}
+
+const handleFileUpload = async ($event: any) => {
+
+}
+
 async function deleteImage(index: number, img_url: string) {
- console.log(index,img_url)
+  console.log(index, img_url)
+}
+
+function editImage(index: number){
+  console.log(index,'editImage')
 }
 function uploadImage() {
   // using funtion handleFileUpload
@@ -134,32 +190,40 @@ let movingIndex = ref(0)
 let futureIndex = ref(0)
 let index = ref(0)
 
-function onMove(evt : any){
+function onMove(evt: any) {
   // console.log(evt.dragged.index,'evt.dragged ON MOVE')
 }
 
-function onStart(evt : any) {
+function onStart(evt: any) {
   movingIndex.value = evt.oldIndex
 
   console.log(evt.oldIndex, 'evt.oldIndex')
   // console.log(items.value,'On Start')
 }
 
-function onEnd(evt : any){
-  futureIndex.value = evt.newIndex
+function onEnd(evt: any) {
+  // futureIndex.value = evt.newIndex
 
-  let futureItem = items.value[futureIndex.value]
-  let movingItem = items.value[movingIndex.value]
+  // let futureItem = rightImageItems.value[futureIndex.value]
+  // let movingItem = rightImageItems.value[movingIndex.value]
 
-  const newItemsList: Item[] = [...items.value]
+  // const newItemsList: Item[] = [...rightImageItems.value]
 
-  newItemsList[futureIndex.value] = movingItem
-  newItemsList[movingIndex.value] = futureItem
+  // newItemsList[futureIndex.value] = movingItem
+  // newItemsList[movingIndex.value] = futureItem
 
-  items.value = newItemsList
-  nextTick()
-  console.log(evt.newIndex,'evt.newIndex ON END')
-  console.log(items.value,'On End')
+  // rightImageItems.value = newItemsList
+  // nextTick()
+  console.log(evt.newIndex, 'evt.newIndex ON END')
+  console.log(rightImageItems.value, 'On End')
+}
+
+function findIndexByContent(content: string, array: Item[]): number {
+  return array.findIndex(item => item.content === content);
+}
+
+function calculateNextId(array: Item[]): number {
+  return Math.max(...array.map(item => item.id)) + 1;
 }
 
 </script>
@@ -185,24 +249,34 @@ function onEnd(evt : any){
 }
 
 
-.image-container {
+.image-container-right {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(2, 1fr);
 
   gap: 16px;
   height: 280px;
-  width: 873px;
+  width: 572px;
 
   list-style-type: none;
   margin: 0;
   padding: 0;
 }
 
-.thumbnail-item {
-  grid-column: 1 / span 2;
-  grid-row: 1 / span 2;
+.image-container-left {
+  display: grid;
+  width: 278px;
+  height: 278px;
+  grid-template-columns: repeat(1, 1fr);
+  grid-template-rows: repeat(1, 1fr);
 
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+
+}
+
+.thumbnail-item {
   width: 100%;
   height: 100%;
 
@@ -222,9 +296,9 @@ function onEnd(evt : any){
 
 .thumbnail-banner {
   display: flex;
-  position: absolute;
-  bottom: 0;
-  left: 0;
+
+
+
   padding: 8px var(--space-16-x, 16px);
   border-radius: 4px 4px 4px 4px;
   background: var(--color-brand-secondary-6, #EC5E2A);
