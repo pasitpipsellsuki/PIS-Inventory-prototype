@@ -41,7 +41,7 @@
           :editImage="editImage"
           :deleteImage="deleteImage"
           :getBackgroundStyle="getBackgroundStyle"
-          :getImageContainerClass="getImageContainerClass"
+          :getImageContainerClass="getImageContainerClassContent"
           :numberOfItems="numberOfItems"
           :uploadImage="uploadImage"
           :handleFileUpload="handleFileUpload"
@@ -419,6 +419,10 @@ progress::-webkit-progress-value {
   border-radius: var(--radius-rounded-4-px, 4px);
   background-color: rgba(0, 0, 0, 0.5);
 }
+/* .image-container-item-content:hover{
+  border-radius: var(--radius-rounded-4-px, 4px);
+  background-color: rgba(0, 0, 0, 0.5);
+} */
 
 .image-container-item-content {
   /* this class will effect each small size item in the container */
