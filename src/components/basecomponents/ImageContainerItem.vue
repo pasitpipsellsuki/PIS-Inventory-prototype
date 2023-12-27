@@ -294,6 +294,12 @@ progress::-webkit-progress-value {
   gap: 5.24px;
 }
 
+.image-container-item-content:hover:not(.add-image-container-content){
+  border-radius: var(--radius-rounded-4-px, 4px);
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+
 .add-image-text-button-container {
   display: flex;
   flex-direction: column;
