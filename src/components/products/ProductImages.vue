@@ -392,7 +392,9 @@ function calculateNextId(array: Item[]): number {
   height: 40px;
 }
 
-.add-image-container {}
+.add-image-container {
+  
+}
 
 .add-image-container-content {
   border-radius: var(--radius-rounded-4-px, 4px);
