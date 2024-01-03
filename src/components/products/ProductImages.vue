@@ -9,6 +9,7 @@
         swapThreshold: 0.35
         swap: true
         swapClass='highlight'
+        sorting="false"
         >
 
         <template #item="{ element, index }">
@@ -134,7 +135,7 @@ function handleMove(e: any) {
   index.value = e.draggedContext.index;
   futureIndex.value = e.draggedContext.futureIndex;
   movingIndex.value = index.value;
-  return false; // disable sort
+  return true; // disable sort
 }
 
 function handleDragEnd() {
@@ -344,8 +345,6 @@ function calculateNextId(array: Item[]): number {
 .image-container-move {
   transition: all 0.3s;
 }
-
-
 
 .thumbnail-item {
   grid-column: 1 / span 2;
