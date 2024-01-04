@@ -60,9 +60,10 @@ export const useEditProduct = defineStore('edit-product', {
 
         const results = {
           id: resp.data.id,
-          productImage: resp.data.images.map((data: any) => ({
+          productImage: resp.data.images.map((data: any, index: number) => ({
+            id_index: index, 
             id: data.id,
-            content: '',
+            content: 'item-image-template',
             image_url: data.image_url
           })),
           productName: resp.data.name,

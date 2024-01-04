@@ -2,179 +2,114 @@
   <section>
     <p class="topic-text">รูปภาพสินค้า</p>
     <div class="main-container">
-      <draggable :list="items"
-        draggable=".image-container-item:not(.add-image-container):not(.error-image-container-content)" item-key="name"
-        class="image-container" ghost-class="ghost" animation="200" :move="handleMove" @start="dragging = true"
-        @end="handleDragEnd" @change="handleDragChange"
-        swapThreshold: 0.35
-        swap: true
-        swapClass='highlight'
-        sorting="false"
-        >
+      <div name="fade" class="grid-image-container">
+        <transition-group name="fade">
+          <div v-for="(item, index) in items" :key="item.id_index + '-'" class="grid-image-item"
+            :class="getImageContainerClass(item, index)"
+            :draggable="item.content !== 'add-image-template' && item.content !== 'error-image-template'"
+            :style="item.content === 'item-image-template' ? getBackgroundStyle(item) : {}"
+            @dragstart="startDrag($event, item)" @drop="handleDrop($event, item)" @dragover.prevent @dragenter.prevent
+            @mouseover="setHoveredItem(index)" @mouseleave="setHoveredItem(null)">
 
-        <template #item="{ element, index }">
-          <div class="image-container-item" :class="{
-            'thumbnail-item': index === 0,
-            'add-image-container': element.content === 'add-image-template',
-            'error-image-container-content': element.content === 'error-image-template',
-            'upload-in-progress-content': element.content === 'upload-in-progress-template',
-          }" :style="{
-  backgroundImage: `url('${element.image_url}')`,
-  backgroundRepeat: 'no-repeat',
-  backgroundSize: element.image_url ? '100% 100%' : '100% 100%',
-}">
-            <div class="image-container-item-content" :class="{
-              'thumbnail-item-content': index === 0,
-              'add-image-container-content': element.content === 'add-image-template',
-              'error-image-container-content': element.content === 'error-image-template',
-              'upload-in-progress-content': element.content === 'upload-in-progress-template',
-            }" @mouseover="setHoveredItem(index)" @mouseleave="setHoveredItem(null)">
-              <button class="edit-button"
-                v-if="index === hoveredItem && element.content !== 'add-image-template' && element.content !== 'error-image-template' && element.content !== 'upload-in-progress-template'">
-                <ssk-icon name="outline-pencil" color="#EC5E2A" size="xs" backgroundColor="#ffffff"></ssk-icon>
+            <button class="edit-button" v-show="shouldShowButton(item, index)">
+              <ssk-icon name="outline-pencil" color="#EC5E2A" size="xs" backgroundColor="#ffffff"></ssk-icon>
+            </button>
+
+            <button class="delete-button" v-show="shouldShowButton(item, index)"
+              @click="deleteImage(index, (item.image_url ?? ''))">
+              <ssk-icon name="outline-trash" color="#E11D48" size="xs" backgroundColor="#ffffff"></ssk-icon>
+            </button>
+
+
+            <div class="upload-image-item-container" v-if="item.content === 'add-image-template'">
+              <div class="upload-image-text">
+                รูปภาพ({{ numberOfItems }}/9)
+              </div>
+
+              <button class="upload-image-button" :class="{ 'upload-image-button-expanded': index === 0 }"
+                @click="openFileDialog">
+                เพิ่มรูปภาพ
               </button>
 
-              <button class="delete-button"
-                v-show="index === hoveredItem && element.content !== 'add-image-template' && element.content !== 'error-image-template' && element.content !== 'upload-in-progress-template'"
-                @click="deleteImage(index, element.image_url)">
-                <ssk-icon name="outline-trash" color="#E11D48" size="xs" backgroundColor="#ffffff"></ssk-icon>
-              </button>
+            </div>
 
-              <div class="add-image-text-button-container" v-if="element.content === 'add-image-template'">
-                <div class="add-image-text">
-                  รูปภาพ({{ numberOfItems }}/9)
-                </div>
-
-                <button class="add-image-button" :class="{ 'add-image-button-expanded': index === 0 }"
-                  @click="uploadImage">
-                  เพิ่มรูปภาพ
+            <div class="re-upload-image-item-container" v-if="item.content === 'error-image-template'">
+              <div>
+                <ssk-icon name="outline-x-mark" class="x-mark-icon" @click="onCloseUploadImageAgainTemplate"></ssk-icon>
+                <button class="re-upload-image-button" :class="{ 're-upload-image-button-expanded': index === 0 }"
+                  @click="openFileDialog">
+                  อับโหลดใหม่
                 </button>
-                <input type="file" style="display: none" ref="fileInput" @change="handleFileUpload($event)"
+                <input type="file" style="display: none" ref="fileInputUpload" @change="handleFileUpload($event)"
                   accept="image/*">
               </div>
-
-              <div class="add-image-text-button-container" v-if="element.content === 'error-image-template'">
-                <div>
-                  <ssk-icon name="outline-x-mark" class="x-mark-icon" @click="onCloseUploadImageAgainTemplate"></ssk-icon>
-                  <button class="upload-image-button-again" :class="{ 'upload-image-button-again-expanded': index === 0 }"
-                    @click="uploadImage">
-                    อับโหลดใหม่
-                  </button>
-                  <input type="file" style="display: none" ref="fileInput" @change="handleFileUpload($event)"
-                    accept="image/*">
-                </div>
-              </div>
-
-              <div class="upload-in-progress-bar-percents-container"
-                v-if="element.content === 'upload-in-progress-template'">
-                <div class="upload-in-progress-bar-percents-container-child"
-                  :class="{ 'upload-in-progress-bar-percents-container-child-first-item': index === 0 }">
-                  <progress class="progress-bar" :class="{ 'progress-bar-first-item': index === 0 }"
-                    :value="onEdit === true ? storeEditProduct.productImageStatusPercents : storeAddProduct.productImageStatusPercents"
-                    max="100"></progress>
-                  <label for="progress-bar" class="label-progress-bar"
-                    :class="{ 'label-progress-bar-first-item': index === 0 }">{{ onEdit === true
-                      ? storeEditProduct.productImageStatusPercents : storeAddProduct.productImageStatusPercents }}%</label>
-                </div>
-              </div>
-
             </div>
-            <div class="thumbnail-banner" v-if="index === 0 && element.content !== 'add-image-template'">
-              ภาพปก
+
+            <div class="upload-in-progress-bar-percents-container" v-if="item.content === 'upload-in-progress-template'">
+              <div class="upload-in-progress-bar-percents-container-child"
+                :class="{ 'upload-in-progress-bar-percents-container-child-first-item': index === 0 }">
+                <progress class="progress-bar" :class="{ 'progress-bar-first-item': index === 0 }"
+                  :value="onEdit === true ? storeEditProduct.productImageStatusPercents : storeAddProduct.productImageStatusPercents"
+                  max="100"></progress>
+                <label for="progress-bar" class="label-progress-bar"
+                  :class="{ 'label-progress-bar-first-item': index === 0 }">{{ onEdit === true
+                    ? storeEditProduct.productImageStatusPercents : storeAddProduct.productImageStatusPercents }}%</label>
+              </div>
             </div>
+
+
           </div>
-        </template>
-      </draggable>
+
+          <div v-if="items[0].content !== 'add-image-template' && items[0].content !== 'error-image-template'"
+            class="thumbnail-banner" key="thumbnail-banner">
+            ภาพปก
+          </div>
+        </transition-group>
+
+        <div style="display: none">
+          <input type="file" ref="fileInput" @change="handleFileUpload($event)" accept="image/*">
+        </div>
+
+        <div style="display: none">
+          <input type="file" style="display: none" ref="fileInputUpload" @change="handleFileUpload($event)"
+            accept="image/*">
+        </div>
+      </div>
     </div>
   </section>
 </template>
 
+
 <script setup lang="ts">
-import draggable from 'vuedraggable'
-import { ref, computed } from 'vue'
-import type { Item } from '@/entity/Type/Product/ProductItem'
+import { ref, computed, type Ref } from 'vue'
 import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
+import type { Item } from '@/entity/Type/Product/ProductItem'
+
 
 const { imageItems, onEdit } = defineProps(['imageItems', 'onEdit']);
+
 const storeAddProduct = useAddProduct()
 const storeEditProduct = useEditProduct()
 
-const dragging = ref(false);
-const hoveredItem = ref(null);
+let dragSrcEl: Ref<HTMLElement | { dataset: { itemId: string } }> = ref({} as HTMLElement);
+const fileInput = ref<HTMLInputElement | null>(null);
+const fileInputReUpload = ref<HTMLInputElement | null>(null);
+
+const items = ref<Item[]>(imageItems);
+
 const numberOfItems = computed(() => items.value.length - 1);
+const hoveredItem = ref(null);
 const setHoveredItem = (index: any) => {
   hoveredItem.value = index;
 };
-// const imageFile = ref<File | null>();
-// const isUploadError = ref(false);
-const fileInput = ref<HTMLInputElement | null>(null);
-const items = ref<Item[]>(imageItems);
 
-const handleDragChange = () => {
-  const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
-  if (addImageTemplateIndex !== -1) {
-    const newId = calculateNextId(items.value);
-    items.value.splice(addImageTemplateIndex, 1);
-    items.value.push({ id: newId, content: 'add-image-template', image_url: '' });
-  }
-
-  const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
-  if (errorImageTemplateIndex !== -1) {
-    const newId = calculateNextId(items.value);
-    items.value.splice(errorImageTemplateIndex, 1);
-    items.value.push({ id: newId, content: 'error-image-template', image_url: '' });
-  }
-};
-
-const movingIndex = ref(0)
-const futureIndex = ref(0)
-const index = ref(0)
-
-function handleMove(e: any) {
-  index.value = e.draggedContext.index;
-  futureIndex.value = e.draggedContext.futureIndex;
-  movingIndex.value = index.value;
-  return true; // disable sort
+const openFileDialog = () => {
+  if (fileInput.value) {
+  fileInput.value.value = '';
 }
-
-function handleDragEnd() {
-  let futureItem = items.value[futureIndex.value]
-  let movingItem = items.value[movingIndex.value]
-
-  const newItemsList: Item[] = [...items.value]
-
-  newItemsList[futureIndex.value] = movingItem
-  newItemsList[movingIndex.value] = futureItem
-
-  items.value = newItemsList
-
-  const filteredItems = items.value.filter(item => item.image_url !== "");
-
-  if(onEdit){
-    storeEditProduct.SET_PRODUCT_IMAGE_ARRAY(filteredItems)
-  }else{
-    storeAddProduct.SET_PRODUCT_IMAGE_ARRAY(filteredItems)
-  }
-}
-
-function uploadImage() {
-  // using funtion handleFileUpload
   fileInput.value?.click();
-}
-
-function onCloseUploadImageAgainTemplate() {
-  const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
-  if (errorImageTemplateIndex !== -1) {
-    items.value.splice(errorImageTemplateIndex, 1);
-  }
-
-  const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
-  if (addImageTemplateIndex === -1) {
-    const newId = calculateNextId(items.value);
-    items.value.push({ id: newId, content: 'add-image-template', image_url: '' });
-  }
-}
+};
 
 const handleFileUpload = async ($event: any) => {
   const selectedFile = $event.target as HTMLInputElement;
@@ -184,11 +119,11 @@ const handleFileUpload = async ($event: any) => {
 
     if (isValidFileType) {
       try {
-        const uploadFunction = onEdit ? storeEditProduct.uploadProductImageOnEdit : storeAddProduct.uploadProductImage;
+        const uploadFunctionModule = onEdit ? storeEditProduct.uploadProductImageOnEdit : storeAddProduct.uploadProductImage;
         const store = onEdit ? storeEditProduct : storeAddProduct;
 
-        const newId = calculateNextId(items.value);
-        items.value.splice(-1, 0, { id: newId, content: 'upload-in-progress-template', image_url: '' });
+        const newId = calculateNextIdIndex(items.value);
+        items.value.splice(-1, 0, { id_index: newId, id: 0, content: 'upload-in-progress-template', image_url: '' });
 
         if (items.value.length > 9) {
 
@@ -198,13 +133,13 @@ const handleFileUpload = async ($event: any) => {
               items.value.splice(templateIndex, 1);
             }
           });
-          const response = await uploadFunction(selectedFile.files[0]);
+          const response = await uploadFunctionModule(selectedFile.files[0]);
           store.SET_IS_ON_UPLOAD_IMAGE(false)
 
           const progressBarTemplateIndex = findIndexByContent('upload-in-progress-template', items.value);
 
           if (progressBarTemplateIndex !== -1) {
-            items.value[progressBarTemplateIndex] = { id: response.id, content: newId.toString(), image_url: response.image_url };
+            items.value[progressBarTemplateIndex] = { id_index: newId, id: response.id, content: 'item-image-template', image_url: response.image_url };
           }
 
         }
@@ -214,7 +149,7 @@ const handleFileUpload = async ($event: any) => {
             items.value.splice(errorImageTemplateIndex, 1);
           }
 
-          const response = await uploadFunction(selectedFile.files[0]);
+          const response = await uploadFunctionModule(selectedFile.files[0]);
           store.SET_IS_ON_UPLOAD_IMAGE(false)
 
           const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
@@ -222,13 +157,14 @@ const handleFileUpload = async ($event: any) => {
             items.value.splice(addImageTemplateIndex, 1);
           }
 
-          items.value.push({ id: newId, content: 'add-image-template', image_url: '' });
+          items.value.push({ id_index: newId + 1 , id: 0, content: 'add-image-template', image_url: '' });
 
           const progressBarTemplateIndex = findIndexByContent('upload-in-progress-template', items.value);
           if (progressBarTemplateIndex !== -1) {
-            items.value[progressBarTemplateIndex] = { id: response.id, content: newId.toString(), image_url: response.image_url };
+            items.value[progressBarTemplateIndex] = { id_index: newId, id: response.id, content: 'item-image-template', image_url: response.image_url };
           }
         }
+
       } catch (error) {
         const store = onEdit ? storeEditProduct : storeAddProduct;
         handleUploadError(items.value, store);
@@ -238,16 +174,15 @@ const handleFileUpload = async ($event: any) => {
       handleInvalidFileType(items.value);
     }
   }
-};
+}
 
-
-const handleUploadError = (itemsValue: Item[], store: any) => {
+const handleUploadError = (itemsValue: any, store: any) => {
   store.SET_IS_ON_UPLOAD_IMAGE(false);
 
   const errorImageTemplateIndex = findIndexByContent('error-image-template', itemsValue);
   if (errorImageTemplateIndex === -1) {
-    const newId = calculateNextId(itemsValue);
-    itemsValue.splice(-1, 0, { id: newId, content: 'error-image-template', image_url: '' });
+    const newId = calculateNextIdIndex(itemsValue);
+    itemsValue.splice(-1, 0, { id_index: newId, id: newId, content: 'error-image-template', image_url: '' });
   }
 
   const addImageTemplateIndex = findIndexByContent('add-image-template', itemsValue);
@@ -259,24 +194,20 @@ const handleUploadError = (itemsValue: Item[], store: any) => {
   if (progressBarTemplateIndex !== -1) {
     itemsValue.splice(progressBarTemplateIndex, 1);
   }
-};
+}
 
-const handleInvalidFileType = (itemsValue: Item[]) => {
+const handleInvalidFileType = (itemsValue: any) => {
   const errorImageTemplateIndex = findIndexByContent('error-image-template', itemsValue);
   if (errorImageTemplateIndex === -1) {
-    const newId = calculateNextId(itemsValue);
-    itemsValue.splice(-1, 0, { id: newId, content: 'error-image-template', image_url: '' });
+    const newId = calculateNextIdIndex(itemsValue);
+    itemsValue.splice(-1, 0, { id_index: newId , id: '', content: 'error-image-template', image_url: '' });
   }
 
-  const addImageTemplateIndex = itemsValue.findIndex(item => item.content === 'add-image-template');
+  const addImageTemplateIndex = itemsValue.findIndex((item : any) => item.content === 'add-image-template');
   if (addImageTemplateIndex !== -1) {
     itemsValue.splice(addImageTemplateIndex, 1);
   }
 };
-
-// function imageFileSelected(selectedFile:any){
-//   imageFile.value = selectedFile;
-// }
 
 async function deleteImage(index: number, image_url: string) {
   const store = onEdit ? storeEditProduct : storeAddProduct;
@@ -296,87 +227,125 @@ async function deleteImage(index: number, image_url: string) {
     }
 
   }
-  if (items.value.length < 9 && !items.value.some(item => item.content === 'add-image-template') && !items.value.some(item => item.content === 'error-image-template')) {
-    const newId = calculateNextId(items.value);
-    items.value.push({ id: newId, content: 'add-image-template', image_url: '' });
+  if (items.value.length < 9 && !items.value.some(item => item.content === 'add-image-template') && !items.value.some((item :any) => item.content === 'error-image-template')) {
+    const newId = calculateNextIdIndex(items.value);
+    items.value.push({ id_index: newId , id: 0, content: 'add-image-template', image_url: '' });
   }
 }
 
-function findIndexByContent(content: string, array: Item[]): number {
-  return array.findIndex(item => item.content === content);
+function startDrag(evt: any, item: any) {
+  if (item.content === 'add-image-template' || item.content === 'error-image-template') {
+    return;
+  }
+
+  dragSrcEl.value = evt.currentTarget;
+  dragSrcEl.value.dataset.itemId = item.id_index.toString();
+
+  evt.dataTransfer.dropEffect = 'move';
+  evt.dataTransfer.effectAllowed = 'move';
+  evt.dataTransfer.setData('text/html', evt.currentTarget.innerHTML);
 }
 
-function calculateNextId(array: Item[]): number {
-  return Math.max(...array.map(item => item.id)) + 1;
+function handleDrop(evt: DragEvent, item: any) {
+  evt.preventDefault();
+  evt.stopPropagation();
+  if (item.content === 'add-image-template' || item.content === 'error-image-template') {
+    return;
+  }
+
+  let target = evt.target as HTMLElement;
+  target.dataset.itemId = item.id_index.toString();
+
+  if (dragSrcEl && dragSrcEl.value !== target) {
+    const dataHTML = evt.dataTransfer?.getData('text/html');
+
+    if (dataHTML !== undefined) {
+      let dragItemIndex = items.value.findIndex((item) => item.id_index.toString() === dragSrcEl.value?.dataset.itemId);
+      let targetItemIndex = items.value.findIndex((item) => item.id_index.toString() === target.dataset.itemId);
+
+      if (dragItemIndex !== -1 && targetItemIndex !== -1) {
+        items.value.splice(dragItemIndex, 1, ...items.value.splice(targetItemIndex, 1, items.value[dragItemIndex]));
+      }
+    }
+  }
+
+  const filteredItems = items.value.filter((item : any) => item.image_url !== "");
+
+  if(onEdit){
+    storeEditProduct.SET_PRODUCT_IMAGE_ARRAY(filteredItems)
+  }else{
+    storeAddProduct.SET_PRODUCT_IMAGE_ARRAY(filteredItems)
+  }
+ 
+  return false;
 }
+
+function getBackgroundStyle(item: any): any | undefined {
+  return {
+    position: 'relative',
+    backgroundImage: `url('${item.image_url}')`,
+    backgroundRepeat: 'no-repeat',
+    backgroundSize: item.image_url ? '100% 100%' : '100% 100%',
+    overflow: 'hidden',
+    zIndex: 1,
+  };
+}
+
+function getImageContainerClass(item: any, index: number) {
+  return {
+    'grid-thumbnail-item': index === 0,
+    'gird-add-image-container': item.content === 'add-image-template',
+    'gird-error-image-container-content': item.content === 'error-image-template',
+    'upload-in-progress-content': item.content === 'upload-in-progress-template',
+  }
+}
+
+function calculateNextIdIndex(array: any): number {
+  return Math.max(...array.map((item: any , index : any) => index)) + 1;
+}
+
+
+function findIndexByContent(content: string, array: any): number {
+  return array.findIndex((item: any) => item.content === content);
+}
+
+function shouldShowButton(element: any, index: number) {
+  return index === hoveredItem.value &&
+    element.content !== 'add-image-template' &&
+    element.content !== 'error-image-template' &&
+    element.content !== 'upload-in-progress-template';
+}
+
+function onCloseUploadImageAgainTemplate() {
+  const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
+  if (errorImageTemplateIndex !== -1) {
+    items.value.splice(errorImageTemplateIndex, 1);
+  }
+
+  const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
+  if (addImageTemplateIndex === -1) {
+    const newId = calculateNextIdIndex(items.value);
+    items.value.push({ id_index: newId , id: 0, content: 'add-image-template', image_url: '' });
+  }
+}
+
 </script>
+
 <style scoped>
-.main-container {
-  display: flex;
-  margin-top: 16px;
-  padding: 24px;
-
-  border-radius: var(--radius-rounded-4-px, 4px);
-  border: 1px solid var(--color-stroke-divider, #E5E7EB);
-  background: var(--color-bg-default-darker, #F9FAFB);
-  gap: var(--space-16-x, 16px);
-
-  justify-content: flex-end;
-
-}
-
 .topic-text {
   font-size: 24px;
   margin: 0;
 }
 
-
-.image-container {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-
-  gap: 16px;
-  height: 280px;
-  width: 873px;
-
-}
-
-.image-container-move {
-  transition: all 0.3s;
-}
-
-.thumbnail-item {
-  grid-column: 1 / span 2;
-  grid-row: 1 / span 2;
-
-  width: 100%;
-  height: 100%;
-
-  border-radius: var(--radius-rounded-4-px, 4px);
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-}
-
-.thumbnail-item-content {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-
-  width: 100%;
-  height: 100%;
-}
-
 .thumbnail-banner {
   display: flex;
-  position: absolute;
-  bottom: 0;
-  left: 0;
+
   padding: 8px var(--space-16-x, 16px);
   border-radius: 4px 4px 4px 4px;
   background: var(--color-brand-secondary-6, #EC5E2A);
   justify-content: center;
   align-items: center;
+  align-self: flex-end;
   gap: 8px;
 
   overflow: hidden;
@@ -388,30 +357,278 @@ function calculateNextId(array: Item[]): number {
   line-height: 100%;
   z-index: 1;
 
+  position: absolute;
   width: 279.19px;
   height: 40px;
 }
 
-.add-image-container {
-  
+.main-container {
+  display: flex;
+  margin-top: 16px;
+  padding: 24px;
+
+  border-radius: var(--radius-rounded-4-px, 4px);
+  border: 1px solid var(--color-stroke-divider, #E5E7EB);
+  background: var(--color-bg-default-darker, #F9FAFB);
+  gap: var(--space-16-x, 16px);
+
+  justify-content: flex-end;
 }
 
-.add-image-container-content {
+.grid-image-container {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+
+  gap: 16px;
+  height: 280px;
+  width: 873px;
+}
+
+.grid-image-item {
+  /* this class will effect each item in the container */
+  border-radius: var(--radius-rounded-4-px, 4px);
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+  cursor: all-scroll;
+  position: relative;
+  overflow: hidden;
+
+  width: 100%;
+  height: 100%;
+
+  min-height: 132px;
+  min-width: 132px;
+
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+
+  transition: transform 0.3s ease;
+
+  display: flex;
+
+}
+
+.grid-thumbnail-item {
+  grid-column: 1 / span 2;
+  grid-row: 1 / span 2;
+
+  width: 100%;
+  height: 100%;
+
+  border-radius: var(--radius-rounded-4-px, 4px);
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+
+}
+
+.gird-add-image-container {
   border-radius: var(--radius-rounded-4-px, 4px);
   border: 1px dashed var(--color-stroke-link, #1B8BF5);
 
   background-image: url('/UploadImage.png');
   background-repeat: no-repeat;
   background-size: cover;
-
 }
 
-.error-image-container-content {
+.gird-error-image-container-content {
   border-radius: var(--radius-rounded-4-px, 4px);
   border: 1px solid var(--color-stroke-error, #E11D48);
   background-image: url('/UploadImage.png');
   background-repeat: no-repeat;
   background-size: cover;
+}
+
+.upload-image-item-container {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.upload-image-text {
+  color: var(--color-text-default, #1F2937);
+  text-align: center;
+
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
+}
+
+.upload-image-button {
+  color: var(--color-text-link, #1B8BF5);
+  width: 74px;
+  height: 26px;
+
+  text-align: center;
+  font-family: DB HeaventRounded;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
+
+  border-radius: var(--radius-rounded-4-px, 4px);
+  border: 1px solid var(--color-stroke-link, #1B8BF5);
+  background: var(--color-bg-default, #FFF);
+
+  cursor: pointer;
+}
+
+.upload-image-button-expanded {
+  color: var(--color-text-link, #1B8BF5);
+  width: 109px;
+  height: 40px;
+
+  text-align: center;
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
+
+  border-radius: var(--radius-rounded-8-px, 8px);
+  color: var(--color-text-link, #1B8BF5);
+  background: var(--color-bg-default, #FFF);
+
+  cursor: pointer;
+}
+
+.re-upload-image-item-container {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.re-upload-image-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 74px;
+  height: 26px;
+
+  text-align: center;
+  font-family: DB HeaventRounded;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
+  color: #E11D48;
+
+  border-radius: var(--radius-rounded-4-px, 4px);
+  border: 1px solid var(--color-stroke-error, #E11D48);
+  background: var(--color-bg-default, #FFF);
+
+  cursor: pointer;
+}
+
+.re-upload-image-button-expanded {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 109px;
+  height: 40px;
+
+  text-align: center;
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
+  color: #E11D48;
+
+  border-radius: var(--radius-rounded-4-px, 4px);
+  border: 1px solid var(--color-stroke-error, #E11D48);
+  background: var(--color-bg-default, #FFF);
+
+  cursor: pointer;
+}
+
+.x-mark-icon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  color: #E11D48;
+  margin-right: 5px;
+  margin-top: 5px;
+  cursor: pointer;
+}
+
+.edit-button {
+  display: flex;
+  padding: 8px;
+  justify-content: center;
+  align-items: center;
+  justify-items: center;
+
+  width: 32px;
+  height: 32px;
+
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid #EC5E2A;
+  background-color: #FFF;
+
+  cursor: pointer;
+
+}
+
+.delete-button {
+  display: flex;
+  padding: 8px;
+  justify-content: center;
+  align-items: center;
+  justify-items: center;
+
+  width: 32px;
+  height: 32px;
+
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid #E11D48;
+  background-color: #FFF;
+
+  cursor: pointer;
+}
+
+.on-hover-image-item {
+  display: flex;
+  width: 100%;
+  height: 100%;
+
+  align-items: center;
+  justify-content: center;
+}
+
+.grid-image-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: -1;
+  opacity: 0;
+  transition: transform 0.3s ease;
+
+}
+
+.grid-image-item:hover::before {
+  opacity: 1;
 }
 
 .upload-in-progress-content {
@@ -424,7 +641,6 @@ function calculateNextId(array: Item[]): number {
 
 .upload-in-progress-bar-percents-container {
   display: flex;
-
 }
 
 .upload-in-progress-bar-percents-container-child {
@@ -479,186 +695,12 @@ progress::-webkit-progress-value {
   line-height: 100%;
 }
 
-.image-container-item {
-  /* this class will effect each item in the container */
-  border-radius: var(--radius-rounded-4-px, 4px);
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  cursor: all-scroll;
-  position: relative;
+.fade-enter-active,
+.fade-leave-active {
+  transition: none;
 }
 
-.image-container-item :hover:not(.thumbnail-banner):not(.edit-button):not(.delete-button):not(.add-image-container-content):not(.add-image-text-button-container):not(.add-image-text):not(.add-image-button):not(.error-image-container-content):not(.x-mark-icon):not(.upload-image-button-again):not(.upload-image-button-again-expanded):not(.upload-in-progress-content):not(.upload-in-progress-bar-percents-container):not(.upload-in-progress-bar-percents-container-child):not(.label-progress-bar) {
-  /* this class excluded the components that do not need hover background */
-  border-radius: var(--radius-rounded-4-px, 4px);
-  background-color: rgba(0, 0, 0, 0.5);
-}
-
-.image-container-item-content {
-  /* this class will effect each small size item in the container */
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-
-  width: 100%;
-  height: 100%;
-
-  padding: 6.55px;
-  gap: 5.24px;
-}
-
-.add-image-text-button-container {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-}
-
-.add-image-text {
-  color: var(--color-text-default, #1F2937);
-  text-align: center;
-
-  font-family: DB HeaventRounded;
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-}
-
-.add-image-button {
-  color: var(--color-text-link, #1B8BF5);
-  width: 74px;
-  height: 26px;
-
-  text-align: center;
-  font-family: DB HeaventRounded;
-  font-size: 18px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-
-  border-radius: var(--radius-rounded-4-px, 4px);
-  border: 1px solid var(--color-stroke-link, #1B8BF5);
-  background: var(--color-bg-default, #FFF);
-
-  cursor: pointer;
-}
-
-.add-image-button-expanded {
-  color: var(--color-text-link, #1B8BF5);
-  width: 109px;
-  height: 40px;
-
-  text-align: center;
-  font-family: DB HeaventRounded;
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid var(--color-stroke-link, #1B8BF5);
-  background: var(--color-bg-default, #FFF);
-}
-
-.upload-image-button-again {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  width: 74px;
-  height: 26px;
-
-  text-align: center;
-  font-family: DB HeaventRounded;
-  font-size: 18px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-  color: #E11D48;
-
-  border-radius: var(--radius-rounded-4-px, 4px);
-  border: 1px solid var(--color-stroke-error, #E11D48);
-  background: var(--color-bg-default, #FFF);
-
-  cursor: pointer;
-}
-
-.upload-image-button-again-expanded {
-  color: var(--color-text-link, #E11D48);
-  width: 109px;
-  height: 40px;
-
-  text-align: center;
-  font-family: DB HeaventRounded;
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid var(--color-stroke-error, #E11D48);
-  background: var(--color-bg-default, #FFF);
-}
-
-.x-mark-icon {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 24px;
-  height: 24px;
-  color: #E11D48;
-  margin-right: 5px;
-  margin-top: 5px;
-  cursor: pointer;
-}
-
-.edit-button {
-  display: flex;
-  padding: 8px;
-  justify-content: center;
-  align-items: center;
-
-  width: 32px;
-  height: 32px;
-
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid #EC5E2A;
-  background-color: #FFF;
-
-  cursor: pointer;
-
-}
-
-.edit-button:hover {
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid #EC5E2A;
-  background-color: #FFF;
-
-}
-
-.delete-button {
-  display: flex;
-  padding: 8px;
-  justify-content: center;
-  align-items: center;
-
-  width: 32px;
-  height: 32px;
-
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid #E11D48;
-  background-color: #FFF;
-
-  cursor: pointer;
-}
-
-.delete-button:hover {
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid #E11D48;
-  background: #FFF;
-  opacity: 1;
-
-}
-</style>
+.fade-enter,
+.fade-leave-to {
+  transition: none;
+}</style>
