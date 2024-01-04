@@ -106,8 +106,8 @@ const setHoveredItem = (index: any) => {
 
 const openFileDialog = () => {
   if (fileInput.value) {
-  fileInput.value.value = '';
-}
+    fileInput.value.value = '';
+  }
   fileInput.value?.click();
 };
 
@@ -157,7 +157,7 @@ const handleFileUpload = async ($event: any) => {
             items.value.splice(addImageTemplateIndex, 1);
           }
 
-          items.value.push({ id_index: newId + 1 , id: 0, content: 'add-image-template', image_url: '' });
+          items.value.push({ id_index: newId + 1, id: 0, content: 'add-image-template', image_url: '' });
 
           const progressBarTemplateIndex = findIndexByContent('upload-in-progress-template', items.value);
           if (progressBarTemplateIndex !== -1) {
@@ -200,10 +200,10 @@ const handleInvalidFileType = (itemsValue: any) => {
   const errorImageTemplateIndex = findIndexByContent('error-image-template', itemsValue);
   if (errorImageTemplateIndex === -1) {
     const newId = calculateNextIdIndex(itemsValue);
-    itemsValue.splice(-1, 0, { id_index: newId , id: '', content: 'error-image-template', image_url: '' });
+    itemsValue.splice(-1, 0, { id_index: newId, id: '', content: 'error-image-template', image_url: '' });
   }
 
-  const addImageTemplateIndex = itemsValue.findIndex((item : any) => item.content === 'add-image-template');
+  const addImageTemplateIndex = itemsValue.findIndex((item: any) => item.content === 'add-image-template');
   if (addImageTemplateIndex !== -1) {
     itemsValue.splice(addImageTemplateIndex, 1);
   }
@@ -227,9 +227,9 @@ async function deleteImage(index: number, image_url: string) {
     }
 
   }
-  if (items.value.length < 9 && !items.value.some(item => item.content === 'add-image-template') && !items.value.some((item :any) => item.content === 'error-image-template')) {
+  if (items.value.length < 9 && !items.value.some(item => item.content === 'add-image-template') && !items.value.some((item: any) => item.content === 'error-image-template')) {
     const newId = calculateNextIdIndex(items.value);
-    items.value.push({ id_index: newId , id: 0, content: 'add-image-template', image_url: '' });
+    items.value.push({ id_index: newId, id: 0, content: 'add-image-template', image_url: '' });
   }
 }
 
@@ -269,14 +269,14 @@ function handleDrop(evt: DragEvent, item: any) {
     }
   }
 
-  const filteredItems = items.value.filter((item : any) => item.image_url !== "");
+  const filteredItems = items.value.filter((item: any) => item.image_url !== "");
 
-  if(onEdit){
+  if (onEdit) {
     storeEditProduct.SET_PRODUCT_IMAGE_ARRAY(filteredItems)
-  }else{
+  } else {
     storeAddProduct.SET_PRODUCT_IMAGE_ARRAY(filteredItems)
   }
- 
+
   return false;
 }
 
@@ -301,7 +301,7 @@ function getImageContainerClass(item: any, index: number) {
 }
 
 function calculateNextIdIndex(array: any): number {
-  return Math.max(...array.map((item: any , index : any) => index)) + 1;
+  return Math.max(...array.map((item: any, index: any) => index)) + 1;
 }
 
 
@@ -325,7 +325,7 @@ function onCloseUploadImageAgainTemplate() {
   const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
   if (addImageTemplateIndex === -1) {
     const newId = calculateNextIdIndex(items.value);
-    items.value.push({ id_index: newId , id: 0, content: 'add-image-template', image_url: '' });
+    items.value.push({ id_index: newId, id: 0, content: 'add-image-template', image_url: '' });
   }
 }
 
@@ -703,4 +703,5 @@ progress::-webkit-progress-value {
 .fade-enter,
 .fade-leave-to {
   transition: none;
-}</style>
+}
+</style>
