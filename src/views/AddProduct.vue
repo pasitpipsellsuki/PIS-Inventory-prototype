@@ -3,7 +3,7 @@
     <div class="page-title">เพิ่มสินค้า</div>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-images ref="productImageRef" :image-items="[{ id: 1, content: 'add-image-template', img_url: '' }]" />
+      <product-images ref="productImageRef" :image-items="[{  id_index: 0 , id: 1, content: 'add-image-template', img_url: '' }]" />
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
@@ -11,11 +11,7 @@
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <!-- <product-cat /> -->
-      <!-- <ProductTest
-      :image-items="[{ id: 2, content: '1', image_url: 'https://fsapi.dev.sellsuki.com/files/6572dd05ccb95b71dcf4138d' },{ id: 3, content: '', image_url: 'https://fsapi.dev.sellsuki.com/files/6572dcfdccb95b71dcf41385' },{ id: 4, content: '', image_url: 'https://fsapi.dev.sellsuki.com/files/6572dcfdccb95b71dcf41385' },{ id: 5, content: '', image_url: 'https://fsapi.dev.sellsuki.com/files/6572dcfdccb95b71dcf41385' },{ id: 6, content: '', image_url: 'https://fsapi.dev.sellsuki.com/files/6572dcfdccb95b71dcf41385' },{ id: 1, content: 'add-image-template', image_url: '' },]"
-      ></ProductTest> -->
-      <TestTwo></TestTwo>
+      <product-cat />
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
@@ -56,13 +52,11 @@ import ProductInfo from '@/components/products/ProductInfo.vue'
 import ProductCat from '@/components/products/ProductCat.vue'
 import ProductPrice from '@/components/products/ProductPrice.vue'
 import ProductVariant from '@/components/products/ProductMulti/ProductVariant.vue'
-import ProductTest from '@/components/products/ProductTest.vue'
 import { ref, computed } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
-import TestTwo from '@/components/products/TestTwo.vue'
 
 const storeAddProduct = useAddProduct();
 const productPriceRef = ref<InstanceType<typeof ProductPrice> | null>(null)
@@ -85,9 +79,6 @@ const isButtonSubmitDisabled = computed(() => {
 
   return !(isBasicInfoComplete && isVariantInfoComplete);
 });
-
-
-
 
 function submitForm() {
   const validationResults = [];
