@@ -4,18 +4,15 @@
       <p class="topic-input-text">ชื่อสินค้า <span style="color: red;">*</span> </p>
       <input class="text-input" :class="{
         'on-error-validation-border':
-          productNameValidation.require ||
-          productNameValidation.containsSymbols
+          productNameValidation.require
       }" placeholder="กรอกชื่อสินค้า" v-model="productName" @input="validateProductName" @blur="validateProductName">
       <div class="helper-text">
         <div class="validation-text">
           <p v-if="productNameValidation.require">กรุณากรอกชื่อสินค้า</p>
-          <p v-else-if="productNameValidation.containsSymbols">ชื่อสินค้าไม่รองรับสัญลักษณ์</p>
         </div>
         <p class="character-count" :class="{
           'on-error-validation-text':
-            productNameValidation.require ||
-            productNameValidation.containsSymbols
+            productNameValidation.require
         }">({{ nameCharacterCount }}/120)
         </p>
       </div>
@@ -46,8 +43,7 @@
         </div>
         <p class="character-count" :class="{
           'on-error-validation-text':
-            productNameValidation.require ||
-            productNameValidation.containsSymbols
+            productNameValidation.require
         }">({{ productCodeCount }}/30)
         </p>
       </div>
@@ -110,7 +106,6 @@ onMounted(() => {
 const productNameValidation = ref({
   require: false,
   lengthMoreThan120: false,
-  containsSymbols: false,
 });
 
 const productCodeValidation = ref({
@@ -139,15 +134,10 @@ function validateProductName() {
   const trimmedName = productName.value.trim();
   if (trimmedName === '') {
     productNameValidation.value.require = true;
-    productNameValidation.value.containsSymbols = false;
     validationInfoState.value.isProductNameValid = false;
-  } else if (isContainsSymbols(trimmedName)) {
+  } 
+  else {
     productNameValidation.value.require = false;
-    productNameValidation.value.containsSymbols = true;
-    validationInfoState.value.isProductNameValid = false;
-  } else {
-    productNameValidation.value.require = false;
-    productNameValidation.value.containsSymbols = false;
     validationInfoState.value.isProductNameValid = true;
     return true
   }
