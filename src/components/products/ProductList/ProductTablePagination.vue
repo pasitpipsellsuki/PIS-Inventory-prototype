@@ -72,7 +72,6 @@ const Initialize = async () => {
 
 const offset = ref(0)
 const limit = ref(10)
-// const tablePage = ref(1);
 const limitItemPerPage = ref(5)
 const goToPageInput = ref('1')
 const totalPages = computed(() => Math.ceil(productListStore.productItemTotal / limit.value))
@@ -117,7 +116,7 @@ const pagesToShow = computed(() => {
 const prevPage = () => {
   if (productListStore.currentPage > 1) {
     productListStore.SET_CURRENT_PAGE(productListStore.currentPage - 1)
-    offset.value = (productListStore.currentPage - 1) * limit.value
+    productListStore.productFilter.offset = (productListStore.currentPage - 1) * limit.value
     refreshRemoteProductItemData()
   }
 }
@@ -125,27 +124,27 @@ const prevPage = () => {
 const nextPage = () => {
   if (productListStore.currentPage < totalPages.value) {
     productListStore.currentPage++
-    offset.value = (productListStore.currentPage - 1) * limit.value
+    productListStore.productFilter.offset = (productListStore.currentPage - 1) * limit.value
     refreshRemoteProductItemData()
   }
 }
 
 const goToFirstPage = () => {
   productListStore.SET_CURRENT_PAGE(1)
-  offset.value = 0
+  productListStore.productFilter.offset = 0
   refreshRemoteProductItemData()
 }
 
 const goToLastPage = () => {
   productListStore.SET_CURRENT_PAGE(totalPages.value)
-  offset.value = (productListStore.currentPage - 1) * limit.value
+  productListStore.productFilter.offset = (productListStore.currentPage - 1) * limit.value
   refreshRemoteProductItemData()
 }
 
 const goToPage = (page: any) => {
   if (page !== '...') {
     productListStore.SET_CURRENT_PAGE(page)
-    offset.value = (page - 1) * limit.value
+    productListStore.productFilter.offset = (page - 1) * limit.value
     refreshRemoteProductItemData()
   }
 }
@@ -155,7 +154,7 @@ const goToPageFromInput = () => {
 
   if (!isNaN(page) && page >= 1 && page <= totalPages.value) {
     productListStore.SET_CURRENT_PAGE(page)
-    offset.value = (page - 1) * limit.value
+    productListStore.productFilter.offset = (page - 1) * limit.value
 
     // Refresh data or perform other actions as needed
     refreshRemoteProductItemData()
@@ -181,7 +180,6 @@ async function refreshRemoteProductItemData() {
 async function getProductItem() {
   const params = {
     ...productListStore.productFilter,
-    offset: offset.value,
   }
   productListStore.SET_PRODUCT_FILTER(params)
   try {

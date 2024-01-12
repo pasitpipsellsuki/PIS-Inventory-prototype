@@ -66,14 +66,14 @@
     :isOpenDialog="deleteModel.show"
     :dialogTitle="deleteModel.title"
     :dialogText="deleteModel.text"
-    @close="deleteModel.show = false"
-    @confirm="deleteModel.show = false"
+    @close="confrimModalDelete"
+    @confirm="closeModalDelete"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, nextTick } from 'vue'
 import { useRouter } from 'vue-router';
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { isoToDate, isoToTime } from '@/plugins/filters/date';
@@ -90,10 +90,12 @@ const sort_dir = ref("");
 const sort_by = ref("")
 
 const deleteModel = ref({
-  show : true,
+  show : false,
   title : "ลบสินค้า",
   text: "คุณต้องการลบสินค้าหรือไม่",  
 })
+
+let productIdOnDelete = ref("")
 
 const iconName =
   ref(
@@ -170,6 +172,8 @@ function navigateToAddProduct() {
 }
 
 function onEditProduct(name: string, productID: string) {
+  productIdOnDelete.value = productID;
+
   if (name === 'แก้ไขสินค้า') {
     const route = {
       name: 'edit-product',
@@ -181,21 +185,54 @@ function onEditProduct(name: string, productID: string) {
   }
 
   if (name === 'ลบสินค้า') {
-    openModalDelete()
-    productItemStore.deleteProductById(productID)
-    console.log(productID)
+    deleteModel.value.show = true;
   }
-
 }
 
-function openModalDelete() {
-  deleteModel.value.show = true
+async function confrimModalDelete() {
+  await productItemStore.deleteProductById(productIdOnDelete.value)
+  refreshRemoteProductItemData()  
+  deleteModel.value.show = false
 }
 
 function closeModalDelete() {
   deleteModel.value.show = false
 }
 
+async function refreshRemoteProductItemData() {
+  // eslint-disable-next-line no-useless-catch
+  try {
+    await getProductItem()
+    nextTick()
+  } catch (e) {
+    throw e
+  }
+  console.log('refreshRemoteProductItemData')
+}
+
+async function getProductItem() {
+  // ทำ condition ตรวนี้ ให้ get แบบไหน 
+  // ถ้า ไม่มี filter ก็ reset ไปหน้าแรก 
+  // ถ้า มี ก็ ค้าง offset กับ page และ filter ไว้
+  const params = {
+    offset: 0,
+    limit: 10,
+    sortDir: '',
+    sortBy: '',
+    keyword: '',
+    updated_at: ''
+  }
+  productItemStore.currentPage = 1
+  console.log(params)
+  productItemStore.SET_PRODUCT_FILTER(params)
+  try {
+    await productItemStore.getProductItem(productItemStore.productFilter)
+  } catch (e: any) {
+    if (e.message !== 'canceled') {
+      throw e
+    }
+  }
+}
 </script>
 
 <style scoped>
