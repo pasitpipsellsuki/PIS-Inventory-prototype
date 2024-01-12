@@ -70,7 +70,6 @@ const Initialize = async () => {
   }
 }
 
-const offset = ref(0)
 const limit = ref(10)
 const limitItemPerPage = ref(5)
 const goToPageInput = ref('1')

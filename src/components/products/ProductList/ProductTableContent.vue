@@ -196,7 +196,7 @@ async function confrimModalDelete() {
 }
 
 function closeModalDelete() {
-  deleteModel.value.show = false
+  deleteModel.value.show = false//
 }
 
 async function refreshRemoteProductItemData() {
@@ -211,22 +211,25 @@ async function refreshRemoteProductItemData() {
 }
 
 async function getProductItem() {
-  // ทำ condition ตรวนี้ ให้ get แบบไหน 
-  // ถ้า ไม่มี filter ก็ reset ไปหน้าแรก 
-  // ถ้า มี ก็ ค้าง offset กับ page และ filter ไว้
 
-  console.log(productItemStore.productFilter)
-
+  if ((productItemStore.productItemTotal - 1) % 10 === 0) {
+  const offsetValue = productItemStore.productItemTotal - 11;
   const params = {
-    offset: 0,
+    offset: offsetValue,
     limit: 10,
-    sortDir: '',
-    sortBy: '',
+    sortDir: productItemStore.productFilter.sortDir,
+    sortBy: productItemStore.productFilter.sortBy,
     keyword: productItemStore.productFilter.keyword,
-    updated_at: ''
+    updated_at: productItemStore.productFilter.updated_at
+  };
+  if (productItemStore.currentPage > 0){
+    productItemStore.currentPage -= 1
   }
-  productItemStore.currentPage = 1
-  console.log(params)
+  productItemStore.SET_PRODUCT_FILTER(params);
+}
+
+
+  const params = productItemStore.productFilter
   productItemStore.SET_PRODUCT_FILTER(params)
   try {
     await productItemStore.getProductItem(productItemStore.productFilter)
