@@ -1,42 +1,40 @@
 <template>
-    <TransitionRoot as="template" :show="isOpenDialog">
-        <Dialog as="div" class="custom-dialog-container">
-            <TransitionChild as="template" enter="custom-enter" leave="custom-leave">
+    <transition name="fade" mode="out-in">
+        <div v-if="isOpenDialog" class="custom-dialog-container">
+            <div as="template">
                 <div class="background-overlay">
                 </div>
-            </TransitionChild>
-
+            </div>
             <div class="fixed-overlay">
                 <div class="flex-container">
-                    <TransitionChild as="template" class="transition-child">
-                        <DialogPanel class="dialog-panel">
-                            <DialogTitle class="dialog-title">{{dialogTitle}}</DialogTitle>
-                            <div class="divider"></div>
 
-                            <DialogDescription class="dialog-description">
-                                {{dialogText}}
-                            </DialogDescription>
+                    <div class="dialog-panel">
+                        <div class="dialog-title">{{ dialogTitle }}</div>
+                        <div class="divider"></div>
 
-                            <div class="confirm-cancel-section">
+                        <div class="dialog-description">
+                            {{ dialogText }}
+                        </div>
 
-                                <button type="button" class="button-confrim" @click="confirmDialog">
-                                    ยกเลิก
-                                </button>
+                        <div class="confirm-cancel-section">
 
-                                <button type="button" class="button-cancel" @click="closeDialog">
-                                    ตกลง
-                                </button>
+                            <button type="button" class="button-confrim" @click="confirmDialog">
+                                ยกเลิก
+                            </button>
 
-                            </div>
-                        </DialogPanel>
-                    </TransitionChild>
+                            <button type="button" class="button-cancel" @click="closeDialog">
+                                ตกลง
+                            </button>
+
+                        </div>
+                    </div>
+
                 </div>
             </div>
-        </Dialog>
-    </TransitionRoot>
+        </div>
+    </transition>
 </template>
 <script setup lang="ts">
-import { Dialog, DialogPanel, DialogTitle, TransitionChild, TransitionRoot, DialogDescription } from '@headlessui/vue'
 let { isOpenDialog, dialogTitle, dialogText } = defineProps({
     isOpenDialog: {
         type: Boolean,
@@ -65,6 +63,16 @@ function confirmDialog() {
 </script>
 
 <style scoped>
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.25s;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
+
 .background-overlay {
     position: fixed;
     inset: 0;
@@ -91,6 +99,20 @@ function confirmDialog() {
     text-align: center;
 }
 
+.transition-child {
+    transform: translate(-50%, -50%) scale(0.50);
+    transition: opacity 300ms ease-in-out,
+        top 1000ms ease-in-out,
+        transform 1000ms ease-in-out;
+}
+
+.transition-child.active {
+    opacity: 1;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(1);
+    transition: transform 300ms cubic-bezier(0.18, 0.89, 0.43, 1.19);
+}
+
 .dialog-panel {
     position: relative;
     overflow: hidden;
@@ -105,6 +127,11 @@ function confirmDialog() {
     border-radius: var(--radius-rounded-8px, 8px);
     background: var(--color-bg-default, #FFF);
     box-shadow: 0px 0px 0px 0px rgba(17, 24, 39, 0.09), 0px 1px 2px 0px rgba(17, 24, 39, 0.07), 0px 3px 3px 0px rgba(17, 24, 39, 0.05), 0px 7px 4px 0px rgba(17, 24, 39, 0.03), 0px 12px 5px 0px rgba(17, 24, 39, 0.01), 0px 19px 5px 0px rgba(17, 24, 39, 0.00);
+}
+
+.custom-dialog-container {
+    position: relative;
+    z-index: 10;
 }
 
 .dialog-title {
@@ -182,7 +209,7 @@ function confirmDialog() {
 
 .button-confrim:hover {
     cursor: pointer;
-    
+
 }
 
 .button-cancel {

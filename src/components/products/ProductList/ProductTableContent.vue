@@ -168,7 +168,8 @@ async function onClickCopyProductCode(productCode: string) {
 }
 
 function navigateToAddProduct() {
-  router.push('/add-product');
+  deleteModel.value.show = true
+  // router.push('/add-product');
 }
 
 function onEditProduct(name: string, productID: string) {
@@ -196,7 +197,7 @@ async function confrimModalDelete() {
 }
 
 function closeModalDelete() {
-  deleteModel.value.show = false//
+  deleteModel.value.show = false
 }
 
 async function refreshRemoteProductItemData() {
@@ -207,7 +208,6 @@ async function refreshRemoteProductItemData() {
   } catch (e) {
     throw e
   }
-  console.log('refreshRemoteProductItemData')
 }
 
 async function getProductItem() {
@@ -224,10 +224,12 @@ async function getProductItem() {
   };
   if (productItemStore.currentPage > 0){
     productItemStore.currentPage -= 1
+    if( productItemStore.currentPage == 0){
+      productItemStore.currentPage = 1
+    }
   }
   productItemStore.SET_PRODUCT_FILTER(params);
 }
-
 
   const params = productItemStore.productFilter
   productItemStore.SET_PRODUCT_FILTER(params)

@@ -81,10 +81,13 @@ export const useProductList = defineStore('productlist', {
     },
 
     async deleteProductById(id: string) {
-      const resp = await ProductListProvider.deleteProductById(id)
-      console.log(resp)
+      try {
+        await ProductListProvider.deleteProductById(id)
+      } catch (err) {
+        throw new Error(`delete product item failed: ${err}`)
+      }
     },
-    
+
     SET_PRODUCT_ITEM(data: any) {
       this.productItem = data
     },
