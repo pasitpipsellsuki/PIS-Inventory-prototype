@@ -214,12 +214,15 @@ async function getProductItem() {
   // ทำ condition ตรวนี้ ให้ get แบบไหน 
   // ถ้า ไม่มี filter ก็ reset ไปหน้าแรก 
   // ถ้า มี ก็ ค้าง offset กับ page และ filter ไว้
+
+  console.log(productItemStore.productFilter)
+
   const params = {
     offset: 0,
     limit: 10,
     sortDir: '',
     sortBy: '',
-    keyword: '',
+    keyword: productItemStore.productFilter.keyword,
     updated_at: ''
   }
   productItemStore.currentPage = 1
