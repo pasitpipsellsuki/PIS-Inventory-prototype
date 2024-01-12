@@ -62,7 +62,13 @@
         </div>
       </table>
     </div>
-
+    <BaseDialogConfirm
+    :isOpenDialog="deleteModel.show"
+    :dialogTitle="deleteModel.title"
+    :dialogText="deleteModel.text"
+    @close="deleteModel.show = false"
+    @confirm="deleteModel.show = false"
+    />
   </div>
 </template>
 
@@ -73,6 +79,7 @@ import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { isoToDate, isoToTime } from '@/plugins/filters/date';
 import { truncateText } from '@/plugins/filters/text';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
+import  BaseDialogConfirm   from '@/components/basecomponents/BaseDialogConfirm.vue'
 import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams';
 
 
@@ -81,6 +88,12 @@ const router = useRouter();
 
 const sort_dir = ref("");
 const sort_by = ref("")
+
+const deleteModel = ref({
+  show : true,
+  title : "ลบสินค้า",
+  text: "คุณต้องการลบสินค้าหรือไม่",  
+})
 
 const iconName =
   ref(
@@ -167,8 +180,21 @@ function onEditProduct(name: string, productID: string) {
     router.push(route);
   }
 
+  if (name === 'ลบสินค้า') {
+    openModalDelete()
+    productItemStore.deleteProductById(productID)
+    console.log(productID)
+  }
+
 }
 
+function openModalDelete() {
+  deleteModel.value.show = true
+}
+
+function closeModalDelete() {
+  deleteModel.value.show = false
+}
 
 </script>
 

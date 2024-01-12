@@ -11,7 +11,7 @@ export type Product = {
   productDescription: string
   productPrice: string;
   productDate: string;
-  productVariantOption: VariantItems;
+  productVariantOption: VariantItems[];
   productVariantDetails: any;
   productAction: string;
 };

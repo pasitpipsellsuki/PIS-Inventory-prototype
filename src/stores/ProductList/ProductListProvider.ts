@@ -34,4 +34,9 @@ export class ProductListProvider extends HttpRequest {
     const instance = this.getInstance();
     return instance.axios.get(`/products/${id}`)
   }
+
+  static async deleteProductById(id : string) {
+    const instance = this.getInstance();
+    return instance.axios.get(`/products/delete/${id}`)
+  }
 }

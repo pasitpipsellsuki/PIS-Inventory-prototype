@@ -3,19 +3,17 @@
 
     <div class="left-container">
       <div class="topic-container">
-        <p class="topic-text">รายการสินค้า</p> 
-        <BadgeBaseComponent
-        :BadgeText="numberOfItems + badgeText"
-        />
+        <p class="topic-text">รายการสินค้า</p>
+        <BadgeBaseComponent :BadgeText="numberOfItems + badgeText" />
       </div>
-      
+
       <p class="sub-topic-text">รายการสินค้าทั้งหมดของฉัน</p>
     </div>
 
     <div class="right-container">
-      <ssk-button  @click="navigateToAddProduct">
-        <ssk-icon name="solid-plus-small"></ssk-icon> 
-        เพิ่มสินค้า 
+      <ssk-button @click="navigateToAddProduct">
+        <ssk-icon name="solid-plus-small"></ssk-icon>
+        เพิ่มสินค้า
       </ssk-button>
     </div>
   </div>
@@ -36,14 +34,14 @@ const numberOfItems = computed(() => {
 });
 const badgeText = " รายการ"
 
-function navigateToAddProduct(){
+function navigateToAddProduct() {
   //@TODO reset the state edit value make independent component 
   productStore.productItemById.productName = ''
-  productStore.productItemById.productDescription = '' 
-  productStore.productItemById.productCode = generateRandomProductCodeString(16) 
-  productStore.productItemById.productImage  = [{ id: 1, content: 'add-image-template', img_url: '' }]
+  productStore.productItemById.productDescription = ''
+  productStore.productItemById.productCode = generateRandomProductCodeString(16)
+  productStore.productItemById.productImage = [{ id_index: 0 , id: 1, content: 'add-image-template', image_url: '' }]
   productStore.productItemById.productPrice = ''
-  productStore.productItemById.productVariantOption = [] 
+  productStore.productItemById.productVariantOption  =  [{ _id: '', variant: '', subVariant: [] }] 
   productStore.productItemById.productVariantDetails = ['']
   router.push('/add-product');
 }
@@ -52,43 +50,42 @@ function navigateToAddProduct(){
 </script>
 
 <style scoped>
-.table-header-container{
+.table-header-container {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex: 1 0 0;
   align-self: stretch;
   padding: 24px;
-  
+
   height: 116px;
 
   border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
 }
 
-.topic-text{
+.topic-text {
   font-family: DB HeaventRounded;
   font-size: 36px;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; 
+  line-height: 100%;
   margin-right: 8px;
 }
 
-.sub-topic-text{
+.sub-topic-text {
   color: var(--color-text-secondary, #6B7280);
 
   font-family: DB HeaventRounded;
   font-size: 28px;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; /* 28px */
+  line-height: 100%;
+  /* 28px */
 }
 
-.topic-container{
+.topic-container {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-
-
 </style>

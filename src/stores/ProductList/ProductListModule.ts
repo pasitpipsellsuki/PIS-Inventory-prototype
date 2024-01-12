@@ -79,6 +79,12 @@ export const useProductList = defineStore('productlist', {
         throw new Error(`get product item failed: ${err}`)
       }
     },
+
+    async deleteProductById(id: string) {
+      const resp = await ProductListProvider.deleteProductById(id)
+      console.log(resp)
+    },
+    
     SET_PRODUCT_ITEM(data: any) {
       this.productItem = data
     },
