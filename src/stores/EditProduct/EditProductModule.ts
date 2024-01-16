@@ -15,7 +15,7 @@ export const useEditProduct = defineStore('edit-product', {
     productMainVariant: [] as VariantItems[],
     productVariant: [] as ProductVariantItem[],
     productItemById: {} as Product,
-    productImageStatusPercents: 0,
+    productImageStatusPercents: [0, 0, 0, 0, 0, 0, 0, 0, 0],
     isOnUploadImage: false
   }),
   actions: {
@@ -31,14 +31,14 @@ export const useEditProduct = defineStore('edit-product', {
         throw new Error(`unknown error: ${err}`)
       }
     },
-    async uploadProductImageOnEdit(productImage: any) {
+    async uploadProductImageOnEdit(productImage: any, index: number) {
       try {
         let uploadProgress = 0
 
         const resp = await EditProductProvider.uploadProductImage(productImage, (progress) => {
           // Callback function to update the progress
           uploadProgress = progress
-          this.SET_PRODUCT_IMAGE_STATUS_PERCENTS(uploadProgress)
+          this.SET_PRODUCT_IMAGE_STATUS_PERCENTS(uploadProgress, index)
           this.SET_IS_ON_UPLOAD_IMAGE(true)
         })
         this.SET_PRODUCT_IMAGE_ON_EDIT(resp.data)
@@ -61,7 +61,7 @@ export const useEditProduct = defineStore('edit-product', {
         const results = {
           id: resp.data.id,
           productImage: resp.data.images.map((data: any, index: number) => ({
-            id_index: index, 
+            id_index: index,
             id: data.id,
             content: 'item-image-template',
             image_url: data.image_url
@@ -79,19 +79,18 @@ export const useEditProduct = defineStore('edit-product', {
           })) as VariantItems[],
           productVariantDetails: resp.data.variant,
           productAction: ''
-        }  
+        }
 
         this.SET_PRODUCT_ITEM_BY_ID(results)
       } catch (err) {
         throw new Error(`get product item failed: ${err}`)
       }
     },
-    async deleteProductImageOnFileSystem(image_url: string){
-      try{
+    async deleteProductImageOnFileSystem(image_url: string) {
+      try {
         const resp = await EditProductProvider.deleteProductImageOnFileSystem(image_url)
-      }catch (err) {
+      } catch (err) {
         throw new Error(`delete image item failed: ${err}`)
-
       }
     },
 
@@ -125,14 +124,12 @@ export const useEditProduct = defineStore('edit-product', {
     SET_PRODUCT_IMAGE_ON_EDIT(value: any) {
       this.productItemById.productImage.push(value)
     },
-    SET_PRODUCT_IMAGE_STATUS_PERCENTS(value: number) {
-      this.productImageStatusPercents = value
+    SET_PRODUCT_IMAGE_STATUS_PERCENTS(value: number, index: number) {
+      this.productImageStatusPercents[index] = value
     },
     SET_IS_ON_UPLOAD_IMAGE(value: boolean) {
       this.isOnUploadImage = value
     },
-    DELETE_PRODUCT_IMAGE_ON_EDIT(image_url: any) {
-
-    },
+    DELETE_PRODUCT_IMAGE_ON_EDIT(image_url: any) {}
   }
 })

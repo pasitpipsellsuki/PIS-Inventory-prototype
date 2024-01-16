@@ -17,7 +17,7 @@ export const useAddProduct = defineStore('add-product', {
     isFormModeEdit: false,
     isFormModeAdd: false,
     productImagesOnEdit: [] as ProductImage[],
-    productImageStatusPercents: 0,
+    productImageStatusPercents: [0, 0, 0, 0, 0, 0, 0, 0, 0],
     isOnUploadImage: false
   }),
   actions: {
@@ -58,14 +58,14 @@ export const useAddProduct = defineStore('add-product', {
         throw new Error(`unknown error: ${err}`)
       }
     },
-    async uploadProductImage(productImage: any) {
+    async uploadProductImage(productImage: any, index: number) {
       try {
         let uploadProgress = 0
 
         const resp = await AddProductProvider.uploadProductImage(productImage, (progress) => {
           // Callback function to update the progress
           uploadProgress = progress
-          this.SET_PRODUCT_IMAGE_STATUS_PERCENTS(uploadProgress)
+          this.SET_PRODUCT_IMAGE_STATUS_PERCENTS(uploadProgress, index)
           this.SET_IS_ON_UPLOAD_IMAGE(true)
         })
         this.SET_PRODUCT_IMAGE(resp.data)
@@ -109,8 +109,8 @@ export const useAddProduct = defineStore('add-product', {
     SET_PRODUCT_IMAGE_ON_EDIT(value: any) {
       this.productImagesOnEdit.push = value
     },
-    SET_PRODUCT_IMAGE_STATUS_PERCENTS(value: number) {
-      this.productImageStatusPercents = value
+    SET_PRODUCT_IMAGE_STATUS_PERCENTS(value: number, index: number = 0) {
+      this.productImageStatusPercents[index] = value
     },
     SET_IS_ON_UPLOAD_IMAGE(value: boolean) {
       this.isOnUploadImage = value

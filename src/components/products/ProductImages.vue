@@ -27,7 +27,7 @@
               </div>
 
               <button class="upload-image-button" :class="{ 'upload-image-button-expanded': index === 0 }"
-                @click="openFileDialog">
+                @click="openFileDialog(index)">
                 เพิ่มรูปภาพ
               </button>
 
@@ -37,11 +37,9 @@
               <div>
                 <ssk-icon name="outline-x-mark" class="x-mark-icon" @click="onCloseUploadImageAgainTemplate"></ssk-icon>
                 <button class="re-upload-image-button" :class="{ 're-upload-image-button-expanded': index === 0 }"
-                  @click="openFileDialog">
+                  @click="openFileDialogReUpload(index)">
                   อับโหลดใหม่
                 </button>
-                <input type="file" style="display: none" ref="fileInputUpload" @change="handleFileUpload($event)"
-                  accept="image/*">
               </div>
             </div>
 
@@ -49,7 +47,7 @@
               <div class="upload-in-progress-bar-percents-container-child"
                 :class="{ 'upload-in-progress-bar-percents-container-child-first-item': index === 0 }">
                 <progress class="progress-bar" :class="{ 'progress-bar-first-item': index === 0 }"
-                  :value="onEdit === true ? storeEditProduct.productImageStatusPercents : storeAddProduct.productImageStatusPercents"
+                  :value="onEdit === true ? storeEditProduct.productImageStatusPercents[index] : storeAddProduct.productImageStatusPercents[index]"
                   max="100"></progress>
                 <label for="progress-bar" class="label-progress-bar"
                   :class="{ 'label-progress-bar-first-item': index === 0 }">{{ onEdit === true
@@ -97,32 +95,51 @@ const fileInput = ref<HTMLInputElement | null>(null);
 const fileInputReUpload = ref<HTMLInputElement | null>(null);
 
 const items = ref<Item[]>(imageItems);
-
+const itemIndexUpload = ref(0)
+const itemIndexReUpload = ref(0)
 const numberOfItems = computed(() => items.value.length - 1);
 const hoveredItem = ref(null);
 const setHoveredItem = (index: any) => {
   hoveredItem.value = index;
 };
 
-const openFileDialog = () => {
+const openFileDialog = (index: number) => {
   if (fileInput.value) {
     fileInput.value.value = '';
+    itemIndexUpload.value = 0
   }
+  itemIndexUpload.value = index
   fileInput.value?.click();
+};
+
+const openFileDialogReUpload = (index: number) => {
+  if (fileInputReUpload.value) {
+    fileInputReUpload.value.value = '';
+    itemIndexReUpload.value = 0
+  }
+  itemIndexReUpload.value = index
+  fileInputReUpload.value?.click();
 };
 
 const handleFileUpload = async ($event: any) => {
   const selectedFile = $event.target as HTMLInputElement;
+  console.log(itemIndexUpload.value, 'itemIndexUpload itemIndexUpload')
+  console.log(itemIndexReUpload.value, 'itemIndexReUpload itemIndexReUpload')
 
   if (selectedFile && selectedFile.files) {
     const isValidFileType = ['image/png', 'image/jpeg', 'image/jpg'].includes(selectedFile.files[0].type);
 
+
+
     if (isValidFileType) {
       try {
+
         const uploadFunctionModule = onEdit ? storeEditProduct.uploadProductImageOnEdit : storeAddProduct.uploadProductImage;
         const store = onEdit ? storeEditProduct : storeAddProduct;
 
         const newId = calculateNextIdIndex(items.value);
+
+
         items.value.splice(-1, 0, { id_index: newId, id: 0, content: 'upload-in-progress-template', image_url: '' });
 
         if (items.value.length > 9) {
@@ -133,7 +150,7 @@ const handleFileUpload = async ($event: any) => {
               items.value.splice(templateIndex, 1);
             }
           });
-          const response = await uploadFunctionModule(selectedFile.files[0]);
+          const response = await uploadFunctionModule(selectedFile.files[0], itemIndexUpload.value);
           store.SET_IS_ON_UPLOAD_IMAGE(false)
 
           const progressBarTemplateIndex = findIndexByContent('upload-in-progress-template', items.value);
@@ -149,7 +166,7 @@ const handleFileUpload = async ($event: any) => {
             items.value.splice(errorImageTemplateIndex, 1);
           }
 
-          const response = await uploadFunctionModule(selectedFile.files[0]);
+          const response = await uploadFunctionModule(selectedFile.files[0], itemIndexUpload.value);
           store.SET_IS_ON_UPLOAD_IMAGE(false)
 
           const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
@@ -175,6 +192,7 @@ const handleFileUpload = async ($event: any) => {
     }
   }
 }
+
 
 const handleUploadError = (itemsValue: any, store: any) => {
   store.SET_IS_ON_UPLOAD_IMAGE(false);
