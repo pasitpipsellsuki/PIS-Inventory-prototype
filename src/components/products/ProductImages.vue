@@ -84,8 +84,6 @@ import { ref, computed, type Ref } from 'vue'
 import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 import type { Item } from '@/entity/Type/Product/ProductItem'
-import { isConciseBody } from 'typescript';
-
 
 const { imageItems, onEdit } = defineProps(['imageItems', 'onEdit']);
 
@@ -107,9 +105,9 @@ const setHoveredItem = (index: any) => {
 
 const openFileDialog = (index: number) => {
   if (fileInput.value) {
-    fileInput.value.value = '';
-    itemIndexUpload.value = index
-    fileInput.value?.click();
+  fileInput.value.value = '';
+  itemIndexUpload.value = index
+  fileInput.value?.click();
   }
 };
 
@@ -135,7 +133,6 @@ const handleFileUpload = async ($event: any) => {
     const isValidFileType = ['image/png', 'image/jpeg', 'image/jpg'].includes(selectedFile.files[0].type);
     if (isValidFileType) {
       try {
-
         const uploadFunctionModule = onEdit ? storeEditProduct.uploadProductImageOnEdit : storeAddProduct.uploadProductImage;
         const store = onEdit ? storeEditProduct : storeAddProduct;
 
@@ -146,22 +143,27 @@ const handleFileUpload = async ($event: any) => {
 
         if (items.value.length > 9) {
 
-          ['add-image-template', 'error-image-template'].forEach(templateType => {
-            const templateIndex = findIndexByContent(templateType, items.value);
-            if (templateIndex !== -1) {
-              items.value.splice(templateIndex, 1);
+          try {
+          console.log('items.value.length > 9')
+          const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
+            if (addImageTemplateIndex !== -1) {
+              items.value.splice(addImageTemplateIndex, 1);
             }
-          });
           const response = await uploadFunctionModule(selectedFile.files[0], itemIndexUpload.value);
           store.SET_IS_ON_UPLOAD_IMAGE(false)
 
           const progressBarTemplateIndex = findIndexByContent('upload-in-progress-template', items.value);
-
           if (progressBarTemplateIndex !== -1) {
             items.value[progressBarTemplateIndex] = { id_index: newId, id: response.id, content: 'item-image-template', image_url: response.image_url };
           }
+          }
+          catch (error) {
+            const store = onEdit ? storeEditProduct : storeAddProduct;
 
+            handleUploadError(items.value, store);
+          }
         }
+        
         else {
           // const errorImageTemplateIndex = findIndexByContent('error-image-template', items.value);
           // if (errorImageTemplateIndex !== -1) {
@@ -169,25 +171,27 @@ const handleFileUpload = async ($event: any) => {
           // }
 
           try {
-              const response = await uploadFunctionModule(selectedFile.files[0], itemIndexUpload.value);
-              console.log(response, 'response');
-              store.SET_IS_ON_UPLOAD_IMAGE(false);
 
-              const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
-              if (addImageTemplateIndex !== -1) {
-                items.value.splice(addImageTemplateIndex, 1);
-              }
+            const response = await uploadFunctionModule(selectedFile.files[0], itemIndexUpload.value);
+            store.SET_IS_ON_UPLOAD_IMAGE(false);
 
-              items.value.push({ id_index: newId + 1, id: 0, content: 'add-image-template', image_url: '' });
+            const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
+            if (addImageTemplateIndex !== -1) {
+              items.value.splice(addImageTemplateIndex, 1);
+            }
 
-              // Execute this immediately after uploadFunctionModule completes
-              const progressBarTemplateIndex = findIndexByIdIndex(newId, items.value);
-              if (progressBarTemplateIndex !== -1) {
+            if(items.value.length < 9){
+            items.value.push({ id_index: newId + 1, id: 0, content: 'add-image-template', image_url: '' });
+            }
+
+            const progressBarTemplateIndex = findIndexByIdIndex(newId, items.value);
+            if (progressBarTemplateIndex !== -1) {
                 items.value[progressBarTemplateIndex] = { id_index: newId, id: response.id, content: 'item-image-template', image_url: response.image_url };
               }
             } catch (error) {
-              // Handle errors from uploadFunctionModule if needed
               console.error("Error during upload: ", error);
+              const store = onEdit ? storeEditProduct : storeAddProduct;
+              handleUploadError(items.value, store);
             }
                     }
 
@@ -202,34 +206,27 @@ const handleFileUpload = async ($event: any) => {
   }
 }
 
-const handleFileReUpload = async ($event: any) => {
-  const selectedFile = $event.target as HTMLInputElement;
-  if (selectedFile && selectedFile.files) {
-    const isValidFileType = ['image/png', 'image/jpeg', 'image/jpg'].includes(selectedFile.files[0].type);
-    if (isValidFileType) {
-      try {
-        const uploadFunctionModule = onEdit ? storeEditProduct.uploadProductImageOnEdit : storeAddProduct.uploadProductImage;
-        const store = onEdit ? storeEditProduct : storeAddProduct;
-
-        const newId = calculateNextIdIndex(items.value);
-
-        items.value[itemIndexReUpload.value] = { id_index: newId, id: 0, content: 'item-image-template', image_url: '' };
-
-      } catch (error) {
-        const store = onEdit ? storeEditProduct : storeAddProduct;
-        handleUploadError(items.value, store);
-      }
-    }
-    else if (!isValidFileType) {
-      handleInvalidFileType(items.value);
-    }
-  }
-}
-
-
 const handleUploadError = (itemsValue: any, store: any) => {
   store.SET_IS_ON_UPLOAD_IMAGE(false);
+  if(items.value.length > 9){
 
+
+
+  const progressBarTemplateIndex = findIndexByContent('add-image-template', items.value);
+  const newId = calculateNextIdIndex(items.value);
+  if (progressBarTemplateIndex !== -1) {
+    items.value[progressBarTemplateIndex] = { id_index: newId, id: 0, content: 'error-image-template', image_url: '' };
+  }
+
+  }
+
+  // ['add-image-template', 'error-image-template'].forEach(templateType => {
+  //           const templateIndex = findIndexByContent(templateType, items.value);
+  //           if (templateIndex !== -1) {
+  //             items.value.splice(templateIndex, 1);
+  //           }
+  //         });
+  // console.log('handleUploadError handleUploadError ')
   // const errorImageTemplateIndex = findIndexByContent('error-image-template', itemsValue);
   // if (errorImageTemplateIndex === -1) {
   //   const newId = calculateNextIdIndex(itemsValue);
@@ -240,20 +237,15 @@ const handleUploadError = (itemsValue: any, store: any) => {
   if (progressBarTemplateIndex !== -1) {
     items.value[progressBarTemplateIndex] = { id_index: newId, id: 0, content: 'error-image-template', image_url: '' };
   }
-  console.log('asdasdasdsadasdasdsadsadasddsa')
 
-  const addImageTemplateIndex = findIndexByContent('add-image-template', itemsValue);
-  if (addImageTemplateIndex !== -1) {
-    itemsValue.splice(addImageTemplateIndex, 1);
-  }
+
 
   // const progressBarTemplateIndex = findIndexByContent('upload-in-progress-template', itemsValue);
   // if (progressBarTemplateIndex !== -1) {
   //   itemsValue.splice(progressBarTemplateIndex, 1);
   // }
-
-
 }
+
 
 const handleInvalidFileType = (itemsValue: any) => {
   const errorImageTemplateIndex = findIndexByContent('error-image-template', itemsValue);
@@ -459,6 +451,8 @@ function onCloseUploadImageAgainTemplate() {
   gap: 16px;
   height: 280px;
   width: 873px;
+  max-width: 873px;
+  max-height: 280px;
 }
 
 .grid-image-item {
