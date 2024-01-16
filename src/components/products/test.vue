@@ -266,7 +266,8 @@ async function deleteImage(index: number, image_url: string) {
 }
 
 function startDrag(evt: any, item: any) {
-  if (item.content === 'add-image-template' || item.content === 'error-image-template') {
+  console.log(item.content);
+  if (item.content === 'upload-in-progress-template' || item.content === 'add-image-template' || item.content === 'error-image-template') {
     return;
   }
 
@@ -281,7 +282,7 @@ function startDrag(evt: any, item: any) {
 function handleDrop(evt: DragEvent, item: any) {
   evt.preventDefault();
   evt.stopPropagation();
-  if (item.content === 'add-image-template' || item.content === 'error-image-template') {
+  if (item.content === 'add-image-template' || item.content === 'error-image-template'|| item.content === 'upload-in-progress-template') {
     return;
   }
 

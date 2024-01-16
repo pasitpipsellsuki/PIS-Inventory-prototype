@@ -114,7 +114,7 @@ const openFileDialogReUpload = (index: number) => {
   if (fileInputReUpload.value) {
     fileInputReUpload.value.value = '';
     itemIndexReUpload.value = index
-    fileInput.value?.click();
+    fileInputReUpload.value?.click();
   }
 };
 
@@ -132,13 +132,15 @@ const handleFileUpload = async ($event: any, isReUpload : Boolean) => {
         let newId = generateUniqueIdIndex(items.value);
         console.log(newId, 'newId')
 
+        console.log(isReUpload)
         if (isReUpload) {
           items.value[itemIndexReUpload.value] = { id_index: newId, id: 0, content: 'upload-in-progress-template', image_url: '' };
           console.log("reupload", itemIndexReUpload)
         }
-   
+        else{
+          items.value.splice(-1, 0, { id_index: newId, id: 0, content: 'upload-in-progress-template', image_url: '' });
+        }
 
-        items.value.splice(-1, 0, { id_index: newId, id: 0, content: 'upload-in-progress-template', image_url: '' });
 
         if (items.value.length > 9) {
           try {
@@ -252,7 +254,7 @@ async function deleteImage(index: number, image_url: string) {
 }
 
 function startDrag(evt: any, item: any) {
-  if (item.content === 'add-image-template' || item.content === 'error-image-template') {
+  if (item.content === 'add-image-template' || item.content === 'error-image-template' || item.content === 'upload-in-progress-template') {
     return;
   }
 
@@ -267,7 +269,7 @@ function startDrag(evt: any, item: any) {
 function handleDrop(evt: DragEvent, item: any) {
   evt.preventDefault();
   evt.stopPropagation();
-  if (item.content === 'add-image-template' || item.content === 'error-image-template') {
+  if (item.content === 'add-image-template' || item.content === 'error-image-template' || item.content === 'upload-in-progress-template') {
     return;
   }
 
