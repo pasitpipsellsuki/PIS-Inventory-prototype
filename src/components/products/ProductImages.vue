@@ -39,6 +39,7 @@
                 <button class="re-upload-image-button" :class="{ 're-upload-image-button-expanded': index === 0 }"
                   @click="openFileDialogReUpload(index)">
                   อับโหลดใหม่
+                  {{ index }}
                 </button>
               </div>
             </div>
@@ -78,7 +79,7 @@
 
 
 <script setup lang="ts">
-import { ref, computed, type Ref } from 'vue'
+import { ref, computed, type Ref, nextTick } from 'vue'
 import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 import type { Item } from '@/entity/Type/Product/ProductItem'
@@ -93,8 +94,8 @@ const fileInput = ref<HTMLInputElement | null>(null);
 const fileInputReUpload = ref<HTMLInputElement | null>(null);
 
 const items = ref<Item[]>(imageItems);
-const itemIndexUpload = ref(0)
-const itemIndexReUpload = ref(0)
+let itemIndexUpload = ref(0)
+let itemIndexReUpload = ref(0)
 const numberOfItems = computed(() => items.value.length - 1);
 const hoveredItem = ref(null);
 const setHoveredItem = (index: any) => {
@@ -113,6 +114,7 @@ const openFileDialog = (index: number) => {
 const openFileDialogReUpload = (index: number) => {
   if (fileInputReUpload.value) {
     fileInputReUpload.value.value = '';
+    itemIndexReUpload.value = 0
     itemIndexReUpload.value = index
     fileInputReUpload.value?.click();
   }
@@ -127,24 +129,20 @@ const handleFileUpload = async ($event: any, isReUpload : Boolean) => {
     if (isValidFileType) {
       try {
         const uploadFunctionModule = onEdit ? storeEditProduct.uploadProductImageOnEdit : storeAddProduct.uploadProductImage;
+        const indexOnUpload = isReUpload ? itemIndexReUpload.value : itemIndexUpload.value ;
         const store = onEdit ? storeEditProduct : storeAddProduct;
   
         let newId = generateUniqueIdIndex(items.value);
-        console.log(newId, 'newId')
 
-        console.log(isReUpload)
         if (isReUpload) {
           items.value[itemIndexReUpload.value] = { id_index: newId, id: 0, content: 'upload-in-progress-template', image_url: '' };
-          console.log("reupload", itemIndexReUpload)
         }
         else{
           items.value.splice(-1, 0, { id_index: newId, id: 0, content: 'upload-in-progress-template', image_url: '' });
         }
 
-
         if (items.value.length > 9) {
           try {
-          console.log('items.value.length > 9')
           const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
             if (addImageTemplateIndex !== -1) {
               items.value.splice(addImageTemplateIndex, 1);
@@ -165,7 +163,8 @@ const handleFileUpload = async ($event: any, isReUpload : Boolean) => {
         
         else {
           try {
-            const response = await uploadFunctionModule(selectedFile.files[0], itemIndexUpload.value);
+  
+            const response = await uploadFunctionModule(selectedFile.files[0], indexOnUpload);
             store.SET_IS_ON_UPLOAD_IMAGE(false);
 
             const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
@@ -174,7 +173,7 @@ const handleFileUpload = async ($event: any, isReUpload : Boolean) => {
             }
 
             if(items.value.length < 9){
-            items.value.push({ id_index: newId + 1, id: 0, content: 'add-image-template', image_url: '' });
+            items.value.push({ id_index: 999, id: 0, content: 'add-image-template', image_url: '' });
             }
 
             const progressBarTemplateIndex = findIndexByIdIndex(newId, items.value);
@@ -182,7 +181,6 @@ const handleFileUpload = async ($event: any, isReUpload : Boolean) => {
                 items.value[progressBarTemplateIndex] = { id_index: newId, id: response.id, content: 'item-image-template', image_url: response.image_url };
               }
             } catch (error) {
-              console.error("Error during upload: ", error);
               const store = onEdit ? storeEditProduct : storeAddProduct;
               handleUploadError(store, newId);
             }
@@ -217,16 +215,18 @@ const handleUploadError = (store: any , itemIndexUpload : number) => {
 
 
 const handleInvalidFileType = (itemsValue: any) => {
-  const errorImageTemplateIndex = findIndexByContent('error-image-template', itemsValue);
-  if (errorImageTemplateIndex === -1) {
-    const newId = calculateNextIdIndex(itemsValue);
+  if (itemsValue.length < 9) {
+    const newId = generateUniqueIdIndex(itemsValue);
     itemsValue.splice(-1, 0, { id_index: newId, id: '', content: 'error-image-template', image_url: '' });
   }
-
-  const addImageTemplateIndex = itemsValue.findIndex((item: any) => item.content === 'add-image-template');
-  if (addImageTemplateIndex !== -1) {
-    itemsValue.splice(addImageTemplateIndex, 1);
-  }
+  else{
+    const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
+    if (addImageTemplateIndex != -1) {
+    items.value.splice(addImageTemplateIndex, 8);
+    }
+    const newId = generateUniqueIdIndex(itemsValue);
+      itemsValue.splice(-1, 0, { id_index: newId, id: '', content: 'error-image-template', image_url: '' });
+}
 };
 
 async function deleteImage(index: number, image_url: string) {
@@ -323,16 +323,19 @@ function getImageContainerClass(item: any, index: number) {
 function calculateNextIdIndex(array: Item[]): number {
   const filteredItems = array.filter(item => item.content === 'item-image-template');
   const maxIdIndex = filteredItems.length > 0 ? Math.max(...filteredItems.map(item => item.id_index)) : -1;
-  console.log(maxIdIndex,'maxIdIndex')
   return maxIdIndex + 1;
+}
+
+function generateRandomThreeDigitNumber() {
+  return Math.floor(Math.random() * 900) + 100;
 }
 
 function generateUniqueIdIndex(array: Item[]): number {
   const existingIdIndexes = new Set(array.map(item => item.id_index));
-  let newIdIndex = 1;
+  let newIdIndex = generateRandomThreeDigitNumber();
 
   while (existingIdIndexes.has(newIdIndex)) {
-    newIdIndex++;
+    newIdIndex = generateRandomThreeDigitNumber();
   }
 
   return newIdIndex;
