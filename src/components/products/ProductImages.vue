@@ -222,7 +222,7 @@ const handleInvalidFileType = (itemsValue: any) => {
   else{
     const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
     if (addImageTemplateIndex != -1) {
-    items.value.splice(addImageTemplateIndex, 8);
+    items.value.splice(addImageTemplateIndex, 1);
     }
     const newId = generateUniqueIdIndex(itemsValue);
       itemsValue.splice(-1, 0, { id_index: newId, id: '', content: 'error-image-template', image_url: '' });
