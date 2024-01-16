@@ -84,6 +84,7 @@ import { ref, computed, type Ref } from 'vue'
 import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 import type { Item } from '@/entity/Type/Product/ProductItem'
+import { isConciseBody } from 'typescript';
 
 
 const { imageItems, onEdit } = defineProps(['imageItems', 'onEdit']);
@@ -107,10 +108,9 @@ const setHoveredItem = (index: any) => {
 const openFileDialog = (index: number) => {
   if (fileInput.value) {
     fileInput.value.value = '';
-    itemIndexUpload.value = 0
+    itemIndexUpload.value = index
+    fileInput.value?.click();
   }
-  itemIndexUpload.value = index
-  fileInput.value?.click();
 };
 
 const openFileDialogReUpload = (index: number) => {
@@ -139,8 +139,8 @@ const handleFileUpload = async ($event: any) => {
         const uploadFunctionModule = onEdit ? storeEditProduct.uploadProductImageOnEdit : storeAddProduct.uploadProductImage;
         const store = onEdit ? storeEditProduct : storeAddProduct;
 
-        const newId = calculateNextIdIndex(items.value);
-
+        let newId = generateUniqueIdIndex(items.value);
+        console.log(newId, 'newId')
 
         items.value.splice(-1, 0, { id_index: newId, id: 0, content: 'upload-in-progress-template', image_url: '' });
 
@@ -168,22 +168,28 @@ const handleFileUpload = async ($event: any) => {
           //   items.value.splice(errorImageTemplateIndex, 1);
           // }
 
-          const response = await uploadFunctionModule(selectedFile.files[0], itemIndexUpload.value);
-          console.log(response, 'response')
-          store.SET_IS_ON_UPLOAD_IMAGE(false)
+          try {
+              const response = await uploadFunctionModule(selectedFile.files[0], itemIndexUpload.value);
+              console.log(response, 'response');
+              store.SET_IS_ON_UPLOAD_IMAGE(false);
 
-          const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
-          if (addImageTemplateIndex !== -1) {
-            items.value.splice(addImageTemplateIndex, 1);
-          }
+              const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
+              if (addImageTemplateIndex !== -1) {
+                items.value.splice(addImageTemplateIndex, 1);
+              }
 
-          items.value.push({ id_index: newId + 1, id: 0, content: 'add-image-template', image_url: '' });
+              items.value.push({ id_index: newId + 1, id: 0, content: 'add-image-template', image_url: '' });
 
-          const progressBarTemplateIndex = findIndexByContent('upload-in-progress-template', items.value);
-          if (progressBarTemplateIndex !== -1) {
-            items.value[progressBarTemplateIndex] = { id_index: newId, id: response.id, content: 'item-image-template', image_url: response.image_url };
-          }
-        }
+              // Execute this immediately after uploadFunctionModule completes
+              const progressBarTemplateIndex = findIndexByIdIndex(newId, items.value);
+              if (progressBarTemplateIndex !== -1) {
+                items.value[progressBarTemplateIndex] = { id_index: newId, id: response.id, content: 'item-image-template', image_url: response.image_url };
+              }
+            } catch (error) {
+              // Handle errors from uploadFunctionModule if needed
+              console.error("Error during upload: ", error);
+            }
+                    }
 
       } catch (error) {
         const store = onEdit ? storeEditProduct : storeAddProduct;
@@ -354,12 +360,29 @@ function getImageContainerClass(item: any, index: number) {
 }
 
 function calculateNextIdIndex(array: Item[]): number {
-  return Math.max(...array.map((item: any, index: any) => index)) + 1;
+  const filteredItems = array.filter(item => item.content === 'item-image-template');
+  const maxIdIndex = filteredItems.length > 0 ? Math.max(...filteredItems.map(item => item.id_index)) : -1;
+  console.log(maxIdIndex,'maxIdIndex')
+  return maxIdIndex + 1;
 }
 
+function generateUniqueIdIndex(array: Item[]): number {
+  const existingIdIndexes = new Set(array.map(item => item.id_index));
+  let newIdIndex = 1;
+
+  while (existingIdIndexes.has(newIdIndex)) {
+    newIdIndex++;
+  }
+
+  return newIdIndex;
+}
 
 function findIndexByContent(content: string, array: Item[]): number {
   return array.findIndex((item: any) => item.content === content);
+}
+
+function findIndexByIdIndex(idIndex: number, array: Item[]): number {
+  return array.findIndex((item: Item) => item.id_index === idIndex);
 }
 
 function shouldShowButton(element: any, index: number) {
