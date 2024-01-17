@@ -3,7 +3,7 @@
     <div class="page-title">เพิ่มสินค้า</div>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-images ref="productImageRef" :image-items="[{  id_index: 0 , id: 1, content: 'add-image-template', img_url: '' }]" />
+      <product-images ref="ProductImagesRef" :image-items="[{  id_index: 0 , id: 1, content: 'add-image-template', img_url: '' }]" />
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
@@ -62,10 +62,17 @@ const storeAddProduct = useAddProduct();
 const productPriceRef = ref<InstanceType<typeof ProductPrice> | null>(null)
 const productInfoRef = ref<InstanceType<typeof ProductInfo> | null>(null)
 const productVariantRef = ref<InstanceType<typeof ProductVariant> | null>(null)
-
+const ProductImagesRef = ref<InstanceType<typeof ProductImages> | null>(null)
 
 const isButtonSubmitDisabled = computed(() => {
+  const isImagesComplete = !!(
+    ProductImagesRef.value?.productImagesValidation?.isErrorTemplateExist &&
+    ProductImagesRef.value?.productImagesValidation?.isOnUploadProgressTemplateExist
+  )
+  console.log(ProductImagesRef.value?.productImagesValidation?.isErrorTemplateExist)
+  console.log(ProductImagesRef.value?.productImagesValidation?.isOnUploadProgressTemplateExist)
 
+  
   const isBasicInfoComplete = !!(
     productInfoRef.value?.validationInfoState?.isProductNameValid &&
     productInfoRef.value?.validationInfoState?.isProductCodeValid &&
@@ -76,8 +83,8 @@ const isButtonSubmitDisabled = computed(() => {
   const isVariantInfoComplete = !!(
     productVariantRef.value?.validateProductOptionVariant()
   )
-
-  return !(isBasicInfoComplete && isVariantInfoComplete);
+  console.log(!(isBasicInfoComplete && isVariantInfoComplete && isImagesComplete ))
+  return !(isBasicInfoComplete && isVariantInfoComplete && !isImagesComplete );
 });
 
 function submitForm() {

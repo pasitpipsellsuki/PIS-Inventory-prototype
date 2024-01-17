@@ -222,7 +222,7 @@ function setProductName() {
 }
 
 function setProductDescription() {
-  store.SET_PRODUCT_NAME(productDescription.value)
+  store.SET_PRODUCT_DESCRIPTION(productDescription.value)
   nameCharacterCount.value = productDescription.value.length
   validateProductDescription()
 }

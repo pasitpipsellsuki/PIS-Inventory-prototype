@@ -39,7 +39,6 @@
                 <button class="re-upload-image-button" :class="{ 're-upload-image-button-expanded': index === 0 }"
                   @click="openFileDialogReUpload(index)">
                   อับโหลดใหม่
-                  {{ index }}
                 </button>
               </div>
             </div>
@@ -79,7 +78,7 @@
 
 
 <script setup lang="ts">
-import { ref, computed, type Ref, nextTick } from 'vue'
+import { ref, computed, type Ref, watch } from 'vue'
 import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 import type { Item } from '@/entity/Type/Product/ProductItem'
@@ -368,6 +367,34 @@ function onCloseReUploadImageTemplate(id_index: number) {
   }
 }
 
+let productImagesValidation = ref({
+  isErrorTemplateExist: false,
+  isOnUploadProgressTemplateExist: false,
+});
+
+function validateProductImages() {
+  // Reset validation properties
+  productImagesValidation.value.isErrorTemplateExist = false;
+  productImagesValidation.value.isOnUploadProgressTemplateExist = false;
+
+  // Iterate through items to check content
+  for (const item of items.value) {
+    if (item.content === 'error-image-template') {
+      productImagesValidation.value.isErrorTemplateExist = true;
+    } else if (item.content === 'upload-in-progress-template') {
+      productImagesValidation.value.isOnUploadProgressTemplateExist = true;
+    }
+  }
+  console.log(productImagesValidation.value.isErrorTemplateExist,'productImagesValidation.value.isErrorTemplateExist')
+  console.log(productImagesValidation.value.isOnUploadProgressTemplateExist,'productImagesValidation.value.isOnUploadProgressTemplateExist')
+
+}
+
+watch(items.value, validateProductImages);
+
+defineExpose({
+  productImagesValidation,
+})
 </script>
 
 <style scoped>
