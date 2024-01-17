@@ -373,11 +373,9 @@ let productImagesValidation = ref({
 });
 
 function validateProductImages() {
-  // Reset validation properties
   productImagesValidation.value.isErrorTemplateExist = false;
   productImagesValidation.value.isOnUploadProgressTemplateExist = false;
 
-  // Iterate through items to check content
   for (const item of items.value) {
     if (item.content === 'error-image-template') {
       productImagesValidation.value.isErrorTemplateExist = true;
@@ -385,9 +383,6 @@ function validateProductImages() {
       productImagesValidation.value.isOnUploadProgressTemplateExist = true;
     }
   }
-  console.log(productImagesValidation.value.isErrorTemplateExist,'productImagesValidation.value.isErrorTemplateExist')
-  console.log(productImagesValidation.value.isOnUploadProgressTemplateExist,'productImagesValidation.value.isOnUploadProgressTemplateExist')
-
 }
 
 watch(items.value, validateProductImages);
