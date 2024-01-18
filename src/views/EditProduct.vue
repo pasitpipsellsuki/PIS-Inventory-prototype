@@ -4,7 +4,7 @@
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
       <product-images 
-      ref="productImageRef"
+      ref="ProductImagesRef"
       v-if="storeProductOnEdit.productItemById.productImage"
       :image-items="storeProductOnEdit.productItemById.productImage.length === 9 ? [...storeProductOnEdit.productItemById.productImage] : [...storeProductOnEdit.productItemById.productImage, { id_index: 0 , id: 1, content: 'add-image-template', image_url: '' }]"      
       :onEdit="true"
@@ -89,7 +89,14 @@ const route = useRoute()
 const productPriceRef = ref<InstanceType<typeof ProductPrice> | null>(null)
 const productInfoRef = ref<InstanceType<typeof ProductInfo> | null>(null)
 const productVariantRef = ref<InstanceType<typeof ProductVariant> | null>(null)
+const ProductImagesRef = ref<InstanceType<typeof ProductImages> | null>(null)
+
 const isButtonSubmitDisabled = computed(() => {
+  
+const isImagesComplete = !(
+    ProductImagesRef.value?.productImagesValidation?.isErrorTemplateExist ||
+    ProductImagesRef.value?.productImagesValidation?.isOnUploadProgressTemplateExist
+)  
 
 const isBasicInfoComplete = !!(
   productInfoRef.value?.validationInfoState?.isProductNameValid &&
@@ -102,7 +109,7 @@ const isVariantInfoComplete = !!(
   productVariantRef.value?.validateProductOptionVariant()
 )
 
-return !(isBasicInfoComplete && isVariantInfoComplete);  
+return !(isBasicInfoComplete && isVariantInfoComplete && isImagesComplete);  
 });
 
 const productIdOnEdit = ref(route.params.id);

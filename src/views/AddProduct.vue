@@ -65,14 +65,10 @@ const productVariantRef = ref<InstanceType<typeof ProductVariant> | null>(null)
 const ProductImagesRef = ref<InstanceType<typeof ProductImages> | null>(null)
 
 const isButtonSubmitDisabled = computed(() => {
-  const isImagesComplete = !!(
-    ProductImagesRef.value?.productImagesValidation?.isErrorTemplateExist &&
+  const isImagesComplete = !(
+    ProductImagesRef.value?.productImagesValidation?.isErrorTemplateExist ||
     ProductImagesRef.value?.productImagesValidation?.isOnUploadProgressTemplateExist
-  )
-  console.log(ProductImagesRef.value?.productImagesValidation?.isErrorTemplateExist)
-  console.log(ProductImagesRef.value?.productImagesValidation?.isOnUploadProgressTemplateExist)
-
-  
+  )  
   const isBasicInfoComplete = !!(
     productInfoRef.value?.validationInfoState?.isProductNameValid &&
     productInfoRef.value?.validationInfoState?.isProductCodeValid &&
@@ -83,8 +79,7 @@ const isButtonSubmitDisabled = computed(() => {
   const isVariantInfoComplete = !!(
     productVariantRef.value?.validateProductOptionVariant()
   )
-  console.log(!(isBasicInfoComplete && isVariantInfoComplete && isImagesComplete ))
-  return !(isBasicInfoComplete && isVariantInfoComplete && !isImagesComplete );
+  return !(isBasicInfoComplete && isVariantInfoComplete && isImagesComplete);
 });
 
 function submitForm() {
