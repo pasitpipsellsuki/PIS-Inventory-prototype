@@ -43,7 +43,7 @@ function navigateToAddProduct() {
   productStore.productItemById.productPrice = ''
   productStore.productItemById.productVariantOption  =  [{ _id: '', variant: '', subVariant: [] }] 
   productStore.productItemById.productVariantDetails = ['']
-  router.push('/add-product');
+  router.push('/select-product-type');
 }
 
 

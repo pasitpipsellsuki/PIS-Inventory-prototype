@@ -30,5 +30,37 @@ export const routes = [
     meta: {
       header: 'ListProduct'
     }
+  },
+  {
+    path: '/select-product-type',
+    name: 'select-product-type',
+    component: () => import('@/views/SelectProductType.vue'),
+    meta: {
+      header: 'SelectProductType'
+    }
+  },
+  {
+    path: '/add-physical-product',
+    name: 'add-physical-product',
+    component: () => import('@/views/AddPhysicalProduct.vue'),
+    meta: {
+      header: 'AddPhysicalProduct'
+    }
+  },
+  {
+    path: '/add-digital-product',
+    name: 'add-digital-product',
+    component: () => import('@/views/AddDigitalProduct.vue'),
+    meta: {
+      header: 'AddDigitalProduct'
+    }
+  },
+  {
+    path: '/add-service-product',
+    name: 'add-service-product',
+    component: () => import('@/views/AddServiceProduct.vue'),
+    meta: {
+      header: 'AddServiceProduct'
+    }
   }
 ]
