@@ -17,6 +17,7 @@
         </p>
       </div>
     </div>
+    
     <div class="product-code">
       <div class="topic-input-text">
         <p>รหัสสินค้า <span style="color: red;">*</span></p>
