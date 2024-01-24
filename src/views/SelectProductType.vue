@@ -35,11 +35,11 @@
           <transition name="fade" mode="out-in">
             <img
               v-if="isCardhovered[0] == true || (isCardhovered[0] == false && isCardhovered[1] == false && isCardhovered[2] == false)"
-              class="image-product-type" src="PhysicalProduct.png">
+              class="image-product-type" src="/PhysicalProduct.png">
             <img v-else-if="isCardhovered[1] == true && (isCardhovered[0] == false && isCardhovered[2] == false)"
-              class="image-product-type" src="DigitalProduct.png">
+              class="image-product-type" src="/DigitalProduct.png">
             <img v-else-if="isCardhovered[2] == true && (isCardhovered[0] == false && isCardhovered[1] == false)"
-              class="image-product-type" src="ServiceProduct.png">
+              class="image-product-type" src="/ServiceProduct.png">
           </transition>
         </div>
 
