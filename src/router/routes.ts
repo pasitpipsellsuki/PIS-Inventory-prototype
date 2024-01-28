@@ -2,7 +2,8 @@ export const routes = [
   {
     path: '/',
     name: 'home',
-    component: () => import('@/views/HomeView.vue'),
+    // component: () => import('@/views/HomeView.vue'),
+    component: () => import('@/views/AddPhysicalProduct.vue'),
     meta: {
       header: 'Dashboard'
     }
@@ -16,13 +17,13 @@ export const routes = [
     }
   },
   {
-   path: '/edit-product/:id?',
-   name: 'edit-product',
+    path: '/edit-product/:id?',
+    name: 'edit-product',
     component: () => import('@/views/EditProduct.vue'),
     meta: {
-       header: 'EditProduct'
-   }
-   },
+      header: 'EditProduct'
+    }
+  },
   {
     path: '/product-list',
     name: 'product-list',

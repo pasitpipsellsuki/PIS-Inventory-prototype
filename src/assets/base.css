@@ -1,15 +1,14 @@
 :root {
-  --input-border: #E5E7EB ;
+  --input-border: #e5e7eb;
 
   font-family: DB HeaventRounded;
-  
 }
 
 body {
-    background-color: #F9FAFB;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  background-color: #f9fafb;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .input {
@@ -36,3 +35,41 @@ body {
   color: #2c3e50;
 }
 
+.divider {
+  border-radius: var(--Measurement-0, 0px);
+  background: var(--color-stroke-divider, #e5e7eb);
+  width: 984px;
+  height: var(--Measurement-0, 1px);
+  margin-top: 16px;
+  margin-bottom: 24px;
+}
+
+.width-100 {
+  width: 100%;
+}
+
+.font-size-24 {
+  font-size: 24px;
+}
+
+.mt-8 {
+  margin-top: 8px;
+}
+
+.mt-16 {
+  margin-top: 16px;
+}
+
+.mt-24 {
+  margin-top: 24px;
+}
+
+.px-18 {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+}

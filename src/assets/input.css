@@ -1,35 +1,35 @@
-.topic-input-text{
+.topic-input-text {
   font-size: 24px;
   display: flex;
   gap: 3px;
 }
 
-.text-input{
-  border: 1px #E5E7EB solid;
+.text-input {
+  border: 1px #e5e7eb solid;
   border-radius: 8px;
   background: white;
 
-  width: 448px;
-  height: 40px;   
-          
+  width: 100%;
+  height: 40px;
+
   padding-left: 16px;
   padding-right: 16px;
-  padding-top: 8px; 
+  padding-top: 8px;
   padding-bottom: 8px;
 
   font-size: 24px;
   font-family: DB HeaventRounded;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; 
+  line-height: 100%;
 }
 
-.text-input:focus{
-  border-color: #1B8BF5;
-  outline: none; 
+.text-input:focus {
+  border-color: #1b8bf5;
+  outline: none;
 }
 
-.text-input:hover{
+.text-input:hover {
   cursor: pointer;
 }
 
@@ -41,13 +41,13 @@
   border: 1px lightgray solid;
   border-radius: 8px;
   background: lightgray;
-  
+
   width: 448px;
-  height: 40px;   
-          
+  height: 40px;
+
   padding-left: 16px;
   padding-right: 16px;
-  padding-top: 8px; 
+  padding-top: 8px;
   padding-bottom: 8px;
 
   font-size: 24px;
@@ -55,39 +55,47 @@
   font-family: DB HeaventRounded;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; 
+  line-height: 100%;
 }
 
-.text-input-disabled:hover{
- cursor: default;
+.text-input-danger {
+  border: 1px #e11d48 solid;
+}
+.text-input-danger:focus {
+  border-color: #e11d48;
+  outline: none;
 }
 
-.validation-text{
+.text-input-disabled:hover {
+  cursor: default;
+}
+
+.validation-text {
   font-size: 18px;
   width: 448px;
-  color: #E11D48;
+  color: #e11d48;
 }
 
-.on-error-validation-text{
-  color: #E11D48;
+.on-error-validation-text {
+  color: #e11d48;
 }
 
-.on-error-validation-border{
-  border-color: #E11D48;
+.on-error-validation-border {
+  border-color: #e11d48;
 }
 
-.helper-text{
+.helper-text {
   display: flex;
   flex-direction: row;
   justify-content: space-evenly;
- 
+
   width: 448px;
   height: 18px;
   gap: 4px;
 }
 
-.text-input-area{
-  border: 1px #E5E7EB solid;
+.text-input-area {
+  border: 1px #e5e7eb solid;
   border-radius: 8px;
   background: white;
 
@@ -96,27 +104,27 @@
 
   padding-left: 16px;
   padding-right: 16px;
-  padding-top: 8px; 
+  padding-top: 8px;
   padding-bottom: 8px;
 
   font-size: 24px;
   font-family: DB HeaventRounded;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; 
+  line-height: 100%;
 }
 
-.text-input-area:focus{
-  border-color: #1B8BF5;
-  outline: none; 
+.text-input-area:focus {
+  border-color: #1b8bf5;
+  outline: none;
 }
 
-.text-input-area:hover{
+.text-input-area:hover {
   cursor: pointer;
 }
 
 .text-input-area::placeholder {
-  font-size: 24px; 
-  color: #6B7280; 
+  font-size: 24px;
+  color: #6b7280;
   visibility: visible;
 }

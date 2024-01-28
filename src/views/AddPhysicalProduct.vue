@@ -26,17 +26,7 @@
 
     </div>
 
-    <div class="basic-info-container">
-
-      <div class="topic-info">
-        <ssk-text size="lg" color="black.900" fontWeight="bold">Basic Info.</ssk-text>
-      </div>
-      <div class="divider"></div>
-      <div class="section-info-input">
-
-      </div>
-
-    </div>
+    <basic-info></basic-info>
 
     <div class="assets-container">
       <div class="topic-info">
@@ -69,10 +59,9 @@
 
 <script setup lang="ts">
 import ProductImages from '@/components/products/ProductAssets.vue'
-import { ref } from 'vue'
+import BasicInfo from '@/components/products/BasicInfo.vue'
 
 const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
-
 
 </script>
 
@@ -90,20 +79,6 @@ const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
   background: var(--color-bg-default, #FFF);
 }
 
-.basic-info-container {
-  display: flex;
-  width: 1048px;
-  height: 494px;
-  padding: var(--space-24x, 24px) var(--space-32x, 32px);
-  flex-direction: column;
-  align-items: flex-start;
-
-  border-radius: var(--radius-rounded-8px, 8px);
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  background: var(--color-bg-default, #FFF);
-
-}
-
 .topic-info {
   display: flex;
   width: 984px;
@@ -112,19 +87,9 @@ const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
   background: var(--color-bg-default, #FFF);
 }
 
-.divider {
-  border-radius: var(--Measurement-0, 0px);
-  background: var(--color-stroke-divider, #E5E7EB);
-  width: 984px;
-  height: var(--Measurement-0, 1px);
-  margin-top: 16px;
-  margin-bottom: 24px;
-}
-
 .input-1 {
   width: 200px;
 }
-
 
 .assets-container {
   display: flex;
@@ -247,7 +212,7 @@ const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
   /* 24px */
 }
 
-.nav-tab-bar{
+.nav-tab-bar {
   display: flex;
   flex-direction: row;
 }
@@ -258,7 +223,7 @@ const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
   height: 44px;
 }
 
-.nav-tab-bar-li{
+.nav-tab-bar-li {
 
   width: auto;
   padding-left: 16px;
@@ -272,18 +237,18 @@ const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
   font-size: 24px;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; /* 24px */
+  line-height: 100%;
+  /* 24px */
 }
-.solid-ellipsis-horizontal{
+
+.solid-ellipsis-horizontal {
   display: flex;
   align-self: center;
   padding-right: 8px;
   padding-left: 8px;
 }
 
-.solid-ellipsis-horizontal:hover{
+.solid-ellipsis-horizontal:hover {
   cursor: pointer;
 }
-
-
 </style>
