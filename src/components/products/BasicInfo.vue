@@ -4,10 +4,13 @@
     <div class="topic-info">
       <ssk-text size="lg" color="black.900" fontWeight="bold">Basic Info.</ssk-text>
       <div class="divider"></div>
+
     </div>
 
     <!-- Product Name -->
     <div class="width-100">
+      <ssk-input label="ชื่อผลิตภัณฑ์สินค้า" placeholder="ชื่อผลิตภัณฑ์สินค้า" helperText="กรุณากรอกชื่อผลิตภัณฑ์สินค้า"
+        themeColor="blue" width="full" />
       <label for="productDescription" class="font-size-24">ชื่อผลิตภัณฑ์สินค้า <span
           style="color: red;">*</span></label><br>
       <input :class="{ 'text-input': true, 'text-input-danger': data.productNameIsError }" type="text"
@@ -68,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref } from 'vue';
 
 const data = ref({
   productName: '',

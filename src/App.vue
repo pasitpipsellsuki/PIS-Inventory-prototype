@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import '../node_modules/sellsuki-components/dist/sellsuki-components.js'
-import '../node_modules/sellsuki-components/dist/style.css'
+import 'sellsuki-components';
+import 'sellsuki-components/style.css';
 
-import { RouterView } from 'vue-router'
+import { RouterView } from 'vue-router';
 </script>
 
 <template>

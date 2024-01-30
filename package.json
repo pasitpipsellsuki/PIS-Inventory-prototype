@@ -22,7 +22,7 @@
     "luxon": "^3.4.4",
     "moment": "^2.29.4",
     "pinia": "^2.1.7",
-    "sellsuki-components": "^0.1.1",
+    "sellsuki-components": "^0.7.13",
     "sortablejs": "^1.15.1",
     "vue": "^3.3.4",
     "vue-router": "^4.2.5",
