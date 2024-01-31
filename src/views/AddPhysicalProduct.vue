@@ -48,18 +48,14 @@
       <div class="divider"></div>
     </div>
 
-    <div class="setting-container">
-      <div class="topic-info">
-        <ssk-text size="lg" color="black.900" fontWeight="bold">Setting</ssk-text>
-      </div>
-      <div class="divider"></div>
-    </div>
+    <setting></setting>
   </div>
 </template>
 
 <script setup lang="ts">
 import ProductImages from '@/components/products/ProductAssets.vue'
 import BasicInfo from '@/components/products/BasicInfo.vue'
+import Setting from '@/components/products/Setting.vue'
 
 const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
 
@@ -124,19 +120,6 @@ const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
   flex-direction: column;
   align-items: flex-start;
   height: 986px;
-  border-radius: var(--radius-rounded-8px, 8px);
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  background: var(--color-bg-default, #FFF);
-}
-
-.setting-container {
-  display: flex;
-  width: 1048px;
-  padding: var(--space-40x, 40px);
-  flex-direction: column;
-  align-items: flex-start;
-
-
   border-radius: var(--radius-rounded-8px, 8px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
   background: var(--color-bg-default, #FFF);

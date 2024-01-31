@@ -52,8 +52,16 @@ body {
   font-size: 24px;
 }
 
+.mt-6 {
+  margin-top: 6px;
+}
+
 .mt-8 {
   margin-top: 8px;
+}
+
+.mt-12 {
+  margin-top: 12px;
 }
 
 .mt-16 {
@@ -62,6 +70,18 @@ body {
 
 .mt-24 {
   margin-top: 24px;
+}
+
+.mr-48 {
+  margin-right: 48px;
+}
+
+.mr-12 {
+  margin-right: 12px;
+}
+
+.ml-16 {
+  margin-left: 16px;
 }
 
 .px-18 {
