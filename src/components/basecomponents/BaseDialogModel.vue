@@ -11,8 +11,13 @@
                   <div class="dialog-panel">
                       <div class="dialog-title">{{ dialogTitle }} <ssk-icon name="outline-x-mark" Size="lg"></ssk-icon></div>
                       <div class="divider"></div>
-                      <div class="dialog-description">
-                          {{ dialogText }}
+
+                      <div class="grid-image-container">
+                        <div v-for="(item, index) in items" :key="item.id_index + '-'" >  <div>test</div>    </div>
+                        <div>test</div>   
+                        <div>test</div>                      
+                        <div>test</div>                      
+                   
                       </div>
 
                       <div class="confirm-cancel-section">
@@ -34,7 +39,7 @@
   </transition>
 </template>
 <script setup lang="ts">
-let { isOpenDialog, dialogTitle, dialogText } = defineProps({
+let { isOpenDialog, dialogTitle, dialogText, Items } = defineProps({
   isOpenDialog: {
       type: Boolean,
       default: false,
@@ -249,8 +254,13 @@ function confirmDialog() {
 
   gap: 16px;
   height: 280px;
-  width: 873px;
+  min-width: 1000px;
   max-width: 873px;
-  max-height: 280px;
+  min-height: 296px;
+
+  margin-top: 16px;
+  margin-bottom: 16px;
+  padding: var(--Measurement-0, 0px) var(--space-32x, 32px);
+
 }
 </style>
