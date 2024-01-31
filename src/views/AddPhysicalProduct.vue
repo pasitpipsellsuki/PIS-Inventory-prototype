@@ -48,7 +48,7 @@
       <div class="divider"></div>
       <product-variants
       ref="productVariantRef" 
-      :prodcut-variant-option-prop="[] as VariantItems[]"
+      :prodcut-variant-option-prop="[{ _id: 1, variant: '', subVariant: [] }] as VariantItems[]"
       :prodcut-variant-details-prop="[] as ProductVariantItem[]" 
       />
     </div>
@@ -124,11 +124,11 @@ const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
 
 .variation-container {
   display: flex;
-  width: 1048px;
+  min-width: 1048px;
   padding: var(--space-24x, 24px) var(--space-32x, 32px);
   flex-direction: column;
   align-items: flex-start;
-  height: 986px;
+  min-height: 986px;
   border-radius: var(--radius-rounded-8px, 8px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
   background: var(--color-bg-default, #FFF);

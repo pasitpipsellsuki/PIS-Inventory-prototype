@@ -1,8 +1,8 @@
 <template>
   <div class="tag-input" :class="{ 'with-count': showCount }">
-    <input :placeholder="tags.length ? '' : 'กรอกตัวเลือกย่อย'" v-model="newTag" type="text" :list="id" autocomplete="off"
+    <input :placeholder="tags.length ? '' : inputPlaceHolder" v-model="newTag" type="text" :list="id" autocomplete="off"
       @keydown.enter="addTag(newTag)" @keydown.prevent.tab="addTag(newTag)"
-      @keydown.delete="newTag.length || removeTag(tags.length - 1)" :style="{ 'padding-left': paddingLeft + 'px' }"
+      @keydown.delete="newTag.length || removeTag(tags.length - 1)" :style="{ 'padding-left': paddingLeft + 'px', width: inputWidth + 'px'}"
       class="text-input-sub-variant" :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false" />
     <ul class="tags" ref="tagsUl">
       <li v-for="(tag, index) in tagsOnEdit" :key="tag" class="tag" :class="{ duplicate: tag === duplicate }">
@@ -34,7 +34,7 @@ interface Props {
 
 // Props
 const emit = defineEmits(['modelValue'])
-const { name, modelValue, options, allowCustom, showCount, onEdit, prodcutVariantDetailsProp } = defineProps(['name', 'modelValue', 'options', 'allowCustom', 'showCount', 'onEdit', 'prodcutVariantDetailsProp']);
+const { name, modelValue, options, allowCustom, showCount, onEdit, prodcutVariantDetailsProp , inputWidth, inputPlaceHolder } = defineProps(['name', 'modelValue', 'options', 'allowCustom', 'showCount', 'onEdit', 'prodcutVariantDetailsProp', 'inputWidth', 'inputPlaceHolder']);
 
 // Tags
 const tags = ref(modelValue);

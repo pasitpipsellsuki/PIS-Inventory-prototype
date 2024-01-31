@@ -1,6 +1,6 @@
 <template>
   <div class="product-variants-container">
-   
+
     <div class="product-code">
       <div class="topic-input-text">
         <p>ProductCode</p>
@@ -13,9 +13,7 @@
           productCodeValidation.lengthMoreThan30,
         'text-input-disabled': onEdit == true
       }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode" @blur="validateProductCode"
-        :disabled="onEdit == true ? true : false"
-        style="width: 980px"
-        >
+        :disabled="onEdit == true ? true : false" style="width: 980px">
       <div class="helper-text" id="product-code-id">
         <div class="validation-text">
           <p v-if="productCodeValidation.require">กรุณากรอกรหัสสินค้า</p>
@@ -27,110 +25,140 @@
     </div>
 
     <div class="product-attribute">
-
-       <div>
+      <div>
         <p class="product-attribute-topic-text">
-          มีตัวเลือกสินค้าอื่น ๆ ดังนี้ 
-        </p>      
+          มีตัวเลือกสินค้าอื่น ๆ ดังนี้
+        </p>
       </div>
 
-       <div>
-        <p class="topic-input-text">สินค้าหลายแบบ</p>
-        <p class="sub-topic-input-text">เพิ่มตัวเลือกของสินค้า ให้ลูกค้าของคุณ เช่น สี รูปแบบ ขนาด รุ่น</p>
-
+      <div>
         <div class="inner-container" ref="innerContainerRef">
           <div class="topic-text-container">
-            <p class="topic-add-variant">ตัวเลือกสินค้า</p>
-            <p v-if="variantOptions.length !== 0" class="topic-add-sub-variant">ตัวเลือกย่อย (เคาะ Enter
-              เพื่อสร้างตัวเลือกย่อย สูงสุด 10 ตัวเลือก)</p>
+            <p class="topic-add-variant">ตัวเลือกสินค้าที่ 1</p>
           </div>
 
 
-      <div v-for="(item, index) in variantOptions" :key="item._id" class="input-variant-container">
+          <div v-for="(item, index) in variantOptions" :key="item._id" class="input-variant-container">
 
-        <div class="left-variant-container">
-          <input type="text" class="text-input-variant" placeholder="สี,รูปแบบ,ขนาด,รุ่น" v-model="item.variant"
-            @focus="onInputFocus(index)" :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false"
-            style="width: 360px;"
-            >
-          <!-- suggestion bar -->
-          <template v-if="showSuggestions === index">
-            <ul class="ul-search-variant">
-              <li class="li-search-variant" v-for="(obj, objIndex) in filteredItems(item.variant)" :key="objIndex"
-                @click="onClickSelectVariant(item, obj.name)">
-                {{ obj.name }}
-              </li>
-            </ul>
-          </template>
+            <div class="left-variant-container">
+              <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
+                @focus="onInputFocus(index)" :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false"
+                style="width: 360px;">
+              <!-- suggestion bar -->
+              <template v-if="showSuggestions === index">
+                <ul class="ul-search-variant">
+                  <li class="li-search-variant" v-for="(obj, objIndex) in filteredItems(item.variant)" :key="objIndex"
+                    @click="onClickSelectVariant(item, obj.name)">
+                    {{ obj.name }}
+                  </li>
+                </ul>
+              </template>
+            </div>
+
+            <div class="middle-variant-container">
+              <Inputtag v-model="item.subVariant" :onEdit="onEdit"
+                :prodcut-variant-details-prop="prodcutVariantDetailsProp" input-width="552"
+                input-place-holder="ตัวเลือกสินค้า" />
+            </div>
+
+
+            <div v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0" class="right-variant-container">
+              <button @click="deleteProductVariant(item)" class="button-delete-variant"><ssk-icon name="solid-trash"
+                  size="lg" style="padding: 8px;"></ssk-icon></button>
+            </div>
+
+          </div>
+          <div v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0">
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"
+              :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false"> <ssk-icon
+                name="solid-plus-small" themeColor="scondary"></ssk-icon>
+              เพิ่ม Attribute</button>
+          </div>
         </div>
 
-        <div class="middle-variant-container">
-          <Inputtag v-model="item.subVariant" :onEdit="onEdit"
-            :prodcut-variant-details-prop="prodcutVariantDetailsProp" />
+        <div class="inner-container-table-variant"
+          v-if="!(subVariantItems[0].name === '') && !(variantOptions[0].variant === '')">
+          <div class="topic-text-apply-all">
+
+            <div class="variant-apply-all-container">
+
+              <div>
+                <p class="topic-input-text">ตั้งราคาเดียวกันทั้งหมด</p>
+                <div  class="variant-apply-all-inner-container">
+                  <input class="price-variant-input" placeholder="กรอกราคาสินค้า" v-model="applyProductprice"
+                    @input="validateProductVariantPrice" />
+                  <button class="price-variant-button" @click="applyPriceToAllProducts">
+                    ตกลง
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <p class="topic-input-text">ตั้ง Stock ตั้งต้นเท่ากันทั้งหมด</p>
+                <div class="variant-apply-all-inner-container">
+                  <input class="price-variant-input" placeholder="กรอกจำนวนสินค้า" v-model="applyProductprice"
+                    @input="validateProductVariantPrice" />
+                  <button class="product-number-variant-button" @click="applyPriceToAllProducts">
+                    ตกลง
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+
+
+          </div>
+
+          <div class="variant-table-container"
+            v-if="!(subVariantItems[0].name === '') && !(variantOptions[0].variant === '')">
+            <table class="table-variant">
+              <thead class="variant-table-header">
+                <tr>
+                  <th id="table-header-order"></th>
+                  <!-- <th id="table-header-image"></th> -->
+                  <th id="table-header-variant-name">ประเภทตัวเลือกสินค้า</th>
+                  <th id="table-header-sku">SKU<span style="color: red;"> *</span></th>
+                  <th id="table-header-barcode">BARCODE</th>
+                  <th id="table-header-price">PRICE<span style="color: red;"> *</span></th>
+                  <th id="table-header-stock">Stock ตั้งต้น</th>
+                </tr>
+              </thead>
+              <tbody class="variant-table-body" id="table-row-data">
+                <tr v-for="(item, index) in Object.entries(subVariantItems)" :key="index" class="table-data-row">
+                  <td id="table-data-order"><ssk-icon class="icon-outline-chevron-down" name="outline-chevron-down" size="lg"></ssk-icon></td>
+                  <!-- <td id="table-data-image">
+                    <img :src="'/UploadImage.png'" alt="Product Image" class="fit-image" />
+                  </td> -->
+                  <td id="table-data-variant-name">{{ item[1].name }}</td>
+                  <td id="table-data-sku">
+                    <input class="table-data-sku-input"
+                      :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire && item[1].sku === '' }"
+                      placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)">
+                  </td>
+                  <td id="table-data-price">
+                    <input class="table-data-price-input"
+                      :class="{ 'table-data-price-input-on-error': productVariantPriceValidationRequire && item[1].price === '' }"
+                      placeholder="กรอกราคาสินค้า" v-model="item[1].price" @input="validateProductPriceSubVariant(item)"
+                      @blur="validateProductPriceSubVariant(item)">
+                  </td>
+                  <td id="table-data-sku">
+                    <input class="table-data-sku-input"
+                      :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire && item[1].sku === '' }"
+                      placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)">
+                  </td>
+                  <td id="table-data-sku">
+                    <input class="table-data-sku-input"
+                      :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire && item[1].sku === '' }"
+                      placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)">
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
-
-        <div v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0" class="right-variant-container">
-          <button @click="deleteProductVariant(item)" class="button-delete-variant">ลบ</button>
-        </div>
-
       </div>
-      <div v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0">
-        <button @click="addProductVariantOption('', [])" class="button-add-variant"
-          :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false"> <ssk-icon name="solid-plus-small"
-            themeColor="scondary"></ssk-icon>
-          เพิ่ม Attribute</button>
-      </div>
-    </div>
-
-    <div class="inner-container-table-variant"
-      v-if="!(subVariantItems[0].name === '') && !(variantOptions[0].variant === '')">
-      <p class="topic-input-text">ใช้ราคากับตัวเลือกสินค้าทั้งหมด</p>
-      <div class="variant-price-container">
-        <input class="price-variant-input" placeholder="กรอกราคาสินค้า" v-model="applyProductprice"
-          @input="validateProductVariantPrice" />
-        <button class="price-variant-button" @click="applyPriceToAllProducts">
-          ตกลง
-        </button>
-      </div>
-
-      <div class="variant-table-container"
-        v-if="!(subVariantItems[0].name === '') && !(variantOptions[0].variant === '')">
-        <table class="table-variant">
-          <thead class="variant-table-header">
-            <tr>
-              <th id="table-header-order">#</th>
-              <th id="table-header-image"></th>
-              <th id="table-header-variant-name">ชื่อตัวเลือก</th>
-              <th id="table-header-price">ราคาสินค้า<span style="color: red;"> *</span></th>
-              <th id="table-header-sku">SKU<span style="color: red;"> *</span></th>
-            </tr>
-          </thead>
-          <tbody class="variant-table-body" id="table-row-data">
-            <tr v-for="(item, index) in Object.entries(subVariantItems)" :key="index" class="table-data-row">
-              <td id="table-data-order">{{ index + 1 }}</td>
-              <td id="table-data-image">
-                <img :src="'/UploadImage.png'" alt="Product Image" class="fit-image" />
-              </td>
-              <td id="table-data-variant-name">{{ item[1].name }}</td>
-              <td id="table-data-price">
-                <input class="table-data-price-input"
-                  :class="{ 'table-data-price-input-on-error': productVariantPriceValidationRequire && item[1].price === '' }"
-                  placeholder="กรอกราคาสินค้า" v-model="item[1].price" @input="validateProductPriceSubVariant(item)"
-                  @blur="validateProductPriceSubVariant(item)">
-              </td>
-              <td id="table-data-sku">
-                <input class="table-data-sku-input"
-                  :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire && item[1].sku === '' }"
-                  placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCode(item)">
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-  </div>
     </div>
 
   </div>
@@ -141,6 +169,8 @@ import { generateRandomProductCodeString } from "../../utils/generateRandomProdu
 import { filteredProductCode, isLengthLessThan2 } from '../../utils/ValidationRules/Product/CodeValidation'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
+import { filteredProductPrice } from '@/utils/ValidationRules/Product/PriceValidation'
+import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/ProductSubVariantPriceValidation'
 
 import { ref, onMounted, computed } from 'vue'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
@@ -177,7 +207,7 @@ const applyProductprice = ref('')
 const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp == '' ? [] : prodcutVariantOptionProp)
 const subVariantDetails = ref<Record<string, any>>({});
 const productVariantPriceValidationRequire = ref(false);
-
+const productVariantSkuValidationRequire = ref(false);
 
 onMounted(() => {
   initialize();
@@ -231,6 +261,16 @@ function validateProductCode() {
   }
   validationVariantsState.value.isProductCodeValid = false;
   return false
+}
+
+function validateProductCodeInVariant(item: any) {
+  item[1].sku = filteredProductCode(item[1].sku);
+
+  if (item[1].sku === '') {
+    productVariantSkuValidationRequire.value = true;
+  } else {
+    productVariantSkuValidationRequire.value = false;
+  }
 }
 
 const updateProductCode = () => {
@@ -411,7 +451,7 @@ defineExpose({
 <style scoped>
 @import '../../assets/input.css';
 
-.topic-input-text{
+.topic-input-text {
   color: var(--color-text-default, #1F2937);
 
   /* DB HeaventRounded/Base/24px - Regular */
@@ -419,31 +459,31 @@ defineExpose({
   font-size: 24px;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; 
+  line-height: 100%;
 
-  padding-bottom : 4px
+  padding-bottom: 4px
 }
 
-.product-variants-container{
- 
+.product-variants-container {}
+
+.product-attribute {
+  width: auto;
 }
 
-.product-attribute{
-
-}
-
-.product-attribute-topic-text{
+.product-attribute-topic-text {
   color: var(--color-text-default, #1F2937);
 
   font-family: "DB HeaventRounded";
   font-size: 24px;
   font-style: normal;
   font-weight: 700;
-  line-height: 100%; 
+  line-height: 100%;
 
+  margin-top: 24px;
   margin-bottom: 16px;
 }
 
+.product-code {}
 
 .topic-text-container {
   display: flex;
@@ -457,21 +497,21 @@ defineExpose({
 
 .inner-container {
   width: 100%;
-  margin-top: 40px;
-  padding: 24px;
 }
 
 .inner-container-table-variant {
-  border: 1px #E5E7EB solid;
   border-radius: 8px;
   margin-top: 40px;
-  padding: 24px;
-  background-color: #F9FAFB;
+}
+
+.topic-text-apply-all {
+  display: flex;
+
 }
 
 .input-variant-container {
   position: relative;
-width: 100%;
+  width: 100%;
   display: flex;
   flex-direction: row;
   gap: 16px;
@@ -485,9 +525,9 @@ width: 100%;
 
 .price-variant-input {
   display: flex;
-  width: 786px;
+  min-width: 402px;
   height: 40px;
-  padding: 8px 8px 8px var(--space-16-x, 16px);
+  padding: 8px 8px 8px 8px;
   align-items: flex-start;
   gap: 8px;
   flex: 1 0 0;
@@ -527,10 +567,11 @@ width: 100%;
   justify-content: center;
   align-items: center;
   gap: 8px;
-  margin-left: 16px;
+  margin-left: 8px;
+
   border-radius: var(--radius-rounded-8-px, 8px);
   /* opacity: 0.5; when the diasble button */
-  background: var(--color-brand-secondary-6, #EC5E2A);
+  background: var(--color-brand-secondary-6, #32A9FF);
 
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
@@ -549,9 +590,14 @@ width: 100%;
   cursor: pointer;
 }
 
-.variant-price-container {
+.variant-apply-all-container {
   display: flex;
   flex-direction: row;
+  gap: 24px;
+}
+
+.variant-apply-all-inner-container{
+  display: flex;
 }
 
 .error-border-sub-variant-price {
@@ -563,6 +609,7 @@ width: 100%;
   margin-top: 24px;
   border-radius: 8px;
   border: 1px solid var(--color-stroke-default, #E5E7EB);
+  max-width: 984px;
 }
 
 .table-variant {
@@ -572,7 +619,7 @@ width: 100%;
 
 .variant-table-header {
   color: var(--color-text-default, #1F2937);
-
+  background: var(--color-bg-default-darker, #F9FAFB);
   font-family: DB HeaventRounded;
   font-size: 20px;
   font-style: normal;
@@ -580,13 +627,14 @@ width: 100%;
   line-height: 100%;
 
   border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
-
 }
 
 #table-header-order,
 #table-header-variant-name,
 #table-header-price,
-#table-header-sku {
+#table-header-sku,
+#table-header-barcode,
+#table-header-stock{
   color: var(--color-text-default, #1F2937);
   font-family: DB HeaventRounded;
   font-size: 20px;
@@ -594,12 +642,13 @@ width: 100%;
   font-weight: 500;
   line-height: 100%;
   text-align: start;
-  padding: 12px 24px;
-  height: 48px;
+  padding: 12px 16px;
+  max-height: 48px;
+  
 }
 
 #table-header-order {
-  width: 58px;
+  width: 56px;
 }
 
 #table-header-image {
@@ -608,18 +657,26 @@ width: 100%;
 }
 
 #table-header-variant-name {
-  width: 255.5px;
+  width: 153.5px;
+  max-width: 153.5px;
 }
 
 #table-header-price {
-  width: 255.5px;
-
+  width: 193.5px;
 }
 
 #table-header-sku {
-  width: 207px;
+  width: 193.75px;
 }
 
+#table-header-barcode {
+  width: 193.75px;
+}
+
+#table-header-stock{
+
+  width: 193.75px;
+}
 .table-data-row {
   border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
 
@@ -641,7 +698,7 @@ width: 100%;
 
 #table-data-order {
   height: 72px;
-  padding: 16px 24px;
+  padding: 16px;
 }
 
 #table-data-image {
@@ -654,16 +711,19 @@ width: 100%;
 }
 
 #table-data-variant-name {
-  padding: 16px 24px;
+  width: 153px;
+  max-width: 153px;
+  padding: 16px;
 }
 
 #table-data-price {
-  padding: 16px 24px;
-
+  padding: 16px;
+  width: 153px;
 }
 
 #table-data-sku {
-  padding: 16px 24px;
+
+  padding: 16px;
 }
 
 .table-data-price-input,
@@ -696,14 +756,12 @@ width: 100%;
   cursor: pointer;
 }
 
-
-
 .table-data-price-input {
-  width: 207.5px;
+  width: 162px;
 }
 
 .table-data-sku-input {
-  width: 159px;
+  width: 162px;;
 }
 
 .table-data-price-input-on-error,
@@ -726,7 +784,7 @@ width: 100%;
 }
 
 .table-data-price-input-on-error {
-  width: 207.5px;
+  width: 162px;
 }
 
 .table-data-sku-input-on-error {
@@ -768,8 +826,8 @@ width: 100%;
 
   margin-top: 8px;
 
-  width: 952px;
-  height: 40px;
+  width: 984px;
+  height: 44px;
 
   padding-left: 16px;
   padding-right: 16px;
@@ -796,6 +854,9 @@ width: 100%;
 }
 
 .button-delete-variant {
+  width: 40px;
+  height: 40px;
+
   display: flex;
   padding: 7px 15px;
   justify-content: center;
@@ -816,6 +877,31 @@ width: 100%;
   background: var(--color-bg-default, #FFF);
 
   cursor: pointer;
+}
+
+.product-number-variant-button {
+  display: flex;
+  padding: 8px 16px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+
+  border-radius: var(--radius-rounded-8-px, 8px);
+  /* opacity: 0.5; when the diasble button */
+  background: var(--color-brand-secondary-6, #32A9FF);
+
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+
+  color: var(--color-text-inverse, #FFF);
+  text-align: center;
+
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
 }
 
 .text-input-variant {
@@ -892,7 +978,7 @@ width: 100%;
   display: flex;
   align-items: center;
 
-  width: 297px;
+  width: 360px;
   height: 48px;
   padding: 0px var(--space-16-x, 16px);
   align-items: center;
@@ -919,7 +1005,7 @@ width: 100%;
   position: absolute;
   z-index: 2;
 
-  width: 297px;
+  width: 360px;
   height: auto;
 
   padding: 0;
@@ -929,6 +1015,9 @@ width: 100%;
   margin-top: 2px;
 }
 
+.icon-outline-chevron-down:hover{
+  cursor: pointer;
+}
 /* Image Styles */
 .fit-image {
   width: 100%;
