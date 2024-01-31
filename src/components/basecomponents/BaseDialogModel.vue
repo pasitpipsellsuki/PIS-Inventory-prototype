@@ -72,24 +72,6 @@ const storeAddProduct = useAddProduct();
 const storeProductVariants = useProductVaraints();
 
 let itemsImages = computed(() => storeAddProduct.productImages.slice(1));
-let selectedIndex = storeProductVariants.selectedIndexImageVariants
-
-// function findIndexByImageUrl(targetImageUrl: string): number {
-
-//   for (const key in itemsImages.value) {
-//     const item = itemsImages.value[key];
-//     console.log(item.image_url == storeProductVariants.imgUrlOnSelected)
-//     if (item.image_url == storeProductVariants.imgUrlOnSelected) {
-//       console.log(item.image_url,targetImageUrl,'testtest')
-//       storeProductVariants.SET_INDEX_IMAGE_VARIANTS_ITEM(parseInt(key))
-
-//       console.log(storeProductVariants.selectedIndexImageVariants,'storeProductVariants.selectedIndexImageVariants')
-
-//       break;
-//     }
-//   }
-//   return selectedIndex.value;
-// }
 
 const emit = defineEmits(['close', 'confirm']);
 

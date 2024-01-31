@@ -1,5 +1,6 @@
 <template>
   <div class="product-variants-container">
+    <!-- productcode section -->
     <div class="product-code">
       <div class="topic-input-text">
         <p>ProductCode</p>
@@ -23,20 +24,18 @@
       </div>
     </div>
 
+    <!-- productattribute section -->
     <div class="product-attribute">
       <div>
         <p class="product-attribute-topic-text">
           มีตัวเลือกสินค้าอื่น ๆ ดังนี้
         </p>
       </div>
-
       <div>
         <div class="inner-container" ref="innerContainerRef">
           <div class="topic-text-container">
             <p class="topic-add-variant">ตัวเลือกสินค้าที่ 1</p>
           </div>
-
-
           <div v-for="(item, index) in variantOptions" :key="item._id" class="input-variant-container">
 
             <div class="left-variant-container">
@@ -59,7 +58,6 @@
                 :prodcut-variant-details-prop="prodcutVariantDetailsProp" input-width="552"
                 input-place-holder="ตัวเลือกสินค้า" />
             </div>
-
 
             <div v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0" class="right-variant-container">
               <button @click="deleteProductVariant(item)" class="button-delete-variant"><ssk-icon name="solid-trash"
@@ -104,9 +102,6 @@
               </div>
 
             </div>
-
-
-
           </div>
 
           <div class="variant-table-container"
@@ -125,13 +120,13 @@
               <tbody class="variant-table-body" id="table-row-data">
                 <template v-for="(item, index) in Object.entries(subVariantItems)" :key="index">
 
-                  <tr class="table-data-row" :class="{ 'table-data-row-no-border': opened.includes(index) }"
+                  <tr class="table-data-row" :class="{ 'table-data-row-no-border': openedhindenrow.includes(index) }"
                     :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }">
                     <td id="table-data-order">
-                      <ssk-icon v-if="!opened.includes(index)" class="icon-outline-chevron-down"
-                        name="outline-chevron-down" size="lg" @click="toggle(index)"></ssk-icon>
-                      <ssk-icon v-if="opened.includes(index)" class="icon-outline-chevron-up" name="outline-chevron-up"
-                        size="lg" @click="toggle(index)"></ssk-icon>
+                      <ssk-icon v-if="!openedhindenrow.includes(index)" class="icon-outline-chevron-down"
+                        name="outline-chevron-down" size="lg" @click="togglehindenrow(index)"></ssk-icon>
+                      <ssk-icon v-if="openedhindenrow.includes(index)" class="icon-outline-chevron-up" name="outline-chevron-up"
+                        size="lg" @click="togglehindenrow(index)"></ssk-icon>
                     </td>
                     <td id="table-data-variant-name">
                       <div style="max-width: 123px;">{{ item[1].name }}</div>
@@ -156,7 +151,7 @@
                         @input="validateProductStockSubVariant(item)" @blur="validateProductStockSubVariant(item)">
                     </td>
                   </tr>
-                  <tr v-show="opened.includes(index)" class="collapsableDiv"
+                  <tr v-show="openedhindenrow.includes(index)" class="collapsableDiv"
                     :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }">
                     <td :colspan="columnCount">
                       <div style="height: 140px; width: 155px; margin-left: 57.96px;" class="img-container-table-data"
@@ -171,11 +166,10 @@
                           'position': 'relative',
                         }">
                         </div>
-
                       </div>
+                      <button @click="log">test</button>
                     </td>
                   </tr>
-
                 </template>
               </tbody>
             </table>
@@ -212,7 +206,9 @@ const storeProductVariants = useProductVaraints();
 
 const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp']);
 const columnCount = 6;
-
+function log(){
+  console.log(storeAddProduct.productVariant)
+}
 onMounted(() => {
   initialize();
 });
@@ -225,66 +221,7 @@ const deleteModel = ref({
   title: "เลือกรูปภาพจากคลัง Assets",
   text: "คุณต้องการลบสินค้าหรือไม่",
 })
-
-const opened: any = ref([]);
-
-function toggle(index: number) {
-  const indexOfIndex = opened.value.indexOf(index);
-
-  if (indexOfIndex !== -1) {
-    // If the index is already in the array, remove it
-    opened.value.splice(indexOfIndex, 1);
-  } else {
-    // If the index is not in the array, add it
-    opened.value.push(index);
-  }
-}
-
-function openSelectImageModel(index: number, data: string) {
-  // if (data) {
-  //   console.log(data);
-  //   imgUrlOnSelected.value = data
-  // }
-  // imgUrlOnSelected.value = subVariantItems.value[index].images[0].image_url
-  // console.log(imgUrlOnSelected.value,'imgUrlOnSelected.value imgUrlOnSelected.value')
-  console.log(data,'data');
-  if(data){
-    findIndexByImageUrl(data)
-    storeProductVariants.SET_IMAGE_URL_ON_SELECTED(data)
-  }else{
-    storeProductVariants.SET_INDEX_IMAGE_VARIANTS_ITEM(-2)
-  }
-
-  indexOfSelectedImageVariant.value = index
-  deleteModel.value.show = true
-}
-
-
-function findIndexByImageUrl(targetImageUrl: string){
-  let itemImages = storeAddProduct.productImages.slice(1)
-  for (const key in itemImages) {
-    const item = itemImages[key];
-
-    if (item.image_url == targetImageUrl) {
-      console.log(item.image_url, targetImageUrl, 'testtest')
-      storeProductVariants.SET_INDEX_IMAGE_VARIANTS_ITEM(parseInt(key))
-      console.log(storeProductVariants.selectedIndexImageVariants,'storeProductVariants.selectedIndexImageVariants')
-      break;
-
-    }
-  }
-
-}
-
-function confrimModal(imageUrl: string) {
-  subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
-  deleteModel.value.show = false
-}
-
-function closeModal() {
-  deleteModel.value.show = false
-}
-
+const openedhindenrow: any = ref([]);
 const productCode = ref(generateRandomProductCodeString(16));
 const productCodeCount = ref(0);
 const isProductCodeAvailable = ref(true);
@@ -294,9 +231,8 @@ const productCodeValidation = ref({
   lengthMoreThan30: false,
   identicalProductCode: false,
 });
+
 const nameTimer = ref<number | any>(null);
-
-
 const showSuggestions = ref<number | null>(null);
 const defaultSuggestions = [
   { id: 1, name: 'สี' },
@@ -317,6 +253,47 @@ function initialize() {
     setProductVariant()
   }
   setProductCode()
+}
+
+function togglehindenrow(index: number) {
+  const indexOfIndex = openedhindenrow.value.indexOf(index);
+
+  if (indexOfIndex !== -1) {
+    openedhindenrow.value.splice(indexOfIndex, 1);
+  } else {
+    openedhindenrow.value.push(index);
+  }
+}
+
+function openSelectImageModel(index: number, data: string) {
+  if (data) {
+    findIndexByImageUrl(data)
+    storeProductVariants.SET_IMAGE_URL_ON_SELECTED(data)
+  } else {
+    storeProductVariants.SET_INDEX_IMAGE_VARIANTS_ITEM(-2)
+  }
+  indexOfSelectedImageVariant.value = index
+  deleteModel.value.show = true
+}
+
+function confrimModal(imageUrl: string) {
+  subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
+  deleteModel.value.show = false
+}
+
+function closeModal() {
+  deleteModel.value.show = false
+}
+
+function findIndexByImageUrl(targetImageUrl: string) {
+  let itemImages = storeAddProduct.productImages.slice(1)
+  for (const key in itemImages) {
+    const item = itemImages[key];
+    if (item.image_url == targetImageUrl) {
+      storeProductVariants.SET_INDEX_IMAGE_VARIANTS_ITEM(parseInt(key))
+      break;
+    }
+  }
 }
 
 function setProductCode() {
@@ -419,7 +396,7 @@ const subVariantItems = computed(() => {
       barcode: '',
       description: '',
       price: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].price ?? 0) : '',
-      stock: 0,
+      stock: '',
       images: [
         {
           id: '',
@@ -531,8 +508,6 @@ function validateProductPriceSubVariant(item?: any) {
 function validateProductStockSubVariant(item?: any) {
   item[1].stock = filteredNumber(item[1]?.stock);
 }
-
-
 function filteredItems(item: any) {
   if (item.length == 0) {
     return defaultSuggestions
