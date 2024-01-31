@@ -126,11 +126,13 @@
               </thead>
               <tbody class="variant-table-body" id="table-row-data">
                 <tr v-for="(item, index) in Object.entries(subVariantItems)" :key="index" class="table-data-row">
-                  <td id="table-data-order"><ssk-icon class="icon-outline-chevron-down" name="outline-chevron-down" size="lg"></ssk-icon></td>
+                  <td id="table-data-order"><ssk-icon class="icon-outline-chevron-down" name="outline-chevron-down" size="lg" @click="openClose(index)"></ssk-icon>
+                  </td>
+                  
                   <!-- <td id="table-data-image">
                     <img :src="'/UploadImage.png'" alt="Product Image" class="fit-image" />
                   </td> -->
-                  <td id="table-data-variant-name">{{ item[1].name }}</td>
+                  <td id="table-data-variant-name"><div style="max-width: 123px;">{{ item[1].name }}</div></td>
                   <td id="table-data-sku">
                     <input class="table-data-sku-input"
                       :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire && item[1].sku === '' }"
@@ -152,7 +154,21 @@
                       :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire && item[1].sku === '' }"
                       placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)">
                   </td>
+                  
                 </tr>
+                <tr v-for="(item, index) in Object.entries(subVariantItems)" :key="'collapsible-' + index" class="collapsableDiv" v-show="isShow">
+            <td class="table-data-collapsable"></td>
+            <td class="table-data-collapsable">
+              <div style="height: 140px; width: 155px;">     
+                asdasdasdawdwaawad
+                asdasdasdawdwaawad
+              </div>
+            </td>
+            <td class="table-data-collapsable"></td>
+            <td class="table-data-collapsable"></td>
+            <td class="table-data-collapsable"></td>
+              </tr>   
+
               </tbody>
             </table>
           </div>
@@ -172,7 +188,7 @@ import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import { filteredProductPrice } from '@/utils/ValidationRules/Product/PriceValidation'
 import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/ProductSubVariantPriceValidation'
 
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, type Ref } from 'vue'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
@@ -182,6 +198,18 @@ const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 
 const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp']);
+
+const isShow = ref(false);
+
+const openClose = (index: number) => {
+  console.log(index)
+  if(isShow.value){
+    isShow.value = false
+  }else{
+    isShow.value = true
+
+  }
+};
 
 const productCode = ref(generateRandomProductCodeString(16));
 const productCodeCount = ref(0);
@@ -446,10 +474,44 @@ defineExpose({
   validateProductOptionVariant
 })
 
+
 </script>
 
 <style scoped>
 @import '../../assets/input.css';
+
+.collapsable-td{
+  width: 980px;
+  max-height: 140px;
+  min-height: 140px;
+}
+.collapsableDiv {
+  width: 980px;
+  height: 100%;
+  min-height: 140px;
+  transform-origin: top;
+  position: relative;
+}
+
+.table-data-collapsable{
+  max-width: 155px;
+  max-height: 140px;
+  min-height: 140px;
+}
+.collapse-enter-active {
+  animation: collapse reverse 500ms ease;
+}
+.collapse-leave-active {
+  animation: collapse 500ms ease;
+}
+@keyframes collapse {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
 
 .topic-input-text {
   color: var(--color-text-default, #1F2937);
@@ -642,13 +704,14 @@ defineExpose({
   font-weight: 500;
   line-height: 100%;
   text-align: start;
-  padding: 12px 16px;
+  padding: 14px 12px;
   max-height: 48px;
   
 }
 
 #table-header-order {
   width: 56px;
+  max-width: 56px;
 }
 
 #table-header-image {
@@ -662,20 +725,20 @@ defineExpose({
 }
 
 #table-header-price {
-  width: 193.5px;
+  width: 193px;
 }
 
 #table-header-sku {
-  width: 193.75px;
+  width: 193px;
 }
 
 #table-header-barcode {
-  width: 193.75px;
+  width: 193px;
 }
 
 #table-header-stock{
 
-  width: 193.75px;
+  width: 193px;
 }
 .table-data-row {
   border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
@@ -711,8 +774,8 @@ defineExpose({
 }
 
 #table-data-variant-name {
-  width: 153px;
-  max-width: 153px;
+  width: 155px;
+  min-width: 155px;
   padding: 16px;
 }
 
