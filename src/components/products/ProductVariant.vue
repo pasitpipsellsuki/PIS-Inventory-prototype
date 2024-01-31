@@ -139,23 +139,21 @@
                     <td id="table-data-sku">
                       <input class="table-data-sku-input"
                         :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire && item[1].sku === '' }"
-                        placeholder="SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)">
+                        placeholder="SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)"
+                        @blur="validateProductCodeInVariant(item)">
                     </td>
                     <td id="table-data-barcode">
-                      <input class="table-data-barcode-input"
-                        :class="{ 'table-data-price-input-on-error': productVariantPriceValidationRequire && item[1].price === '' }"
-                        placeholder="BC123456789012" @input="validateProductPriceSubVariant(item)"
-                        v-model="item[1].barcode" @blur="validateProductPriceSubVariant(item)">
+                      <input class="table-data-barcode-input" placeholder="BC123456789012" v-model="item[1].barcode">
                     </td>
                     <td id="table-data-price">
                       <input class="table-data-price-input"
-                        :class="{ 'table-data-price-input-on-error': productVariantSkuValidationRequire && item[1].price === '' }"
-                        placeholder="0" v-model="item[1].price" @input="validateProductCodeInVariant(item)">
+                        :class="{ 'table-data-price-input-on-error': productVariantPriceValidationRequire && item[1].price === '' }"
+                        placeholder="0" v-model="item[1].price" @input="validateProductPriceSubVariant(item)"
+                        @blur="validateProductPriceSubVariant(item)">
                     </td>
                     <td id="table-data-stock">
-                      <input class="table-data-stock-input"
-                        :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire && item[1].sku === '' }"
-                        placeholder="0" v-model="item[1].stock" @input="validateProductCodeInVariant(item)">
+                      <input class="table-data-stock-input" placeholder="0" v-model="item[1].stock"
+                        @input="validateProductStockSubVariant(item)" @blur="validateProductStockSubVariant(item)">
                     </td>
                   </tr>
                   <tr v-show="opened.includes(index)" class="collapsableDiv"
@@ -163,9 +161,9 @@
                     <td :colspan="columnCount">
                       <div style="height: 140px; width: 155px; margin-left: 57.96px;" class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
-                        @click="openSelectImageModel(index,item[1].images[0].image_url)">
+                        @click="openSelectImageModel(index, item[1].images[0].image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url('${item[1].images[0].image_url }')`,
+                          'background-image': `url(${item[1].images[0].image_url !== '' ? item[1].images[0].image_url : '/UploadImage.png'})`,
                           'background-repeat': 'no-repeat',
                           'background-size': '100% 100%',
                           'width': '100.5px',
@@ -173,9 +171,8 @@
                           'position': 'relative',
                         }">
                         </div>
-                        
+
                       </div>
-                      {{ item[1].images[0].image_url }}
                     </td>
                   </tr>
 
@@ -185,21 +182,23 @@
           </div>
         </div>
       </div>
-      </div>
-    <BaseDialogModel :isOpenDialog="deleteModel.show" :dialogTitle="deleteModel.title" :dialogText="deleteModel.text" :img-url-on-selected="imgUrlOnSelected"
-      :items-images="storeAddProduct.productImages" @close="closeModal" @confirm="confrimModal" />
+    </div>
+    <BaseDialogModel :isOpenDialog="deleteModel.show" :dialogTitle="deleteModel.title" :dialogText="deleteModel.text"
+      :img-url="imgUrlOnSelected" @close="closeModal" @confirm="confrimModal" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { generateRandomProductCodeString } from "../../utils/generateRandomProductCode"
 import { filteredProductCode, isLengthLessThan2 } from '../../utils/ValidationRules/Product/CodeValidation'
+import { filteredNumber } from "../../utils/ValidationRules/Product/NumberValidation"
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
+import { useProductVaraints } from "@/stores/ProductVariants/ProductVariantsModule"
 import { filteredProductPrice } from '@/utils/ValidationRules/Product/PriceValidation'
 import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/ProductSubVariantPriceValidation'
 
-import { ref, onMounted, computed, type Ref } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
@@ -209,16 +208,23 @@ import BaseDialogModel from '@/components/basecomponents/BaseDialogModel.vue'
 const store = useAddProduct();
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
+const storeProductVariants = useProductVaraints();
 
 const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp']);
-const productName = ref<string>("productName");
-const isShow = ref(false);
-const columnCount = 6; // Adjust the number of columns according to your actual table structure
+const columnCount = 6;
 
-const openClose = (index: number) => {
-  console.log(index);
-  isShow.value = !isShow.value;
-};
+onMounted(() => {
+  initialize();
+});
+
+let indexOfSelectedImageVariant = ref(0)
+let imgUrlOnSelected = ref('/UploadImage.png');
+
+const deleteModel = ref({
+  show: false,
+  title: "เลือกรูปภาพจากคลัง Assets",
+  text: "คุณต้องการลบสินค้าหรือไม่",
+})
 
 const opened: any = ref([]);
 
@@ -234,37 +240,44 @@ function toggle(index: number) {
   }
 }
 
-const deleteModel = ref({
-  show: false,
-  title: "เลือกรูปภาพจากคลัง Assets",
-  text: "คุณต้องการลบสินค้าหรือไม่",
-})
-
-const imageUrlFromDialog = ref('/default-image.png'); // Provide a default image path
-let indexOfSelectedImageVariant = ref(0)
-let imgUrlOnSelected = ref('')
-
-function openSelectImageModel(index:number, data :any){
-  console.log(index)
-  console.log(subVariantItems.value)
-
-  if (data){
-    console.log(data)
-    imgUrlOnSelected.value = data
-    
-  }
+function openSelectImageModel(index: number, data: string) {
+  // if (data) {
+  //   console.log(data);
+  //   imgUrlOnSelected.value = data
+  // }
   // imgUrlOnSelected.value = subVariantItems.value[index].images[0].image_url
   // console.log(imgUrlOnSelected.value,'imgUrlOnSelected.value imgUrlOnSelected.value')
+  console.log(data,'data');
+  if(data){
+    findIndexByImageUrl(data)
+    storeProductVariants.SET_IMAGE_URL_ON_SELECTED(data)
+  }else{
+    storeProductVariants.SET_INDEX_IMAGE_VARIANTS_ITEM(-2)
+  }
+
   indexOfSelectedImageVariant.value = index
   deleteModel.value.show = true
 }
 
-let a = ref('')
+
+function findIndexByImageUrl(targetImageUrl: string){
+  let itemImages = storeAddProduct.productImages.slice(1)
+  for (const key in itemImages) {
+    const item = itemImages[key];
+
+    if (item.image_url == targetImageUrl) {
+      console.log(item.image_url, targetImageUrl, 'testtest')
+      storeProductVariants.SET_INDEX_IMAGE_VARIANTS_ITEM(parseInt(key))
+      console.log(storeProductVariants.selectedIndexImageVariants,'storeProductVariants.selectedIndexImageVariants')
+      break;
+
+    }
+  }
+
+}
 
 function confrimModal(imageUrl: string) {
   subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
-a.value = imageUrl
-console.log(a.value)
   deleteModel.value.show = false
 }
 
@@ -298,12 +311,6 @@ const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp == '' ? [] :
 const subVariantDetails = ref<Record<string, any>>({});
 const productVariantPriceValidationRequire = ref(false);
 const productVariantSkuValidationRequire = ref(false);
-
-
-
-onMounted(() => {
-  initialize();
-});
 
 function initialize() {
   if (onEdit) {
@@ -378,7 +385,6 @@ function checkAvailableProductCode() {
     try {
       const result = await store.checkAvailableProductCode(productCode.value);
 
-
       // if (onEdit) {
       //   if (result.code === productCode.value) {
       //     isProductCodeAvailable.value = true;
@@ -417,7 +423,7 @@ const subVariantItems = computed(() => {
       images: [
         {
           id: '',
-          image_url: 'test',
+          image_url: '',
         }
       ],
     }
@@ -520,6 +526,10 @@ function validateProductPriceSubVariant(item?: any) {
     return true;
   }
   return true
+}
+
+function validateProductStockSubVariant(item?: any) {
+  item[1].stock = filteredNumber(item[1]?.stock);
 }
 
 
@@ -940,7 +950,8 @@ defineExpose({
 
 .table-data-price-input:focus,
 .table-data-sku-input:focus,
-.table-data-stock-input:focus {
+.table-data-stock-input:focus,
+.table-data-barcode-input:focus {
   border-color: #1B8BF5;
   outline: none;
 }
