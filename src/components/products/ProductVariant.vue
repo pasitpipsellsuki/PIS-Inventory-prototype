@@ -136,44 +136,42 @@
                   <td id="table-data-sku">
                     <input class="table-data-sku-input"
                       :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire && item[1].sku === '' }"
-                      placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)">
+                      placeholder="SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)">
+                  </td>
+                  <td id="table-data-price">
+                    <input class="table-data-barcode-input"
+                      :class="{ 'table-data-price-input-on-error': productVariantPriceValidationRequire && item[1].price === '' }"
+                      placeholder="BC123456789012" @input="validateProductPriceSubVariant(item)"
+                      @blur="validateProductPriceSubVariant(item)">
                   </td>
                   <td id="table-data-price">
                     <input class="table-data-price-input"
-                      :class="{ 'table-data-price-input-on-error': productVariantPriceValidationRequire && item[1].price === '' }"
-                      placeholder="กรอกราคาสินค้า" v-model="item[1].price" @input="validateProductPriceSubVariant(item)"
-                      @blur="validateProductPriceSubVariant(item)">
+                      :class="{ 'table-data-price-input-on-error': productVariantSkuValidationRequire && item[1].price === '' }"
+                      placeholder="0" v-model="item[1].price" @input="validateProductCodeInVariant(item)">
                   </td>
                   <td id="table-data-sku">
-                    <input class="table-data-sku-input"
+                    <input class="table-data-stock-input"
                       :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire && item[1].sku === '' }"
-                      placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)">
-                  </td>
-                  <td id="table-data-sku">
-                    <input class="table-data-sku-input"
-                      :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire && item[1].sku === '' }"
-                      placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)">
+                      placeholder="0"  @input="validateProductCodeInVariant(item)">
                   </td>
                   
                 </tr>
                 <tr v-for="(item, index) in Object.entries(subVariantItems)" :key="'collapsible-' + index" class="collapsableDiv" v-show="isShow">
-            <td class="table-data-collapsable"></td>
-            <td class="table-data-collapsable">
-              <div style="height: 140px; width: 155px;">     
-                asdasdasdawdwaawad
-                asdasdasdawdwaawad
-              </div>
-            </td>
-            <td class="table-data-collapsable"></td>
-            <td class="table-data-collapsable"></td>
-            <td class="table-data-collapsable"></td>
+                  <td class="table-data-collapsable"></td>
+                  <td class="table-data-collapsable">
+                    <div style="height: 140px; width: 155px;">     
+                      asdasdasdawdwaawad
+                      asdasdasdawdwaawad
+                    </div>
+                  </td>
+                  <td class="table-data-collapsable"></td>
+                  <td class="table-data-collapsable"></td>
+                  <td class="table-data-collapsable"></td>
               </tr>   
-
               </tbody>
             </table>
           </div>
         </div>
-
       </div>
     </div>
 
@@ -725,6 +723,8 @@ defineExpose({
 }
 
 #table-header-price {
+  text-align: end;
+  padding-right: 16px;
   width: 193px;
 }
 
@@ -737,12 +737,12 @@ defineExpose({
 }
 
 #table-header-stock{
-
+  text-align: end;
+  padding-right: 24px;
   width: 193px;
 }
 .table-data-row {
   border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
-
 }
 
 #table-data-order,
@@ -780,17 +780,19 @@ defineExpose({
 }
 
 #table-data-price {
-  padding: 16px;
+  padding: 14px;
   width: 153px;
 }
 
 #table-data-sku {
-
-  padding: 16px;
+  padding: 14px;
 }
 
 .table-data-price-input,
-.table-data-sku-input {
+.table-data-sku-input,
+.table-data-stock-input,
+.table-data-barcode-input
+{
   display: flex;
   height: 40px;
   align-items: flex-start;
@@ -808,6 +810,13 @@ defineExpose({
   line-height: 100%;
 }
 
+.table-data-stock-input {
+text-align: end;
+}
+.table-data-price-input{
+  text-align: end;
+}
+
 .table-data-price-input:focus,
 .table-data-sku-input:focus {
   border-color: #1B8BF5;
@@ -822,9 +831,16 @@ defineExpose({
 .table-data-price-input {
   width: 162px;
 }
+.table-data-barcode-input{
+  width: 162px;
 
+}
 .table-data-sku-input {
   width: 162px;;
+}
+.table-data-stock-input {
+width: 162px;
+text-align: end;
 }
 
 .table-data-price-input-on-error,
