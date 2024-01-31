@@ -9,9 +9,8 @@
               <div class="flex-container">
 
                   <div class="dialog-panel">
-                      <div class="dialog-title">{{ dialogTitle }}</div>
+                      <div class="dialog-title">{{ dialogTitle }} <ssk-icon name="outline-x-mark" Size="lg"></ssk-icon></div>
                       <div class="divider"></div>
-
                       <div class="dialog-description">
                           {{ dialogText }}
                       </div>
@@ -120,9 +119,9 @@ function confirmDialog() {
   background-color: #fff;
   text-align: left;
 
-  width: 440px;
+  width: 1000px;
   min-width: 300px;
-  height: 204px;
+  height: 460px;
 
   border-radius: var(--radius-rounded-8px, 8px);
   background: var(--color-bg-default, #FFF);
@@ -154,7 +153,7 @@ function confirmDialog() {
 
 .dialog-description {
   display: flex;
-  padding: 24px;
+  padding: var(--Measurement-0, 0px) var(--space-32x, 32px);
   flex-direction: column;
   align-items: flex-start;
   gap: 24px;
@@ -162,11 +161,16 @@ function confirmDialog() {
 
   color: var(--color-text-default, #1F2937);
 
+  margin-top: 16px;
+  margin-bottom: 16px;
+
   font-family: DB HeaventRounded;
   font-size: 24px;
   font-style: normal;
   font-weight: 400;
   line-height: 100%;
+
+  height: 296px;
 }
 
 .confirm-cancel-section {
@@ -182,6 +186,8 @@ function confirmDialog() {
   height: 100%;
   border-radius: 0px 0px 8px 8px;
   background: var(--Base-Color-Gray-50, #F9FAFB);
+
+  height: 72px;
 }
 
 .button-confrim {
@@ -220,7 +226,7 @@ function confirmDialog() {
   gap: 8px;
 
   border-radius: var(--radius-rounded-8px, 8px);
-  background: var(--color-state-error, #E11D48);
+  background: var(--color-state-error, #32A9FF);
 
   color: var(--color-text-inverse, #FFF);
   text-align: center;
@@ -234,5 +240,17 @@ function confirmDialog() {
 
 .button-cancel:hover {
   cursor: pointer;
+}
+
+.grid-image-container {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+
+  gap: 16px;
+  height: 280px;
+  width: 873px;
+  max-width: 873px;
+  max-height: 280px;
 }
 </style>

@@ -97,7 +97,7 @@
                 <p class="topic-input-text">ตั้ง Stock ตั้งต้นเท่ากันทั้งหมด</p>
                 <div class="variant-apply-all-inner-container">
                   <input class="price-variant-input" placeholder="กรอกจำนวนสินค้า" v-model="applyProductstock"
-                    @input="validateProductVariantPrice" />
+                    @input="validateProductVariantStock" />
                   <button class="product-number-variant-button" @click="applyStockToAllProducts">
                     ตกลง
                   </button>
@@ -234,7 +234,7 @@ function toggle(index: number) {
 
 const deleteModel = ref({
   show : false,
-  title : "ลบสินค้า",
+  title : "ตั้งรูปภาพปก",
   text: "คุณต้องการลบสินค้าหรือไม่",  
 })
 
@@ -458,8 +458,6 @@ const validateProductVariantPrice = () => {
 const validateProductVariantStock = () => {
   applyProductstock.value = filteredProductPrice(applyProductstock.value);
 };
-
-
 
 const applyPriceToAllProducts = () => {
   const inputPrice = applyProductprice.value;
