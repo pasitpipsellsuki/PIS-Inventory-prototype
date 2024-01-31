@@ -11,7 +11,6 @@
           <div class="dialog-panel">
             <div class="dialog-title">{{ dialogTitle }} <ssk-icon name="outline-x-mark" Size="lg" @click="closeDialog"
                 class="outline-x-mark-icon"></ssk-icon></div>
-            <div class="divider"></div>
 
             <div class="grid-image-container">
 
@@ -19,7 +18,7 @@
                 class="items-images" @click="selectItem(index)"
                 :class="{ 'selected': storeProductVariants.selectedIndexImageVariants === index, 'selected-first-item': storeProductVariants.selectedIndexImageVariants === 0 && index === 0, 'selected-first-item-hover': index === 0 }">
                 <div v-if="storeProductVariants.selectedIndexImageVariants === index" class="solid-check-circle-icon">
-                  <ssk-icon name="solid-check-circle" Size="lg" color="secondary"></ssk-icon>
+                  <ssk-icon name="solid-check-circle" Size="lg" themecolor="primary"></ssk-icon>
                 </div>
                 {{ storeProductVariants.selectedIndexImageVariants }}
               </div>
@@ -162,7 +161,7 @@ function getBackgroundStyle(item: any): any | undefined {
 
   width: 688px;
   min-width: 300px;
-  height: 460px;
+  height: auto;
 
   border-radius: var(--radius-rounded-8px, 8px);
   background: var(--color-bg-default, #FFF);
