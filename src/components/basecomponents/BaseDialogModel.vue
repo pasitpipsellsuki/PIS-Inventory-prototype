@@ -14,34 +14,29 @@
             <div class="divider"></div>
 
             <div class="grid-image-container">
+              
               <div v-for="(item, index) in itemsImages" :key="index + '-'" :style="getBackgroundStyle(item)"
                 class="items-images" @click="selectItem(index)"
                 :class="{ 'selected': selectedIndex === index, 'selected-first-item': selectedIndex === 0 && index === 0 , 'selected-first-item-hover': index === 0}">
-                <div v-if="selectedIndex === 0 && index === 0" class="solid-x-circle-icon">
-                  <ssk-icon name="solid-x-circle" Size="lg" color="#E11D48"></ssk-icon>
-                </div>
-                <div v-if="selectedIndex === index && selectedIndex !== 0" class="solid-check-circle-icon">
+                <div v-if="selectedIndex === index" class="solid-check-circle-icon">
                   <ssk-icon name="solid-check-circle" Size="lg" color="secondary"></ssk-icon>
                 </div>
-                <div v-if="index == 0" class="thumbnail-banner" key="thumbnail-banner">
-                  ภาพปก
-                </div>
+
               </div>
             </div>
 
             <div class="confirm-cancel-section">
 
-              <button type="button" class="button-confrim" @click="confirmDialog">
+              <button type="button" class="button-confrim" @click="closeDialog">
                 ยกเลิก
               </button>
 
-              <button type="button" class="button-cancel" @click="closeDialog">
+              <button type="button" class="button-cancel" @click="confirmDialog(selectedIndex)">
                 ตกลง
               </button>
 
             </div>
           </div>
-          <!-- {{  itemsImages }} -->
         </div>
       </div>
     </div>
@@ -50,9 +45,9 @@
 <script setup lang="ts">
 
 import type { ProductImage } from '@/entity/Type/Product/ProductImage'
-import { ref } from 'vue'
+import { ref, computed  } from 'vue'
 
-let { isOpenDialog, dialogTitle, dialogText, itemsImages } = defineProps({
+let { isOpenDialog, dialogTitle, dialogText, itemsImages: propItemsImages } = defineProps({
   isOpenDialog: {
     type: Boolean,
     default: false,
@@ -71,6 +66,7 @@ let { isOpenDialog, dialogTitle, dialogText, itemsImages } = defineProps({
   }
 })
 
+let itemsImages = computed(() => propItemsImages.slice(1));
 
 const emit = defineEmits(['close', 'confirm']);
 
@@ -78,8 +74,10 @@ function closeDialog() {
   emit('close');
 }
 
-function confirmDialog() {
-  emit('confirm');
+function confirmDialog(itemImageUrlIndex: number) {
+  
+  const imageUrl = itemsImages.value[itemImageUrlIndex].image_url;
+  emit('confirm', imageUrl);
 }
 
 let selectedIndex = ref(-2); // Add this line to track the selected index
@@ -87,6 +85,7 @@ let selectedIndex = ref(-2); // Add this line to track the selected index
 function selectItem(index: number) {
   selectedIndex.value = index;
 }
+
 
 function getBackgroundStyle(item: any): any | undefined {
   return {
@@ -159,7 +158,7 @@ function getBackgroundStyle(item: any): any | undefined {
   background-color: #fff;
   text-align: left;
 
-  width: 1000px;
+  width: 688px;
   min-width: 300px;
   height: 460px;
 
@@ -284,13 +283,12 @@ function getBackgroundStyle(item: any): any | undefined {
 
 .grid-image-container {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(2, 1fr);
 
   gap: 16px;
   height: 280px;
-  min-width: 1000px;
-  max-width: 1000px;
+  width: 688px;
   min-height: 296px;
 
   margin-top: 16px;
@@ -301,37 +299,6 @@ function getBackgroundStyle(item: any): any | undefined {
 
 .outline-x-mark-icon:hover {
   cursor: pointer
-}
-
-.thumbnail-banner {
-  display: flex;
-
-  padding: 8px var(--space-16-x, 16px);
-  border-radius: 4px 4px 4px 4px;
-  background: var(--color-brand-secondary-6, #EC5E2A);
-  justify-content: center;
-  align-items: center;
-  align-self: flex-end;
-  gap: 8px;
-
-  overflow: hidden;
-  color: var(--color-text-inverse, #FFF);
-  text-overflow: ellipsis;
-  font-family: "DB HeaventRounded";
-  font-size: 16.8px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-
-  position: absolute;
-  width: 140px;
-  height: 28px;
-
-  bottom: 0;
-  /* Position at the bottom */
-  left: 0;
-  /* Align with the left of .grid-image-container */
-
 }
 
 .items-images {
@@ -358,13 +325,5 @@ function getBackgroundStyle(item: any): any | undefined {
   right: 0;
 }
 
-.items-images.selected-first-item {
-  border: 1px solid var(--color-stroke-active, #E11D48);
-  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05), 0px 0px 0px 4px rgba(240, 68, 56, 0.24);
-}
 
-.selected-first-item-hover:hover{
-  border: 1px solid var(--color-stroke-active, #E11D48);
-  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05), 0px 0px 0px 4px rgba(240, 68, 56, 0.24);
-}
 </style>

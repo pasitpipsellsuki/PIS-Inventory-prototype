@@ -116,7 +116,6 @@
               <thead class="variant-table-header">
                 <tr>
                   <th id="table-header-order"></th>
-                  <!-- <th id="table-header-image"></th> -->
                   <th id="table-header-variant-name">ประเภทตัวเลือกสินค้า</th>
                   <th id="table-header-sku">SKU<span style="color: red;"> *</span></th>
                   <th id="table-header-barcode">BARCODE</th>
@@ -165,11 +164,19 @@
                     <td :colspan="columnCount">
                       <div style="height: 140px; width: 155px; margin-left: 57.96px;" class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
-                        @click="deleteModel.show = true"
-                        >
-                        <div class="img-table-data">
+                        @click="openSelectImageModel">
+                        <div class="img-table-data" :style="{
+                          'background-image': `url('${item[index].image_url}')`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': 'cover',
+                          'width': '100.5px',
+                          'height': '100.5px',
+                          'position': 'relative',
+                        }">
                         </div>
+                        
                       </div>
+                      {{ item[index] }}
                     </td>
                   </tr>
                 </template>
@@ -179,14 +186,8 @@
         </div>
       </div>
     </div>
-    <BaseDialogModel
-    :isOpenDialog="deleteModel.show"
-    :dialogTitle="deleteModel.title"
-    :dialogText="deleteModel.text"
-    :items-images="storeAddProduct.productImages"
-    @close="confrimModal"
-    @confirm="closeModal"
-    />
+    <BaseDialogModel :isOpenDialog="deleteModel.show" :dialogTitle="deleteModel.title" :dialogText="deleteModel.text"
+      :items-images="storeAddProduct.productImages" @close="closeModal" @confirm="confrimModal" />
   </div>
 </template>
 
@@ -202,7 +203,7 @@ import { ref, onMounted, computed, type Ref } from 'vue'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
-import  BaseDialogModel   from '@/components/basecomponents/BaseDialogModel.vue'
+import BaseDialogModel from '@/components/basecomponents/BaseDialogModel.vue'
 
 
 const store = useAddProduct();
@@ -234,12 +235,20 @@ function toggle(index: number) {
 }
 
 const deleteModel = ref({
-  show : false,
-  title : "ตั้งรูปภาพปก",
-  text: "คุณต้องการลบสินค้าหรือไม่",  
+  show: false,
+  title: "เลือกรูปภาพจากคลัง Assets",
+  text: "คุณต้องการลบสินค้าหรือไม่",
 })
 
-function confrimModal() {
+const imageUrlFromDialog = ref('/default-image.png'); // Provide a default image path
+
+function openSelectImageModel(){
+  deleteModel.value.show = true
+}
+
+function confrimModal(imageUrl: string) {
+  console.log(imageUrl)
+  imageUrlFromDialog.value = imageUrl;
   deleteModel.value.show = false
 }
 
@@ -273,6 +282,8 @@ const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp == '' ? [] :
 const subVariantDetails = ref<Record<string, any>>({});
 const productVariantPriceValidationRequire = ref(false);
 const productVariantSkuValidationRequire = ref(false);
+
+
 
 onMounted(() => {
   initialize();
@@ -570,19 +581,18 @@ defineExpose({
   justify-content: center;
   align-items: center;
 
-  background-image: url('/UploadImage.png');
   background-repeat: no-repeat;
   background-size: cover;
   width: 100.5px;
   height: 100.5px;
-  /* Adjust the height as needed */
   position: relative;
   padding: 16px;
 
   border-radius: 8.375px;
   border: var(--Measurement-0, 2.094px) solid var(--color-stroke-default, #E5E7EB);
-  background: url(<path-to-image>), lightgray 50% / cover no-repeat, url(<path-to-image>), lightgray 50% / cover no-repeat;
 
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .img-table-data:hover {
@@ -594,16 +604,11 @@ defineExpose({
   justify-content: center;
   align-items: center;
 
-  background-image: url('/UploadImage.png');
-  background-repeat: no-repeat;
-  background-size: cover;
+
   width: 100.5px;
   height: 100.5px;
-  /* Adjust the height as needed */
   position: relative;
   padding: 16px;
-
-
 }
 
 .topic-input-text {
@@ -1087,7 +1092,7 @@ defineExpose({
   line-height: 100%;
 }
 
-.product-number-variant-button:hover{
+.product-number-variant-button:hover {
   cursor: pointer;
 }
 
