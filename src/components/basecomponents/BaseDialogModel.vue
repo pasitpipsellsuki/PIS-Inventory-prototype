@@ -45,9 +45,9 @@
 <script setup lang="ts">
 
 import type { ProductImage } from '@/entity/Type/Product/ProductImage'
-import { ref, computed  } from 'vue'
+import { ref, computed, onMounted, watchEffect  } from 'vue'
 
-let { isOpenDialog, dialogTitle, dialogText, itemsImages: propItemsImages } = defineProps({
+let { isOpenDialog, dialogTitle, dialogText, itemsImages: propItemsImages, imgUrlOnSelected } = defineProps({
   isOpenDialog: {
     type: Boolean,
     default: false,
@@ -61,23 +61,60 @@ let { isOpenDialog, dialogTitle, dialogText, itemsImages: propItemsImages } = de
     default: "",
   },
   itemsImages: {
-    type: Array as () => ProductImage[], // Explicitly specify the type of Items as an array of Item
+    type: Array as () => ProductImage[], 
     default: () => [{ id_index: 0, id: 1, content: 'add-image-template', img_url: '' }],
+  },imgUrlOnSelected:{
+    type: String,
+    default: ""
   }
 })
 
 let itemsImages = computed(() => propItemsImages.slice(1));
 
+let foundIndex = -1;
+
+
+// onMounted(() => {
+//   // Find the index of the item with imgUrlOnSelected when the component is mounted
+//   watchEffect(() => {
+//     foundIndex = findIndexByImageUrl(imgUrlOnSelected);
+//     console.log("Index of object with target image_url:", foundIndex);
+//   });
+// });
+
+let a = ref(imgUrlOnSelected)
+
+
+function findIndexByImageUrl(targetImageUrl: string): number {
+  let foundIndex = -1;
+  console.log(targetImageUrl,'targetImageUrltargetImageUrl')
+  for (const key in itemsImages.value) {
+    const item = itemsImages.value[key];
+
+    if (item.image_url && Array.isArray(item.image_url)) {
+      const imageIndex = item.image_url.findIndex(img => img.image_url === targetImageUrl);
+
+      if (imageIndex !== -1) {
+        foundIndex = parseInt(key);
+        break;
+      }
+    }
+  }
+
+  return foundIndex;
+}
+
 const emit = defineEmits(['close', 'confirm']);
 
 function closeDialog() {
+  // let a = findIndexByImageUrl(imgUrlOnSelected)
+  console.log("Index of object with target image_url:", a.value );
   emit('close');
 }
 
 function confirmDialog(itemImageUrlIndex: number) {
-  
   const imageUrl = itemsImages.value[itemImageUrlIndex].image_url;
-  emit('confirm', imageUrl);
+  emit('confirm', imageUrl );
 }
 
 let selectedIndex = ref(-2); // Add this line to track the selected index

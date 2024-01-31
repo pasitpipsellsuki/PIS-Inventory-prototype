@@ -1,6 +1,5 @@
 <template>
   <div class="product-variants-container">
-
     <div class="product-code">
       <div class="topic-input-text">
         <p>ProductCode</p>
@@ -164,11 +163,11 @@
                     <td :colspan="columnCount">
                       <div style="height: 140px; width: 155px; margin-left: 57.96px;" class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
-                        @click="openSelectImageModel">
+                        @click="openSelectImageModel(index)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url('${item[index].image_url}')`,
+                          'background-image': `url('${item[1].images[0].image_url }')`,
                           'background-repeat': 'no-repeat',
-                          'background-size': 'cover',
+                          'background-size': '100% 100%',
                           'width': '100.5px',
                           'height': '100.5px',
                           'position': 'relative',
@@ -176,17 +175,18 @@
                         </div>
                         
                       </div>
-                      {{ item[index] }}
+                      {{ item[1].images[0].image_url }}
                     </td>
                   </tr>
+
                 </template>
               </tbody>
             </table>
           </div>
         </div>
       </div>
-    </div>
-    <BaseDialogModel :isOpenDialog="deleteModel.show" :dialogTitle="deleteModel.title" :dialogText="deleteModel.text"
+      </div>
+    <BaseDialogModel :isOpenDialog="deleteModel.show" :dialogTitle="deleteModel.title" :dialogText="deleteModel.text" :img-url-on-selected="imgUrlOnSelected"
       :items-images="storeAddProduct.productImages" @close="closeModal" @confirm="confrimModal" />
   </div>
 </template>
@@ -241,14 +241,20 @@ const deleteModel = ref({
 })
 
 const imageUrlFromDialog = ref('/default-image.png'); // Provide a default image path
+let indexOfSelectedImageVariant = ref(0)
+let imgUrlOnSelected = ref('')
 
-function openSelectImageModel(){
+function openSelectImageModel(index:number){
+  console.log(index)
+  console.log(subVariantItems.value)
+  imgUrlOnSelected.value = subVariantItems.value[index].images[0].image_url
+  console.log(imgUrlOnSelected.value,'imgUrlOnSelected.value imgUrlOnSelected.value')
+  indexOfSelectedImageVariant.value = index
   deleteModel.value.show = true
 }
 
 function confrimModal(imageUrl: string) {
-  console.log(imageUrl)
-  imageUrlFromDialog.value = imageUrl;
+  subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
   deleteModel.value.show = false
 }
 
@@ -401,7 +407,7 @@ const subVariantItems = computed(() => {
       images: [
         {
           id: '',
-          image_url: '',
+          image_url: 'test',
         }
       ],
     }
