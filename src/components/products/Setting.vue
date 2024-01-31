@@ -1,18 +1,18 @@
 <template>
   <div class="setting-container">
     <!-- Topic -->
-    <div class="topic-info">
+    <div>
       <ssk-text size="lg" color="black.900" fontWeight="bold">Setting</ssk-text>
     </div>
     <div class="divider"></div>
 
     <!-- Delivery Method -->
     <div class="setting-container">
-      <div class="topic-info">
+      <div>
         <ssk-text size="md" color="black.900" fontWeight="bold">วิธีการส่งมอบ</ssk-text>
       </div>
-      <div class="divider"></div>
-      <div class="topic-info">
+      <div class="setting-divider"></div>
+      <div>
         <ssk-text size="md" color="black.900" fontWeight="thin">วิธีการส่งมอบ <ssk-icon name="outline-information-circle"
             color="#6B7280"></ssk-icon></ssk-text>
         <div class="mt-12">
@@ -32,44 +32,116 @@
 
     <!-- Customer Inputs -->
     <div class="setting-container mt-24">
-      <div class="topic-info">
+      <div>
         <ssk-text size="md" color="black.900" fontWeight="bold">Customer Inputs(Advance Info.)</ssk-text>
       </div>
-      <div class="divider"></div>
-      <div class="topic-info">
+      <div class="setting-divider"></div>
+      <div class="mb-24" v-for="customInput in customInputs">
         <div class="flex-between">
           <div style="width: 400px;">
             <input class="text-input" type="text" />
           </div>
-          <div class="ml-16">
-            <select style="width: 440px;" class="text-input" name="cars" id="cars">
-              <option value="text">ข้อความ</option>
-              <option value="saab">อีเมล</option>
-              <option value="mercedes">เบอร์โทร</option>
-              <option value="audi">ตัวเลข</option>
-              <option value="audi">วันที่</option>
-              <option value="audi">ตัวเลือกเดียว</option>
-              <option value="audi">หลายตัวเลือก</option>
-            </select>
+          <div class="ml-16 flex-between" style="width: 500px;">
+            <div>
+              <select style="width: 445px;" class="text-input-select" name="cars" id="cars">
+                <option value="text">ข้อความ</option>
+                <option value="saab">อีเมล</option>
+                <option value="mercedes">เบอร์โทร</option>
+                <option value="audi">ตัวเลข</option>
+                <option value="audi">วันที่</option>
+                <option value="audi">ตัวเลือกเดียว</option>
+                <option value="audi">หลายตัวเลือก</option>
+              </select>
+            </div>
+
+            <div>
+              <button class="button-delete"><ssk-icon name="solid-trash" size="lg"
+                  style="padding: 8px;"></ssk-icon></button>
+            </div>
           </div>
         </div>
+
+        <div class="mt-16 flex-between">
+          <div style="width: 400px;">
+          </div>
+
+          <!-- Custom Input Text -->
+          <div style="width: 500px;">
+            <div style="display: flex;">
+              <input class="mr-12" type="checkbox" name="custom-text-max" checked />
+              <ssk-text style="margin-top: 4px;" size="md" color="black.900" fontWeight="thin">จำกัดตัวอักษร</ssk-text>
+              <input type="number" class="text-input-custom" value="0">
+            </div>
+            <div class="mt-8" style="display: flex;">
+              <input class="mr-12" type="checkbox" name="custom-text-required" checked />
+              <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="width-100">
+        <button class="button-add" @click="addCustomerInput">
+          <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon>
+          เพิ่ม Customer Input</button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { Dropdown } from 'sellsuki-components';
+import { ref } from 'vue'
+
+const customInputs = ref([{
+  type: 'text',
+  text: 'ข้อความ',
+  isRequired: true,
+  isMax: true,
+  max: 0,
+}])
+
+function addCustomerInput() {
+  customInputs.value.push({
+    type: 'text',
+    text: 'ข้อความ',
+    isRequired: true,
+    isMax: true,
+    max: 0,
+  })
+}
 
 </script>
 
 <style scoped>
 @import '../../assets/input.css';
 
+.text-input-select {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  font-size: 16px;
+  color: #1f2937;
+  outline: none;
+  height: 40px;
+}
+
+.text-input-custom {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  font-size: 16px;
+  color: #1f2937;
+  outline: none;
+  height: 30px;
+  width: 295px;
+  margin-left: 30px;
+}
+
 .setting-container {
   display: flex;
   width: 100%;
-  padding: var(--space-40x, 40px);
+  padding: var(--space-24x, 24px) var(--space-32x, 32px);
   flex-direction: column;
   align-items: flex-start;
   border-radius: var(--radius-rounded-8px, 8px);
@@ -77,10 +149,10 @@ import type { Dropdown } from 'sellsuki-components';
   background: var(--color-bg-default, #FFF);
 }
 
-.divider {
+.setting-divider {
   border-radius: var(--Measurement-0, 0px);
   background: var(--color-stroke-divider, #e5e7eb);
-  width: 880px;
+  width: 915px;
   height: var(--Measurement-0, 1px);
   margin-top: 16px;
   margin-bottom: 24px;
