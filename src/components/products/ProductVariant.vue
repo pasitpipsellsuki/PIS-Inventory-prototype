@@ -96,9 +96,9 @@
               <div>
                 <p class="topic-input-text">ตั้ง Stock ตั้งต้นเท่ากันทั้งหมด</p>
                 <div class="variant-apply-all-inner-container">
-                  <input class="price-variant-input" placeholder="กรอกจำนวนสินค้า" v-model="applyProductprice"
+                  <input class="price-variant-input" placeholder="กรอกจำนวนสินค้า" v-model="applyProductstock"
                     @input="validateProductVariantPrice" />
-                  <button class="product-number-variant-button" @click="applyPriceToAllProducts">
+                  <button class="product-number-variant-button" @click="applyStockToAllProducts">
                     ตกลง
                   </button>
                 </div>
@@ -127,23 +127,14 @@
               <tbody class="variant-table-body" id="table-row-data">
                 <template v-for="(item, index) in Object.entries(subVariantItems)" :key="index">
 
-                  <tr class="table-data-row" 
-                  :class="{ 'table-data-row-no-border': opened.includes(index) }"
-                  :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }"
-
-                  >
+                  <tr class="table-data-row" :class="{ 'table-data-row-no-border': opened.includes(index) }"
+                    :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }">
                     <td id="table-data-order">
                       <ssk-icon v-if="!opened.includes(index)" class="icon-outline-chevron-down"
-                       name="outline-chevron-down"
-                        size="lg" @click="toggle(index)"></ssk-icon>
-                        <ssk-icon v-if="opened.includes(index)" class="icon-outline-chevron-up"
-                       name="outline-chevron-up"
+                        name="outline-chevron-down" size="lg" @click="toggle(index)"></ssk-icon>
+                      <ssk-icon v-if="opened.includes(index)" class="icon-outline-chevron-up" name="outline-chevron-up"
                         size="lg" @click="toggle(index)"></ssk-icon>
                     </td>
-
-                    <!-- <td id="table-data-image">
-                    <img :src="'/UploadImage.png'" alt="Product Image" class="fit-image" />
-                  </td> -->
                     <td id="table-data-variant-name">
                       <div style="max-width: 123px;">{{ item[1].name }}</div>
                     </td>
@@ -152,42 +143,35 @@
                         :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire && item[1].sku === '' }"
                         placeholder="SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)">
                     </td>
-                    <td id="table-data-price">
+                    <td id="table-data-barcode">
                       <input class="table-data-barcode-input"
                         :class="{ 'table-data-price-input-on-error': productVariantPriceValidationRequire && item[1].price === '' }"
                         placeholder="BC123456789012" @input="validateProductPriceSubVariant(item)"
-                        @blur="validateProductPriceSubVariant(item)">
+                        v-model="item[1].barcode" @blur="validateProductPriceSubVariant(item)">
                     </td>
                     <td id="table-data-price">
                       <input class="table-data-price-input"
                         :class="{ 'table-data-price-input-on-error': productVariantSkuValidationRequire && item[1].price === '' }"
                         placeholder="0" v-model="item[1].price" @input="validateProductCodeInVariant(item)">
                     </td>
-                    <td id="table-data-sku">
+                    <td id="table-data-stock">
                       <input class="table-data-stock-input"
                         :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire && item[1].sku === '' }"
-                        placeholder="0" @input="validateProductCodeInVariant(item)">
+                        placeholder="0" v-model="item[1].stock" @input="validateProductCodeInVariant(item)">
                     </td>
-
                   </tr>
-                    <tr v-show="opened.includes(index)" 
-                    class="collapsableDiv"
-                    :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }"
-
-                    >
-                      <td :colspan="columnCount">
-         
-                          <!-- Your expanded content goes here -->
-                          <div style="height: 140px; width: 155px; margin-left: 57.96px;" class="img-container-table-data"
-                          :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : ''}"
-
-                          >
-                            <div class="img-table-data">
-                            </div>
-                          </div>
-    
-                      </td>
-                    </tr>
+                  <tr v-show="opened.includes(index)" class="collapsableDiv"
+                    :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }">
+                    <td :colspan="columnCount">
+                      <div style="height: 140px; width: 155px; margin-left: 57.96px;" class="img-container-table-data"
+                        :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
+                        @click="deleteModel.show = true"
+                        >
+                        <div class="img-table-data">
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
                 </template>
               </tbody>
             </table>
@@ -195,7 +179,13 @@
         </div>
       </div>
     </div>
-
+    <BaseDialogModel
+    :isOpenDialog="deleteModel.show"
+    :dialogTitle="deleteModel.title"
+    :dialogText="deleteModel.text"
+    @close="confrimModal"
+    @confirm="closeModal"
+    />
   </div>
 </template>
 
@@ -211,6 +201,8 @@ import { ref, onMounted, computed, type Ref } from 'vue'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
+import  BaseDialogModel   from '@/components/basecomponents/BaseDialogModel.vue'
+
 
 const store = useAddProduct();
 const storeAddProduct = useAddProduct();
@@ -240,10 +232,19 @@ function toggle(index: number) {
   }
 }
 
-// const toggleRow: any = (index: number) => {
-//   // Toggle the expanded state of the row at the given index
-//   expandedRows.value[index] = !expandedRows.value[index];
-// };
+const deleteModel = ref({
+  show : false,
+  title : "ลบสินค้า",
+  text: "คุณต้องการลบสินค้าหรือไม่",  
+})
+
+function confrimModal() {
+  deleteModel.value.show = false
+}
+
+function closeModal() {
+  deleteModel.value.show = false
+}
 
 const productCode = ref(generateRandomProductCodeString(16));
 const productCodeCount = ref(0);
@@ -266,6 +267,7 @@ const defaultSuggestions = [
 ]
 
 const applyProductprice = ref('')
+const applyProductstock = ref('')
 const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp == '' ? [] : prodcutVariantOptionProp)
 const subVariantDetails = ref<Record<string, any>>({});
 const productVariantPriceValidationRequire = ref(false);
@@ -380,8 +382,10 @@ const subVariantItems = computed(() => {
     subVariantDetails.value[index] = {
       name: item,
       sku: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].sku ?? '') : storeAddProduct.productCode + `-${index + 1}`,
+      barcode: '',
       description: '',
       price: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].price ?? 0) : '',
+      stock: 0,
       images: [
         {
           id: '',
@@ -451,6 +455,12 @@ const validateProductVariantPrice = () => {
   applyProductprice.value = filteredProductPrice(applyProductprice.value);
 };
 
+const validateProductVariantStock = () => {
+  applyProductstock.value = filteredProductPrice(applyProductstock.value);
+};
+
+
+
 const applyPriceToAllProducts = () => {
   const inputPrice = applyProductprice.value;
   const formattedPrice = parseFloat(inputPrice).toFixed(2);
@@ -462,6 +472,19 @@ const applyPriceToAllProducts = () => {
     });
   }
 };
+
+const applyStockToAllProducts = () => {
+  const inputPrice = applyProductstock.value;
+  const formattedPrice = parseFloat(inputPrice).toFixed(2);
+  const numericPrice = parseFloat(formattedPrice);
+
+  if (!isNaN(numericPrice)) {
+    Object.values(subVariantItems.value).forEach(variant => {
+      variant.stock = numericPrice;
+    });
+  }
+};
+
 
 function validateProductPriceSubVariant(item?: any) {
   item[1].price = filteredProductSubVariantPrice(item[1]?.price);
@@ -541,46 +564,50 @@ defineExpose({
 }
 
 .table-data-row-no-border {
-    border-bottom: none !important; /* Remove the border */
-  }
+  border-bottom: none !important;
+  /* Remove the border */
+}
 
 
-.img-table-data{
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.img-table-data {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 
-    background-image: url('/UploadImage.png');
-    background-repeat: no-repeat;
-    background-size: cover;
-    width: 100.5px; 
-    height: 100.5px; /* Adjust the height as needed */
-    position: relative;
-    padding: 16px;
+  background-image: url('/UploadImage.png');
+  background-repeat: no-repeat;
+  background-size: cover;
+  width: 100.5px;
+  height: 100.5px;
+  /* Adjust the height as needed */
+  position: relative;
+  padding: 16px;
 
-    border-radius: 8.375px;
-    border: var(--Measurement-0, 2.094px) solid var(--color-stroke-default, #E5E7EB);
-    background: url(<path-to-image>), lightgray 50% / cover no-repeat, url(<path-to-image>), lightgray 50% / cover no-repeat;
+  border-radius: 8.375px;
+  border: var(--Measurement-0, 2.094px) solid var(--color-stroke-default, #E5E7EB);
+  background: url(<path-to-image>), lightgray 50% / cover no-repeat, url(<path-to-image>), lightgray 50% / cover no-repeat;
 
 }
 
-.img-table-data:hover{
+.img-table-data:hover {
   cursor: pointer;
 }
-.img-container-table-data{
-    display: flex;
-    justify-content: center;
-    align-items: center;
 
-    background-image: url('/UploadImage.png');
-    background-repeat: no-repeat;
-    background-size: cover;
-    width: 100.5px; 
-    height: 100.5px; /* Adjust the height as needed */
-    position: relative;
-    padding: 16px;
+.img-container-table-data {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 
-    
+  background-image: url('/UploadImage.png');
+  background-repeat: no-repeat;
+  background-size: cover;
+  width: 100.5px;
+  height: 100.5px;
+  /* Adjust the height as needed */
+  position: relative;
+  padding: 16px;
+
+
 }
 
 .topic-input-text {
@@ -823,7 +850,8 @@ defineExpose({
 #table-data-image,
 #table-data-variant-name,
 #table-data-price,
-#table-data-sku {
+#table-data-sku,
+#table-data-stock {
   color: var(--color-text-default, #1F2937);
   font-family: DB HeaventRounded;
   font-size: 24px;
@@ -853,12 +881,14 @@ defineExpose({
   padding: 16px;
 }
 
-#table-data-price {
+#table-data-price,
+#table-data-barcode {
   padding: 14px;
   width: 153px;
 }
 
-#table-data-sku {
+#table-data-sku,
+#table-data-stock {
   padding: 14px;
 }
 
@@ -892,13 +922,15 @@ defineExpose({
 }
 
 .table-data-price-input:focus,
-.table-data-sku-input:focus {
+.table-data-sku-input:focus,
+.table-data-stock-input:focus {
   border-color: #1B8BF5;
   outline: none;
 }
 
 .table-data-price-input:hover,
-.table-data-sku-input:hover {
+.table-data-sku-input:hover,
+.table-data-stock-input:hover {
   cursor: pointer;
 }
 
@@ -913,7 +945,6 @@ defineExpose({
 
 .table-data-sku-input {
   width: 162px;
-  ;
 }
 
 .table-data-stock-input {
@@ -1045,7 +1076,6 @@ defineExpose({
   margin-left: 8px;
 
   border-radius: var(--radius-rounded-8-px, 8px);
-  /* opacity: 0.5; when the diasble button */
   background: var(--color-brand-secondary-6, #32A9FF);
 
   border-radius: var(--radius-rounded-8-px, 8px);
@@ -1059,6 +1089,10 @@ defineExpose({
   font-style: normal;
   font-weight: 400;
   line-height: 100%;
+}
+
+.product-number-variant-button:hover{
+  cursor: pointer;
 }
 
 .text-input-variant {

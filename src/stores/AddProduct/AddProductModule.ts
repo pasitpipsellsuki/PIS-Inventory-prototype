@@ -10,6 +10,8 @@ export const useAddProduct = defineStore('add-product', {
     productCode: '',
     productDescription: '',
     productPrice: 0,
+    productStock: 0,
+    productBarCode: '',
     productImages: [] as ProductImage[],
     productMainVariant: [] as VariantItems[],
     productVariant: [] as ProductVariantItem[],
@@ -90,6 +92,12 @@ export const useAddProduct = defineStore('add-product', {
     },
     SET_PRODUCT_PRICE(value: number) {
       this.productPrice = value
+    },
+    SET_PRODUCT_STOCK(value: number) {
+      this.productStock = value
+    },
+    SET_PRODUCT_BARCODE(value: string) {
+      this.productBarCode = value
     },
     SET_PRODUCT_IMAGE(value: any) {
       this.productImages.push(value)

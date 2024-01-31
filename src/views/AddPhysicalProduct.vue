@@ -153,7 +153,7 @@ const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
   position: fixed;
   left: 40px;
   top: 0;
-  z-index: 200;
+  z-index: 1;
 }
 
 .top-nav-section {
