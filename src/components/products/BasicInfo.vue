@@ -9,8 +9,11 @@
 
     <!-- Product Name -->
     <div class="width-100">
-      <ssk-input label="ชื่อผลิตภัณฑ์สินค้า" placeholder="ชื่อผลิตภัณฑ์สินค้า" helperText="กรุณากรอกชื่อผลิตภัณฑ์สินค้า"
-        themeColor="blue" width="full" />
+      <!-- <ssk-input label="ชื่อผลิตภัณฑ์สินค้า *" placeholder="ชื่อผลิตภัณฑ์สินค้า"
+        :helperText="data.productNameIsError ? 'กรุณากรอกชื่อผลิตภัณฑ์สินค้า' : ''" themeColor="blue" width="full"
+        :color="data.productNameIsError ? 'danger' : 'black'" :maxlength="data.productNameLength"
+        @input="setProductNameCount" v-model="data.productName" /> -->
+
       <label for="productDescription" class="font-size-24">ชื่อผลิตภัณฑ์สินค้า <span
           style="color: red;">*</span></label><br>
       <input :class="{ 'text-input': true, 'text-input-danger': data.productNameIsError }" type="text"

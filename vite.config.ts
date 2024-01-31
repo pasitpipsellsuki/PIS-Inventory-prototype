@@ -17,6 +17,7 @@ export default defineConfig({
               'ssk-input',
               'ssk-button',
               'ssk-icon',
+              'ssk-text'
             ].includes(tag)
         }
       }
