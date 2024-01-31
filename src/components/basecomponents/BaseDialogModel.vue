@@ -1,58 +1,76 @@
 <template>
   <transition name="fade" mode="out-in">
-      <div v-if="isOpenDialog" class="custom-dialog-container">
-          <div as="template">
-              <div class="background-overlay">
-              </div>
-          </div>
-          <div class="fixed-overlay">
-              <div class="flex-container">
-
-                  <div class="dialog-panel">
-                      <div class="dialog-title">{{ dialogTitle }} <ssk-icon name="outline-x-mark" Size="lg"></ssk-icon></div>
-                      <div class="divider"></div>
-
-                      <div class="grid-image-container">
-                        <div v-for="(item, index) in items" :key="item.id_index + '-'" >  <div>test</div>    </div>
-                        <div>test</div>   
-                        <div>test</div>                      
-                        <div>test</div>                      
-                   
-                      </div>
-
-                      <div class="confirm-cancel-section">
-
-                          <button type="button" class="button-confrim" @click="confirmDialog">
-                              ยกเลิก
-                          </button>
-
-                          <button type="button" class="button-cancel" @click="closeDialog">
-                              ตกลง
-                          </button>
-
-                      </div>
-                  </div>
-
-              </div>
-          </div>
+    <div v-if="isOpenDialog" class="custom-dialog-container">
+      <div as="template">
+        <div class="background-overlay">
+        </div>
       </div>
+      <div class="fixed-overlay">
+        <div class="flex-container">
+
+          <div class="dialog-panel">
+            <div class="dialog-title">{{ dialogTitle }} <ssk-icon name="outline-x-mark" Size="lg" @click="closeDialog"
+                class="outline-x-mark-icon"></ssk-icon></div>
+            <div class="divider"></div>
+
+            <div class="grid-image-container">
+              <div v-for="(item, index) in itemsImages" :key="index + '-'" :style="getBackgroundStyle(item)"
+                class="items-images" @click="selectItem(index)"
+                :class="{ 'selected': selectedIndex === index, 'selected-first-item': selectedIndex === 0 && index === 0 , 'selected-first-item-hover': index === 0}">
+                <div v-if="selectedIndex === 0 && index === 0" class="solid-x-circle-icon">
+                  <ssk-icon name="solid-x-circle" Size="lg" color="#E11D48"></ssk-icon>
+                </div>
+                <div v-if="selectedIndex === index && selectedIndex !== 0" class="solid-check-circle-icon">
+                  <ssk-icon name="solid-check-circle" Size="lg" color="secondary"></ssk-icon>
+                </div>
+                <div v-if="index == 0" class="thumbnail-banner" key="thumbnail-banner">
+                  ภาพปก
+                </div>
+              </div>
+            </div>
+
+            <div class="confirm-cancel-section">
+
+              <button type="button" class="button-confrim" @click="confirmDialog">
+                ยกเลิก
+              </button>
+
+              <button type="button" class="button-cancel" @click="closeDialog">
+                ตกลง
+              </button>
+
+            </div>
+          </div>
+          <!-- {{  itemsImages }} -->
+        </div>
+      </div>
+    </div>
   </transition>
 </template>
 <script setup lang="ts">
-let { isOpenDialog, dialogTitle, dialogText, Items } = defineProps({
+
+import type { ProductImage } from '@/entity/Type/Product/ProductImage'
+import { ref } from 'vue'
+
+let { isOpenDialog, dialogTitle, dialogText, itemsImages } = defineProps({
   isOpenDialog: {
-      type: Boolean,
-      default: false,
+    type: Boolean,
+    default: false,
   },
   dialogTitle: {
-      type: String,
-      default: "",
+    type: String,
+    default: "",
   },
   dialogText: {
-      type: String,
-      default: "",
+    type: String,
+    default: "",
   },
+  itemsImages: {
+    type: Array as () => ProductImage[], // Explicitly specify the type of Items as an array of Item
+    default: () => [{ id_index: 0, id: 1, content: 'add-image-template', img_url: '' }],
+  }
 })
+
 
 const emit = defineEmits(['close', 'confirm']);
 
@@ -62,6 +80,23 @@ function closeDialog() {
 
 function confirmDialog() {
   emit('confirm');
+}
+
+let selectedIndex = ref(-2); // Add this line to track the selected index
+
+function selectItem(index: number) {
+  selectedIndex.value = index;
+}
+
+function getBackgroundStyle(item: any): any | undefined {
+  return {
+    position: 'relative',
+    backgroundImage: `url('${item.image_url}')`,
+    backgroundRepeat: 'no-repeat',
+    backgroundSize: item.image_url ? '100% 100%' : '100% 100%',
+    overflow: 'hidden',
+    zIndex: 1,
+  };
 }
 
 </script>
@@ -106,8 +141,8 @@ function confirmDialog() {
 .transition-child {
   transform: translate(-50%, -50%) scale(0.50);
   transition: opacity 300ms ease-in-out,
-      top 1000ms ease-in-out,
-      transform 1000ms ease-in-out;
+    top 1000ms ease-in-out,
+    transform 1000ms ease-in-out;
 }
 
 .transition-child.active {
@@ -255,12 +290,81 @@ function confirmDialog() {
   gap: 16px;
   height: 280px;
   min-width: 1000px;
-  max-width: 873px;
+  max-width: 1000px;
   min-height: 296px;
 
   margin-top: 16px;
   margin-bottom: 16px;
   padding: var(--Measurement-0, 0px) var(--space-32x, 32px);
 
+}
+
+.outline-x-mark-icon:hover {
+  cursor: pointer
+}
+
+.thumbnail-banner {
+  display: flex;
+
+  padding: 8px var(--space-16-x, 16px);
+  border-radius: 4px 4px 4px 4px;
+  background: var(--color-brand-secondary-6, #EC5E2A);
+  justify-content: center;
+  align-items: center;
+  align-self: flex-end;
+  gap: 8px;
+
+  overflow: hidden;
+  color: var(--color-text-inverse, #FFF);
+  text-overflow: ellipsis;
+  font-family: "DB HeaventRounded";
+  font-size: 16.8px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
+
+  position: absolute;
+  width: 140px;
+  height: 28px;
+
+  bottom: 0;
+  /* Position at the bottom */
+  left: 0;
+  /* Align with the left of .grid-image-container */
+
+}
+
+.items-images {
+  width: 140px;
+  height: 140px;
+
+  border-radius: var(--radius-rounded-8px, 8px);
+  border: 1.061px solid var(--color-stroke-default, #E5E7EB);
+  background: url(<path-to-image>), lightgray 50% / cover no-repeat, url(<path-to-image>), lightgray 50% / cover no-repeat;
+}
+
+.items-images:hover,
+.items-images.selected {
+  cursor: pointer;
+  border-radius: var(--radius-rounded-8px, 8px);
+  border: 1px solid var(--color-stroke-active, #32A9FF);
+  box-shadow: 0px 0px 0px 4px rgba(50, 169, 255, 0.20), 0px 1px 2px 0px rgba(156, 163, 175, 0.25);
+}
+
+.solid-check-circle-icon,
+.solid-x-circle-icon {
+  position: absolute;
+  margin-right: 1px;
+  right: 0;
+}
+
+.items-images.selected-first-item {
+  border: 1px solid var(--color-stroke-active, #E11D48);
+  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05), 0px 0px 0px 4px rgba(240, 68, 56, 0.24);
+}
+
+.selected-first-item-hover:hover{
+  border: 1px solid var(--color-stroke-active, #E11D48);
+  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05), 0px 0px 0px 4px rgba(240, 68, 56, 0.24);
 }
 </style>

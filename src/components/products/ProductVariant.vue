@@ -183,6 +183,7 @@
     :isOpenDialog="deleteModel.show"
     :dialogTitle="deleteModel.title"
     :dialogText="deleteModel.text"
+    :items-images="storeAddProduct.productImages"
     @close="confrimModal"
     @confirm="closeModal"
     />
@@ -209,7 +210,7 @@ const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 
 const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp']);
-
+const productName = ref<string>("productName");
 const isShow = ref(false);
 const columnCount = 6; // Adjust the number of columns according to your actual table structure
 
@@ -403,9 +404,6 @@ const subVariantItems = computed(() => {
 
   return subVariantDetails.value
 })
-
-const expandedRows = ref([])
-
 
 function addProductVariantOption(mainVariant: any, subVariant: any) {
   const id = variantOptions.value.length > 0 ? variantOptions.value[variantOptions.value.length - 1]._id + 1 : 1;

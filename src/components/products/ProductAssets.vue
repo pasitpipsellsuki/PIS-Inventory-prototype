@@ -237,7 +237,7 @@ async function deleteImage(index: number, image_url: string) {
   if (items.value[index].content !== 'add-image-template' && items.value[index].content !== 'error-image-template') {
 
     if (store === storeAddProduct) {
-      storeAddProduct.productImages.splice(index);
+      storeAddProduct.productImages.splice(index, 1);
       items.value.splice(index, 1);
     } else {
 
@@ -245,6 +245,7 @@ async function deleteImage(index: number, image_url: string) {
       if (imageIndex !== -1) {
         storeEditProduct.productItemById.productImage.splice(imageIndex, 1);
         items.value.splice(index, 1);
+
       }
     }
 
