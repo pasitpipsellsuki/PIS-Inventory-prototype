@@ -70,7 +70,8 @@
   cursor: default;
 }
 
-.validation-text {
+.validation-text{
+  height: 24px;
   font-size: 18px;
   width: 448px;
   color: #e11d48;

@@ -46,6 +46,11 @@
         <ssk-text size="lg" color="black.900" fontWeight="bold">Variations</ssk-text>
       </div>
       <div class="divider"></div>
+      <product-variants
+      ref="productVariantRef" 
+      :prodcut-variant-option-prop="[] as VariantItems[]"
+      :prodcut-variant-details-prop="[] as ProductVariantItem[]" 
+      />
     </div>
 
     <setting></setting>
@@ -56,6 +61,10 @@
 import ProductImages from '@/components/products/ProductAssets.vue'
 import BasicInfo from '@/components/products/BasicInfo.vue'
 import Setting from '@/components/products/Setting.vue'
+import ProductVariants from '@/components/products/ProductVariant.vue'
+import type { VariantItems } from '@/entity/Type/Product/VariantItems'
+import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
+import { ref } from 'vue'
 
 const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
 
