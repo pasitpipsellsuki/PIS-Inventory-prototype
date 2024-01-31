@@ -167,7 +167,6 @@
                         }">
                         </div>
                       </div>
-                      <button @click="log">test</button>
                     </td>
                   </tr>
                 </template>
@@ -206,9 +205,7 @@ const storeProductVariants = useProductVaraints();
 
 const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp']);
 const columnCount = 6;
-function log(){
-  console.log(storeAddProduct.productVariant)
-}
+
 onMounted(() => {
   initialize();
 });
