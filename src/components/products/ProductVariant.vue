@@ -163,7 +163,7 @@
                     <td :colspan="columnCount">
                       <div style="height: 140px; width: 155px; margin-left: 57.96px;" class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
-                        @click="openSelectImageModel(index)">
+                        @click="openSelectImageModel(index,item[1].images[0].image_url)">
                         <div class="img-table-data" :style="{
                           'background-image': `url('${item[1].images[0].image_url }')`,
                           'background-repeat': 'no-repeat',
@@ -244,17 +244,27 @@ const imageUrlFromDialog = ref('/default-image.png'); // Provide a default image
 let indexOfSelectedImageVariant = ref(0)
 let imgUrlOnSelected = ref('')
 
-function openSelectImageModel(index:number){
+function openSelectImageModel(index:number, data :any){
   console.log(index)
   console.log(subVariantItems.value)
-  imgUrlOnSelected.value = subVariantItems.value[index].images[0].image_url
-  console.log(imgUrlOnSelected.value,'imgUrlOnSelected.value imgUrlOnSelected.value')
+
+  if (data){
+    console.log(data)
+    imgUrlOnSelected.value = data
+    
+  }
+  // imgUrlOnSelected.value = subVariantItems.value[index].images[0].image_url
+  // console.log(imgUrlOnSelected.value,'imgUrlOnSelected.value imgUrlOnSelected.value')
   indexOfSelectedImageVariant.value = index
   deleteModel.value.show = true
 }
 
+let a = ref('')
+
 function confrimModal(imageUrl: string) {
   subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
+a.value = imageUrl
+console.log(a.value)
   deleteModel.value.show = false
 }
 

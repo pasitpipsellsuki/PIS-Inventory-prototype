@@ -21,7 +21,7 @@
                 <div v-if="selectedIndex === index" class="solid-check-circle-icon">
                   <ssk-icon name="solid-check-circle" Size="lg" color="secondary"></ssk-icon>
                 </div>
-
+                {{  selectedIndex  }}
               </div>
             </div>
 
@@ -63,7 +63,8 @@ let { isOpenDialog, dialogTitle, dialogText, itemsImages: propItemsImages, imgUr
   itemsImages: {
     type: Array as () => ProductImage[], 
     default: () => [{ id_index: 0, id: 1, content: 'add-image-template', img_url: '' }],
-  },imgUrlOnSelected:{
+  },
+  imgUrlOnSelected:{
     type: String,
     default: ""
   }
@@ -73,16 +74,8 @@ let itemsImages = computed(() => propItemsImages.slice(1));
 
 let foundIndex = -1;
 
+let selectedIndex = ref(findIndexByImageUrl(imgUrlOnSelected))
 
-// onMounted(() => {
-//   // Find the index of the item with imgUrlOnSelected when the component is mounted
-//   watchEffect(() => {
-//     foundIndex = findIndexByImageUrl(imgUrlOnSelected);
-//     console.log("Index of object with target image_url:", foundIndex);
-//   });
-// });
-
-let a = ref(imgUrlOnSelected)
 
 
 function findIndexByImageUrl(targetImageUrl: string): number {
@@ -93,7 +86,7 @@ function findIndexByImageUrl(targetImageUrl: string): number {
 
     if (item.image_url && Array.isArray(item.image_url)) {
       const imageIndex = item.image_url.findIndex(img => img.image_url === targetImageUrl);
-
+      
       if (imageIndex !== -1) {
         foundIndex = parseInt(key);
         break;
@@ -101,14 +94,14 @@ function findIndexByImageUrl(targetImageUrl: string): number {
     }
   }
 
-  return foundIndex;
+  return foundIndex -1;
 }
 
 const emit = defineEmits(['close', 'confirm']);
 
 function closeDialog() {
   // let a = findIndexByImageUrl(imgUrlOnSelected)
-  console.log("Index of object with target image_url:", a.value );
+  console.log("Index of object with target image_url:", imgUrlOnSelected);
   emit('close');
 }
 
@@ -117,7 +110,7 @@ function confirmDialog(itemImageUrlIndex: number) {
   emit('confirm', imageUrl );
 }
 
-let selectedIndex = ref(-2); // Add this line to track the selected index
+// let selectedIndex = ref(-2); // Add this line to track the selected index
 
 function selectItem(index: number) {
   selectedIndex.value = index;
