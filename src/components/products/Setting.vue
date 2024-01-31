@@ -1,6 +1,6 @@
 <template>
   <div class="setting-container">
-    <!-- Topic -->
+    <!-- Setting -->
     <div>
       <ssk-text size="lg" color="black.900" fontWeight="bold">Setting</ssk-text>
     </div>
@@ -36,31 +36,30 @@
         <ssk-text size="md" color="black.900" fontWeight="bold">Customer Inputs(Advance Info.)</ssk-text>
       </div>
       <div class="setting-divider"></div>
-      <div class="mb-24" v-for="customInput in customInputs">
+      <div class="mb-24" v-for="(c, i) in customInputs" :key="i">
         <div class="flex-between">
           <div style="width: 400px;">
-            <input class="text-input" type="text" />
+            <input class="text-input" type="text" v-model="customInputs[i].input" />
           </div>
           <div class="ml-16 flex-between" style="width: 500px;">
             <div>
-              <select style="width: 445px;" class="text-input-select" name="cars" id="cars">
+              <select style="width: 445px;" class="text-input-select" v-model="customInputs[i].select">
                 <option value="text">ข้อความ</option>
-                <option value="saab">อีเมล</option>
-                <option value="mercedes">เบอร์โทร</option>
-                <option value="audi">ตัวเลข</option>
-                <option value="audi">วันที่</option>
-                <option value="audi">ตัวเลือกเดียว</option>
-                <option value="audi">หลายตัวเลือก</option>
+                <option value="email">อีเมล</option>
+                <option value="mobile">เบอร์โทร</option>
+                <option value="number">ตัวเลข</option>
+                <option value="date">วันที่</option>
+                <option value="singleChoice">ตัวเลือกเดียว</option>
+                <option value="multiChoice">หลายตัวเลือก</option>
               </select>
             </div>
 
             <div>
-              <button class="button-delete"><ssk-icon name="solid-trash" size="lg"
+              <button class="button-delete" @click="deleteCustomerInput(i)"><ssk-icon name="solid-trash" size="lg"
                   style="padding: 8px;"></ssk-icon></button>
             </div>
           </div>
         </div>
-
         <div class="mt-16 flex-between">
           <div style="width: 400px;">
           </div>
@@ -92,23 +91,21 @@
 import { ref } from 'vue'
 
 const customInputs = ref([{
-  type: 'text',
-  text: 'ข้อความ',
-  isRequired: true,
-  isMax: true,
-  max: 0,
+  input: '',
+  select: 'text',
 }])
 
 function addCustomerInput() {
+  console.log('addCustomerInput', customInputs.value)
   customInputs.value.push({
-    type: 'text',
-    text: 'ข้อความ',
-    isRequired: true,
-    isMax: true,
-    max: 0,
+    input: '',
+    select: 'text',
   })
 }
 
+function deleteCustomerInput(index: number) {
+  customInputs.value.splice(index, 1)
+}
 </script>
 
 <style scoped>
