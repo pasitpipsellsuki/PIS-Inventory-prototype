@@ -127,8 +127,17 @@
               <tbody class="variant-table-body" id="table-row-data">
                 <template v-for="(item, index) in Object.entries(subVariantItems)" :key="index">
 
-                  <tr class="table-data-row">
-                    <td id="table-data-order"><ssk-icon class="icon-outline-chevron-down" name="outline-chevron-down"
+                  <tr class="table-data-row" 
+                  :class="{ 'table-data-row-no-border': opened.includes(index) }"
+                  :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }"
+
+                  >
+                    <td id="table-data-order">
+                      <ssk-icon v-if="!opened.includes(index)" class="icon-outline-chevron-down"
+                       name="outline-chevron-down"
+                        size="lg" @click="toggle(index)"></ssk-icon>
+                        <ssk-icon v-if="opened.includes(index)" class="icon-outline-chevron-up"
+                       name="outline-chevron-up"
                         size="lg" @click="toggle(index)"></ssk-icon>
                     </td>
 
@@ -161,19 +170,24 @@
                     </td>
 
                   </tr>
-                  <transition name="collapse">
-                    <tr v-show="opened.includes(index)" class="collapsableDiv">
+                    <tr v-show="opened.includes(index)" 
+                    class="collapsableDiv"
+                    :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }"
+
+                    >
                       <td :colspan="columnCount">
          
                           <!-- Your expanded content goes here -->
-                          <div style="height: 140px; width: 155px;">
-                            asdasdasdawdwaawad
-                            asdasdasdawdwaawad
+                          <div style="height: 140px; width: 155px; margin-left: 57.96px;" class="img-container-table-data"
+                          :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : ''}"
+
+                          >
+                            <div class="img-table-data">
+                            </div>
                           </div>
     
                       </td>
                     </tr>
-                  </transition>
                 </template>
               </tbody>
             </table>
@@ -515,6 +529,9 @@ defineExpose({
   height: 140px;
   min-height: 140px;
   transform-origin: top;
+
+  border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
+
 }
 
 .table-data-collapsable {
@@ -523,22 +540,47 @@ defineExpose({
   min-height: 140px;
 }
 
-.collapse-enter-active {
-  animation: collapse reverse 500ms ease;
-}
-
-.collapse-leave-active {
-  animation: collapse 500ms ease;
-}
-
-@keyframes collapse {
-  from {
-    transform: scaleY(1);
+.table-data-row-no-border {
+    border-bottom: none !important; /* Remove the border */
   }
 
-  to {
-    transform: scaleY(0);
-  }
+
+.img-table-data{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-image: url('/UploadImage.png');
+    background-repeat: no-repeat;
+    background-size: cover;
+    width: 100.5px; 
+    height: 100.5px; /* Adjust the height as needed */
+    position: relative;
+    padding: 16px;
+
+    border-radius: 8.375px;
+    border: var(--Measurement-0, 2.094px) solid var(--color-stroke-default, #E5E7EB);
+    background: url(<path-to-image>), lightgray 50% / cover no-repeat, url(<path-to-image>), lightgray 50% / cover no-repeat;
+
+}
+
+.img-table-data:hover{
+  cursor: pointer;
+}
+.img-container-table-data{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-image: url('/UploadImage.png');
+    background-repeat: no-repeat;
+    background-size: cover;
+    width: 100.5px; 
+    height: 100.5px; /* Adjust the height as needed */
+    position: relative;
+    padding: 16px;
+
+    
 }
 
 .topic-input-text {
