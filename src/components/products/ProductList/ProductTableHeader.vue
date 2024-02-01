@@ -11,8 +11,8 @@
     </div>
 
     <div class="right-container">
-      <ssk-button @click="navigateToAddProduct">
-        <ssk-icon name="solid-plus-small"></ssk-icon>
+      <ssk-button @click="navigateToAddProduct" themeColor="secondary">
+        <ssk-icon name="solid-plus-small" ></ssk-icon>
         เพิ่มสินค้า
       </ssk-button>
     </div>

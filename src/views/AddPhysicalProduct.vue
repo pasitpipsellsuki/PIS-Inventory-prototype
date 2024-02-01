@@ -6,7 +6,7 @@
       <div class="top-nav-section">
         <div class="header-section">
           <p class="nav-header-text">
-            เพิ่มสินค้า Physical as
+            เพิ่มสินค้า Physical
           </p>
         </div>
         <div class="button-submit-section">
@@ -20,15 +20,8 @@
         <div class="nav-tab-bar">
           <ul class="nav-tab-bar-ul">
             <li class="nav-tab-bar-li" v-for="(item, index) in  listNavBar " :key="index"
-              :style="index == 0 ? dynamicBorderStyle : 'none'">
-              
-              <ssk-text size="md" 
-              color="black.500" 
-              class="li-ssk-text"
-                 @click="scrollToSection(item)">
-                {{sectionRefs[item].name }}
-              </ssk-text>
-            
+              :class="{ 'nav-tab-bar-li-hovered': hoveredItem === listNavBar[index] }" @click="scrollToSection(item)">
+              {{ sectionRefs[item].name }}
             </li>
           </ul>
         </div>
@@ -66,6 +59,8 @@ import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import { ref, onMounted, type Ref } from 'vue'
 
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
+const hoveredItem = ref<string | null>(null);
+
 
 const basicInfoRef: Ref<HTMLElement | null> = ref(null);
 const assetsRef: Ref<HTMLElement | null> = ref(null);
@@ -104,13 +99,26 @@ const getSectionRef = (sectionName: string): Ref<HTMLElement | null> => {
 };
 
 
+const handleScroll = () => {
+  const scrollPosition = window.scrollY;
+  const offSetNavBar = 158;
 
-const dynamicBorderStyle = {
-  borderBottom: '3px solid #32A9FF',
-  color: '#32A9FF'
-}
+  for (const [sectionName, { ref }] of Object.entries(sectionRefs)) {
+    const sectionRef = ref as Ref<HTMLElement | null>;
 
+    if (sectionRef.value) {
+      const sectionTop = sectionRef.value.getBoundingClientRect().top + window.scrollY - offSetNavBar;
 
+      if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionRef.value.clientHeight) {
+        hoveredItem.value = sectionName;
+      }
+    }
+  }
+};
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll);
+});
 </script>
 
 <style scoped>
@@ -205,6 +213,7 @@ const dynamicBorderStyle = {
 
   display: flex;
   align-self: center;
+  align-items: center;
 
   color: var(--color-text-default, #1F2937);
   font-family: "DB HeaventRounded";
@@ -213,6 +222,19 @@ const dynamicBorderStyle = {
   font-weight: 400;
   line-height: 100%;
 
+
+}
+
+.nav-tab-bar-li-hovered {
+  border-bottom: 3px solid #32A9FF;
+  color: #32A9FF;
+  cursor: pointer;
+}
+
+.nav-tab-bar-li:hover {
+  border-bottom: 3px solid #32A9FF;
+  color: #32A9FF;
+  cursor: pointer;
 }
 
 .solid-ellipsis-horizontal {
@@ -224,6 +246,10 @@ const dynamicBorderStyle = {
 
 .solid-ellipsis-horizontal:hover {
   cursor: pointer;
+}
+
+.li-ssk-text {
+  color: #32A9FF;
 }
 
 .li-ssk-text:hover {
