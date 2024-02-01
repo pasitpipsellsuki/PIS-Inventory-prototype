@@ -20,7 +20,6 @@
                 <div v-if="storeProductVariants.selectedIndexImageVariants === index" class="solid-check-circle-icon">
                   <ssk-icon name="solid-check-circle" Size="lg" themecolor="primary"></ssk-icon>
                 </div>
-                {{ storeProductVariants.selectedIndexImageVariants }}
               </div>
             </div>
 

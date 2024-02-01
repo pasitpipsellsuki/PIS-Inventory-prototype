@@ -1,6 +1,12 @@
 <template>
   <div class="product-variants-container">
-    <!-- productcode section -->
+    <!-- Variants -->
+    <div>
+      <ssk-text size="lg" color="black.900" fontWeight="bold">Variations</ssk-text>
+    </div>
+    <div class="divider"></div>
+
+    <!-- Productcode section -->
     <div class="product-code">
       <div class="topic-input-text">
         <p>ProductCode</p>
@@ -24,7 +30,7 @@
       </div>
     </div>
 
-    <!-- productattribute section -->
+    <!-- Productattribute section -->
     <div class="product-attribute">
       <div>
         <p class="product-attribute-topic-text">
@@ -42,7 +48,7 @@
               <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
                 @focus="onInputFocus(index)" :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false"
                 style="width: 360px;">
-              <!-- suggestion bar -->
+              <!-- Suggestion bar -->
               <template v-if="showSuggestions === index">
                 <ul class="ul-search-variant">
                   <li class="li-search-variant" v-for="(obj, objIndex) in filteredItems(item.variant)" :key="objIndex"
@@ -104,6 +110,7 @@
             </div>
           </div>
 
+          <!-- Table Section -->
           <div class="variant-table-container"
             v-if="!(subVariantItems[0].name === '') && !(variantOptions[0].variant === '')">
             <table class="table-variant">
@@ -125,8 +132,8 @@
                     <td id="table-data-order">
                       <ssk-icon v-if="!openedhindenrow.includes(index)" class="icon-outline-chevron-down"
                         name="outline-chevron-down" size="lg" @click="togglehindenrow(index)"></ssk-icon>
-                      <ssk-icon v-if="openedhindenrow.includes(index)" class="icon-outline-chevron-up" name="outline-chevron-up"
-                        size="lg" @click="togglehindenrow(index)"></ssk-icon>
+                      <ssk-icon v-if="openedhindenrow.includes(index)" class="icon-outline-chevron-up"
+                        name="outline-chevron-up" size="lg" @click="togglehindenrow(index)"></ssk-icon>
                     </td>
                     <td id="table-data-variant-name">
                       <div style="max-width: 123px;">{{ item[1].name }}</div>
@@ -151,6 +158,8 @@
                         @input="validateProductStockSubVariant(item)" @blur="validateProductStockSubVariant(item)">
                     </td>
                   </tr>
+
+                  <!-- Hinden Table Section -->
                   <tr v-show="openedhindenrow.includes(index)" class="collapsableDiv"
                     :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }">
                     <td :colspan="columnCount">
@@ -622,7 +631,18 @@ defineExpose({
   padding-bottom: 4px
 }
 
-.product-variants-container {}
+.product-variants-container {
+  display: flex;
+  min-width: 1048px;
+  padding: var(--space-24x, 24px) var(--space-32x, 32px);
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 986px;
+  border-radius: var(--radius-rounded-8px, 8px);
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+  background: var(--color-bg-default, #FFF);
+
+}
 
 .product-attribute {
   width: auto;

@@ -1,82 +1,93 @@
 <template>
-  <section>
-    <div class="main-container">
-      <div class="topic-section">
+      <div class="assets-container">
+
+    <div class="">
+      <ssk-text size="lg" color="black.900" fontWeight="bold">Assets</ssk-text>
+      <p class="description-text">สามารถอัปโหลดไฟล์ใดก็ได้ที่เกี่ยวข้องกับสินค้านี้ เช่น รูปภาพ เอกสาร คู่มือการใช้งาน
+      </p>
+      <div class="divider"></div>
+      <div class="main-container">
+        <div class="topic-section">
           <p class="topic-text">รูปภาพสินค้า</p>
-      </div>
-
-      <div name="fade" class="grid-image-container">
-        <transition-group name="fade">
-          <div v-for="(item, index) in items" :key="item.id_index + '-'" class="grid-image-item"
-            :class="getImageContainerClass(item, index)"
-            :draggable="item.content !== 'add-image-template' && item.content !== 'error-image-template'"
-            :style="item.content === 'item-image-template' ? getBackgroundStyle(item) : {}"
-            @dragstart="startDrag($event, item)" @drop="handleDrop($event, item)" @dragover.prevent @dragenter.prevent
-            @mouseover="setHoveredItem(index)" @mouseleave="setHoveredItem(null)">
-
-            <button class="edit-button" v-show="shouldShowButton(item, index)">
-              <ssk-icon name="outline-pencil" color="#EC5E2A" size="xs" backgroundColor="#ffffff"></ssk-icon>
-            </button>
-
-            <button class="delete-button" v-show="shouldShowButton(item, index)"
-              @click="deleteImage(index, (item.image_url ?? ''))">
-              <ssk-icon name="outline-trash" color="#E11D48" size="xs" backgroundColor="#ffffff"></ssk-icon>
-            </button>
-
-
-            <div class="upload-image-item-container" v-if="item.content === 'add-image-template'">
-              <div class="upload-image-text">
-                รูปภาพ({{ numberOfItems }}/9)
-              </div>
-
-              <button class="upload-image-button" :class="{ 'upload-image-button-expanded': index === 0 }"
-                @click="openFileDialog(index)">
-                เพิ่มรูปภาพ
-              </button>
-
-            </div>
-
-            <div class="re-upload-image-item-container" v-if="item.content === 'error-image-template'">
-              <div>
-                <ssk-icon name="outline-x-mark" class="x-mark-icon" @click="onCloseReUploadImageTemplate(item.id_index)"></ssk-icon>
-                <button class="re-upload-image-button" :class="{ 're-upload-image-button-expanded': index === 0 }"
-                  @click="openFileDialogReUpload(index)">
-                  อับโหลดใหม่
-                </button>
-              </div>
-            </div>
-
-            <div class="upload-in-progress-bar-percents-container" v-if="item.content === 'upload-in-progress-template'">
-              <div class="upload-in-progress-bar-percents-container-child"
-                :class="{ 'upload-in-progress-bar-percents-container-child-first-item': index === 0 }">
-                <progress class="progress-bar" :class="{ 'progress-bar-first-item': index === 0 }"
-                  :value="onEdit === true ? storeEditProduct.productImageStatusPercents[index] : storeAddProduct.productImageStatusPercents[index]"
-                  max="100"></progress>
-                <label for="progress-bar" class="label-progress-bar"
-                  :class="{ 'label-progress-bar-first-item': index === 0 }">{{ onEdit === true
-                    ? storeEditProduct.productImageStatusPercents[index] : storeAddProduct.productImageStatusPercents[index]
-                  }}%</label>
-              </div>
-            </div>
-          </div>
-
-          <div v-if="items[0].content !== 'add-image-template' && items[0].content !== 'error-image-template'"
-            class="thumbnail-banner" key="thumbnail-banner">
-            ภาพปก
-          </div>
-        </transition-group>
-
-        <div style="display: none">
-          <input type="file" ref="fileInput" @change="handleFileUpload($event, false)" accept="image/*">
         </div>
 
-        <div style="display: none">
-          <input type="file" style="display: none" ref="fileInputReUpload" @change="handleFileUpload($event, true)"
-            accept="image/*">
+        <div name="fade" class="grid-image-container">
+          <transition-group name="fade">
+            <div v-for="(item, index) in items" :key="item.id_index + '-'" class="grid-image-item"
+              :class="getImageContainerClass(item, index)"
+              :draggable="item.content !== 'add-image-template' && item.content !== 'error-image-template'"
+              :style="item.content === 'item-image-template' ? getBackgroundStyle(item) : {}"
+              @dragstart="startDrag($event, item)" @drop="handleDrop($event, item)" @dragover.prevent @dragenter.prevent
+              @mouseover="setHoveredItem(index)" @mouseleave="setHoveredItem(null)">
+
+              <button class="edit-button" v-show="shouldShowButton(item, index)">
+                <ssk-icon name="outline-pencil" color="#EC5E2A" size="xs" backgroundColor="#ffffff"></ssk-icon>
+              </button>
+
+              <button class="delete-button" v-show="shouldShowButton(item, index)"
+                @click="deleteImage(index, (item.image_url ?? ''))">
+                <ssk-icon name="outline-trash" color="#E11D48" size="xs" backgroundColor="#ffffff"></ssk-icon>
+              </button>
+
+
+              <div class="upload-image-item-container" v-if="item.content === 'add-image-template'">
+                <div class="upload-image-text">
+                  รูปภาพ({{ numberOfItems }}/9)
+                </div>
+
+                <button class="upload-image-button" :class="{ 'upload-image-button-expanded': index === 0 }"
+                  @click="openFileDialog(index)">
+                  เพิ่มรูปภาพ
+                </button>
+
+              </div>
+
+              <div class="re-upload-image-item-container" v-if="item.content === 'error-image-template'">
+                <div>
+                  <ssk-icon name="outline-x-mark" class="x-mark-icon"
+                    @click="onCloseReUploadImageTemplate(item.id_index)"></ssk-icon>
+                  <button class="re-upload-image-button" :class="{ 're-upload-image-button-expanded': index === 0 }"
+                    @click="openFileDialogReUpload(index)">
+                    อับโหลดใหม่
+                  </button>
+                </div>
+              </div>
+
+              <div class="upload-in-progress-bar-percents-container"
+                v-if="item.content === 'upload-in-progress-template'">
+                <div class="upload-in-progress-bar-percents-container-child"
+                  :class="{ 'upload-in-progress-bar-percents-container-child-first-item': index === 0 }">
+                  <progress class="progress-bar" :class="{ 'progress-bar-first-item': index === 0 }"
+                    :value="onEdit === true ? storeEditProduct.productImageStatusPercents[index] : storeAddProduct.productImageStatusPercents[index]"
+                    max="100"></progress>
+                  <label for="progress-bar" class="label-progress-bar"
+                    :class="{ 'label-progress-bar-first-item': index === 0 }">{{ onEdit === true
+                      ? storeEditProduct.productImageStatusPercents[index] :
+                      storeAddProduct.productImageStatusPercents[index]
+                    }}%</label>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="items[0].content !== 'add-image-template' && items[0].content !== 'error-image-template'"
+              class="thumbnail-banner" key="thumbnail-banner">
+              ภาพปก
+            </div>
+          </transition-group>
+
+          <div style="display: none">
+            <input type="file" ref="fileInput" @change="handleFileUpload($event, false)" accept="image/*">
+          </div>
+
+          <div style="display: none">
+            <input type="file" style="display: none" ref="fileInputReUpload" @change="handleFileUpload($event, true)"
+              accept="image/*">
+          </div>
         </div>
       </div>
     </div>
-  </section>
+
+</div>
 </template>
 
 
@@ -106,10 +117,10 @@ const setHoveredItem = (index: any) => {
 
 const openFileDialog = (index: number) => {
   if (fileInput.value) {
-  fileInput.value.value = '';
-  itemIndexUpload.value = 0
-  itemIndexUpload.value = index
-  fileInput.value?.click();
+    fileInput.value.value = '';
+    itemIndexUpload.value = 0
+    itemIndexUpload.value = index
+    fileInput.value?.click();
   }
 };
 
@@ -124,48 +135,48 @@ const openFileDialogReUpload = (index: number) => {
 
 
 
-const handleFileUpload = async ($event: any, isReUpload : Boolean) => {
+const handleFileUpload = async ($event: any, isReUpload: Boolean) => {
   const selectedFile = $event.target as HTMLInputElement;
   if (selectedFile && selectedFile.files) {
     const isValidFileType = ['image/png', 'image/jpeg', 'image/jpg'].includes(selectedFile.files[0].type);
     if (isValidFileType) {
       try {
         const uploadFunctionModule = onEdit ? storeEditProduct.uploadProductImageOnEdit : storeAddProduct.uploadProductImage;
-        const indexOnUpload = isReUpload ? itemIndexReUpload.value : itemIndexUpload.value ;
+        const indexOnUpload = isReUpload ? itemIndexReUpload.value : itemIndexUpload.value;
         const store = onEdit ? storeEditProduct : storeAddProduct;
-  
+
         let newId = generateUniqueIdIndex(items.value);
 
         if (isReUpload) {
           items.value[itemIndexReUpload.value] = { id_index: newId, id: 0, content: 'upload-in-progress-template', image_url: '' };
         }
-        else{
+        else {
           items.value.splice(-1, 0, { id_index: newId, id: 0, content: 'upload-in-progress-template', image_url: '' });
         }
 
         if (items.value.length > 9) {
           try {
-          const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
+            const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
             if (addImageTemplateIndex !== -1) {
               items.value.splice(addImageTemplateIndex, 1);
-          }
-          const response = await uploadFunctionModule(selectedFile.files[0], itemIndexUpload.value);
-          store.SET_IS_ON_UPLOAD_IMAGE(false)
+            }
+            const response = await uploadFunctionModule(selectedFile.files[0], itemIndexUpload.value);
+            store.SET_IS_ON_UPLOAD_IMAGE(false)
 
-          const progressBarTemplateIndex = findIndexByContent('upload-in-progress-template', items.value);
-          if (progressBarTemplateIndex !== -1) {
-            items.value[progressBarTemplateIndex] = { id_index: newId, id: response.id, content: 'item-image-template', image_url: response.image_url };
-          }
+            const progressBarTemplateIndex = findIndexByContent('upload-in-progress-template', items.value);
+            if (progressBarTemplateIndex !== -1) {
+              items.value[progressBarTemplateIndex] = { id_index: newId, id: response.id, content: 'item-image-template', image_url: response.image_url };
+            }
           }
           catch (error) {
             const store = onEdit ? storeEditProduct : storeAddProduct;
             handleUploadError(store, newId);
           }
         }
-        
+
         else {
           try {
-  
+
             const response = await uploadFunctionModule(selectedFile.files[0], indexOnUpload);
             store.SET_IS_ON_UPLOAD_IMAGE(false);
 
@@ -174,18 +185,18 @@ const handleFileUpload = async ($event: any, isReUpload : Boolean) => {
               items.value.splice(addImageTemplateIndex, 1);
             }
 
-            if(items.value.length < 9){
-            items.value.push({ id_index: 999, id: 0, content: 'add-image-template', image_url: '' });
+            if (items.value.length < 9) {
+              items.value.push({ id_index: 999, id: 0, content: 'add-image-template', image_url: '' });
             }
 
             const progressBarTemplateIndex = findIndexByIdIndex(newId, items.value);
             if (progressBarTemplateIndex !== -1) {
-                items.value[progressBarTemplateIndex] = { id_index: newId, id: response.id, content: 'item-image-template', image_url: response.image_url };
-              }
-            } catch (error) {
-              const store = onEdit ? storeEditProduct : storeAddProduct;
-              handleUploadError(store, newId);
+              items.value[progressBarTemplateIndex] = { id_index: newId, id: response.id, content: 'item-image-template', image_url: response.image_url };
             }
+          } catch (error) {
+            const store = onEdit ? storeEditProduct : storeAddProduct;
+            handleUploadError(store, newId);
+          }
         }
       }
       catch (error) {
@@ -199,15 +210,15 @@ const handleFileUpload = async ($event: any, isReUpload : Boolean) => {
   }
 }
 
-const handleUploadError = (store: any , itemIndexUpload : number) => {
+const handleUploadError = (store: any, itemIndexUpload: number) => {
   store.SET_IS_ON_UPLOAD_IMAGE(false);
-  if(items.value.length == 9){
-  const progressBarTemplateIndex = findIndexByIdIndex(itemIndexUpload, items.value)
+  if (items.value.length == 9) {
+    const progressBarTemplateIndex = findIndexByIdIndex(itemIndexUpload, items.value)
     if (progressBarTemplateIndex !== -1) {
       items.value[progressBarTemplateIndex] = { id_index: itemIndexUpload, id: 0, content: 'error-image-template', image_url: '' };
     }
-  } else{
-  const progressBarTemplateIndex = findIndexByIdIndex(itemIndexUpload, items.value)
+  } else {
+    const progressBarTemplateIndex = findIndexByIdIndex(itemIndexUpload, items.value)
     if (progressBarTemplateIndex !== -1) {
       items.value[progressBarTemplateIndex] = { id_index: itemIndexUpload, id: 0, content: 'error-image-template', image_url: '' };
     }
@@ -221,14 +232,14 @@ const handleInvalidFileType = (itemsValue: any) => {
     const newId = generateUniqueIdIndex(itemsValue);
     itemsValue.splice(-1, 0, { id_index: newId, id: '', content: 'error-image-template', image_url: '' });
   }
-  else{
+  else {
     const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
     if (addImageTemplateIndex != -1) {
-    itemsValue.splice(addImageTemplateIndex, 1);
+      itemsValue.splice(addImageTemplateIndex, 1);
     }
     const newId = generateUniqueIdIndex(itemsValue);
     itemsValue.splice(addImageTemplateIndex, 0, { id_index: newId, id: '', content: 'error-image-template', image_url: '' });
-}
+  }
 };
 
 async function deleteImage(index: number, image_url: string) {
@@ -397,9 +408,37 @@ defineExpose({
 </script>
 
 <style scoped>
+@import '../../assets/input.css';
+.assets-container {
+  display: flex;
+  width: 1048px;
+  height: 540px;
+  padding: var(--space-24x, 24px) var(--space-32x, 32px);
+  flex-direction: column;
+  align-items: center;
+
+
+  border-radius: var(--radius-rounded-8px, 8px);
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+  background: var(--color-bg-default, #FFF);
+}
 .topic-text {
   font-size: 24px;
   margin: 0;
+}
+
+.description-text {
+  color: var(--color-text-secondary, #6B7280);
+
+  /* DB HeaventRounded/Base/24px - Regular */
+  font-family: "DB HeaventRounded";
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
+  margin-top: 8px;
+
+  align-self: self-start;
 }
 
 .thumbnail-banner {
@@ -431,17 +470,17 @@ defineExpose({
 
 
   width: 984px;
-  height: 392px; 
-padding: 0px 24px 24px 24px;
-flex-direction: column;
-align-items: center;
-gap: var(--space-24x, 24px);
-align-self: stretch;
+  height: 392px;
+  padding: 0px 24px 24px 24px;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-24x, 24px);
+  align-self: stretch;
 
-border-radius: var(--radius-rounded-4px, 4px);
-border: var(--Measurement-0, 1px) solid var(--color-stroke-divider, #E5E7EB);
-background: var(--color-bg-default-darker, #F9FAFB);
-  
+  border-radius: var(--radius-rounded-4px, 4px);
+  border: var(--Measurement-0, 1px) solid var(--color-stroke-divider, #E5E7EB);
+  background: var(--color-bg-default-darker, #F9FAFB);
+
 }
 
 .grid-image-container {
@@ -775,7 +814,7 @@ progress::-webkit-progress-value {
   transition: none;
 }
 
-.topic-section{
+.topic-section {
   align-self: self-start;
   padding-bottom: 24px;
   padding-top: 24px;

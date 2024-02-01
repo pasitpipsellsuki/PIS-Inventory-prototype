@@ -6,12 +6,12 @@
       <div class="top-nav-section">
         <div class="header-section">
           <p class="nav-header-text">
-            เพิ่มสินค้า Physical
+            เพิ่มสินค้า Physical as
           </p>
         </div>
         <div class="button-submit-section">
-          <ssk-button themecolor="primary" size="md" variant="outline"> ยกเลิก</ssk-button>
-          <ssk-button themecolor="primary" size="md"> บันทึกและเผยแพร่</ssk-button>
+          <ssk-button themecolor="secondary" size="md" variant="outline"> ยกเลิก</ssk-button>
+          <ssk-button themecolor="secondary" size="md"> บันทึกและเผยแพร่</ssk-button>
           <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
         </div>
       </div>
@@ -19,57 +19,97 @@
       <div class="buttom-nav-section">
         <div class="nav-tab-bar">
           <ul class="nav-tab-bar-ul">
-            <li class="nav-tab-bar-li" v-for="(item, index) in listNavBar" :key="index">{{ item }}</li>
+            <li class="nav-tab-bar-li" v-for="(item, index) in  listNavBar " :key="index"
+              :style="index == 0 ? dynamicBorderStyle : 'none'">
+              
+              <ssk-text size="md" 
+              color="black.500" 
+              class="li-ssk-text"
+                 @click="scrollToSection(item)">
+                {{sectionRefs[item].name }}
+              </ssk-text>
+            
+            </li>
           </ul>
         </div>
       </div>
-
     </div>
 
-    <basic-info></basic-info>
-
-    <div class="assets-container">
-      <div class="topic-info">
-        <ssk-text size="lg" color="black.900" fontWeight="bold">Assets</ssk-text>
-        <p class="description-text">สามารถอัปโหลดไฟล์ใดก็ได้ที่เกี่ยวข้องกับสินค้านี้ เช่น รูปภาพ เอกสาร คู่มือการใช้งาน
-        </p>
-        <div class="divider"></div>
-      </div>
-      <div>
-        <product-images ref="ProductImagesRef"
-          :image-items="[{ id_index: 0, id: 1, content: 'add-image-template', img_url: '' }]" />
-      </div>
+    <div ref="basicInfoRef">
+      <basic-info />
     </div>
 
-    <div class="variation-container">
-      <div class="topic-info">
-        <ssk-text size="lg" color="black.900" fontWeight="bold">Variations</ssk-text>
-      </div>
-      <div class="divider"></div>
-      <product-variants
-      ref="productVariantRef" 
-      :prodcut-variant-option-prop="[{ _id: 1, variant: '', subVariant: [] }] as VariantItems[]"
-      :prodcut-variant-details-prop="[] as ProductVariantItem[]" 
-      />
+    <div ref="assetsRef">
+      <product-images :image-items="[{ id_index: 0, id: 1, content: 'add-image-template', img_url: '' }]" />
     </div>
 
-    <setting></setting>
+    <div ref="variationsRef">
+      <product-variants :prodcut-variant-option-prop="[{ _id: 1, variant: '', subVariant: [] }] as VariantItems[]"
+        :prodcut-variant-details-prop="[] as ProductVariantItem[]" />
+    </div>
+
+    <div ref="settingRef">
+      <setting />
+    </div>
+
   </div>
-
-
-  
 </template>
 
-<script setup lang="ts">
+<script setup lang='ts'>
+
 import ProductImages from '@/components/products/ProductAssets.vue'
 import BasicInfo from '@/components/products/BasicInfo.vue'
 import Setting from '@/components/products/Setting.vue'
 import ProductVariants from '@/components/products/ProductVariant.vue'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
-import { ref } from 'vue'
+import { ref, onMounted, type Ref } from 'vue'
 
-const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
+const listNavBar = ["basicInfo", "assets", "variations", "setting"]
+
+const basicInfoRef: Ref<HTMLElement | null> = ref(null);
+const assetsRef: Ref<HTMLElement | null> = ref(null);
+const variationsRef: Ref<HTMLElement | null> = ref(null);
+const settingRef: Ref<HTMLElement | null> = ref(null);
+
+const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
+  basicInfo: { name: "Basic Info.", ref: basicInfoRef },
+  assets: { name: "Assets", ref: assetsRef },
+  variations: { name: "Variations", ref: variationsRef },
+  setting: { name: "Setting", ref: settingRef }
+};
+
+const scrollToSection = (sectionName: string) => {
+  const sectionRef = getSectionRef(sectionName);
+  const offSetNavBar = 160;
+  if (sectionRef && sectionRef.value) {
+    const topOffset = sectionRef.value.getBoundingClientRect().top + window.scrollY - offSetNavBar;
+    window.scrollTo({ top: topOffset, behavior: 'smooth' });
+  }
+};
+
+const getSectionRef = (sectionName: string): Ref<HTMLElement | null> => {
+  switch (sectionName) {
+    case 'basicInfo':
+      return basicInfoRef;
+    case 'assets':
+      return assetsRef;
+    case 'variations':
+      return variationsRef;
+    case 'setting':
+      return settingRef;
+    default:
+      return basicInfoRef;
+  }
+};
+
+
+
+const dynamicBorderStyle = {
+  borderBottom: '3px solid #32A9FF',
+  color: '#32A9FF'
+}
+
 
 </script>
 
@@ -97,44 +137,6 @@ const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
 
 .input-1 {
   width: 200px;
-}
-
-.assets-container {
-  display: flex;
-  width: 1048px;
-  height: 540px;
-  padding: var(--space-24x, 24px) var(--space-32x, 32px);
-  flex-direction: column;
-  align-items: center;
-
-
-  border-radius: var(--radius-rounded-8px, 8px);
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  background: var(--color-bg-default, #FFF);
-}
-
-.description-text {
-  color: var(--color-text-secondary, #6B7280);
-
-  /* DB HeaventRounded/Base/24px - Regular */
-  font-family: "DB HeaventRounded";
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-  margin-top: 8px;
-}
-
-.variation-container {
-  display: flex;
-  min-width: 1048px;
-  padding: var(--space-24x, 24px) var(--space-32x, 32px);
-  flex-direction: column;
-  align-items: flex-start;
-  min-height: 986px;
-  border-radius: var(--radius-rounded-8px, 8px);
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  background: var(--color-bg-default, #FFF);
 }
 
 .nav-bar {
@@ -180,33 +182,6 @@ const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
   gap: 8px;
 }
 
-.cancel-button {}
-
-.submit-button {
-  display: flex;
-  padding: 8px 16px;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-
-  width: 76px;
-  height: 40px;
-
-  border-radius: var(--radius-rounded-8px, 8px);
-  border: 1px solid var(--color-brand-secondary-6, #F97316);
-
-  color: var(--color-brand-secondary-6, #F97316);
-  text-align: center;
-
-  /* DB HeaventRounded/Base/24px - Regular */
-  font-family: "DB HeaventRounded";
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-  /* 24px */
-}
-
 .nav-tab-bar {
   display: flex;
   flex-direction: row;
@@ -216,11 +191,15 @@ const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
   display: flex;
   list-style: none;
   height: 44px;
+  padding: 0;
+  border-bottom: 1px solid #E5E7EB;
+
 }
 
 .nav-tab-bar-li {
 
   width: auto;
+  height: 100%;
   padding-left: 16px;
   padding-right: 16px;
 
@@ -233,7 +212,7 @@ const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
   font-style: normal;
   font-weight: 400;
   line-height: 100%;
-  /* 24px */
+
 }
 
 .solid-ellipsis-horizontal {
@@ -244,6 +223,10 @@ const listNavBar = ["Basic Info.", "Assets", "Variations", "Setting"]
 }
 
 .solid-ellipsis-horizontal:hover {
+  cursor: pointer;
+}
+
+.li-ssk-text:hover {
   cursor: pointer;
 }
 </style>
