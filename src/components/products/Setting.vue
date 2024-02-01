@@ -18,11 +18,12 @@
         <div class="mt-12">
           <ul class="no-bullets">
             <li>
-              <input class="mr-12" type="radio" name="deliveryMethod" checked />
+              <input class="mr-12" type="radio" name="deliveryMethod" value="รับส่งหน้าร้าน" v-model="deliveryMethod"
+                checked />
               <ssk-text size="md" color="black.900" fontWeight="thin">รับส่งหน้าร้าน</ssk-text>
             </li>
             <li>
-              <input class="mr-12" type="radio" name="deliveryMethod" />
+              <input class="mr-12" type="radio" name="deliveryMethod" value="ใช้ขนส่ง" v-model="deliveryMethod" />
               <ssk-text size="md" color="black.900" fontWeight="thin">ใช้ขนส่ง</ssk-text>
             </li>
           </ul>
@@ -64,18 +65,70 @@
           <div style="width: 400px;">
           </div>
 
-          <!-- Custom Input Text -->
-          <div style="width: 500px;">
+          <!-- Customer Input Text -->
+          <div style="width: 500px;" v-if="customInputs[i].select === 'text'">
             <div style="display: flex;">
               <input class="mr-12" type="checkbox" name="custom-text-max" checked />
               <ssk-text style="margin-top: 4px;" size="md" color="black.900" fontWeight="thin">จำกัดตัวอักษร</ssk-text>
-              <input type="number" class="text-input-custom" value="0">
+              <input type="number" class="text-input-custom" v-model="customInputs[i].limitCharecter">
             </div>
             <div class="mt-8" style="display: flex;">
               <input class="mr-12" type="checkbox" name="custom-text-required" checked />
               <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
             </div>
           </div>
+
+          <!-- Customer Input Email -->
+          <div style="width: 500px;" v-if="customInputs[i].select === 'email'">
+            <div style="display: flex;">
+              <input class="mr-12" type="checkbox" name="custom-text-required" checked />
+              <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+            </div>
+          </div>
+
+          <!-- Customer Input Mobile -->
+          <div style="width: 500px;" v-if="customInputs[i].select === 'mobile'">
+            <div style="display: flex;">
+              <input class="mr-12" type="checkbox" name="custom-text-required" checked />
+              <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+            </div>
+          </div>
+
+          <!-- Customer Input Number -->
+          <div style="width: 500px;" v-if="customInputs[i].select === 'number'">
+            <div style="display: flex;">
+              <input class="mr-12" type="checkbox" name="custom-number-2digits" />
+              <ssk-text size="md" color="black.900" fontWeight="thin">ทศนิยม 2 หลัก</ssk-text>
+            </div>
+            <div style="display: flex;">
+              <input class="mr-12" type="checkbox" name="custom-number-min" />
+              <ssk-text size="md" color="black.900" fontWeight="thin">Add Min Value</ssk-text>
+            </div>
+            <div style="display: flex;">
+              <input class="mr-12" type="checkbox" name="custom-number-max" />
+              <ssk-text size="md" color="black.900" fontWeight="thin">Add Max Value</ssk-text>
+            </div>
+            <div style="display: flex;">
+              <input class="mr-12" type="checkbox" name="custom-text-required" checked />
+              <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+            </div>
+          </div>
+
+          <!-- Customer Input Date -->
+          <div style="width: 500px;" v-if="customInputs[i].select === 'date'">
+            <div style="display: flex;">
+              <input class="mr-12" type="checkbox" name="custom-date" checked />
+              <ssk-text style="margin-top: 4px;" size="md" color="black.900"
+                fontWeight="thin">กำหนดวันที่เร็วที่สุดที่สามารถเลือกได้</ssk-text>
+              <input type="number" class="text-input-custom-date" value="0">&nbsp;&nbsp;
+              <ssk-text style="margin-top: 4px;" size="md" color="black.900" fontWeight="thin">วัน</ssk-text>
+            </div>
+            <div class="mt-8" style="display: flex;">
+              <input class="mr-12" type="checkbox" name="custom-text-required" checked />
+              <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+            </div>
+          </div>
+
         </div>
       </div>
       <div class="width-100">
@@ -90,21 +143,34 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
+const deliveryMethod = ref('รับส่งหน้าร้าน')
+
 const customInputs = ref([{
   input: '',
   select: 'text',
+  limitCharecter: 0,
 }])
 
 function addCustomerInput() {
+  console.log('deliveryMethod', deliveryMethod.value)
   console.log('addCustomerInput', customInputs.value)
   customInputs.value.push({
     input: '',
     select: 'text',
+    limitCharecter: 0,
   })
 }
 
 function deleteCustomerInput(index: number) {
-  customInputs.value.splice(index, 1)
+  if (customInputs.value.length > 1) {
+    customInputs.value.splice(index, 1)
+  } else {
+    customInputs.value = [{
+      input: '',
+      select: 'text',
+      limitCharecter: 0,
+    }]
+  }
 }
 </script>
 
@@ -132,6 +198,19 @@ function deleteCustomerInput(index: number) {
   outline: none;
   height: 30px;
   width: 295px;
+  margin-left: 30px;
+}
+
+.text-input-custom-date {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  font-size: 16px;
+  color: #1f2937;
+  outline: none;
+  height: 30px;
+  width: 180px;
   margin-left: 30px;
 }
 
