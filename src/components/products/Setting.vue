@@ -17,26 +17,26 @@
             color="#6B7280"></ssk-icon></ssk-text>
         <div class="mt-12">
           <ul class="no-bullets">
-            <li>
+            <li v-if="productPhysical == true ? true : false">
               <input class="mr-12" type="radio" name="deliveryMethod" value="รับส่งหน้าร้าน" v-model="deliveryMethod"
-                checked :disabled="productPhysical == true ? false : true"/>
+                checked />
               <ssk-text size="md" color="black.900" fontWeight="thin">รับส่งหน้าร้าน</ssk-text>
             </li>
-            <li>
+            <li v-if="productPhysical == true ? true : false">
               <input class="mr-12" type="radio" name="deliveryMethod" value="ใช้ขนส่ง" v-model="deliveryMethod" 
-              :disabled="productPhysical == true ? false : true"
+              
               />
               <ssk-text size="md" color="black.900" fontWeight="thin">ใช้ขนส่ง</ssk-text>
             </li>
-            <li>
+            <li v-if="productPhysical == true ? false : true">
               <input class="mr-12" type="radio" name="deliveryMethod" value="ส่งทางอีเมล/ SMS" v-model="deliveryMethod"
-              :disabled="productPhysical == true ? true : false"
+              checked
               />
               <ssk-text size="md" color="black.900" fontWeight="thin">ส่งทางอีเมล/ SMS</ssk-text>
             </li>
-            <li>
+            <li v-if="productPhysical == true ? false : true">
               <input class="mr-12" type="radio" name="deliveryMethod" value="ผ่าน API" v-model="deliveryMethod" 
-              :disabled="productPhysical == true ? true : false"
+              
               />
               <ssk-text size="md" color="black.900" fontWeight="thin">ผ่าน API</ssk-text>
             </li>
