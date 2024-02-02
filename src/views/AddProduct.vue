@@ -123,7 +123,7 @@ function createRequestBody() {
     name: storeAddProduct.productName,
     code: storeAddProduct.productCode,
     description: storeAddProduct.productDescription,
-    price: storeAddProduct.productPrice,
+    price: 0,
     categoryId: "",
     sku: "",
     images: images,
@@ -139,7 +139,7 @@ function createRequestBody() {
       values: value.subVariant,
       type: 'input-text'
     })),
-    metaData: {}
+    metaData: {},
   }
   if (
     requestBody.variant &&

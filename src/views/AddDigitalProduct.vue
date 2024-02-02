@@ -1,13 +1,343 @@
 <template>
-  <div>
-    <h1>AddDigitalProduct</h1>
+  <div class="main-container">
+    <div class="nav-bar">
+      <div class="top-nav-section">
+        <div class="header-section">
+          <p class="nav-header-text">
+            เพิ่มสินค้า Digital
+          </p>
+        </div>
+        <div class="button-submit-section">
+          <ssk-button themecolor="secondary" size="md" variant="outline"> ยกเลิก</ssk-button>
+          <ssk-button themecolor="secondary" size="md" @click="submitForm"> บันทึกและเผยแพร่</ssk-button>
+          <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
+        </div>
+      </div>
+
+      <div class="buttom-nav-section">
+        <div class="nav-tab-bar">
+          <ul class="nav-tab-bar-ul">
+            <li class="nav-tab-bar-li" v-for="(item, index) in  listNavBar " :key="index"
+              :class="{ 'nav-tab-bar-li-hovered': hoveredItem === listNavBar[index] }" @click="scrollToSection(item)">
+              {{ sectionRefs[item].name }}
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div ref="basicInfoRef">
+      <basic-info />
+    </div>
+
+    <div ref="assetsRef">
+      <product-images :image-items="[{ id_index: 0, id: 1, content: 'add-image-template', img_url: '' }]" />
+    </div>
+
+    <div ref="variationsRef">
+      <product-variants :prodcut-variant-option-prop="[{ _id: 1, variant: '', subVariant: [] }] as VariantItems[]"
+        :prodcut-variant-details-prop="[] as ProductVariantItem[]" />
+    </div>
+
+    <div ref="settingRef">
+      <setting />
+    </div>
+
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup lang='ts'>
 
+import ProductImages from '@/components/products/ProductAssets.vue'
+import BasicInfo from '@/components/products/BasicInfo.vue'
+import Setting from '@/components/products/Setting.vue'
+import ProductVariants from '@/components/products/ProductVariant.vue'
+import type { VariantItems } from '@/entity/Type/Product/VariantItems'
+import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
+import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
+import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
+import { ref, onMounted, type Ref } from 'vue'
+import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
+
+const storeAddProduct = useAddProduct();
+
+const listNavBar = ["basicInfo", "assets", "variations", "setting"]
+const hoveredItem = ref<string | null>(null);
+
+
+const basicInfoRef: Ref<HTMLElement | null> = ref(null);
+const assetsRef: Ref<HTMLElement | null> = ref(null);
+const variationsRef: Ref<HTMLElement | null> = ref(null);
+const settingRef: Ref<HTMLElement | null> = ref(null);
+
+const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
+  basicInfo: { name: "Basic Info.", ref: basicInfoRef },
+  assets: { name: "Assets", ref: assetsRef },
+  variations: { name: "Variations", ref: variationsRef },
+  setting: { name: "Setting", ref: settingRef }
+};
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll);
+});
+
+const scrollToSection = (sectionName: string) => {
+  const sectionRef = getSectionRef(sectionName);
+  const offSetNavBar = 160;
+  if (sectionRef && sectionRef.value) {
+    const topOffset = sectionRef.value.getBoundingClientRect().top + window.scrollY - offSetNavBar;
+    window.scrollTo({ top: topOffset, behavior: 'smooth' });
+  }
+};
+
+const getSectionRef = (sectionName: string): Ref<HTMLElement | null> => {
+  switch (sectionName) {
+    case 'basicInfo':
+      return basicInfoRef;
+    case 'assets':
+      return assetsRef;
+    case 'variations':
+      return variationsRef;
+    case 'setting':
+      return settingRef;
+    default:
+      return basicInfoRef;
+  }
+};
+
+
+const handleScroll = () => {
+  const scrollPosition = window.scrollY;
+  const offSetNavBar = 158;
+
+  for (const [sectionName, { ref }] of Object.entries(sectionRefs)) {
+    const sectionRef = ref as Ref<HTMLElement | null>;
+
+    if (sectionRef.value) {
+      const sectionTop = sectionRef.value.getBoundingClientRect().top + window.scrollY - offSetNavBar;
+
+      if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionRef.value.clientHeight) {
+        hoveredItem.value = sectionName;
+      }
+    }
+  }
+};
+
+
+function submitForm() {
+
+  onSubmitForm();
+
+}
+
+async function onSubmitForm() {
+  try {
+    const requestBody = createRequestBody();
+    await storeAddProduct.addProduct(requestBody)
+  }
+  catch (error) {
+    return error
+  }
+
+}
+
+function createRequestBody() {
+
+  const images: ProductImage[] = storeAddProduct.productImages.map((image: any) => ({
+    id: image.id,
+    image_url: image.image_url,
+  }));
+
+  const requestBody: ProductRequestBody = {
+    name: storeAddProduct.productName,
+    code: storeAddProduct.productCode,
+    description: storeAddProduct.productDescription,
+    tag: storeAddProduct.productTag,
+    unit: storeAddProduct.productUnit,
+    price: 1245,
+    categoryId: "",
+    sku: "",
+    images: images,
+    variant: Object.values(storeAddProduct.productVariant).map((variant) => ({
+      name: variant.name,
+      barcode: variant.barcode,
+      sku: variant.sku,
+      stock: variant.stock,
+      description: variant.description,
+      price: parseFloat(variant.price),
+      images: variant.images,
+    })),
+    variant_option: Object.values(storeAddProduct.productMainVariant).map((value) => ({
+      key: value.variant,
+      values: value.subVariant,
+      type: 'input-text'
+    })),
+    delivery_method: storeAddProduct.productDeliveryMethod,
+    customers_inputs: [],
+    metaData: {}
+  }
+  if (
+    requestBody.variant &&
+    requestBody.variant.length === 1 &&
+    (requestBody.variant[0].name === '' || requestBody.variant[0].name.startsWith('/'))
+  ) {
+    requestBody.variant = [];
+  }
+  return requestBody
+
+}
 </script>
 
 <style scoped>
+.main-container {
+  width: 1128px;
 
+  display: inline-flex;
+  padding: var(--Measurement-0, 180px) var(--space-40x, 40px) var(--space-32x, 32px) var(--space-40x, 40px);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-24x, 24px);
+
+  border-radius: var(--Measurement-0, 0px);
+  background: var(--color-bg-default, #FFF);
+}
+
+.topic-info {
+  display: flex;
+  width: 984px;
+  flex-direction: column;
+  align-items: flex-start;
+  background: var(--color-bg-default, #FFF);
+}
+
+.input-1 {
+  width: 200px;
+}
+
+.nav-bar {
+  display: flex;
+  width: 1048px;
+  padding: var(--space-32x, 32px) var(--space-24x, 24px) var(--space-16x, 16px) var(--space-24x, 24px);
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-24x, 24px);
+
+  background: var(--color-bg-default, #FFF);
+  box-shadow: 0px 0px 0px 0px rgba(17, 24, 39, 0.09), 0px 1px 2px 0px rgba(17, 24, 39, 0.07), 0px 3px 3px 0px rgba(17, 24, 39, 0.05), 0px 7px 4px 0px rgba(17, 24, 39, 0.03), 0px 12px 5px 0px rgba(17, 24, 39, 0.01), 0px 19px 5px 0px rgba(17, 24, 39, 0.00);
+
+
+  position: fixed;
+  left: 40px;
+  top: 0;
+  z-index: 2;
+}
+
+.top-nav-section {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.header-section {}
+
+.nav-header-text {
+  color: var(--Black, var(--Base-Color-Gray-1000, #000));
+
+  font-family: "DB HeaventRounded";
+  font-size: 36px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 100%;
+}
+
+.button-submit-section {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-tab-bar {
+  display: flex;
+  flex-direction: row;
+}
+
+.nav-tab-bar-ul {
+  display: flex;
+  list-style: none;
+  height: 44px;
+  padding: 0;
+  border-bottom: 1px solid #E5E7EB;
+
+}
+
+.nav-tab-bar-li {
+
+  width: auto;
+  height: 100%;
+  padding-left: 16px;
+  padding-right: 16px;
+
+  display: flex;
+  align-self: center;
+  align-items: center;
+
+  color: var(--color-text-default, #1F2937);
+  font-family: "DB HeaventRounded";
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
+
+
+}
+
+.nav-tab-bar-li-hovered {
+  border-bottom: 3px solid #32A9FF;
+  color: #32A9FF;
+  cursor: pointer;
+}
+
+.nav-tab-bar-li:hover {
+  border-bottom: 3px solid #32A9FF;
+  color: #32A9FF;
+  cursor: pointer;
+}
+
+.solid-ellipsis-horizontal {
+  display: flex;
+  align-self: center;
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.solid-ellipsis-horizontal:hover {
+  cursor: pointer;
+}
+
+.li-ssk-text {
+  color: #32A9FF;
+}
+
+.li-ssk-text:hover {
+  cursor: pointer;
+}
+
+.ssk-toast {
+  width: 1040px;
+  height: 60px;
+  position: absolute;
+  left: 0px;
+  top: 30px;
+}
+
+.text-in-toast {
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0em;
+  text-align: left;
+
+}
 </style>

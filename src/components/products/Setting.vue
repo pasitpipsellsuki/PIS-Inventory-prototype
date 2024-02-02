@@ -19,12 +19,26 @@
           <ul class="no-bullets">
             <li>
               <input class="mr-12" type="radio" name="deliveryMethod" value="รับส่งหน้าร้าน" v-model="deliveryMethod"
-                checked />
+                checked :disabled="productPhysical == true ? false : true"/>
               <ssk-text size="md" color="black.900" fontWeight="thin">รับส่งหน้าร้าน</ssk-text>
             </li>
             <li>
-              <input class="mr-12" type="radio" name="deliveryMethod" value="ใช้ขนส่ง" v-model="deliveryMethod" />
+              <input class="mr-12" type="radio" name="deliveryMethod" value="ใช้ขนส่ง" v-model="deliveryMethod" 
+              :disabled="productPhysical == true ? false : true"
+              />
               <ssk-text size="md" color="black.900" fontWeight="thin">ใช้ขนส่ง</ssk-text>
+            </li>
+            <li>
+              <input class="mr-12" type="radio" name="deliveryMethod" value="ส่งทางอีเมล/ SMS" v-model="deliveryMethod"
+              :disabled="productPhysical == true ? true : false"
+              />
+              <ssk-text size="md" color="black.900" fontWeight="thin">ส่งทางอีเมล/ SMS</ssk-text>
+            </li>
+            <li>
+              <input class="mr-12" type="radio" name="deliveryMethod" value="ผ่าน API" v-model="deliveryMethod" 
+              :disabled="productPhysical == true ? true : false"
+              />
+              <ssk-text size="md" color="black.900" fontWeight="thin">ผ่าน API</ssk-text>
             </li>
           </ul>
         </div>
@@ -141,9 +155,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 
-const deliveryMethod = ref('รับส่งหน้าร้าน')
+const { productPhysical, productDigital, productService } = defineProps(['productPhysical' , 'productDigital', 'productService']);
+
+const storeAddProduct = useAddProduct();
+
+let deliveryMethod = ref('รับส่งหน้าร้าน')
 
 const customInputs = ref([{
   input: '',
@@ -152,8 +171,6 @@ const customInputs = ref([{
 }])
 
 function addCustomerInput() {
-  console.log('deliveryMethod', deliveryMethod.value)
-  console.log('addCustomerInput', customInputs.value)
   customInputs.value.push({
     input: '',
     select: 'text',
@@ -172,7 +189,13 @@ function deleteCustomerInput(index: number) {
     }]
   }
 }
+
+watch(deliveryMethod, (newdeliveryMethod) => {
+  storeAddProduct.SET_PRODUCT_DELIVERY_METHOD(newdeliveryMethod)
+})
+
 </script>
+
 
 <style scoped>
 @import '../../assets/input.css';

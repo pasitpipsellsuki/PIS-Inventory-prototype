@@ -23,11 +23,15 @@ export interface ProductRequestBody {
   name: string
   code: string
   description: string
+  tag: string
+  unit: string
   price: number
   categoryId: string
   sku: string
   images: ProductImage[]
   variant: ProductVariantItem[]
   variant_option: VariantItems[]
+  delivery_method: string
+  customers_inputs: []
   metaData: {}
 }

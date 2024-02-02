@@ -9,9 +9,12 @@ export const useAddProduct = defineStore('add-product', {
     productName: '',
     productCode: '',
     productDescription: '',
+    productTag: '',
+    productUnit: '',
     productPrice: 0,
     productStock: 0,
     productBarCode: '',
+    productDeliveryMethod: 'รับส่งหน้าร้าน',
     productImages: [] as ProductImage[],
     productMainVariant: [] as VariantItems[],
     productVariant: [] as ProductVariantItem[],
@@ -122,6 +125,15 @@ export const useAddProduct = defineStore('add-product', {
     },
     SET_IS_ON_UPLOAD_IMAGE(value: boolean) {
       this.isOnUploadImage = value
-    }
+    },
+    SET_PRODUCT_TAG(value: string) {
+      this.productTag = value
+    },
+    SET_PRODUCT_UNIT(value: string) {
+      this.productUnit = value
+    },
+    SET_PRODUCT_DELIVERY_METHOD(value: string) {
+      this.productDeliveryMethod = value
+    },
   }
 })

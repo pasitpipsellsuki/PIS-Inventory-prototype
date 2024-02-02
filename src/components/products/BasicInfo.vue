@@ -75,6 +75,10 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
+
+
+const store = useAddProduct();
 
 const data = ref({
   productName: '',
@@ -98,6 +102,7 @@ const data = ref({
 
 const setProductNameCount = () => {
   if (data.value.productNameCount <= data.value.productNameLength) {
+    store.SET_PRODUCT_NAME(data.value.productName)
     data.value.productNameIsError = false
     data.value.productNameCount = data.value.productName.length
   }
@@ -109,6 +114,7 @@ const setProductNameCount = () => {
 
 const setProductDescriptionCount = () => {
   if (data.value.productDescriptionCount <= data.value.productDescriptionLength) {
+    store.SET_PRODUCT_DESCRIPTION(data.value.productDescription)
     data.value.productDescriptionIsError = false
     data.value.productDescriptionCount = data.value.productDescription.length
   }
@@ -120,12 +126,14 @@ const setProductDescriptionCount = () => {
 
 const setTagCount = () => {
   if (data.value.tagCount <= data.value.tagLength) {
+    store.SET_PRODUCT_TAG(data.value.tag)
     data.value.tagCount = data.value.tag.length
   }
 }
 
 const setUnitCount = () => {
   if (data.value.unitCount <= data.value.unitLength) {
+    store.SET_PRODUCT_UNIT(data.value.unit)
     data.value.unitCount = data.value.unit.length
   }
 }

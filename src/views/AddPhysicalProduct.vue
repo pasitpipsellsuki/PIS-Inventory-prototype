@@ -1,8 +1,6 @@
 <template>
   <div class="main-container">
-
     <div class="nav-bar">
-
       <div class="top-nav-section">
         <div class="header-section">
           <p class="nav-header-text">
@@ -11,7 +9,7 @@
         </div>
         <div class="button-submit-section">
           <ssk-button themecolor="secondary" size="md" variant="outline"> ยกเลิก</ssk-button>
-          <ssk-button themecolor="secondary" size="md"> บันทึกและเผยแพร่</ssk-button>
+          <ssk-button themecolor="secondary" size="md" @click="submitForm"> บันทึกและเผยแพร่</ssk-button>
           <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
         </div>
       </div>
@@ -42,7 +40,9 @@
     </div>
 
     <div ref="settingRef">
-      <setting />
+      <setting 
+      :product-physical="true"
+      />
     </div>
 
   </div>
@@ -56,7 +56,12 @@ import Setting from '@/components/products/Setting.vue'
 import ProductVariants from '@/components/products/ProductVariant.vue'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
+import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
+import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { ref, onMounted, type Ref } from 'vue'
+import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
+
+const storeAddProduct = useAddProduct();
 
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
 const hoveredItem = ref<string | null>(null);
@@ -73,6 +78,10 @@ const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null 
   variations: { name: "Variations", ref: variationsRef },
   setting: { name: "Setting", ref: settingRef }
 };
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll);
+});
 
 const scrollToSection = (sectionName: string) => {
   const sectionRef = getSectionRef(sectionName);
@@ -116,9 +125,69 @@ const handleScroll = () => {
   }
 };
 
-onMounted(() => {
-  window.addEventListener('scroll', handleScroll);
-});
+
+function submitForm() {
+
+  onSubmitForm();
+
+}
+
+async function onSubmitForm() {
+  try {
+    const requestBody = createRequestBody();
+    await storeAddProduct.addProduct(requestBody)
+  }
+  catch (error) {
+    return error
+  }
+
+}
+
+function createRequestBody() {
+
+  const images: ProductImage[] = storeAddProduct.productImages.map((image: any) => ({
+    id: image.id,
+    image_url: image.image_url,
+  }));
+
+  const requestBody: ProductRequestBody = {
+    name: storeAddProduct.productName,
+    code: storeAddProduct.productCode,
+    description: storeAddProduct.productDescription,
+    tag: storeAddProduct.productTag,
+    unit: storeAddProduct.productUnit,
+    price: 1245,
+    categoryId: "",
+    sku: "",
+    images: images,
+    variant: Object.values(storeAddProduct.productVariant).map((variant) => ({
+      name: variant.name,
+      barcode: variant.barcode,
+      sku: variant.sku,
+      stock: variant.stock,
+      description: variant.description,
+      price: parseFloat(variant.price),
+      images: variant.images,
+    })),
+    variant_option: Object.values(storeAddProduct.productMainVariant).map((value) => ({
+      key: value.variant,
+      values: value.subVariant,
+      type: 'input-text'
+    })),
+    delivery_method: storeAddProduct.productDeliveryMethod,
+    customers_inputs: [],
+    metaData: {}
+  }
+  if (
+    requestBody.variant &&
+    requestBody.variant.length === 1 &&
+    (requestBody.variant[0].name === '' || requestBody.variant[0].name.startsWith('/'))
+  ) {
+    requestBody.variant = [];
+  }
+  return requestBody
+
+}
 </script>
 
 <style scoped>
@@ -254,5 +323,23 @@ onMounted(() => {
 
 .li-ssk-text:hover {
   cursor: pointer;
+}
+
+.ssk-toast {
+  width: 1040px;
+  height: 60px;
+  position: absolute;
+  left: 0px;
+  top: 30px;
+}
+
+.text-in-toast {
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0em;
+  text-align: left;
+
 }
 </style>
