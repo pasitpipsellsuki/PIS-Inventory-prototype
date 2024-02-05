@@ -26,6 +26,8 @@
         <p class="character-count-text-area">
           ({{ data.productNameCount }}/{{ data.productNameLength }})</p>
       </div>
+
+
     </div>
 
     <!-- Product Description -->
@@ -56,10 +58,15 @@
       <div class="width-100 px-18">
         <div class="section-info-input">
           <p class="topic-input-text">Tag สินค้า</p>
-          <input type="text" class="text-input" placeholder="Tag" :maxlength="data.tagLength" v-model="data.tag"
-            @input="setTagCount">
+          <!-- <input type="text" class="text-input" placeholder="Tag" :maxlength="data.tagLength" v-model="data.tag"
+            @input="setTagCount"> -->
+          <Inputtag v-model="data.tag" :onEdit="false"
+                :prodcut-variant-details-prop="[]" input-width="366"
+                input-place-holder="Tag" class="input-tag-component"  :show-count="true"/>
           <p class="character-count-text-area">({{ data.tagCount }}/{{ data.tagLength }})</p>
+
         </div>
+
       </div>
       <div style="width: 500px;">
         <div class="section-info-input">
@@ -76,6 +83,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
+import Inputtag from '@/components/basecomponents/InputTag.vue'
 
 
 const store = useAddProduct();
@@ -91,7 +99,7 @@ const data = ref({
   productDescriptionLength: 500,
   productDescriptionIsError: false,
 
-  tag: '',
+  tag: [],
   tagCount: 0,
   tagLength: 50,
 
@@ -225,5 +233,9 @@ const setUnitCount = () => {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
+}
+
+.input-tag-component{
+  position: absolute;
 }
 </style>

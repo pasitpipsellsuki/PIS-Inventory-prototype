@@ -16,10 +16,10 @@
             :name="tag.isEdit ? '': 'solid-pencil-square'" class="x-mark-icon"></ssk-icon></button>
       </li>
     </ul>
-    <div v-if="showCount" class="count">
+  </div>
+  <div v-if="showCount" class="count">
       <span>{{ tags.length }}</span> tags
     </div>
-  </div>
 </template>
 <script setup lang="ts">
 import { ref, watch, nextTick, onMounted, computed } from "vue";
