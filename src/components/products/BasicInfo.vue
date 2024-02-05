@@ -60,11 +60,8 @@
           <p class="topic-input-text">Tag สินค้า</p>
           <!-- <input type="text" class="text-input" placeholder="Tag" :maxlength="data.tagLength" v-model="data.tag"
             @input="setTagCount"> -->
-          <Inputtag v-model="data.tag" :onEdit="false"
-                :prodcut-variant-details-prop="[]" input-width="366"
-                input-place-holder="Tag" class="input-tag-component"  :show-count="true"/>
-          <p class="character-count-text-area">({{ data.tagCount }}/{{ data.tagLength }})</p>
-
+          <Inputtag v-model="data.tag" :onEdit="false" :prodcut-variant-details-prop="[]" input-width="366"
+            input-place-holder="Tag" :show-count="true" @model-value="setTagProduct" />
         </div>
 
       </div>
@@ -132,10 +129,10 @@ const setProductDescriptionCount = () => {
   }
 }
 
-const setTagCount = () => {
-  if (data.value.tagCount <= data.value.tagLength) {
-    store.SET_PRODUCT_TAG(data.value.tag)
-    data.value.tagCount = data.value.tag.length
+const setTagProduct = (tags: any) => {
+  if (tags) {
+    store.SET_PRODUCT_TAG(tags)
+    console.log(tags, 'tags')
   }
 }
 
@@ -235,7 +232,7 @@ const setUnitCount = () => {
   justify-content: space-between;
 }
 
-.input-tag-component{
+.input-tag-component {
   position: absolute;
 }
 </style>

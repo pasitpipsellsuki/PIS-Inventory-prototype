@@ -23,7 +23,7 @@ export interface ProductRequestBody {
   name: string
   code: string
   description: string
-  tag: string
+  tag: string[] 
   unit: string
   price: number
   categoryId: string

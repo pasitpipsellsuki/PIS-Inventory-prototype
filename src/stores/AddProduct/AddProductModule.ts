@@ -9,7 +9,7 @@ export const useAddProduct = defineStore('add-product', {
     productName: '',
     productCode: '',
     productDescription: '',
-    productTag: '',
+    productTag: [],
     productUnit: '',
     productPrice: 0,
     productStock: 0,
@@ -126,7 +126,7 @@ export const useAddProduct = defineStore('add-product', {
     SET_IS_ON_UPLOAD_IMAGE(value: boolean) {
       this.isOnUploadImage = value
     },
-    SET_PRODUCT_TAG(value: string) {
+    SET_PRODUCT_TAG(value: any) {
       this.productTag = value
     },
     SET_PRODUCT_UNIT(value: string) {

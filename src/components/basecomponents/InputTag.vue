@@ -1,25 +1,27 @@
 <template>
-  <div class="tag-input" :class="{ 'with-count': showCount }">
+  <div class="tag-input">
     <input :placeholder="tags.length ? '' : inputPlaceHolder" v-model="newTag" type="text" :list="id" autocomplete="off"
       @keydown.enter="addTag(newTag)" @keydown.prevent.tab="addTag(newTag)"
-      @keydown.delete="newTag.length || removeTag(tags.length - 1)" :style="{ 'padding-left': paddingLeft + 'px', width: inputWidth + 'px'}"
-      class="text-input-sub-variant" :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false" />
+      @keydown.delete="newTag.length || removeTag(tags.length - 1)"
+      :style="{ 'padding-left': paddingLeft + 'px', width: inputWidth + 'px' }" class="text-input-sub-variant"
+      :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false" @input="setTagCount"
+      :maxlength="tagLength" />
     <ul class="tags" ref="tagsUl">
       <li v-for="(tag, index) in tagsOnEdit" :key="tag" class="tag" :class="{ duplicate: tag === duplicate }">
         <div v-if="!tag.isEdit">
           {{ tag.subVarinatName }}
         </div>
-        <input v-if="tag.isEdit" class="edit-tag-input" v-model="tag.subVarinatName" @blur="onFinishEdit(tag,index)"  @keydown.enter="onFinishEdit(tag,index)">
-        <button v-if="!onEdit || onEdit  && prodcutVariantDetailsProp.length == 0 " class="delete-button" @click="removeTag(index)"><ssk-icon size="12px" name="solid-x-mark"
+        <input v-if="tag.isEdit" class="edit-tag-input" v-model="tag.subVarinatName" @blur="onFinishEdit(tag, index)"
+          @keydown.enter="onFinishEdit(tag, index)">
+        <button v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0" class="delete-button"
+          @click="removeTag(index)"><ssk-icon size="12px" name="solid-x-mark" class="x-mark-icon"></ssk-icon></button>
+        <button v-if="onEdit && prodcutVariantDetailsProp.length != 0" class="delete-button"
+          @click="EditTag(tag, index)"><ssk-icon size="12px" :name="tag.isEdit ? '' : 'solid-pencil-square'"
             class="x-mark-icon"></ssk-icon></button>
-        <button v-if="onEdit  && prodcutVariantDetailsProp.length != 0" class="delete-button" @click="EditTag(tag, index)"><ssk-icon size="12px"
-            :name="tag.isEdit ? '': 'solid-pencil-square'" class="x-mark-icon"></ssk-icon></button>
       </li>
     </ul>
   </div>
-  <div v-if="showCount" class="count">
-      <span>{{ tags.length }}</span> tags
-    </div>
+  <p v-if="showCount" class="character-count-text-area">({{ tagCount }}/{{ tagLength }})</p>
 </template>
 <script setup lang="ts">
 import { ref, watch, nextTick, onMounted, computed } from "vue";
@@ -34,7 +36,7 @@ interface Props {
 
 // Props
 const emit = defineEmits(['modelValue'])
-const { name, modelValue, options, allowCustom, showCount, onEdit, prodcutVariantDetailsProp , inputWidth, inputPlaceHolder } = defineProps(['name', 'modelValue', 'options', 'allowCustom', 'showCount', 'onEdit', 'prodcutVariantDetailsProp', 'inputWidth', 'inputPlaceHolder']);
+const { name, modelValue, options, allowCustom, showCount, onEdit, prodcutVariantDetailsProp, inputWidth, inputPlaceHolder } = defineProps(['name', 'modelValue', 'options', 'allowCustom', 'showCount', 'onEdit', 'prodcutVariantDetailsProp', 'inputWidth', 'inputPlaceHolder']);
 
 // Tags
 const tags = ref(modelValue);
@@ -42,21 +44,32 @@ const tagsOnEdit = ref(modelValue.map((item: any) => ({ subVarinatName: item, is
 const newTag = ref("");
 const id = Math.random().toString(36).substring(7);
 const paddingLeft = ref(10);
+const tagCount = ref(0);
+const tagLength = ref(50);
+
+const setTagCount = () => {
+  if (newTag.value.length <= tagLength.value) {
+    console.log("setTagCount", tagCount.value)
+    tagCount.value = newTag.value.length
+  }
+}
 
 const addTag = (tag: string) => {
   if (!tag) return; // prevent empty tag
   if (tagsOnEdit.value.length < 10) {
-  // return early if duplicate
-  if (tags.value.includes(tag)) {
-    handleDuplicate(tag);
-    return;
+    // return early if duplicate
+    if (tags.value.includes(tag)) {
+      handleDuplicate(tag);
+      return;
+    }
+    tags.value.push(tag);
+    tagsOnEdit.value.push({ subVarinatName: tag, isEdit: false });
+    newTag.value = ""; // reset newTag
   }
-  tags.value.push(tag);
-  tagsOnEdit.value.push({ subVarinatName: tag, isEdit: false });
-  newTag.value = ""; // reset newTag
-}
-  newTag.value = ""; 
+  newTag.value = "";
+  tagCount.value = 0;
 };
+
 
 const removeTag = (index: number) => {
   tags.value.splice(index, 1);
@@ -69,9 +82,9 @@ const EditTag = (tag: string, index: number) => {
 
 const onFinishEdit = (tag: any, index: number) => {
   tagsOnEdit.value[index].isEdit = false;
-  tags.value[index]= tag.subVarinatName
+  tags.value[index] = tag.subVarinatName
 
-}; 
+};
 
 // handling duplicates
 const duplicate = ref<string | null>(null);
@@ -160,6 +173,7 @@ ul {
 }
 
 ul::-webkit-scrollbar {
+  display: none;
   width: 5px;
   height: 5px;
 }
@@ -189,11 +203,11 @@ ul::-webkit-scrollbar-thumb {
 
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid var(--color-stroke-default, #ffffff);
-  
+
 }
 
-.edit-tag-input{
-  border: none ;
+.edit-tag-input {
+  border: none;
   outline: none;
   border-radius: 4px;
 
@@ -202,7 +216,7 @@ ul::-webkit-scrollbar-thumb {
   padding: 0px 8px;
   height: 20px;
   width: 45px;
-  
+
   padding-left: 0px;
 
   font-size: 16px;
@@ -210,12 +224,13 @@ ul::-webkit-scrollbar-thumb {
   font-style: normal;
   font-weight: 400;
   line-height: 100%;
-  box-sizing: content-box; /* Ensure padding and border are not included in the width */
+  box-sizing: content-box;
+  /* Ensure padding and border are not included in the width */
 
 }
 
-.edit-tag-input :focus{
-  border: none ;
+.edit-tag-input :focus {
+  border: none;
   outline: none;
 }
 
@@ -252,7 +267,7 @@ input {
 .tag.duplicate {
   background: rgb(235, 27, 27);
   animation: shake 1s;
-  
+
 }
 
 .count {
@@ -293,5 +308,9 @@ input {
   margin-top: 3px;
 }
 
-
-</style>
+.character-count-text-area {
+  font-size: 18px;
+  text-align: right;
+  color: #6B7280;
+  margin-top: 1px;
+}</style>
