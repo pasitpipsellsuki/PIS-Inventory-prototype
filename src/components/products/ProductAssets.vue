@@ -242,24 +242,24 @@ const handleInvalidFileType = (itemsValue: any) => {
   }
 };
 
-async function deleteImage(index: number, image_url: string, id: string) {
+async function deleteImage(index: number, image_url: string, id: number) {
   const store = onEdit ? storeEditProduct : storeAddProduct;
 
   if (items.value[index].content !== 'add-image-template' && items.value[index].content !== 'error-image-template') {
-    console.log('product id',id)
     if (store === storeAddProduct) {
       storeAddProduct.productImages.splice(index, 1);
-
       items.value.splice(index, 1);
-    } else {
+      
+      updateVariantImages(id)
 
+        } 
+    else {
       const imageIndex = storeEditProduct.productItemById.productImage.findIndex(item => item.image_url === image_url);
       if (imageIndex !== -1) {
         storeEditProduct.productItemById.productImage.splice(imageIndex, 1);
         items.value.splice(index, 1);
       }
     }
-
   }
   if (items.value.length < 9 && !items.value.some(item => item.content === 'add-image-template')) {
     const newId = generateUniqueIdIndex(items.value);
@@ -289,6 +289,7 @@ function handleDrop(evt: DragEvent, item: any) {
 
   let target = evt.target as HTMLElement;
   target.dataset.itemId = item.id_index.toString();
+  target.dataset.itemImageId = item.id.toString();
 
   if (dragSrcEl && dragSrcEl.value !== target) {
     const dataHTML = evt.dataTransfer?.getData('text/html');
@@ -309,9 +310,20 @@ function handleDrop(evt: DragEvent, item: any) {
     storeEditProduct.SET_PRODUCT_IMAGE_ARRAY(filteredItems)
   } else {
     storeAddProduct.SET_PRODUCT_IMAGE_ARRAY(filteredItems)
+
+    updateVariantImages(storeAddProduct.productImages[0].id)
   }
 
   return false;
+}
+
+function updateVariantImages(imageId : any) {
+  for (const variant of Object.values(storeAddProduct.productVariant)) {
+    if (imageId === variant.images[0].id) {
+      variant.images[0].id = '';
+      variant.images[0].image_url = '';
+    }
+  }
 }
 
 function getBackgroundStyle(item: any): any | undefined {

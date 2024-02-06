@@ -49,7 +49,6 @@ const tagLength = ref(50);
 
 const setTagCount = () => {
   if (newTag.value.length <= tagLength.value) {
-    console.log("setTagCount", tagCount.value)
     tagCount.value = newTag.value.length
   }
 }

@@ -132,7 +132,6 @@ const setProductDescriptionCount = () => {
 const setTagProduct = (tags: any) => {
   if (tags) {
     store.SET_PRODUCT_TAG(tags)
-    console.log(tags, 'tags')
   }
 }
 

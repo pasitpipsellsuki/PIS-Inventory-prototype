@@ -167,7 +167,7 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(index, item[1].images[0].image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${item[1].images[0].image_url !== '' ? item[1].images[0].image_url : '/UploadImage.png'})`,
+                          'background-image': `url(${storeAddProduct.productVariant[index].images[0].image_url !== '' ? storeAddProduct.productVariant[index].images[0].image_url : '/UploadImage.png'})`,
                           'background-repeat': 'no-repeat',
                           'background-size': '100% 100%',
                           'width': '100.5px',
@@ -175,7 +175,6 @@
                           'position': 'relative',
                         }">
                         </div>
-                        {{item[1].images}}
                       </div>
                     </td>
                   </tr>

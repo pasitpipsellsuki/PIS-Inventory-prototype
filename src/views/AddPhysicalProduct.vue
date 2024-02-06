@@ -186,7 +186,7 @@ function createRequestBody() {
   ) {
     requestBody.variant = [];
   }
-  console.log(requestBody, 'requestBody')
+
   return requestBody
 
 }
