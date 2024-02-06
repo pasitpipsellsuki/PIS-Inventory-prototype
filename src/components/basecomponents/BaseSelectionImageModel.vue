@@ -79,8 +79,9 @@ function closeDialog() {
 
 function confirmDialog(itemImageUrlIndex: number) {
   const imageUrl = itemsImages.value[itemImageUrlIndex].image_url;
+  const imageId = itemsImages.value[itemImageUrlIndex].id;
 
-  emit('confirm', imageUrl);
+  emit('confirm', imageUrl,imageId);
 }
 
 function selectItem(index: number) {

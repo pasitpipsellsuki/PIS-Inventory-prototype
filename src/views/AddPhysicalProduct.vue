@@ -9,7 +9,8 @@
         </div>
         <div class="button-submit-section">
           <ssk-button themecolor="secondary" size="md" variant="outline"> ยกเลิก</ssk-button>
-          <ssk-button themecolor="secondary" size="md" @click="submitForm"> บันทึกและเผยแพร่</ssk-button>
+          <ssk-button themecolor="secondary" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
+            บันทึกและเผยแพร่</ssk-button>
           <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
         </div>
       </div>
@@ -31,7 +32,8 @@
     </div>
 
     <div ref="assetsRef">
-      <product-images :image-items="[{ id_index: 0, id: 1, content: 'add-image-template', img_url: '' }]" />
+      <product-assets :image-items="[{ id_index: 0, id: 1, content: 'add-image-template', img_url: '' }]"
+        ref="assetsRefComponent" />
     </div>
 
     <div ref="variationsRef">
@@ -40,9 +42,7 @@
     </div>
 
     <div ref="settingRef">
-      <setting 
-      :product-physical="true"
-      />
+      <setting :product-physical="true" />
     </div>
 
   </div>
@@ -50,7 +50,7 @@
 
 <script setup lang='ts'>
 
-import ProductImages from '@/components/products/ProductAssets.vue'
+import ProductAssets from '@/components/products/ProductAssets.vue'
 import BasicInfo from '@/components/products/BasicInfo.vue'
 import Setting from '@/components/products/Setting.vue'
 import ProductVariants from '@/components/products/ProductVariant.vue'
@@ -58,7 +58,7 @@ import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
-import { ref, onMounted, type Ref } from 'vue'
+import { ref, onMounted, type Ref, computed } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 
 const storeAddProduct = useAddProduct();
@@ -71,6 +71,9 @@ const basicInfoRef: Ref<HTMLElement | null> = ref(null);
 const assetsRef: Ref<HTMLElement | null> = ref(null);
 const variationsRef: Ref<HTMLElement | null> = ref(null);
 const settingRef: Ref<HTMLElement | null> = ref(null);
+
+const assetsRefComponent = ref<InstanceType<typeof ProductAssets> | null>(null)
+
 
 const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
   basicInfo: { name: "Basic Info.", ref: basicInfoRef },
@@ -127,9 +130,7 @@ const handleScroll = () => {
 
 
 function submitForm() {
-
   onSubmitForm();
-
 }
 
 async function onSubmitForm() {
@@ -185,10 +186,30 @@ function createRequestBody() {
   ) {
     requestBody.variant = [];
   }
-  console.log(requestBody,'requestBody')
+  console.log(requestBody, 'requestBody')
   return requestBody
 
 }
+
+const isButtonSubmitDisabled = computed(() => {
+  const isImagesComplete = !(
+    assetsRefComponent.value?.productImagesValidation?.isErrorTemplateExist ||
+    assetsRefComponent.value?.productImagesValidation?.isOnUploadProgressTemplateExist
+  )
+  // const isBasicInfoComplete = !!(
+  //   productInfoRef.value?.validationInfoState?.isProductNameValid &&
+  //   productInfoRef.value?.validationInfoState?.isProductCodeValid &&
+  //   productInfoRef.value?.validationInfoState?.isProductDescriptionValid &&
+  //   productPriceRef.value?.validationPriceState?.isProductPriceValid
+  // );
+
+  // const isVariantInfoComplete = !!(
+  //   productVariantRef.value?.validateProductOptionVariant()
+  // )
+  // return !(isBasicInfoComplete && isVariantInfoComplete && isImagesComplete);
+  return !(isImagesComplete);
+});
+
 </script>
 
 <style scoped>

@@ -175,6 +175,7 @@
                           'position': 'relative',
                         }">
                         </div>
+                        {{item[1].images}}
                       </div>
                     </td>
                   </tr>
@@ -185,7 +186,7 @@
         </div>
       </div>
     </div>
-    <BaseDialogModel :isOpenDialog="deleteModel.show" :dialogTitle="deleteModel.title" :dialogText="deleteModel.text"
+    <BaseSelectionImageModel :isOpenDialog="imageSelectionModel.show" :dialogTitle="imageSelectionModel.title" :dialogText="imageSelectionModel.text"
       :img-url="imgUrlOnSelected" @close="closeModal" @confirm="confrimModal" />
   </div>
 </template>
@@ -204,7 +205,7 @@ import { ref, onMounted, computed } from 'vue'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
-import BaseDialogModel from '@/components/basecomponents/BaseDialogModel.vue'
+import BaseSelectionImageModel from '@/components/basecomponents/BaseSelectionImageModel.vue'
 
 
 const store = useAddProduct();
@@ -222,7 +223,7 @@ onMounted(() => {
 let indexOfSelectedImageVariant = ref(0)
 let imgUrlOnSelected = ref('/UploadImage.png');
 
-const deleteModel = ref({
+const imageSelectionModel = ref({
   show: false,
   title: "เลือกรูปภาพจากคลัง Assets",
   text: "คุณต้องการลบสินค้าหรือไม่",
@@ -279,16 +280,18 @@ function openSelectImageModel(index: number, data: string) {
     storeProductVariants.SET_INDEX_IMAGE_VARIANTS_ITEM(-2)
   }
   indexOfSelectedImageVariant.value = index
-  deleteModel.value.show = true
+  imageSelectionModel.value.show = true
 }
 
-function confrimModal(imageUrl: string) {
+function confrimModal(imageUrl: string, imageId: string) {
   subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
-  deleteModel.value.show = false
+  subVariantItems.value[indexOfSelectedImageVariant.value].images[0].id = imageId;
+
+  imageSelectionModel.value.show = false
 }
 
 function closeModal() {
-  deleteModel.value.show = false
+  imageSelectionModel.value.show = false
 }
 
 function findIndexByImageUrl(targetImageUrl: string) {

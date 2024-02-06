@@ -25,7 +25,7 @@
               </button>
 
               <button class="delete-button" v-show="shouldShowButton(item, index)"
-                @click="deleteImage(index, (item.image_url ?? ''))">
+                @click="deleteImage(index, (item.image_url ?? ''), (item.id ?? ''))">
                 <ssk-icon name="outline-trash" color="#E11D48" size="xs" backgroundColor="#ffffff"></ssk-icon>
               </button>
 
@@ -242,13 +242,14 @@ const handleInvalidFileType = (itemsValue: any) => {
   }
 };
 
-async function deleteImage(index: number, image_url: string) {
+async function deleteImage(index: number, image_url: string, id: string) {
   const store = onEdit ? storeEditProduct : storeAddProduct;
 
   if (items.value[index].content !== 'add-image-template' && items.value[index].content !== 'error-image-template') {
-
+    console.log('product id',id)
     if (store === storeAddProduct) {
       storeAddProduct.productImages.splice(index, 1);
+
       items.value.splice(index, 1);
     } else {
 
@@ -256,7 +257,6 @@ async function deleteImage(index: number, image_url: string) {
       if (imageIndex !== -1) {
         storeEditProduct.productItemById.productImage.splice(imageIndex, 1);
         items.value.splice(index, 1);
-
       }
     }
 
