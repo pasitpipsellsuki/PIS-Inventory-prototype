@@ -180,7 +180,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
-import type { SettingItems } from "@/entity/Type/Product/SettingItems"
+import type { SettingItems, settingNumberArr } from "@/entity/Type/Product/SettingItems"
 
 const { productPhysical, productDigital, productService } = defineProps(['productPhysical', 'productDigital', 'productService']);
 
@@ -241,6 +241,9 @@ function formatNumber(isDecimal: boolean, value: string) {
 }
 
 watch(customInputs.value, () => {
+  const settingNumberArr: settingNumberArr[] = []
+
+
   for (const element of customInputs.value) {
     if (element.select === 'number') {
       const numberValue = element.number
@@ -249,10 +252,22 @@ watch(customInputs.value, () => {
       const isDecimal = element.number.isDecimal
       numberValue.minValue = isMinValue ? formatNumber(isDecimal, numberValue.minValue) : ""
       numberValue.maxValue = isMaxValue ? formatNumber(isDecimal, numberValue.maxValue) : ""
+
+      const minValue = isMinValue ? parseFloat(numberValue.minValue) : 0
+      const maxValue = isMaxValue ? parseFloat(numberValue.maxValue) : 0
+
+      settingNumberArr.push({
+        isDecimal: element.number.isDecimal,
+        isMin: element.number.isMin,
+        isMax: element.number.isMax,
+        minValue,
+        maxValue
+      })
     }
-
-
   }
+
+
+  console.log('settingNumberArr :>> ', settingNumberArr);
 })
 
 </script>

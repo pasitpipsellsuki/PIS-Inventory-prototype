@@ -3,6 +3,7 @@ import { AddProductProvider } from './AddProductProvider'
 import type { ProductImage } from '../../entity/Type/Product/ProductImage'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
+import type { SettingNumber } from '@/entity/Type/Product/SettingItems'
 
 export const useAddProduct = defineStore('add-product', {
   state: () => ({
@@ -19,6 +20,7 @@ export const useAddProduct = defineStore('add-product', {
     productMainVariant: [] as VariantItems[],
     productVariant: [] as ProductVariantItem[],
     productItemIdOnEdit: '',
+    productSettingNumber: [] as SettingNumber[],
     isFormModeEdit: false,
     isFormModeAdd: false,
     productImagesOnEdit: [] as ProductImage[],
@@ -135,5 +137,8 @@ export const useAddProduct = defineStore('add-product', {
     SET_PRODUCT_DELIVERY_METHOD(value: string) {
       this.productDeliveryMethod = value
     },
+    SET_PRODUCT_SETTING_NUMBER(value: any) {
+      this.productSettingNumber = value
+    }
   }
 })

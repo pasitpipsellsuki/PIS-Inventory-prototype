@@ -1,12 +1,22 @@
 export type SettingItems = {
-  input: string
+  input: number
   select: string
   limitCharecter: number
-  number: {
-    isDecimal: boolean
-    isMin: boolean
-    isMax: boolean
-    minValue: string
-    maxValue: string
-  }
+  number: SettingNumber
+}
+
+export type SettingNumber = {
+  isDecimal: boolean
+  isMin: boolean
+  isMax: boolean
+  minValue: string
+  maxValue: string
+}
+
+export type settingNumberArr = {
+  isDecimal: boolean
+  isMin: boolean
+  isMax: boolean
+  minValue: number
+  maxValue: number
 }
