@@ -3,7 +3,7 @@ export const routes = [
     path: '/',
     name: 'home',
     // component: () => import('@/views/HomeView.vue'),
-    component: () => import('@/views/AddPhysicalProduct.vue'),
+    component: () => import('@/views/ListProduct.vue'),
     meta: {
       header: 'Dashboard'
     }
