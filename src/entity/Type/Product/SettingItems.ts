@@ -1,5 +1,5 @@
 export type SettingItems = {
-  input: number
+  input: string
   select: string
   limitCharecter: number
   number: SettingNumber
