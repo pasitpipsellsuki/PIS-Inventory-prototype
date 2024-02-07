@@ -1,6 +1,6 @@
 <template>
   <div class="main-container">
-    <div class="nav-bar">
+    <div :class="scrollPosition == 0 ? 'navbar-on-top-position' : 'nav-bar'">
       <div class="top-nav-section">
         <div class="header-section">
           <p class="nav-header-text">
@@ -62,8 +62,9 @@ import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBod
 const storeAddProduct = useAddProduct();
 
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
-const hoveredItem = ref<string | null>(null);
+const hoveredItem = ref<string | null>('basicInfo');
 
+const scrollPosition = ref(0)
 
 const basicInfoRef: Ref<HTMLElement | null> = ref(null);
 const assetsRef: Ref<HTMLElement | null> = ref(null);
@@ -107,16 +108,16 @@ const getSectionRef = (sectionName: string): Ref<HTMLElement | null> => {
 
 
 const handleScroll = () => {
-  const scrollPosition = window.scrollY;
-  const offSetNavBar = 158;
+
+  scrollPosition.value = window.scrollY;
+  const offSetNavBar = 160;
 
   for (const [sectionName, { ref }] of Object.entries(sectionRefs)) {
     const sectionRef = ref as Ref<HTMLElement | null>;
-
     if (sectionRef.value) {
       const sectionTop = sectionRef.value.getBoundingClientRect().top + window.scrollY - offSetNavBar;
 
-      if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionRef.value.clientHeight) {
+      if (scrollPosition.value >= sectionTop && scrollPosition.value < sectionTop + sectionRef.value.clientHeight) {
         hoveredItem.value = sectionName;
       }
     }
@@ -125,9 +126,7 @@ const handleScroll = () => {
 
 
 function submitForm() {
-
   onSubmitForm();
-
 }
 
 async function onSubmitForm() {
@@ -174,7 +173,8 @@ function createRequestBody() {
     })),
     delivery_method: storeAddProduct.productDeliveryMethod,
     customers_inputs: [],
-    metaData: {}
+    metaData: {},
+    type: "service"
   }
   if (
     requestBody.variant &&
@@ -226,6 +226,23 @@ function createRequestBody() {
   background: var(--color-bg-default, #FFF);
   box-shadow: 0px 0px 0px 0px rgba(17, 24, 39, 0.09), 0px 1px 2px 0px rgba(17, 24, 39, 0.07), 0px 3px 3px 0px rgba(17, 24, 39, 0.05), 0px 7px 4px 0px rgba(17, 24, 39, 0.03), 0px 12px 5px 0px rgba(17, 24, 39, 0.01), 0px 19px 5px 0px rgba(17, 24, 39, 0.00);
 
+
+  position: fixed;
+  left: 40px;
+  top: 0;
+  z-index: 2;
+}
+
+.navbar-on-top-position {
+  display: flex;
+  width: 1048px;
+  padding: var(--space-32x, 32px) var(--space-24x, 24px) var(--space-16x, 16px) var(--space-24x, 24px);
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-24x, 24px);
+
+  background: var(--color-bg-default, #FFF);
 
   position: fixed;
   left: 40px;
