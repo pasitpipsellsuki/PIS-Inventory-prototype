@@ -139,8 +139,7 @@
                       <div style="max-width: 123px;">{{ item[1].name }}</div>
                     </td>
                     <td id="table-data-sku">
-                      <input class="table-data-sku-input"
-                        :class="{ 'table-data-sku-input-on-error': productVariantSkuValidationRequire && item[1].sku === '' }"
+                      <input class="table-data-sku-input" :class="{ 'table-data-sku-input-on-error': item[1].skuError }"
                         placeholder="SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)"
                         @blur="validateProductCodeInVariant(item)">
                     </td>
@@ -149,8 +148,8 @@
                     </td>
                     <td id="table-data-price">
                       <input class="table-data-price-input"
-                        :class="{ 'table-data-price-input-on-error': productVariantPriceValidationRequire && item[1].price === '' }"
-                        placeholder="0" v-model="item[1].price" @input="validateProductPriceSubVariant(item)"
+                        :class="{ 'table-data-price-input-on-error': item[1].priceError }" placeholder="0"
+                        v-model="item[1].price" @input="validateProductPriceSubVariant(item)"
                         @blur="validateProductPriceSubVariant(item)">
                     </td>
                     <td id="table-data-stock">
@@ -185,8 +184,8 @@
         </div>
       </div>
     </div>
-    <BaseSelectionImageModel :isOpenDialog="imageSelectionModel.show" :dialogTitle="imageSelectionModel.title" :dialogText="imageSelectionModel.text"
-      :img-url="imgUrlOnSelected" @close="closeModal" @confirm="confrimModal" />
+    <BaseSelectionImageModel :isOpenDialog="imageSelectionModel.show" :dialogTitle="imageSelectionModel.title"
+      :dialogText="imageSelectionModel.text" :img-url="imgUrlOnSelected" @close="closeModal" @confirm="confrimModal" />
   </div>
 </template>
 
@@ -349,11 +348,12 @@ function validateProductCode() {
 
 function validateProductCodeInVariant(item: any) {
   item[1].sku = filteredProductCode(item[1].sku);
-
   if (item[1].sku === '') {
     productVariantSkuValidationRequire.value = true;
+    item[1].skuError = true;
   } else {
     productVariantSkuValidationRequire.value = false;
+    item[1].skuError = false;
   }
 }
 
@@ -411,6 +411,8 @@ const subVariantItems = computed(() => {
           image_url: '',
         }
       ],
+      skuError: false,
+      priceError: false
     }
   })
 
@@ -502,12 +504,12 @@ const applyStockToAllProducts = () => {
 
 function validateProductPriceSubVariant(item?: any) {
   item[1].price = filteredProductSubVariantPrice(item[1]?.price);
-
   if (item[1].price === '') {
     productVariantPriceValidationRequire.value = true;
+    item[1].priceError = true
   } else {
     productVariantPriceValidationRequire.value = false;
-
+    item[1].priceError = false
     return true;
   }
   return true
@@ -516,6 +518,7 @@ function validateProductPriceSubVariant(item?: any) {
 function validateProductStockSubVariant(item?: any) {
   item[1].stock = filteredNumber(item[1]?.stock);
 }
+
 function filteredItems(item: any) {
   if (item.length == 0) {
     return defaultSuggestions
