@@ -20,3 +20,8 @@ export type settingNumberArr = {
   minValue: number
   maxValue: number
 }
+
+export type settingSelectOption = {
+  select: string
+  text: string
+}

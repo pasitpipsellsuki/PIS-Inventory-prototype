@@ -62,22 +62,30 @@
         <div v-show="expandCustomerInput">
           <div class="setting-divider"></div>
           <div class="custom-Input-container" style="width: 100%;">
-            <div class="mb-24" v-for="(c, i) in customInputs" :key="i">
+            <div class="mb-24" v-for="(c, i) in    customInputs   " :key="i">
               <div class="flex-between">
                 <div style="width: 400px;">
                   <input class="text-input" type="text" v-model="customInputs[i].input" />
                 </div>
                 <div class="ml-16 flex-between" style="width: 500px;">
-                  <div>
-                    <select style="width: 445px;" class="text-input-select" v-model="customInputs[i].select">
-                      <option value="text">ข้อความ</option>
-                      <option value="email">อีเมล</option>
-                      <option value="mobile">เบอร์โทร</option>
-                      <option value="number">ตัวเลข</option>
-                      <option value="date">วันที่</option>
-                      <option value="singleChoice">ตัวเลือกเดียว</option>
-                      <option value="multiChoice">หลายตัวเลือก</option>
-                    </select>
+                  <div style="position: relative;">
+                    <div @click="onFocusSelectSetting()" class="custom-input-select">
+                      <span :style="{ color: showSettingSelect ? '#9CA3AF' : '#1F2937' }">
+                        {{ currentSelect.text }}</span>
+                      <ssk-icon :name="showSettingSelect ? 'outline-chevron-down' : 'outline-chevron-up'"
+                        color="#6B7280"></ssk-icon>
+                    </div>
+
+                    <!-- List Select -->
+                    <template v-if="showSettingSelect">
+                      <ul class="ul-input-setlect">
+                        <li class="li-input-setlect" v-for="(  obj, objIndex  ) in   defaultOptionSelect  "
+                          :key="objIndex" @click="onClickSelectSetting(currentSelect, obj, i)"
+                          :style="{ color: currentSelect.select === obj.select ? '#32A9FF' : '' }">
+                          {{ obj.text }}
+                        </li>
+                      </ul>
+                    </template>
                   </div>
 
                   <div>
@@ -185,7 +193,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
-import type { SettingItems, settingNumberArr } from "@/entity/Type/Product/SettingItems"
+import type { SettingItems, settingNumberArr, settingSelectOption } from "@/entity/Type/Product/SettingItems"
 
 const { productPhysical, productDigital, productService } = defineProps(['productPhysical', 'productDigital', 'productService']);
 
@@ -194,6 +202,18 @@ const storeAddProduct = useAddProduct();
 let deliveryMethod = ref('รับส่งหน้าร้าน')
 let expandDeliveryMethod = ref(true)
 let expandCustomerInput = ref(true)
+
+const showSettingSelect = ref(false)
+const currentSelect = ref<settingSelectOption>({ select: "text", text: "ข้อความ" })
+const defaultOptionSelect = [
+  { select: "text", text: 'ข้อความ' },
+  { select: "email", text: 'อีเมล' },
+  { select: "mobile", text: 'เบอร์โทร' },
+  { select: "number", text: 'ตัวเลข', },
+  { select: "date", text: 'วันที่', },
+  { select: "singleChoice", text: 'ตัวเลือกเดียว', },
+  { select: "multiChoice", text: 'หลายตัวเลือก', }
+]
 
 function getDefaultCustomInput() {
   const defaultCustomInput = {
@@ -245,6 +265,18 @@ function formatNumber(isDecimal: boolean, value: string) {
   return isDecimal ? convertToDecimal(value) : value.split('.')[0]
 }
 
+function onFocusSelectSetting() {
+  showSettingSelect.value = !showSettingSelect.value
+}
+
+function onClickSelectSetting(item: settingSelectOption, selectedObj: settingSelectOption, customIndex: number) {
+  item.select = selectedObj.select;
+  item.text = selectedObj.text;
+  customInputs.value[customIndex].select = selectedObj.select
+  showSettingSelect.value = false
+}
+
+
 watch(customInputs.value, () => {
   const settingNumberArr: settingNumberArr[] = []
 
@@ -272,7 +304,7 @@ watch(customInputs.value, () => {
   }
 
 
-  console.log('settingNumberArr :>> ', settingNumberArr);
+  // console.log('settingNumberArr :>> ', settingNumberArr);
 })
 
 </script>
@@ -281,15 +313,61 @@ watch(customInputs.value, () => {
 <style scoped>
 @import '../../assets/input.css';
 
-.text-input-select {
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
-  background: #fff;
-  font-size: 16px;
-  color: #1f2937;
-  outline: none;
-  height: 40px;
+.custom-input-select {
+  width: 445px;
+  min-height: var(--space-40x, 40px);
+  padding: 8px var(--space-16x, 16px);
+  font-size: 24px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  border-radius: var(--radius-rounded-8px, 8px);
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+  background: var(--color-bg-default, #FFF);
+}
+
+.ul-input-setlect {
+  margin-top: 4px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1 0 0;
+  padding: 0;
+
+  border-radius: var(--radius-rounded-8px, 8px);
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+  background: var(--color-bg-default, #FFF);
+
+  position: absolute;
+
+  color: var(--color-text-default, #1F2937);
+  font-family: "DB HeaventRounded";
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
+}
+
+.li-input-setlect {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+
+  height: var(--space-48x, 48px);
+  padding: 10px var(--space-16x, 16px);
+
+  flex: 1 0 0;
+  width: 100%;
+}
+
+.li-input-setlect:hover {
+  border-radius: var(--radius-rounded-8px, 8px);
+  color: var(--color-text-inverse, #FFF) !important;
+  background: var(--color-brand-secondary-6, #EC5E2A);
 }
 
 .text-input-custom {
