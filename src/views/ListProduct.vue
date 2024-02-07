@@ -1,16 +1,11 @@
 <template>
   <section>
-    <div class="main-container">
-      <CenterContainer Width="1274px">
-
-        <ProductTableHeader/>
-
-        <ProductTableFilter/>
-    
-        <ProductTableContant/>
-   
-        <ProductTablePagination/>
-   
+    <div>
+      <CenterContainer>
+        <ProductTableHeader />
+        <ProductTableFilter />
+        <ProductTableContant />
+        <ProductTablePagination />
       </CenterContainer>
     </div>
   </section>
@@ -24,9 +19,3 @@ import ProductTableContant from '@/components/products/ProductList/ProductTableC
 import ProductTablePagination from '@/components/products/ProductList/ProductTablePagination.vue';
 
 </script>
-
-<style scoped>
-.main-container{
-  margin: 40px 24px;
-}
-</style>

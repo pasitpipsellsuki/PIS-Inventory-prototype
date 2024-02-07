@@ -4,15 +4,15 @@
     <div class="left-container">
       <div class="topic-container">
         <p class="topic-text">รายการสินค้า</p>
-        <BadgeBaseComponent :BadgeText="numberOfItems + badgeText" />
+        <!-- <BadgeBaseComponent :BadgeText="numberOfItems + badgeText" /> -->
       </div>
 
-      <p class="sub-topic-text">รายการสินค้าทั้งหมดของฉัน</p>
+      <p class="sub-topic-text">รายการสินค้าและบริการทั้งหมดของฉัน</p>
     </div>
 
     <div class="right-container">
       <ssk-button @click="navigateToAddProduct" themeColor="secondary">
-        <ssk-icon name="solid-plus-small" ></ssk-icon>
+        <ssk-icon name="solid-plus-small"></ssk-icon>
         เพิ่มสินค้า
       </ssk-button>
     </div>
@@ -39,9 +39,9 @@ function navigateToAddProduct() {
   productStore.productItemById.productName = ''
   productStore.productItemById.productDescription = ''
   productStore.productItemById.productCode = generateRandomProductCodeString(16)
-  productStore.productItemById.productImage = [{ id_index: 0 , id: 1, content: 'add-image-template', image_url: '' }]
+  productStore.productItemById.productImage = [{ id_index: 0, id: 1, content: 'add-image-template', image_url: '' }]
   productStore.productItemById.productPrice = ''
-  productStore.productItemById.productVariantOption  =  [{ _id: '', variant: '', subVariant: [] }] 
+  productStore.productItemById.productVariantOption = [{ _id: '', variant: '', subVariant: [] }]
   productStore.productItemById.productVariantDetails = ['']
   router.push('/select-product-type');
 }

@@ -16,7 +16,6 @@
         </thead>
         <tbody>
           <tr v-for="(item, index) in productItemStore.productItem" :key="index" id="table-row-data">
-
             <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data"
               :class="getTableDataClass(columnIndex)">
               <div v-if="columnIndex === 'id'"><span>{{ productItemStore.productFilter.offset + index + 1 }}</span></div>
@@ -44,8 +43,6 @@
                   </MenuItems>
                 </Menu>
               </div>
-
-
             </td>
           </tr>
         </tbody>
@@ -62,13 +59,8 @@
         </div>
       </table>
     </div>
-    <BaseDialogConfirm
-    :isOpenDialog="deleteModel.show"
-    :dialogTitle="deleteModel.title"
-    :dialogText="deleteModel.text"
-    @close="confrimModalDelete"
-    @confirm="closeModalDelete"
-    />
+    <BaseDialogConfirm :isOpenDialog="deleteModel.show" :dialogTitle="deleteModel.title" :dialogText="deleteModel.text"
+      @close="confrimModalDelete" @confirm="closeModalDelete" />
   </div>
 </template>
 
@@ -79,7 +71,7 @@ import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { isoToDate, isoToTime } from '@/plugins/filters/date';
 import { truncateText } from '@/plugins/filters/text';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
-import  BaseDialogConfirm   from '@/components/basecomponents/BaseDialogConfirm.vue'
+import BaseDialogConfirm from '@/components/basecomponents/BaseDialogConfirm.vue'
 import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams';
 
 
@@ -90,9 +82,9 @@ const sort_dir = ref("");
 const sort_by = ref("")
 
 const deleteModel = ref({
-  show : false,
-  title : "ลบสินค้า",
-  text: "คุณต้องการลบสินค้าหรือไม่",  
+  show: false,
+  title: "ลบสินค้า",
+  text: "คุณต้องการลบสินค้าหรือไม่",
 })
 
 let productIdOnDelete = ref("")
@@ -105,16 +97,17 @@ const iconName =
       "solid-bars-arrow-down",
       "solid-bars-arrow-down",
       "solid-bars-arrow-down",
+      "solid-bars-arrow-down",
       "solid-bars-arrow-down"]);
 
 const headTable = [
   "#",
   "",
-  "ชื่อ/ข้อมูลสินค้า/ตัวเลือก",
+  "ชื่อสินค้า / บริการ",
   "รหัสสินค้า",
-  "SKU",
   "ราคา",
-  "วันที่เพิ่ม/แก้ไขล่าสุด",
+  "ประเภท",
+  "อัปเดตล่าสุด",
   ""]
 
 const headersName = [
@@ -122,8 +115,8 @@ const headersName = [
   "productImage",
   "name",
   "code",
-  "productSKU",
   "price",
+  "type",
   "updated_at",
   "actioncolumn"]
 
@@ -192,7 +185,7 @@ function onEditProduct(name: string, productID: string) {
 
 async function confrimModalDelete() {
   await productItemStore.deleteProductById(productIdOnDelete.value)
-  refreshRemoteProductItemData()  
+  refreshRemoteProductItemData()
   deleteModel.value.show = false
 }
 
@@ -213,23 +206,23 @@ async function refreshRemoteProductItemData() {
 async function getProductItem() {
 
   if ((productItemStore.productItemTotal - 1) % 10 === 0) {
-  const offsetValue = productItemStore.productItemTotal - 11;
-  const params = {
-    offset: offsetValue,
-    limit: 10,
-    sortDir: productItemStore.productFilter.sortDir,
-    sortBy: productItemStore.productFilter.sortBy,
-    keyword: productItemStore.productFilter.keyword,
-    updated_at: productItemStore.productFilter.updated_at
-  };
-  if (productItemStore.currentPage > 0){
-    productItemStore.currentPage -= 1
-    if( productItemStore.currentPage == 0){
-      productItemStore.currentPage = 1
+    const offsetValue = productItemStore.productItemTotal - 11;
+    const params = {
+      offset: offsetValue,
+      limit: 10,
+      sortDir: productItemStore.productFilter.sortDir,
+      sortBy: productItemStore.productFilter.sortBy,
+      keyword: productItemStore.productFilter.keyword,
+      updated_at: productItemStore.productFilter.updated_at
+    };
+    if (productItemStore.currentPage > 0) {
+      productItemStore.currentPage -= 1
+      if (productItemStore.currentPage == 0) {
+        productItemStore.currentPage = 1
+      }
     }
+    productItemStore.SET_PRODUCT_FILTER(params);
   }
-  productItemStore.SET_PRODUCT_FILTER(params);
-}
 
   const params = productItemStore.productFilter
   productItemStore.SET_PRODUCT_FILTER(params)
@@ -399,6 +392,7 @@ th {
 .table-productCode,
 .table-productSKU,
 .table-productPrice,
+.table-productType,
 .table-productDate {
   display: flex;
   height: 72px;
@@ -425,13 +419,20 @@ th {
   padding: var(--space-16-x, 16px) 24px;
 }
 
-.table-productSKU {
+/* .table-productSKU {
+  width: 238px;
+  gap: 8px;
+  padding: var(--space-16-x, 16px) 24px;
+} */
+
+.table-productPrice {
+  /* width: 146px; */
   width: 238px;
   gap: 8px;
   padding: var(--space-16-x, 16px) 24px;
 }
 
-.table-productPrice {
+.table-productType {
   width: 146px;
   gap: 8px;
   padding: var(--space-16-x, 16px) 24px;
@@ -518,6 +519,7 @@ th {
 .table-productCode,
 .table-productSKU,
 .table-productPrice,
+.table-productType,
 .table-productDate {
   color: var(--color-text-default, #1F2937);
 }
@@ -525,6 +527,7 @@ th {
 .table-productCode,
 .table-productSKU,
 .table-productPrice,
+.table-productType,
 .table-productDate {
   color: #6B7280;
 }

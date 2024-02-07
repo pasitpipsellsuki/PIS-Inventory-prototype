@@ -32,8 +32,8 @@ export const useProductList = defineStore('productlist', {
           productImage: item.images.length > 0 ? item.images[0].image_url : '',
           productName: item.name,
           productCode: item.code,
-          productSKU: '',
           productPrice: item.price,
+          productType: 'ผลิตภัณฑ์',
           productDate: item.created_at,
           productAction: ''
         }))
@@ -62,9 +62,9 @@ export const useProductList = defineStore('productlist', {
           })),
           productName: resp.data.name,
           productCode: resp.data.code,
-          productSKU: '',
           productDescription: resp.data.description,
           productPrice: resp.data.price.toString(),
+          productType: 'ผลิตภัณฑ์',
           productDate: resp.data.created_at,
           productVariantOption: resp.data.variant_option.map((data: any, index: number) => ({
             _id: index,
