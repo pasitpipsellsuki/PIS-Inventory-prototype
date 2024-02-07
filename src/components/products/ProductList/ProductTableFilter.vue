@@ -46,7 +46,7 @@ import { useProductList } from '@/stores/ProductList/ProductListModule'
 
 const productItemStore = useProductList()
 const searchfield = ref('')
-const productType = ref('')
+const productType = ref('ทุกประเภทสินค้า')
 const phisical = ref(false)
 const digital = ref(false)
 const service = ref(false)
@@ -121,10 +121,6 @@ function updateProductType(type: string) {
     productType.value = 'ทุกประเภทสินค้า'
   }
 }
-
-onMounted(() => {
-  productType.value = 'ทุกประเภทสินค้า'
-})
 
 </script>
 
