@@ -23,21 +23,16 @@
               <ssk-text size="md" color="black.900" fontWeight="thin">รับส่งหน้าร้าน</ssk-text>
             </li>
             <li v-if="productPhysical == true ? true : false">
-              <input class="mr-12" type="radio" name="deliveryMethod" value="ใช้ขนส่ง" v-model="deliveryMethod" 
-              
-              />
+              <input class="mr-12" type="radio" name="deliveryMethod" value="ใช้ขนส่ง" v-model="deliveryMethod" />
               <ssk-text size="md" color="black.900" fontWeight="thin">ใช้ขนส่ง</ssk-text>
             </li>
             <li v-if="productPhysical == true ? false : true">
               <input class="mr-12" type="radio" name="deliveryMethod" value="ส่งทางอีเมล/ SMS" v-model="deliveryMethod"
-              checked
-              />
+                checked />
               <ssk-text size="md" color="black.900" fontWeight="thin">ส่งทางอีเมล/ SMS</ssk-text>
             </li>
             <li v-if="productPhysical == true ? false : true">
-              <input class="mr-12" type="radio" name="deliveryMethod" value="ผ่าน API" v-model="deliveryMethod" 
-              
-              />
+              <input class="mr-12" type="radio" name="deliveryMethod" value="ผ่าน API" v-model="deliveryMethod" />
               <ssk-text size="md" color="black.900" fontWeight="thin">ผ่าน API</ssk-text>
             </li>
           </ul>
@@ -109,20 +104,27 @@
           </div>
 
           <!-- Customer Input Number -->
-          <div style="width: 500px;" v-if="customInputs[i].select === 'number'">
-            <div style="display: flex;">
-              <input class="mr-12" type="checkbox" name="custom-number-2digits" />
+          <div style="width: 500px;" v-if="customInputs[i].select === 'number'" class="customer-input-number">
+            <div>
+              <input class="mr-12" type="checkbox" name="custom-number-2digits"
+                v-model="customInputs[i].number.isDecimal" />
               <ssk-text size="md" color="black.900" fontWeight="thin">ทศนิยม 2 หลัก</ssk-text>
             </div>
-            <div style="display: flex;">
-              <input class="mr-12" type="checkbox" name="custom-number-min" />
+            <div>
+              <input class="mr-12" type="checkbox" name="custom-number-min" v-model="customInputs[i].number.isMin" />
               <ssk-text size="md" color="black.900" fontWeight="thin">Add Min Value</ssk-text>
+              <input type="text" class="text-input-custom-number" v-if="customInputs[i].number.isMin"
+                v-model="customInputs[i].number.minValue" :placeholder="customInputs[i].number.isDecimal ? '0.00' : '0'"
+                @input="handleInput($event, i, 'minValue', customInputs[i].number.isDecimal)" pattern="[0-9]+(\.[0-9]+)?">
             </div>
-            <div style="display: flex;">
-              <input class="mr-12" type="checkbox" name="custom-number-max" />
+            <div>
+              <input class=" mr-12" type="checkbox" name="custom-number-max" v-model="customInputs[i].number.isMax" />
               <ssk-text size="md" color="black.900" fontWeight="thin">Add Max Value</ssk-text>
+              <input type="text" class="text-input-custom-number" v-if="customInputs[i].number.isMax"
+                v-model="customInputs[i].number.maxValue" :placeholder="customInputs[i].number.isDecimal ? '0.00' : '0'"
+                @input="handleInput($event, i, 'maxValue', customInputs[i].number.isDecimal)">
             </div>
-            <div style="display: flex;">
+            <div>
               <input class="mr-12" type="checkbox" name="custom-text-required" checked />
               <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
             </div>
@@ -157,41 +159,73 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
+import type { SettingItems } from "@/entity/Type/Product/SettingItems"
 
-const { productPhysical, productDigital, productService } = defineProps(['productPhysical' , 'productDigital', 'productService']);
+const { productPhysical, productDigital, productService } = defineProps(['productPhysical', 'productDigital', 'productService']);
 
 const storeAddProduct = useAddProduct();
 
 let deliveryMethod = ref('รับส่งหน้าร้าน')
 
-const customInputs = ref([{
-  input: '',
-  select: 'text',
-  limitCharecter: 0,
-}])
-
-function addCustomerInput() {
-  customInputs.value.push({
+function getDefaultCustomInput() {
+  const defaultCustomInput = {
     input: '',
     select: 'text',
     limitCharecter: 0,
-  })
+    number: {
+      isDecimal: false,
+      isMin: false,
+      isMax: false,
+      minValue: "",
+      maxValue: "",
+    },
+  }
+  return { ...defaultCustomInput }
+}
+
+const customInputs = ref<SettingItems[]>([]);
+
+function addCustomerInput() {
+  customInputs.value.push(getDefaultCustomInput())
 }
 
 function deleteCustomerInput(index: number) {
-  if (customInputs.value.length > 1) {
-    customInputs.value.splice(index, 1)
-  } else {
-    customInputs.value = [{
-      input: '',
-      select: 'text',
-      limitCharecter: 0,
-    }]
-  }
+  customInputs.value.splice(index, 1)
 }
 
 watch(deliveryMethod, (newdeliveryMethod) => {
   storeAddProduct.SET_PRODUCT_DELIVERY_METHOD(newdeliveryMethod)
+})
+
+function convertToDecimal(text: string) {
+  const filteredText = text.replace(/[^0-9.]/g, '');
+  return parseFloat(filteredText).toFixed(2)
+}
+
+function convertToInteger(text: string) {
+  const filteredText = text.replace(/[^0-9]/g, '');
+  return parseInt(filteredText).toString()
+}
+
+function handleInput(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean) {
+  const inputValue = (e.target as HTMLInputElement).value;
+  const formatDataNumber = isDecimal ? convertToDecimal(inputValue) : convertToInteger(inputValue);
+  customInputs.value[index].number[key] = formatDataNumber
+}
+
+function formatNumber(isDecimal: boolean, value: string) {
+  return isDecimal ? convertToDecimal(value) : value.split('.')[0]
+}
+
+watch(customInputs.value, () => {
+  for (const element of customInputs.value) {
+    const numberValue = element.number
+    const isMinValue = numberValue.minValue.length > 0
+    const isMaxValue = numberValue.maxValue.length > 0
+    const isDecimal = element.number.isDecimal
+    numberValue.minValue = isMinValue ? formatNumber(isDecimal, numberValue.minValue) : ""
+    numberValue.maxValue = isMaxValue ? formatNumber(isDecimal, numberValue.maxValue) : ""
+  }
 })
 
 </script>
@@ -267,5 +301,31 @@ li {
   float: left;
   margin-right: 40px;
   display: flex;
+}
+
+.customer-input-number {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.customer-input-number>div {
+  display: grid;
+  grid-template-columns: 25px 200px 200px;
+  align-items: center;
+  height: 40px;
+}
+
+.text-input-custom-number {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  font-size: 16px;
+  color: #1f2937;
+  outline: none;
+  height: 40px;
+  width: 227px;
+  text-align: right;
 }
 </style>
