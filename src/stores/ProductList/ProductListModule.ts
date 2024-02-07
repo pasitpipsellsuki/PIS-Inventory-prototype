@@ -5,12 +5,33 @@ import type { ProductItemParams } from '../../entity/Interface/Product/ProductIt
 import type { Item } from '@/entity/Type/Product/ProductItem'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 
+function convertProductType(type: string) {
+  switch (type) {
+    case 'physical':
+      return 'ผลิตภัณฑ์'
+    case 'digital':
+      return 'ดิจิตอล'
+    case 'service':
+      return 'บริการ'
+    default:
+      return 'ไม่พบประเภทผลิตภัณฑ์'
+  }
+}
+
 export const useProductList = defineStore('productlist', {
   state: () => ({
     productItem: [] as Product[],
     productItemById: {} as Product,
     productItemTotal: 0,
-    productFilter: { offset: 0, limit: 10, sortDir: '', sortBy: '', keyword: '', updated_at: '' },
+    productFilter: {
+      offset: 0,
+      limit: 10,
+      sortDir: '',
+      sortBy: '',
+      keyword: '',
+      type: '',
+      updated_at: ''
+    },
     currentPage: 1
   }),
   actions: {
@@ -21,6 +42,7 @@ export const useProductList = defineStore('productlist', {
         sort_dir: params.sortDir,
         sort_by: params.sortBy,
         keyword: params.keyword,
+        type: params.type,
         updated_at: params.updated_at
       }
 
@@ -33,7 +55,7 @@ export const useProductList = defineStore('productlist', {
           productName: item.name,
           productCode: item.code,
           productPrice: item.price,
-          productType: 'ผลิตภัณฑ์',
+          productType: convertProductType(item.type),
           productDate: item.created_at,
           productAction: ''
         }))

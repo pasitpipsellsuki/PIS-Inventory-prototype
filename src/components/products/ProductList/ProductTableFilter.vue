@@ -1,29 +1,23 @@
 <template>
   <div class="table-filter-container">
     <div class="left-container">
-      <!-- <select class="product-category-selection">
-        <option default selected>หมวดหมู่สินค้า</option>
-        <option>หมวดหมู่ 1</option>
-        <option>หมวดหมู่ 2</option>
-      </select> -->
-
       <div id="productType" class="product-type-selection" @click="onSelectProductType">
         <span class="product-type-selection-text">{{ productType }}</span>
       </div>
-      <ul class="items">
-        <li class="item" @click="updateProductType('ผลิตภัณฑ์')">
-          <input v-model="phisical" class="checkbox" type="checkbox" style="margin-right: 10px;margin-bottom: 16px;" />
+      <div class="items">
+        <li class="item" @click="updateProductType(PHYSICAL)">
+          <input v-model="physical" class="checkbox" type="checkbox" :disabled="disablePhysical" />
           <ssk-text size="md" color="black.900">ผลิตภัณฑ์</ssk-text>
         </li>
-        <li class="item" @click="updateProductType('ดิจิตอล')">
-          <input v-model="digital" class="checkbox" type="checkbox" style="margin-right: 10px;margin-bottom: 16px;" />
+        <li class="item" @click="updateProductType(DIGITAL)">
+          <input v-model="digital" class="checkbox" type="checkbox" :disabled="disableDigital" />
           <ssk-text size="md" color="black.900">ดิจิตอล</ssk-text>
         </li>
-        <li class="item" @click="updateProductType('บริการ')">
-          <input v-model="service" class="checkbox" type="checkbox" style="margin-right: 10px;" />
+        <li class="item" @click="updateProductType(SERVICE)">
+          <input v-model="service" class="checkbox" type="checkbox" :disabled="disableService" />
           <ssk-text size="md" color="black.900">บริการ</ssk-text>
         </li>
-      </ul>
+      </div>
 
       <div id="input-container">
         <input id="search-field" v-model="searchfield" placeholder="ชื่อสินค้า,ตัวเลือกสินค้า,รหัสสินค้า"
@@ -31,34 +25,35 @@
         <img src="/MagnifyingGlass.svg" id="input-img" />
       </div>
     </div>
-
-    <!-- <div class="right-container">
-      <select class="product-filter-selection">
-        <option default selected>Fliter</option>
-      </select>
-    </div> -->
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
+import { useCounterStore } from '@/stores/ProductList/counter';
 
+const ALL_PRODUCT_TYPE = 'ทุกประเภทสินค้า'
 const productItemStore = useProductList()
 const searchfield = ref('')
-const productType = ref('ทุกประเภทสินค้า')
-const phisical = ref(false)
-const digital = ref(false)
-const service = ref(false)
+const productType = ref(ALL_PRODUCT_TYPE)
+const productTypeForSearch = ref('')
+const physical = ref(true)
+const digital = ref(true)
+const service = ref(true)
+const disablePhysical = ref(false)
+const disableDigital = ref(false)
+const disableService = ref(false)
+const counter = useCounterStore();
 
 let timer: ReturnType<typeof setTimeout>;
 const Search = () => {
   clearTimeout(timer);
-  // productItemStore.SET_PRODUCT_FILTER(searchfield.value)
   timer = setTimeout(() => {
     const query: any = {
-      ...productItemStore.productFilter,// ใช้ spread operator ในการรวมค่า
+      ...productItemStore.productFilter,
       keyword: searchfield.value,
+      type: productTypeForSearch.value,
       offset: 0
     }
     productItemStore.SET_CURRENT_PAGE(1)
@@ -68,6 +63,7 @@ const Search = () => {
 };
 
 function onSelectProductType() {
+  counter.resetCounter()
   const items = document.querySelector('.items') as HTMLElement
   if (items.style.display === 'block') {
     items.style.display = 'none'
@@ -76,50 +72,94 @@ function onSelectProductType() {
   }
 }
 
+const PHYSICAL = 'ผลิตภัณฑ์'
+const DIGITAL = 'ดิจิตอล'
+const SERVICE = 'บริการ'
+
 function updateProductType(type: string) {
-  if (type === 'ผลิตภัณฑ์') {
-    phisical.value = !phisical.value
+  counter.resetCounter()
+  if (type === PHYSICAL) {
+    if (productType.value === PHYSICAL) {
+      return
+    }
+    physical.value = !physical.value
   }
 
-  if (type === 'ดิจิตอล') {
+  if (type === DIGITAL) {
+    if (productType.value === DIGITAL) {
+      return
+    }
     digital.value = !digital.value
   }
 
-  if (type === 'บริการ') {
+  if (type === SERVICE) {
+    if (productType.value === SERVICE) {
+      return
+    }
     service.value = !service.value
   }
 
-  if (phisical.value && digital.value && service.value) {
-    productType.value = 'ทุกประเภทสินค้า'
+  if (physical.value && digital.value && service.value) {
+    productType.value = ALL_PRODUCT_TYPE
   }
 
-  if (phisical.value && digital.value && !service.value) {
-    productType.value = 'ผลิตภัณฑ์, ดิจตอล'
+  if (physical.value && digital.value && !service.value) {
+    productType.value = `${PHYSICAL}, ${DIGITAL}`
+    productTypeForSearch.value = 'physical,digital'
+    disablePhysical.value = false
+    disableDigital.value = false
+    disableService.value = false
   }
 
-  if (phisical.value && !digital.value && service.value) {
-    productType.value = 'ผลิตภัณฑ์, บริการ'
+  if (physical.value && !digital.value && service.value) {
+    productType.value = `${PHYSICAL}, ${SERVICE}`
+    productTypeForSearch.value = 'physical,service'
+    disablePhysical.value = false
+    disableDigital.value = false
+    disableService.value = false
   }
 
-  if (!phisical.value && digital.value && service.value) {
-    productType.value = 'ดิจตอล, บริการ'
+  if (!physical.value && digital.value && service.value) {
+    productType.value = `${DIGITAL}, ${SERVICE}`
+    productTypeForSearch.value = 'digital,service'
+    disablePhysical.value = false
+    disableDigital.value = false
+    disableService.value = false
   }
 
-  if (phisical.value && !digital.value && !service.value) {
-    productType.value = 'ผลิตภัณฑ์'
+  if (physical.value && !digital.value && !service.value) {
+    productType.value = PHYSICAL
+    productTypeForSearch.value = 'physical'
   }
 
-  if (!phisical.value && digital.value && !service.value) {
-    productType.value = 'ดิจตอล'
+  if (!physical.value && digital.value && !service.value) {
+    productType.value = DIGITAL
+    productTypeForSearch.value = 'digital'
   }
 
-  if (!phisical.value && !digital.value && service.value) {
-    productType.value = 'บริการ'
+  if (!physical.value && !digital.value && service.value) {
+    productType.value = SERVICE
+    productTypeForSearch.value = 'service'
   }
 
-  if (!phisical.value && !digital.value && !service.value) {
-    productType.value = 'ทุกประเภทสินค้า'
+  if (physical.value && digital.value && service.value) {
+    productType.value = ALL_PRODUCT_TYPE
+    productTypeForSearch.value = ''
   }
+
+  if (productType.value === PHYSICAL) {
+    disablePhysical.value = true
+  }
+
+  if (productType.value === DIGITAL) {
+    disableDigital.value = true
+  }
+
+  if (productType.value === SERVICE) {
+    disableService.value = true
+  }
+
+  Search()
 }
 
 </script>
@@ -315,29 +355,26 @@ function updateProductType(type: string) {
 .items {
   display: none;
   position: absolute;
-  min-width: 160px;
+  margin-top: 48px;
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid var(--color-stroke-hover, #d1d5db);
   background: var(--color-bg-default, #fff);
   box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
-  z-index: 1;
   list-style: none;
-  padding: 20px;
-  margin-top: 48px;
   width: 300px;
-  height: 136px;
-
-  /* font */
-  font-family: DB HeaventRounded;
-  font-size: 23px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
+  padding: 2px;
 }
 
 .item {
   display: flex;
   cursor: pointer;
+  padding: 10px 16px 10px 16px;
+  height: 48px;
+  gap: 8px;
+}
+
+li:hover {
+  background-color: #F0F9FF;
 }
 
 .checkbox {

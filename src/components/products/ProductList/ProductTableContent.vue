@@ -1,64 +1,63 @@
 <template>
   <div class="table-content-container">
-    <div class="table">
-      <table>
-        <thead>
-          <tr id="table-row-header">
-            <th v-for="(column, index) in headTable" :key="index" id="table-header" class="column-header">
-              {{ column }}
+    <table>
+      <thead>
+        <tr id="table-row-header">
+          <th v-for="(column, index) in headTable" :key="index" id="table-header" class="column-header">
+            <input class="input-checkbox" v-if="index === 0" type="checkbox">
+            {{ column }}
 
-              <ssk-icon v-if="column !== '' && column !== '#' && column !== 'SKU'" :name="iconName[index]" color="#6B7280"
-                class="icon-sort" @click="toggleIcon(index)">
-              </ssk-icon>
+            <ssk-icon v-if="column !== '' && column !== '#' && column !== 'SKU'" :name="iconName[index]" color="#6B7280"
+              class="icon-sort" @click="toggleIcon(index)">
+            </ssk-icon>
 
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(item, index) in productItemStore.productItem" :key="index" id="table-row-data">
-            <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data"
-              :class="getTableDataClass(columnIndex)">
-              <div v-if="columnIndex === 'id'"><span>{{ productItemStore.productFilter.offset + index + 1 }}</span></div>
-              <img v-if="columnIndex === 'productImage'" :src="data || '/UploadImage.png'" alt="Product Image"
-                class="fit-image" />
-              <div v-if="columnIndex === 'productName'">{{ truncateText(data) }}</div>
-              <div v-if="columnIndex === 'productCode'" class="product-code-column">
-                <span>{{ data }}</span>
-                <span class="skk-icon-copy" @click="onClickCopyProductCode(data)">
-                  <ssk-icon name="outline-clipboard-document" Size="xs"></ssk-icon>
-                </span>
-              </div>
-              <div v-if="columnIndex === 'productDate'">{{ isoToDate(data) }} {{ isoToTime(data) }}</div>
-              <span
-                v-if="columnIndex !== 'productImage' && columnIndex !== 'productCode' && columnIndex !== 'productDate' && columnIndex !== 'id' && columnIndex !== 'productName'">{{
-                  data }}</span>
-              <div id="table-data-action" v-if="columnIndex === 'productAction'">
-                <Menu>
-                  <MenuButton class="icon-action"><ssk-icon name="solid-ellipsis-vertical"></ssk-icon></MenuButton>
-                  <MenuItems class="modal">
-                    <MenuItem v-for="obj in menuEditItem" :key="obj.name" as="div" class="edit-product-option"
-                      @click="onEditProduct(obj.name, item.id)">
-                    {{ obj.name }}
-                    </MenuItem>
-                  </MenuItems>
-                </Menu>
-              </div>
-            </td>
-          </tr>
-        </tbody>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(item, index) in productItemStore.productItem" :key="index" id="table-row-data">
+          <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data"
+            :class="getTableDataClass(columnIndex)">
+            <div v-if="columnIndex === 'id'"><input class="input-checkbox" type="checkbox"></div>
+            <img v-if="columnIndex === 'productImage'" :src="data || '/UploadImage.png'" alt="Product Image"
+              class="fit-image" />
+            <div v-if="columnIndex === 'productName'">{{ truncateText(data) }}</div>
+            <div v-if="columnIndex === 'productCode'" class="product-code-column">
+              <span>{{ data }}</span>
+              <span class="skk-icon-copy" @click="onClickCopyProductCode(data)">
+                <ssk-icon name="outline-clipboard-document" Size="xs"></ssk-icon>
+              </span>
+            </div>
+            <div v-if="columnIndex === 'productDate'">{{ isoToDate(data) }} {{ isoToTime(data) }}</div>
+            <span
+              v-if="columnIndex !== 'productImage' && columnIndex !== 'productCode' && columnIndex !== 'productDate' && columnIndex !== 'id' && columnIndex !== 'productName'">{{
+                data }}</span>
+            <div id="table-data-action" v-if="columnIndex === 'productAction'">
+              <Menu>
+                <MenuButton class="icon-action"><ssk-icon name="solid-ellipsis-vertical"></ssk-icon></MenuButton>
+                <MenuItems class="modal">
+                  <MenuItem v-for="obj in menuEditItem" :key="obj.name" as="div" class="edit-product-option"
+                    @click="onEditProduct(obj.name, item.id)">
+                  {{ obj.name }}
+                  </MenuItem>
+                </MenuItems>
+              </Menu>
+            </div>
+          </td>
+        </tr>
+      </tbody>
 
-        <div v-if="!productItemStore.productItem.length" class="no-table-content">
-          <div id="no-table-content-inner-box">
-            <img src="/Search.svg">
-            <p id="no-table-content-text">ไม่มีรายการสินค้า กรุณาเพิ่มสินค้าใหม่</p>
-            <ssk-button themeColor="secondary" variant="outline" @click="navigateToAddProduct">
-              <ssk-icon name="solid-plus-small"></ssk-icon>
-              เพิ่มสินค้า
-            </ssk-button>
-          </div>
+      <div v-if="!productItemStore.productItem.length" class="no-table-content">
+        <div id="no-table-content-inner-box">
+          <img src="/Search.svg">
+          <p id="no-table-content-text">ไม่มีรายการสินค้า กรุณาเพิ่มสินค้าใหม่</p>
+          <ssk-button themeColor="secondary" variant="outline" @click="navigateToAddProduct">
+            <ssk-icon name="solid-plus-small"></ssk-icon>
+            เพิ่มสินค้า
+          </ssk-button>
         </div>
-      </table>
-    </div>
+      </div>
+    </table>
     <BaseDialogConfirm :isOpenDialog="deleteModel.show" :dialogTitle="deleteModel.title" :dialogText="deleteModel.text"
       @close="confrimModalDelete" @confirm="closeModalDelete" />
   </div>
@@ -101,7 +100,7 @@ const iconName =
       "solid-bars-arrow-down"]);
 
 const headTable = [
-  "#",
+  "",
   "",
   "ชื่อสินค้า / บริการ",
   "รหัสสินค้า",
@@ -136,14 +135,13 @@ const toggleIcon = (index: number) => {
     sortDir: sort_dir.value,
     sortBy: sort_by.value,
     keyword: productItemStore.productFilter.keyword,
+    type: productItemStore.productFilter.type,
     updated_at: ''
   }
   productItemStore.SET_PRODUCT_FILTER(query)
   productItemStore.SET_CURRENT_PAGE(1)
   productItemStore.getProductItem(productItemStore.productFilter)
 }
-
-
 
 const getTableDataClass = (columnIndex: string) => {
   return `table-${columnIndex}`;
@@ -161,8 +159,8 @@ async function onClickCopyProductCode(productCode: string) {
 }
 
 function navigateToAddProduct() {
-  deleteModel.value.show = true
-  // router.push('/add-product');
+  // deleteModel.value.show = true
+  router.push('/select-product-type');
 }
 
 function onEditProduct(name: string, productID: string) {
@@ -213,6 +211,7 @@ async function getProductItem() {
       sortDir: productItemStore.productFilter.sortDir,
       sortBy: productItemStore.productFilter.sortBy,
       keyword: productItemStore.productFilter.keyword,
+      type: productItemStore.productFilter.type,
       updated_at: productItemStore.productFilter.updated_at
     };
     if (productItemStore.currentPage > 0) {
@@ -250,14 +249,14 @@ async function getProductItem() {
 }
 
 .table-content-container {
-  width: 1274px;
+  /* width: 1274px; */
+  width: 100%;
   height: 764px;
   display: flex;
-
 }
 
 table {
-  width: 1274px;
+  width: 100%;
   height: 764px;
   border-collapse: collapse;
   table-layout: auto;
@@ -291,64 +290,57 @@ th {
 }
 
 .column-header {
-  display: flex;
-  align-items: flex-end;
-  align-self: stretch;
   width: 100%;
 }
 
 .column-header:nth-child(1) {
-  max-width: 43px;
-  padding: 12px 20px;
+  width: 4%;
 }
 
 .column-header:nth-child(2) {
-  width: 96px;
-  padding: 12px 24px;
+  width: 4%;
 }
 
 .column-header:nth-child(3) {
-  width: 238px;
-  padding: 12px 24px;
-  gap: 4px;
+  width: 16%;
+  justify-self: start;
+  padding: 0 0 0 4px;
+  align-items: center;
 }
 
 .column-header:nth-child(4) {
-  width: 238px;
-  height: 48px;
-  padding: 12px 24px;
-  gap: 4px;
+  width: 16%;
+  justify-self: start;
+  padding: 0 0 0 16px;
+  align-items: center;
 }
 
 .column-header:nth-child(5) {
-  width: 238px;
-  padding: 12px 24px;
-  gap: 4px;
+  width: 16%;
+  justify-self: start;
+  padding: 0 0 0 30px;
+  align-items: center;
 }
 
 .column-header:nth-child(6) {
-  width: 146px;
-  padding: 12px 24px;
-  gap: 4px;
+  width: 16%;
+  justify-self: start;
+  padding: 0 0 0 40px;
+  align-items: center;
 }
 
 .column-header:nth-child(7) {
-  width: 203px;
-  padding: 12px 24px;
-  gap: 4px;
+  width: 16%;
+  justify-self: start;
+  padding: 0 0 0 54px;
+  align-items: center;
 }
 
 .column-header:nth-child(8) {
-  height: 48px;
-  width: 70px;
-  padding: 12px 24px;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
+  width: 16%;
 }
 
 #header-action {
-  width: 72px;
   height: 42px;
   display: flex;
   padding: 12px 24px;
@@ -366,8 +358,8 @@ th {
   font-size: 24px;
 }
 
-
 #table-row-data {
+  width: 100%;
   height: 72px;
   display: flex;
   align-items: center;
@@ -379,7 +371,6 @@ th {
 
 .table-id {
   display: flex;
-  width: 43px;
   justify-content: center;
   gap: 8px;
   color: var(--color-text-secondary, #6B7280);
@@ -400,57 +391,41 @@ th {
   align-items: center;
 }
 
+.table-id {
+  width: 4%;
+  justify-content: center;
+}
+
 .table-productImage {
-  width: 96px;
-  gap: 8px;
-  padding: var(--space-16-x, 16px) 24px;
+  width: 4%;
 }
 
 .table-productName {
-  width: 238px;
-
-  justify-content: space-between;
-  padding: var(--space-16-x, 16px) 24px;
+  width: 16%;
 }
 
 .table-productCode {
-  width: 238px;
-  gap: 8px;
-  padding: var(--space-16-x, 16px) 24px;
+  width: 16%;
 }
 
-/* .table-productSKU {
-  width: 238px;
-  gap: 8px;
-  padding: var(--space-16-x, 16px) 24px;
-} */
-
 .table-productPrice {
-  /* width: 146px; */
-  width: 238px;
-  gap: 8px;
-  padding: var(--space-16-x, 16px) 24px;
+  width: 16%;
 }
 
 .table-productType {
-  width: 146px;
-  gap: 8px;
-  padding: var(--space-16-x, 16px) 24px;
+  width: 16%;
 }
 
 .table-productDate {
-  width: 203px;
-  padding: 16px 24px;
-  gap: 8px;
-  padding: var(--space-16-x, 16px) 24px;
+  width: 16%;
 }
 
 #table-data-action {
+  width: 230px;
   display: flex;
   height: 72px;
-  width: 70px;
   padding: 12px 24px;
-  justify-content: center;
+  justify-content: end;
   gap: 4px;
 }
 
@@ -487,9 +462,6 @@ th {
 /* Product Code Column Styles */
 .product-code-column {
   display: flex;
-  width: 100%;
-  height: 100%;
-  align-items: center;
   justify-content: space-between;
 }
 
@@ -507,7 +479,7 @@ th {
 
 /* Image Styles */
 .fit-image {
-  width: 100%;
+  width: 48px;
   height: 48px;
   object-fit: cover;
   border-radius: 4px;
@@ -569,5 +541,12 @@ th {
   width: 100%;
   margin-bottom: 5px;
   cursor: pointer;
+}
+
+.input-checkbox {
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  border-radius: 4px;
 }
 </style>
