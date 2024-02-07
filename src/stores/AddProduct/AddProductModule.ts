@@ -3,14 +3,13 @@ import { AddProductProvider } from './AddProductProvider'
 import type { ProductImage } from '../../entity/Type/Product/ProductImage'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
-import type { SettingNumber } from '@/entity/Type/Product/SettingItems'
 
 export const useAddProduct = defineStore('add-product', {
   state: () => ({
     productName: '',
     productCode: '',
     productDescription: '',
-    productTag: [],
+    productTag: [] as string[],
     productUnit: '',
     productPrice: 0,
     productStock: 0,
@@ -20,7 +19,7 @@ export const useAddProduct = defineStore('add-product', {
     productMainVariant: [] as VariantItems[],
     productVariant: [] as ProductVariantItem[],
     productItemIdOnEdit: '',
-    productSettingNumber: [] as SettingNumber[],
+    productSetting: [] as any[],
     isFormModeEdit: false,
     isFormModeAdd: false,
     productImagesOnEdit: [] as ProductImage[],
@@ -128,7 +127,7 @@ export const useAddProduct = defineStore('add-product', {
     SET_IS_ON_UPLOAD_IMAGE(value: boolean) {
       this.isOnUploadImage = value
     },
-    SET_PRODUCT_TAG(value: any) {
+    SET_PRODUCT_TAG(value: string[]) {
       this.productTag = value
     },
     SET_PRODUCT_UNIT(value: string) {
@@ -137,8 +136,8 @@ export const useAddProduct = defineStore('add-product', {
     SET_PRODUCT_DELIVERY_METHOD(value: string) {
       this.productDeliveryMethod = value
     },
-    SET_PRODUCT_SETTING_NUMBER(value: any) {
-      this.productSettingNumber = value
+    SET_PRODUCT_SETTING(value: any) {
+      this.productSetting = value
     }
   }
 })

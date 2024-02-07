@@ -62,26 +62,26 @@
         <div v-show="expandCustomerInput">
           <div class="setting-divider"></div>
           <div class="custom-Input-container" style="width: 100%;">
-            <div class="mb-24" v-for="(c, i) in    customInputs   " :key="i">
+            <div class="mb-24" v-for="(c, i) in customerInputs " :key="i">
               <div class="flex-between">
                 <div style="width: 400px;">
-                  <input class="text-input" type="text" v-model="customInputs[i].input" />
+                  <input class="text-input" type="text" v-model="customerInputs[i].input" />
                 </div>
                 <div class="ml-16 flex-between" style="width: 500px;">
                   <div style="position: relative;">
-                    <div @click="onFocusSelectSetting()" class="custom-input-select">
-                      <span :style="{ color: showSettingSelect ? '#9CA3AF' : '#1F2937' }">
-                        {{ currentSelect.text }}</span>
-                      <ssk-icon :name="showSettingSelect ? 'outline-chevron-down' : 'outline-chevron-up'"
+                    <div @click="onFocusSelectSetting(i)" class="custom-input-select">
+                      <span :style="{ color: customerInputs[i].showSettingSelect ? '#9CA3AF' : '#1F2937' }">
+                        {{ getTextSelect(customerInputs[i].select) }}</span>
+                      <ssk-icon
+                        :name="customerInputs[i].showSettingSelect ? 'outline-chevron-down' : 'outline-chevron-up'"
                         color="#6B7280"></ssk-icon>
                     </div>
 
                     <!-- List Select -->
-                    <template v-if="showSettingSelect">
+                    <template v-if="customerInputs[i].showSettingSelect">
                       <ul class="ul-input-setlect">
-                        <li class="li-input-setlect" v-for="(  obj, objIndex  ) in   defaultOptionSelect  "
-                          :key="objIndex" @click="onClickSelectSetting(currentSelect, obj, i)"
-                          :style="{ color: currentSelect.select === obj.select ? '#32A9FF' : '' }">
+                        <li class="li-input-setlect" v-for="(obj, objIndex) in defaultOptionSelect" :key="objIndex"
+                          @click="onClickSelectSetting(customerInputs[i], obj)" :style="highlightTextSelcted(i, obj)">
                           {{ obj.text }}
                         </li>
                       </ul>
@@ -99,12 +99,12 @@
                 </div>
 
                 <!-- Customer Input Text -->
-                <div style="width: 500px;" v-if="customInputs[i].select === 'text'">
+                <div style="width: 500px;" v-if="customerInputs[i].select === 'text'">
                   <div style="display: flex; align-items: center;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-max" checked />
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                       fontWeight="thin">จำกัดตัวอักษร</ssk-text>
-                    <input type="number" class="text-input-custom" v-model="customInputs[i].limitCharecter">
+                    <input type="number" class="text-input-custom" v-model="customerInputs[i].limitCharecter">
                   </div>
                   <div class="mt-8" style="display: flex; align-items: center;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required" checked />
@@ -113,7 +113,7 @@
                 </div>
 
                 <!-- Customer Input Email -->
-                <div style="width: 500px;" v-if="customInputs[i].select === 'email'">
+                <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
                   <div style="display: flex;align-items: center">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required" checked />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
@@ -121,7 +121,7 @@
                 </div>
 
                 <!-- Customer Input Mobile -->
-                <div style="width: 500px;" v-if="customInputs[i].select === 'mobile'">
+                <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
                   <div style="display: flex; align-items: center">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required" checked />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
@@ -129,39 +129,40 @@
                 </div>
 
                 <!-- Customer Input Number -->
-                <div style="width: 500px;" v-if="customInputs[i].select === 'number'" class="customer-input-number">
+                <div style="width: 500px;" v-if="customerInputs[i].select === 'number'" class="customer-input-number">
                   <div>
                     <input class="input-checkbox" type="checkbox" name="custom-number-2digits"
-                      v-model="customInputs[i].number.isDecimal" />
+                      v-model="customerInputs[i].number.isDecimal" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">ทศนิยม 2 หลัก</ssk-text>
                   </div>
                   <div>
                     <input class="input-checkbox" type="checkbox" name="custom-number-min"
-                      v-model="customInputs[i].number.isMin" />
+                      v-model="customerInputs[i].number.isMin" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Add Min Value</ssk-text>
-                    <input type="text" class="text-input-custom-number" v-if="customInputs[i].number.isMin"
-                      v-model="customInputs[i].number.minValue"
-                      :placeholder="customInputs[i].number.isDecimal ? '0.00' : '0'"
-                      @input="handleInput($event, i, 'minValue', customInputs[i].number.isDecimal)"
+                    <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
+                      v-model="customerInputs[i].number.minValue"
+                      :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
+                      @input="handleInput($event, i, 'minValue', customerInputs[i].number.isDecimal)"
                       pattern="[0-9]+(\.[0-9]+)?">
                   </div>
                   <div>
                     <input class=" input-checkbox" type="checkbox" name="custom-number-max"
-                      v-model="customInputs[i].number.isMax" />
+                      v-model="customerInputs[i].number.isMax" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Add Max Value</ssk-text>
-                    <input type="text" class="text-input-custom-number" v-if="customInputs[i].number.isMax"
-                      v-model="customInputs[i].number.maxValue"
-                      :placeholder="customInputs[i].number.isDecimal ? '0.00' : '0'"
-                      @input="handleInput($event, i, 'maxValue', customInputs[i].number.isDecimal)">
+                    <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
+                      v-model="customerInputs[i].number.maxValue"
+                      :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
+                      @input="handleInput($event, i, 'maxValue', customerInputs[i].number.isDecimal)">
                   </div>
                   <div>
-                    <input class="input-checkbox-1" type="checkbox" name="custom-text-required" checked />
+                    <input class="input-checkbox-1" type="checkbox" name="custom-text-required"
+                      v-model="customerInputs[i].required" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
 
                 <!-- Customer Input Date -->
-                <div style="width: 500px;" v-if="customInputs[i].select === 'date'">
+                <div style="width: 500px;" v-if="customerInputs[i].select === 'date'">
                   <div style="display: flex; align-items: center;">
                     <input class="input-checkbox" type="checkbox" name="custom-date" checked />
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
@@ -193,18 +194,14 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
-import type { SettingItems, settingNumberArr, settingSelectOption } from "@/entity/Type/Product/SettingItems"
+import type { SettingItems, settingSelectOption } from "@/entity/Type/Product/SettingItems"
 
 const { productPhysical, productDigital, productService } = defineProps(['productPhysical', 'productDigital', 'productService']);
-
 const storeAddProduct = useAddProduct();
-
 let deliveryMethod = ref('รับส่งหน้าร้าน')
 let expandDeliveryMethod = ref(true)
 let expandCustomerInput = ref(true)
 
-const showSettingSelect = ref(false)
-const currentSelect = ref<settingSelectOption>({ select: "text", text: "ข้อความ" })
 const defaultOptionSelect = [
   { select: "text", text: 'ข้อความ' },
   { select: "email", text: 'อีเมล' },
@@ -219,6 +216,8 @@ function getDefaultCustomInput() {
   const defaultCustomInput = {
     input: '',
     select: 'text',
+    required: true,
+    showSettingSelect: false,
     limitCharecter: 0,
     number: {
       isDecimal: false,
@@ -227,18 +226,19 @@ function getDefaultCustomInput() {
       minValue: "",
       maxValue: "",
     },
+
   }
   return { ...defaultCustomInput }
 }
 
-const customInputs = ref<SettingItems[]>([]);
+const customerInputs = ref<SettingItems[]>([]);
 
 function addCustomerInput() {
-  customInputs.value.push(getDefaultCustomInput())
+  customerInputs.value.push(getDefaultCustomInput())
 }
 
 function deleteCustomerInput(index: number) {
-  customInputs.value.splice(index, 1)
+  customerInputs.value.splice(index, 1)
 }
 
 watch(deliveryMethod, (newdeliveryMethod) => {
@@ -258,30 +258,34 @@ function convertToInteger(text: string) {
 function handleInput(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean) {
   const inputValue = (e.target as HTMLInputElement).value;
   const formatDataNumber = isDecimal ? convertToDecimal(inputValue) : convertToInteger(inputValue);
-  customInputs.value[index].number[key] = formatDataNumber
+  customerInputs.value[index].number[key] = formatDataNumber
 }
 
 function formatNumber(isDecimal: boolean, value: string) {
   return isDecimal ? convertToDecimal(value) : value.split('.')[0]
 }
 
-function onFocusSelectSetting() {
-  showSettingSelect.value = !showSettingSelect.value
+function onFocusSelectSetting(customIndex: number) {
+  customerInputs.value[customIndex].showSettingSelect = !customerInputs.value[customIndex].showSettingSelect
 }
 
-function onClickSelectSetting(item: settingSelectOption, selectedObj: settingSelectOption, customIndex: number) {
+function onClickSelectSetting(item: SettingItems, selectedObj: settingSelectOption) {
   item.select = selectedObj.select;
-  item.text = selectedObj.text;
-  customInputs.value[customIndex].select = selectedObj.select
-  showSettingSelect.value = false
+  item.showSettingSelect = false
 }
 
+function getTextSelect(selectField: string) {
+  return defaultOptionSelect.filter((ele) => ele.select === selectField)[0].text
+}
 
-watch(customInputs.value, () => {
-  const settingNumberArr: settingNumberArr[] = []
+function highlightTextSelcted(customIndex: number, obj: settingSelectOption) {
+  return { color: customerInputs.value[customIndex].select === obj.select ? '#32A9FF' : '' }
+}
 
+watch(customerInputs.value, () => {
+  const settingArr = []
 
-  for (const element of customInputs.value) {
+  for (const element of customerInputs.value) {
     if (element.select === 'number') {
       const numberValue = element.number
       const isMinValue = numberValue.minValue.length > 0
@@ -293,18 +297,18 @@ watch(customInputs.value, () => {
       const minValue = isMinValue ? parseFloat(numberValue.minValue) : 0
       const maxValue = isMaxValue ? parseFloat(numberValue.maxValue) : 0
 
-      settingNumberArr.push({
+      settingArr.push({
+        label: element.input,
+        type: element.select,
         isDecimal: element.number.isDecimal,
-        isMin: element.number.isMin,
-        isMax: element.number.isMax,
-        minValue,
-        maxValue
+        min: minValue,
+        max: maxValue,
+        required: element.required
       })
     }
   }
 
-
-  // console.log('settingNumberArr :>> ', settingNumberArr);
+  storeAddProduct.SET_PRODUCT_SETTING(settingArr)
 })
 
 </script>
@@ -342,6 +346,7 @@ watch(customInputs.value, () => {
   background: var(--color-bg-default, #FFF);
 
   position: absolute;
+  z-index: 9;
 
   color: var(--color-text-default, #1F2937);
   font-family: "DB HeaventRounded";

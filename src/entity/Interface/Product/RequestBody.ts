@@ -23,7 +23,7 @@ export interface ProductRequestBody {
   name: string
   code: string
   description: string
-  tag: string[] 
+  tag: string[]
   unit: string
   price: number
   categoryId: string
@@ -32,7 +32,7 @@ export interface ProductRequestBody {
   variant: ProductVariantItem[]
   variant_option: VariantItems[]
   delivery_method: string
-  customers_inputs: []
+  customer_inputs: any[]
   metaData: {}
   type: string
 }

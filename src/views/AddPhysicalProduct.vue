@@ -175,7 +175,7 @@ function createRequestBody() {
       type: 'input-text'
     })),
     delivery_method: storeAddProduct.productDeliveryMethod,
-    customers_inputs: [],
+    customer_inputs: storeAddProduct.productSetting,
     metaData: {},
     type: "physical"
   }

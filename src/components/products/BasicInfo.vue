@@ -129,8 +129,9 @@ const setProductDescriptionCount = () => {
   }
 }
 
-const setTagProduct = (tags: any) => {
-  if (tags) {
+const setTagProduct = (tags: string[]) => {
+  console.log('tags :>> ', tags);
+  if (tags.length > 0) {
     store.SET_PRODUCT_TAG(tags)
   }
 }
