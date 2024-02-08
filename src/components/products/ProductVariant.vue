@@ -45,9 +45,17 @@
           <div v-for="(item, index) in variantOptions" :key="item._id" class="input-variant-container">
 
             <div class="left-variant-container">
-              <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
-                @focus="onInputFocus(index)" :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false"
-                style="width: 360px;">
+              <div class="icon-input-container">
+
+                <ssk-icon class="icon-chevron"
+                  :name="showSuggestions === index ? 'outline-chevron-down' : 'outline-chevron-up'"
+                  color="#6B7280"></ssk-icon>
+
+                <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
+                  @focus="onInputFocus(index)" :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false"
+                  style="width: 360px;">
+
+              </div>
               <!-- Suggestion bar -->
               <template v-if="showSuggestions === index">
                 <ul class="ul-search-variant">
@@ -56,6 +64,7 @@
                     {{ obj.name }}
                   </li>
                 </ul>
+
               </template>
             </div>
 
@@ -243,7 +252,7 @@ const defaultSuggestions = [
   { id: 1, name: 'สี' },
   { id: 2, name: 'รูปแบบ' },
   { id: 3, name: 'ขนาด' },
-  { id: 4, name: 'รุ่น', }
+  { id: 4, name: 'รุ่น' }
 ]
 
 const applyProductprice = ref('')
@@ -385,7 +394,6 @@ function checkAvailableProductCode() {
     }
   }, 200);
 }
-
 
 function createSubVariantsFromVariantOptions(variantOptions: any) {
   return variantOptions.map((variant: any) => variant.subVariant);
@@ -546,7 +554,6 @@ function setProductVariant() {
   storeAddProduct.SET_PRODUCT_VARIANT(subVariantDetails.value)
   validateProductOptionVariant()
 }
-
 
 defineExpose({
   validateProductPriceSubVariant,
@@ -1195,7 +1202,7 @@ defineExpose({
   align-items: center;
 
   width: 360px;
-  height: 48px;
+  height: 44px;
   padding: 0px var(--space-16-x, 16px);
   align-items: center;
   gap: 8px;
@@ -1209,30 +1216,53 @@ defineExpose({
   line-height: 100%;
 
   cursor: pointer;
+
+
 }
 
 .li-search-variant:hover {
-  border-radius: 8px;
+  border-radius: var(--radius-rounded-8px, 8px);
   color: var(--color-text-inverse, #FFF);
   background: var(--color-brand-secondary-6, #EC5E2A);
 }
 
 .ul-search-variant {
-  position: absolute;
-  z-index: 2;
-
-  width: 360px;
-  height: auto;
-
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1 0 0;
   padding: 0;
-  border-radius: var(--radius-rounded-8-px, 8px);
-  /* border: 1px solid var(--color-stroke-default, #E5E7EB); */
+
+  border-radius: var(--radius-rounded-8px, 8px);
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
   background: var(--color-bg-default, #FFF);
-  margin-top: 2px;
+
+  position: absolute;
+  z-index: 1;
+
+  color: var(--color-text-default, #1F2937);
+  font-family: "DB HeaventRounded";
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
 }
 
 .icon-outline-chevron-down:hover {
   cursor: pointer;
+}
+
+.icon-input-container {
+  position: relative;
+
+}
+
+.icon-chevron {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-45%);
 }
 
 /* Image Styles */
