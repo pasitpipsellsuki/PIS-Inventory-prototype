@@ -142,8 +142,8 @@
                     <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
                       v-model="customerInputs[i].number.minValue"
                       :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
-                      @input="handleInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal, 'input')"
-                      @blur="handleInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal, 'blur')"
+                      @input="handleInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
+                      @blur="handleInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
                       :style="errInputSettingNumber(customerInputs[i].number.errMin)">
                   </div>
                   <div>
@@ -153,8 +153,8 @@
                     <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
                       v-model="customerInputs[i].number.maxValue"
                       :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
-                      @input="handleInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal, 'input')"
-                      @blur="handleInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal, 'blur')"
+                      @input="handleInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
+                      @blur="handleInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
                       :style="errInputSettingNumber(customerInputs[i].number.errMax)">
                   </div>
                   <div>
@@ -198,6 +198,7 @@
 import { ref, watch } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import type { SettingItems, settingSelectOption } from "@/entity/Type/Product/SettingItems"
+import { max, min } from 'moment';
 
 const { productPhysical, productDigital, productService } = defineProps(['productPhysical', 'productDigital', 'productService']);
 const storeAddProduct = useAddProduct();
@@ -219,7 +220,7 @@ const defaultOptionSelect = [
 function getDefaultCustomInput() {
   const defaultCustomInput = {
     input: '',
-    select: 'text',
+    select: 'number',
     required: true,
     showSettingSelect: false,
     limitCharecter: 0,
@@ -306,43 +307,64 @@ function convertToInteger(text: string) {
   }
 }
 
-function validateInputNumber(key: "minValue" | "maxValue", inputValue: string, index: number) {
-  const isMin = key === "minValue"
-  const isMax = key === "maxValue"
-  const opsiteType = key !== 'minValue' ? "minValue" : "maxValue"
+function validateInputNumber(key: "minValue" | "maxValue", index: number) {
+  const elementnumber = customerInputs.value[index].number;
+  const minLength = elementnumber.minValue.length
+  const maxLength = elementnumber.maxValue.length
+  const errMin = elementnumber.errMin
+  const errMax = elementnumber.errMax
+  const minValue = elementnumber.minValue ? parseFloat(elementnumber.minValue) : 0;
+  const maxValue = elementnumber.maxValue ? parseFloat(elementnumber.maxValue) : 0;
+  const bothValue = minLength > 0 && maxLength > 0;
+  const typeAtMin = key === "minValue";
+  const typeAtMax = key === "maxValue";
 
-  const currentText = inputValue
-  const opositeText = customerInputs.value[index].number[opsiteType];
-  const bothValue = customerInputs.value[index].number.isMin && customerInputs.value[index].number.isMax && inputValue.length > 0 && opositeText.length > 0;
-
-  const currentNumber = parseFloat(currentText);
-  const opositeNumber = parseFloat(opositeText);
-  const isLowerThanOposite = currentNumber < opositeNumber;
-
-  if (bothValue && isMin && !isLowerThanOposite) {
-    customerInputs.value[index].number.errMin = true
-  } else if (bothValue && isMax && isLowerThanOposite) {
-    customerInputs.value[index].number.errMax = true
-  } else {
-    customerInputs.value[index].number.errMin = false
-    customerInputs.value[index].number.errMax = false
+  if (typeAtMin && minLength > 0 && elementnumber.isMin) {
+    elementnumber.errMin = false
   }
+  if (typeAtMax && maxLength > 0 && elementnumber.isMax) {
+    elementnumber.errMax = false
+  }
+
+  if (typeAtMin && minLength === 0 && elementnumber.isMin) {
+    if (errMax) elementnumber.errMax = true
+    elementnumber.errMin = true
+  }
+
+  if (typeAtMax && maxLength === 0 && elementnumber.isMax) {
+    if (errMin) elementnumber.errMin = true
+    elementnumber.errMax = true
+  }
+
+  if (typeAtMin && bothValue && minLength > 0 && minValue >= maxValue) {
+    customerInputs.value[index].number.errMin = true
+  }
+
+  if (typeAtMax && bothValue && maxLength > 0 && maxValue <= minValue) {
+    customerInputs.value[index].number.errMax = true
+  }
+
+  if (minValue !== 0 && minValue < maxValue) {
+    elementnumber.errMin = false
+  }
+  if (maxValue !== 0 && minValue < maxValue) {
+    elementnumber.errMax = false
+  }
+
 }
 
-function handleInputSettingNumber(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean, type: "input" | "blur") {
+function handleInputSettingNumber(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean) {
   const inputValue = (e.target as HTMLInputElement).value;
-  if (type === "input") {
-    const formattedValue = isDecimal ? convertToDecimal(inputValue) : convertToInteger(inputValue);
-    customerInputs.value[index].number[key] = formattedValue;
-  } else {
-    validateInputNumber(key, inputValue, index)
-  }
+  const formattedValue = isDecimal ? convertToDecimal(inputValue) : convertToInteger(inputValue);
+  customerInputs.value[index].number[key] = formattedValue;
+  validateInputNumber(key, index)
 }
 
 function formatSettingNumber(isDecimal: boolean, text: string) {
   if (text.length === 0) {
     return "";
   }
+
   return isDecimal ? text : text.split('.')[0];
 }
 
@@ -393,7 +415,6 @@ watch(customerInputs.value, () => {
         max,
       })
     }
-
 
     // other select value
   }
