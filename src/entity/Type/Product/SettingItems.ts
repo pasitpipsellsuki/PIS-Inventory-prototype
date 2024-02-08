@@ -13,6 +13,8 @@ export type SettingNumber = {
   isMax: boolean
   minValue: string
   maxValue: string
+  errMin: boolean
+  errMax: boolean
 }
 
 export type settingSelectOption = {
