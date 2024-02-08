@@ -152,7 +152,8 @@
                     <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
                       v-model="customerInputs[i].number.maxValue"
                       :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
-                      @input="handleInput($event, i, 'maxValue', customerInputs[i].number.isDecimal)">
+                      @input="handleInput($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
+                      pattern="[0-9]+(\.[0-9]+)?">
                   </div>
                   <div>
                     <input class="input-checkbox-1" type="checkbox" name="custom-text-required"
@@ -247,18 +248,52 @@ watch(deliveryMethod, (newdeliveryMethod) => {
 
 function convertToDecimal(text: string) {
   const filteredText = text.replace(/[^0-9.]/g, '');
-  return parseFloat(filteredText).toFixed(2)
+  if (filteredText.length > 0) {
+    return parseFloat(filteredText).toFixed(2)
+  } else {
+    return "0.00"
+  }
 }
 
 function convertToInteger(text: string) {
   const filteredText = text.replace(/[^0-9]/g, '');
-  return parseInt(filteredText).toString()
+  if (filteredText.length > 0) {
+    return parseInt(filteredText).toString()
+  } else {
+    return "0"
+  }
+}
+
+function compareMinMaxValue(isDecimal: boolean, isMinValue: boolean, inputValue: string, index: number) {
+  const opsiteType = isMinValue ? "maxValue" : "minValue";
+  const opositeTextValue = customerInputs.value[index].number[opsiteType]
+
+  const bothValue = customerInputs.value[index].number.isMin && customerInputs.value[index].number.isMax && inputValue.length > 0 && opositeTextValue.length > 0
+
+  const inputValueNumber = parseFloat(inputValue)
+  const opositeValueNumber = parseFloat(opositeTextValue)
+  const isLowerThanOposite = inputValueNumber < opositeValueNumber
+
+  const resultValue = isDecimal ? convertToDecimal(inputValue) : convertToInteger(inputValue);
+  const opositeValue = isDecimal ? convertToDecimal(opositeTextValue) : convertToInteger(opositeTextValue);
+
+
+  if (bothValue && (isMinValue && !isLowerThanOposite || !isMinValue && isLowerThanOposite)) {
+    return { status: true, value: opositeValue }
+  }
+
+  return { status: true, value: resultValue }
 }
 
 function handleInput(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean) {
   const inputValue = (e.target as HTMLInputElement).value;
-  const formatDataNumber = isDecimal ? convertToDecimal(inputValue) : convertToInteger(inputValue);
-  customerInputs.value[index].number[key] = formatDataNumber
+  const isMinValue = key === "minValue"
+  const result = compareMinMaxValue(isDecimal, isMinValue, inputValue, index)
+  console.log(' result :>> ', result);
+
+  if (result.status) {
+    customerInputs.value[index].number[key] = result.value
+  }
 }
 
 function formatNumber(isDecimal: boolean, value: string) {
@@ -282,33 +317,53 @@ function highlightTextSelcted(customIndex: number, obj: settingSelectOption) {
   return { color: customerInputs.value[customIndex].select === obj.select ? '#32A9FF' : '' }
 }
 
+function handleSettingNumber(element: SettingItems) {
+  if (element.number.isMin === false) element.number.minValue = "";
+  if (element.number.isMax === false) element.number.maxValue = "";
+
+  const numberValue = element.number;
+  const isMinValue = numberValue.minValue.length > 0;
+  const isMaxValue = numberValue.maxValue.length > 0;
+  const isDecimal = element.number.isDecimal;
+  numberValue.minValue = isMinValue ? formatNumber(isDecimal, numberValue.minValue) : "";
+  numberValue.maxValue = isMaxValue ? formatNumber(isDecimal, numberValue.maxValue) : "";
+
+  const min = isMinValue ? parseFloat(numberValue.minValue) : 0;
+  const max = isMaxValue ? parseFloat(numberValue.maxValue) : 0;
+
+  return { element, min, max }
+}
+
 watch(customerInputs.value, () => {
   const settingArr = []
 
   for (const element of customerInputs.value) {
     if (element.select === 'number') {
-      const numberValue = element.number
-      const isMinValue = numberValue.minValue.length > 0
-      const isMaxValue = numberValue.maxValue.length > 0
-      const isDecimal = element.number.isDecimal
-      numberValue.minValue = isMinValue ? formatNumber(isDecimal, numberValue.minValue) : ""
-      numberValue.maxValue = isMaxValue ? formatNumber(isDecimal, numberValue.maxValue) : ""
+      const { element: updatedElement, min, max } = handleSettingNumber(element)
+      settingArr.push({
+        label: updatedElement.input,
+        type: updatedElement.select,
+        required: updatedElement.required,
+        isDecimal: updatedElement.number.isDecimal,
+        min,
+        max,
+      })
+    }
 
-      const minValue = isMinValue ? parseFloat(numberValue.minValue) : 0
-      const maxValue = isMaxValue ? parseFloat(numberValue.maxValue) : 0
-
+    if (element.select === 'text') {
       settingArr.push({
         label: element.input,
         type: element.select,
-        isDecimal: element.number.isDecimal,
-        min: minValue,
-        max: maxValue,
-        required: element.required
+        required: element.required,
+        limit: element.limitCharecter,
       })
     }
+
+    // other select value
   }
 
   storeAddProduct.SET_PRODUCT_SETTING(settingArr)
+
 })
 
 </script>
@@ -319,7 +374,7 @@ watch(customerInputs.value, () => {
 
 .custom-input-select {
   width: 445px;
-  min-height: var(--space-40x, 40px);
+  height: var(--space-40x, 40px);
   padding: 8px var(--space-16x, 16px);
   font-size: 24px;
 
