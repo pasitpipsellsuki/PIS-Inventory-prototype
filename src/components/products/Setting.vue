@@ -234,6 +234,7 @@ function getDefaultCustomInput() {
       errMax: false,
       minAddDecimal: false,
       maxAddDecimal: false,
+      isEditing: false
     },
 
   }
@@ -368,7 +369,6 @@ function handleInputSettingNumber(e: Event, index: number, key: "minValue" | "ma
 
   const elementNumber = customerInputs.value[index].number
   if (onBlur) {
-
     if (elementNumber.minValue.length > 0 && elementNumber.isDecimal) {
       elementNumber.minAddDecimal = true
       elementNumber.minValue = addDecimal(elementNumber.minValue, elementNumber.minAddDecimal);
@@ -378,9 +378,12 @@ function handleInputSettingNumber(e: Event, index: number, key: "minValue" | "ma
       elementNumber.maxAddDecimal = true
       elementNumber.maxValue = addDecimal(elementNumber.maxValue, elementNumber.maxAddDecimal);
     }
+
+    elementNumber.isEditing = false
   } else {
     elementNumber.minAddDecimal = false
     elementNumber.maxAddDecimal = false
+    elementNumber.isEditing = true
   }
 }
 
@@ -390,17 +393,20 @@ function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItem
   }
 
   const typeAddDecimal = type === 'min' ? 'minAddDecimal' : 'maxAddDecimal'
-  const typeValue = type === 'min' ? 'maxValue' : 'maxValue'
+  const typeValue = type === 'min' ? 'minValue' : 'maxValue'
 
   if (isDecimal && !item.number[typeAddDecimal]) {
     item.number[typeAddDecimal] = true;
-    item.number[typeValue] = addDecimal(item.number[typeValue], item.number[typeAddDecimal])
+    const isAlredyDecimal = item.number[typeValue].split("").includes('.');
+    if (!isAlredyDecimal && !item.number.isEditing) item.number[typeValue] += ".00"
     return item.number[typeValue]
   }
 
   if (!isDecimal && item.number[typeAddDecimal]) {
     item.number[typeAddDecimal] = false;
-    return text.split('.')[0];
+    const isAlredyDecimal = item.number[typeValue].split("").includes('.');
+    if (isAlredyDecimal) item.number[typeValue] = item.number[typeValue].split('.')[0];
+    return item.number[typeValue]
   }
 
   return isDecimal ? text : text.split('.')[0];
