@@ -384,15 +384,34 @@ function handleInputSettingNumber(e: Event, index: number, key: "minValue" | "ma
   }
 }
 
-function formatSettingNumber(isDecimal: boolean, text: string) {
+function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItems, type: 'min' | 'max') {
   if (text.length === 0) {
     return "";
+  }
+
+  const typeAddDecimal = type === 'min' ? 'minAddDecimal' : 'maxAddDecimal'
+  const typeValue = type === 'min' ? 'maxValue' : 'maxValue'
+
+  if (isDecimal && !item.number[typeAddDecimal]) {
+    item.number[typeAddDecimal] = true;
+    item.number[typeValue] = addDecimal(item.number[typeValue], item.number[typeAddDecimal])
+    return item.number[typeValue]
+  }
+
+  if (!isDecimal && item.number[typeAddDecimal]) {
+    item.number[typeAddDecimal] = false;
+    return text.split('.')[0];
   }
 
   return isDecimal ? text : text.split('.')[0];
 }
 
 function handleSettingNumber(element: SettingItems) {
+  const numberValue = element.number;
+  const isMinValue = numberValue.minValue.length > 0;
+  const isMaxValue = numberValue.maxValue.length > 0;
+  const isDecimal = element.number.isDecimal;
+
   if (element.number.isMin === false) element.number.minValue = "";
   if (element.number.isMax === false) element.number.maxValue = "";
   if (element.number.errMin || element.number.errMax) {
@@ -401,13 +420,8 @@ function handleSettingNumber(element: SettingItems) {
     productSettingValidationRequire.value = false
   }
 
-  const numberValue = element.number;
-  const isMinValue = numberValue.minValue.length > 0;
-  const isMaxValue = numberValue.maxValue.length > 0;
-  const isDecimal = element.number.isDecimal;
-
-  numberValue.minValue = formatSettingNumber(isDecimal, numberValue.minValue);
-  numberValue.maxValue = formatSettingNumber(isDecimal, numberValue.maxValue);
+  numberValue.minValue = formatSettingNumber(isDecimal, numberValue.minValue, element, 'min');
+  numberValue.maxValue = formatSettingNumber(isDecimal, numberValue.maxValue, element, 'max');
 
   const min = isMinValue ? parseFloat(numberValue.minValue) : 0;
   const max = isMaxValue ? parseFloat(numberValue.maxValue) : 0;
