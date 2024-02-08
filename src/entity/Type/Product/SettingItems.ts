@@ -15,6 +15,8 @@ export type SettingNumber = {
   maxValue: string
   errMin: boolean
   errMax: boolean
+  minAddDecimal: boolean
+  maxAddDecimal: boolean
 }
 
 export type settingSelectOption = {
