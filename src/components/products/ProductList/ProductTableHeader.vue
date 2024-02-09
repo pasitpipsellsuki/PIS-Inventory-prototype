@@ -3,7 +3,7 @@
 
     <div class="left-container">
       <div class="topic-container">
-        <p class="topic-text">รายการสินค้า</p>
+        <p class="topic-text">สินค้าของฉัน</p>
         <!-- <BadgeBaseComponent :BadgeText="numberOfItems + badgeText" /> -->
       </div>
 
