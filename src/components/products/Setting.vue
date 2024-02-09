@@ -100,14 +100,19 @@
 
                 <!-- Customer Input Text -->
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'text'">
-                  <div style="display: flex; align-items: center;">
-                    <input class="input-checkbox" type="checkbox" name="custom-text-max" checked />
+                  <div
+                    style="display: grid; align-items: center; grid-template-columns: 25px 200px 200px; min-height: 40px;">
+                    <input class="input-checkbox" type="checkbox" name="custom-text-max"
+                      v-model="customerInputs[i].text.isLimit" />
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                       fontWeight="thin">จำกัดตัวอักษร</ssk-text>
-                    <input type="number" class="text-input-custom" v-model="customerInputs[i].limitCharecter">
+                    <input type="number" class="text-input-custom" v-model="customerInputs[i].text.limitCharecter"
+                      style="width: 100%;" v-if="customerInputs[i].text.isLimit">
                   </div>
-                  <div class="mt-8" style="display: flex; align-items: center;">
-                    <input class="input-checkbox" type="checkbox" name="custom-text-required" checked />
+                  <div class="mt-8"
+                    style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                    <input class="input-checkbox" type="checkbox" name="custom-text-required"
+                      v-model="customerInputs[i].required" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -115,7 +120,8 @@
                 <!-- Customer Input Email -->
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
                   <div style="display: flex;align-items: center">
-                    <input class="input-checkbox" type="checkbox" name="custom-text-required" checked />
+                    <input class="input-checkbox" type="checkbox" name="custom-text-required"
+                      v-model="customerInputs[i].required" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -123,7 +129,8 @@
                 <!-- Customer Input Mobile -->
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
                   <div style="display: flex; align-items: center">
-                    <input class="input-checkbox" type="checkbox" name="custom-text-required" checked />
+                    <input class="input-checkbox" type="checkbox" name="custom-text-required"
+                      v-model="customerInputs[i].required" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -167,14 +174,19 @@
                 <!-- Customer Input Date -->
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'date'">
                   <div style="display: flex; align-items: center;">
-                    <input class="input-checkbox" type="checkbox" name="custom-date" checked />
+                    <input class="input-checkbox" type="checkbox" name="custom-date"
+                      v-model="customerInputs[i].date.isDate" />
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                       fontWeight="thin">กำหนดวันที่เร็วที่สุดที่สามารถเลือกได้</ssk-text>
-                    <input type="number" class="text-input-custom-date" value="0">&nbsp;&nbsp;
-                    <ssk-text style="margin-top: 4px;" size="md" color="black.900" fontWeight="thin">วัน</ssk-text>
+                    <div v-if="customerInputs[i].date.isDate" style="display: flex;">
+                      <input type="number" class="text-input-custom-date"
+                        v-model="customerInputs[i].date.amount">&nbsp;&nbsp;
+                      <ssk-text style="margin-top: 4px;" size="md" color="black.900" fontWeight="thin">วัน</ssk-text>
+                    </div>
                   </div>
                   <div class="mt-8" style="display: flex; align-items: center;">
-                    <input class="input-checkbox" type="checkbox" name="custom-text-required" checked />
+                    <input class="input-checkbox" type="checkbox" name="custom-text-required"
+                      v-model="customerInputs[i].required" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -278,10 +290,11 @@ const defaultOptionSelect = [
 function getDefaultCustomInput() {
   const defaultCustomInput = {
     input: '',
-    select: 'multiChoice',
+    select: 'text',
     required: true,
     showSettingSelect: false,
-    limitCharecter: 0,
+    text: { isLimit: true, limitCharecter: 0, },
+    date: { isDate: true, amount: 0 },
     number: {
       isDecimal: false,
       isMin: false,
@@ -536,6 +549,14 @@ watch(customerInputs.value, () => {
       })
     }
 
+    if (element.select === 'email' || element.select === 'mobile') {
+      settingArr.push({
+        label: element.input,
+        type: element.select,
+        required: element.required,
+      })
+    }
+
     if (element.select === 'number') {
       const { element: updatedElement, min, max } = handleSettingNumber(element)
       settingArr.push({
@@ -545,6 +566,15 @@ watch(customerInputs.value, () => {
         isDecimal: updatedElement.number.isDecimal,
         min,
         max,
+      })
+    }
+
+    if (element.select === 'date') {
+      settingArr.push({
+        label: element.input,
+        type: element.select,
+        required: element.required,
+        date: element.limitCharecter
       })
     }
 
