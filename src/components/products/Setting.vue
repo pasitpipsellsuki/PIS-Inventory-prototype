@@ -120,7 +120,7 @@
 
                 <!-- Customer Input Email -->
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
-                  <div style="display: flex;align-items: center">
+                  <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
                       v-model="customerInputs[i].required" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
@@ -129,7 +129,7 @@
 
                 <!-- Customer Input Mobile -->
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
-                  <div style="display: flex; align-items: center">
+                  <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
                       v-model="customerInputs[i].required" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
@@ -174,7 +174,8 @@
 
                 <!-- Customer Input Date -->
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'date'">
-                  <div style="display: flex; align-items: center;">
+                  <div
+                    style="display: grid; align-items: center; grid-template-columns: 25px 1fr 230px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-date"
                       v-model="customerInputs[i].date.isDate" />
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
@@ -185,7 +186,8 @@
                       <ssk-text style="margin-top: 4px;" size="md" color="black.900" fontWeight="thin">วัน</ssk-text>
                     </div>
                   </div>
-                  <div class="mt-8" style="display: flex; align-items: center;">
+                  <div class="mt-8"
+                    style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
                       v-model="customerInputs[i].required" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
