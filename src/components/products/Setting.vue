@@ -488,11 +488,40 @@ function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItem
   return isDecimal ? text : text.split('.')[0];
 }
 
+function addChoiceSingleOrMulti(customerIndex: number, type: "singleChoice" | "multiChoice") {
+  const countChoice = customerInputs.value[customerIndex][type].length
+  if (countChoice < 10) {
+    customerInputs.value[customerIndex][type].push({ text: "", isErr: false })
+  }
+}
+
+function deleteChoiceSingleOrMulti(customerIndex: number, index: number, type: "singleChoice" | "multiChoice") {
+  if (index != 0) {
+    customerInputs.value[customerIndex][type].splice(index, 1)
+  }
+}
+
+function handleInputSingleOrMulti(e: Event, customerIndex: number, choiceIndex: number, type: "singleChoice" | "multiChoice") {
+  const inputValue = (e.target as HTMLInputElement).value;
+  const isEmptyInput = inputValue.trim().length === 0
+  const typeChoice = customerInputs.value[customerIndex][type]
+
+  isEmptyInput ?
+    typeChoice[choiceIndex].isErr = true
+    : typeChoice[choiceIndex].isErr = false;
+}
+
 function handleSettingText(element: SettingItems) {
   const textValue = element.text
   textValue.limitCharecter = textValue.isLimit ? textValue.limitCharecter : 0
   const isErr = textValue.limitCharecter < 0 || textValue.limitCharecter.toString().length === 0
-  isErr ? textValue.isErr = true : textValue.isErr = false
+  if (isErr) {
+    textValue.isErr = true
+    customerValidate.value.text = true
+  } else {
+    textValue.isErr = false
+    customerValidate.value.text = false
+  }
   return element
 }
 
@@ -537,36 +566,22 @@ function handleSettingDate(element: SettingItems) {
   const result = `${year}-${formatedMont}-${formatedDay}`;
 
   const isErr = dateValue.amount < 0 || dateValue.amount.toString().length === 0;
-  isErr ? dateValue.isErr = true : dateValue.isErr = false;
+  if (isErr) {
+    dateValue.isErr = true;
+    customerValidate.value.text = true;
+  } else {
+    dateValue.isErr = false;
+    customerValidate.value.text = false;
+  }
 
   return { element, result }
 }
 
-function handleInputSingleOrMulti(e: Event, customerIndex: number, choiceIndex: number, type: "singleChoice" | "multiChoice") {
-  const inputValue = (e.target as HTMLInputElement).value;
-  const isEmptyInput = inputValue.trim().length === 0
-  const typeChoice = customerInputs.value[customerIndex][type]
-
-  isEmptyInput ?
-    typeChoice[choiceIndex].isErr = true
-    : typeChoice[choiceIndex].isErr = false
-}
-
-function addChoiceSingleOrMulti(customerIndex: number, type: "singleChoice" | "multiChoice") {
-  const countChoice = customerInputs.value[customerIndex][type].length
-  if (countChoice < 10) {
-    customerInputs.value[customerIndex][type].push({ text: "", isErr: false })
-  }
-}
-
-function deleteChoiceSingleOrMulti(customerIndex: number, index: number, type: "singleChoice" | "multiChoice") {
-  if (index != 0) {
-    customerInputs.value[customerIndex][type].splice(index, 1)
-  }
-}
 
 function handleSettingSingleOrMulti(element: SettingItems, type: "singleChoice" | "multiChoice") {
   const choices = element[type].map(choice => choice.text)
+  const isError = element[type].map(item => item.isErr).includes(true)
+  isError ? customerValidate.value[type] = true : customerValidate.value[type] = false;
   return { element, choices }
 }
 
