@@ -31,7 +31,9 @@
               </span>
             </div>
             <div class="productPrice" v-if="columnIndex === 'productPrice'">{{ data.toLocaleString() }}</div>
-            <div class="productDate" v-if="columnIndex === 'productDate'">{{ isoToDate(data) }} {{ isoToTime(data) }}
+            <div class="productDate" v-if="columnIndex === 'productDate'">
+              <div>{{ isoToDate2(data) }}</div>
+              <div class="f-18">{{ isoToTime2(data) }}</div>
             </div>
             <div class="productType" v-if="columnIndex === 'productType'">
               <ssk-icon v-if="data === 'ผลิตภัณฑ์'" style="margin-bottom: -12px;" name="solid-shopping-bag"
@@ -83,7 +85,7 @@
 import { ref, nextTick } from 'vue'
 import { useRouter } from 'vue-router';
 import { useProductList } from '@/stores/ProductList/ProductListModule'
-import { isoToDate, isoToTime } from '@/plugins/filters/date';
+import { isoToDate2, isoToTime2 } from '@/plugins/filters/date';
 import { truncateText } from '@/plugins/filters/text';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
 import BaseDialogConfirm from '@/components/basecomponents/BaseDialogConfirm.vue'
@@ -440,5 +442,14 @@ th:last-child {
   display: flex;
   align-items: center;
   justify-content: end;
+}
+
+.f-18 {
+  font-family: DB HeaventRounded;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
+  text-align: center;
 }
 </style>
