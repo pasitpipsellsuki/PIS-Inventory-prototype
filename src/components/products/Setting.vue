@@ -253,7 +253,7 @@ const defaultOptionSelect = [
 function getDefaultCustomInput() {
   const defaultCustomInput = {
     input: '',
-    select: 'singleChoice',
+    select: 'text',
     required: true,
     showSettingSelect: false,
     limitCharecter: 0,
