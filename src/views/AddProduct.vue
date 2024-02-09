@@ -3,7 +3,8 @@
     <div class="page-title">เพิ่มสินค้า</div>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-images ref="ProductImagesRef" :image-items="[{  id_index: 0 , id: 1, content: 'add-image-template', img_url: '' }]" />
+      <product-images ref="ProductImagesRef"
+        :image-items="[{ id_index: 0, id: 1, content: 'add-image-template', img_url: '' }]" />
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
@@ -19,10 +20,8 @@
     </CenterContainer>
 
     <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-variant ref="productVariantRef" 
-      :prodcut-variant-option-prop="[] as VariantItems[]"
-      :prodcut-variant-details-prop="[] as ProductVariantItem[]" 
-      />
+      <product-variant ref="productVariantRef" :prodcut-variant-option-prop="[] as VariantItems[]"
+        :prodcut-variant-details-prop="[] as ProductVariantItem[]" />
     </CenterContainer>
 
     <SubmitCancelContainer class="submit-cancel-section">
@@ -36,8 +35,16 @@
       </div>
     </SubmitCancelContainer>
 
-    <BasicModal :isOpenModal="cancleAddProduct.show" :modalTitle="cancleAddProduct.title"
-      :modalText="cancleAddProduct.text" @close="onAddProductModalCancel" @confirm="onAddProductModalConfrim" />
+    <ConfirmModel :isOpenModal="cancleAddProduct.show" :modalTitle="cancleAddProduct.title"
+      :modalText="cancleAddProduct.text" @close="onAddProductModalCancel" @confirm="onAddProductModalConfrim">
+      <template #modal-body-content-bottom>
+        <p class="modal-text-body-content-bottom"> คุณต้องการ ยกเลิก เพื่อกลับไปหน้า <br> เลือกประเภทสินค้า/บริการ
+          ใหม่ใช่หรือไม่ </p>
+
+
+      </template>
+    </ConfirmModel>
+
 
   </section>
 </template>
@@ -46,7 +53,7 @@
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import CenterContainer from '../components/basecomponents/CenterContainer.vue';
 import SubmitCancelContainer from '../components/basecomponents/SubmitCancelContainer.vue'
-import BasicModal from '@/components/modals/BasicModal.vue'
+import ConfirmModel from '@/components/modals/ConfirmCancelModel.vue'
 import ProductImages from '@/components/products/ProductImages.vue'
 import ProductInfo from '@/components/products/ProductInfo.vue'
 import ProductCat from '@/components/products/ProductCat.vue'
@@ -68,7 +75,7 @@ const isButtonSubmitDisabled = computed(() => {
   const isImagesComplete = !(
     ProductImagesRef.value?.productImagesValidation?.isErrorTemplateExist ||
     ProductImagesRef.value?.productImagesValidation?.isOnUploadProgressTemplateExist
-  )  
+  )
   const isBasicInfoComplete = !!(
     productInfoRef.value?.validationInfoState?.isProductNameValid &&
     productInfoRef.value?.validationInfoState?.isProductCodeValid &&
@@ -96,8 +103,8 @@ function submitForm() {
 
 const cancleAddProduct = ref({
   show: false,
-  title: "ยกเลิกบันทึกสินค้า ",
-  text: "คุณต้องการยกเลิกการเพิ่มสินค้าหรือไม่",
+  title: "คุณต้องการ ยกเลิก เพื่อกลับไปหน้า เลือกประเภทสินค้า/บริการ ใหม่ใช่หรือไม่ ",
+  text: "คุณต้องการ ยกเลิก เพื่อกลับไปหน้า เลือกประเภทสินค้า/บริการ ใหม่ใช่หรือไม่ ",
 })
 
 function onAddProductModalCancel() {
@@ -118,7 +125,7 @@ function createRequestBody() {
     id: image.id,
     image_url: image.image_url,
   }));
-  
+
   const requestBody: ProductRequestBody = {
     name: storeAddProduct.productName,
     code: storeAddProduct.productCode,
@@ -197,5 +204,24 @@ input::-webkit-inner-spin-button {
 /* Firefox */
 input[type=number] {
   appearance: textfield;
+}
+
+.modal-text-body-content-bottom {
+  display: flex;
+  text-align: center;
+
+
+}
+
+.bold-text {
+  font-weight: bold;
+  display: inline;
+  /* Ensure the span behaves like inline content */
+  margin: 0;
+  /* Remove any default margins */
+  padding: 0;
+  /* Remove any default padding */
+  width: 0px;
+  height: 0px;
 }
 </style>
