@@ -309,6 +309,7 @@ th:last-child {
   font-family: DB HeaventRounded;
   font-size: 24px;
   color: #6B7280;
+  border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
 }
 
 .no-table-content {
