@@ -6,7 +6,7 @@
       </div>
       <div class="items">
         <li class="item" @click="updateProductType(PHYSICAL)">
-          <input v-model="physical" class="checkbox" type="checkbox" />
+          <input v-model="physical" class="checkbox checkmark" type="checkbox" />
           <ssk-text size="md" color="black.900">ผลิตภัณฑ์</ssk-text>
         </li>
         <li class="item" @click="updateProductType(DIGITAL)">
@@ -137,6 +137,8 @@ function updateProductType(type: string) {
 </script>
 
 <style scoped>
+@import '../../../assets/input.css';
+
 .table-filter-container {
   display: flex;
   padding: 20px 24px;
@@ -335,6 +337,7 @@ function updateProductType(type: string) {
   list-style: none;
   width: 300px;
   padding: 2px;
+  z-index: 1;
 }
 
 .item {
@@ -349,8 +352,7 @@ li:hover {
   background-color: #F0F9FF;
 }
 
-.checkbox {
-  width: 20px;
-  height: 20px;
+li:hover .checkbox {
+  border: 1px solid #32a9ff;
 }
 </style>

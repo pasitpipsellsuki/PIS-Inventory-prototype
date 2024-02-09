@@ -4,7 +4,7 @@
       <thead>
         <tr id="table-row-header">
           <th class="column-header" v-for="(column, index) in headTable" :key="index">
-            <input class="input-checkbox" v-if="index === 0" type="checkbox">
+            <input class="input-checkbox" v-if="index === 0" type="checkbox" @click="selectAll" v-model="allSelected">
             <div
               :class="{ 'flex': true, 'flex-justify-center': column === 'ราคา' || column === 'ประเภท' || column === 'อัปเดตล่าสุด' }">
               <span class="mr-8">{{ column }}</span>
@@ -19,7 +19,9 @@
         <tr v-for="(item, index) in productItemStore.productItem" :key="index" id="table-row-data">
           <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data"
             :class="getTableDataClass(columnIndex)">
-            <div class="id-container" v-if="columnIndex === 'id'"><input class="input-checkbox" type="checkbox"></div>
+            <div class="id-container" v-if="columnIndex === 'id'">
+              <input type="checkbox" v-model="itemIds" @click="select" :value="data">
+            </div>
             <div class="image-container" v-if="columnIndex === 'productImage'">
               <img :src="data || '/UploadImage.png'" alt="Product Image" class="fit-image" />
             </div>
@@ -82,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from 'vue'
+import { ref, nextTick, computed } from 'vue'
 import { useRouter } from 'vue-router';
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { isoToDate2, isoToTime2 } from '@/plugins/filters/date';
@@ -105,6 +107,9 @@ const deleteModel = ref({
 })
 
 let productIdOnDelete = ref("")
+
+const allSelected = ref(false)
+const itemIds = ref([])
 
 const iconName =
   ref(
@@ -250,9 +255,28 @@ async function getProductItem() {
     }
   }
 }
+
+function selectAll() {
+  allSelected.value = !allSelected.value
+  if (allSelected.value) {
+    for (let item in productItemStore.productItem) {
+      const id = productItemStore.productItem[item].id as never
+      itemIds.value.push(id)
+    }
+  } else {
+    itemIds.value = []
+  }
+}
+
+function select() {
+  allSelected.value = false
+}
+
 </script>
 
 <style scoped>
+@import '../../../assets/input.css';
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -379,13 +403,6 @@ th:last-child {
   font-weight: 400;
   line-height: 100%;
   margin-top: 150px;
-}
-
-.input-checkbox {
-  width: 20px;
-  height: 20px;
-  margin-right: 8px;
-  border-radius: 4px;
 }
 
 .edit-product-option {
