@@ -76,6 +76,10 @@ body {
   margin-right: 48px;
 }
 
+.mr-8 {
+  margin-right: 8px;
+}
+
 .mr-12 {
   margin-right: 12px;
 }
@@ -91,6 +95,16 @@ body {
 .px-18 {
   padding-left: 18px;
   padding-right: 18px;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-justify-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .flex-between {

@@ -14,7 +14,7 @@ function convertProductType(type: string) {
     case 'service':
       return 'บริการ'
     default:
-      return 'ไม่พบประเภทผลิตภัณฑ์'
+      return ''
   }
 }
 

@@ -6,15 +6,15 @@
       </div>
       <div class="items">
         <li class="item" @click="updateProductType(PHYSICAL)">
-          <input v-model="physical" class="checkbox" type="checkbox" :disabled="disablePhysical" />
+          <input v-model="physical" class="checkbox" type="checkbox" />
           <ssk-text size="md" color="black.900">ผลิตภัณฑ์</ssk-text>
         </li>
         <li class="item" @click="updateProductType(DIGITAL)">
-          <input v-model="digital" class="checkbox" type="checkbox" :disabled="disableDigital" />
+          <input v-model="digital" class="checkbox" type="checkbox" />
           <ssk-text size="md" color="black.900">ดิจิตอล</ssk-text>
         </li>
         <li class="item" @click="updateProductType(SERVICE)">
-          <input v-model="service" class="checkbox" type="checkbox" :disabled="disableService" />
+          <input v-model="service" class="checkbox" type="checkbox" />
           <ssk-text size="md" color="black.900">บริการ</ssk-text>
         </li>
       </div>
@@ -36,14 +36,11 @@ import { useCounterStore } from '@/stores/ProductList/counter';
 const ALL_PRODUCT_TYPE = 'ทุกประเภทสินค้า'
 const productItemStore = useProductList()
 const searchfield = ref('')
-const productType = ref(ALL_PRODUCT_TYPE)
+const productType = ref('เลือกประเภทสินค้า')
 const productTypeForSearch = ref('')
-const physical = ref(true)
-const digital = ref(true)
-const service = ref(true)
-const disablePhysical = ref(false)
-const disableDigital = ref(false)
-const disableService = ref(false)
+const physical = ref(false)
+const digital = ref(false)
+const service = ref(false)
 const counter = useCounterStore();
 
 let timer: ReturnType<typeof setTimeout>;
@@ -79,23 +76,14 @@ const SERVICE = 'บริการ'
 function updateProductType(type: string) {
   counter.resetCounter()
   if (type === PHYSICAL) {
-    if (productType.value === PHYSICAL) {
-      return
-    }
     physical.value = !physical.value
   }
 
   if (type === DIGITAL) {
-    if (productType.value === DIGITAL) {
-      return
-    }
     digital.value = !digital.value
   }
 
   if (type === SERVICE) {
-    if (productType.value === SERVICE) {
-      return
-    }
     service.value = !service.value
   }
 
@@ -106,25 +94,16 @@ function updateProductType(type: string) {
   if (physical.value && digital.value && !service.value) {
     productType.value = `${PHYSICAL}, ${DIGITAL}`
     productTypeForSearch.value = 'physical,digital'
-    disablePhysical.value = false
-    disableDigital.value = false
-    disableService.value = false
   }
 
   if (physical.value && !digital.value && service.value) {
     productType.value = `${PHYSICAL}, ${SERVICE}`
     productTypeForSearch.value = 'physical,service'
-    disablePhysical.value = false
-    disableDigital.value = false
-    disableService.value = false
   }
 
   if (!physical.value && digital.value && service.value) {
     productType.value = `${DIGITAL}, ${SERVICE}`
     productTypeForSearch.value = 'digital,service'
-    disablePhysical.value = false
-    disableDigital.value = false
-    disableService.value = false
   }
 
   if (physical.value && !digital.value && !service.value) {
@@ -147,16 +126,9 @@ function updateProductType(type: string) {
     productTypeForSearch.value = ''
   }
 
-  if (productType.value === PHYSICAL) {
-    disablePhysical.value = true
-  }
-
-  if (productType.value === DIGITAL) {
-    disableDigital.value = true
-  }
-
-  if (productType.value === SERVICE) {
-    disableService.value = true
+  if (!physical.value && !digital.value && !service.value) {
+    productType.value = 'เลือกประเภทสินค้า'
+    productTypeForSearch.value = ''
   }
 
   Search()
