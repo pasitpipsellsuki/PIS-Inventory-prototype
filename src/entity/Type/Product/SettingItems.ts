@@ -5,6 +5,7 @@ export type SettingItems = {
   showSettingSelect: boolean
   limitCharecter: number
   number: SettingNumber
+  singleChoice: { text: string; isErr: boolean }[]
 }
 
 export type SettingNumber = {

@@ -144,7 +144,7 @@
                       :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
                       @input="handleInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal, false)"
                       @blur="handleInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal, true)"
-                      :style="errInputSettingNumber(customerInputs[i].number.errMin)">
+                      :style="styleErrInputSetting(customerInputs[i].number.errMin)">
                   </div>
                   <div>
                     <input class=" input-checkbox" type="checkbox" name="custom-number-max"
@@ -155,7 +155,7 @@
                       :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
                       @input="handleInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal, false)"
                       @blur="handleInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal, true)"
-                      :style="errInputSettingNumber(customerInputs[i].number.errMax)">
+                      :style="styleErrInputSetting(customerInputs[i].number.errMax)">
                   </div>
                   <div>
                     <input class="input-checkbox-1" type="checkbox" name="custom-text-required"
@@ -179,6 +179,31 @@
                   </div>
                 </div>
 
+                <!-- Customer Single Choice -->
+                <div style="width: 500px;" v-if="customerInputs[i].select === 'singleChoice'"
+                  class="customer-input-single-choice">
+                  <div class="single-choice-container" v-for="(choice, choiceIndex) in customerInputs[i].singleChoice"
+                    :key="choiceIndex" style="margin-bottom: 8px;">
+                    <input type="text" class="text-input " v-model="choice.text"
+                      :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
+                      @input="handleInputSinglechoice($event, i, choiceIndex)"
+                      @blur="handleInputSinglechoice($event, i, choiceIndex)">
+                    <ssk-icon name="solid-x-circle" v-if="choiceIndex > 0" size="sx" color="black"
+                      @click="deleteSingleChoice(i, choiceIndex)"></ssk-icon>
+                  </div>
+                  <button class="button-add-choice" @click="addSingleChoice(i)"
+                    v-if="customerInputs[i].singleChoice.length < 10">
+                    <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon>
+                    เพิ่มตัวเลือก {{ customerInputs[i].singleChoice.length }}/10
+                  </button>
+                  <div class="mt-8"
+                    style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                    <input class="input-checkbox" type="checkbox" name="custom-text-required"
+                      v-model="customerInputs[i].required" />
+                    <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+                  </div>
+                </div>
+
               </div>
             </div>
             <div class="width-100">
@@ -198,14 +223,22 @@
 import { ref, watch } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import type { SettingItems, settingSelectOption } from "@/entity/Type/Product/SettingItems"
-import { max, min } from 'moment';
 
 const { productPhysical, productDigital, productService } = defineProps(['productPhysical', 'productDigital', 'productService']);
 const storeAddProduct = useAddProduct();
 let deliveryMethod = ref('รับส่งหน้าร้าน')
-const productSettingValidationRequire = ref(false);
 let expandDeliveryMethod = ref(true)
 let expandCustomerInput = ref(true)
+const productSettingValidationRequire = ref(false);
+const customerValidate = ref({
+  "text": false,
+  "email": false,
+  "mobile": false,
+  "number": false,
+  "date": false,
+  "singleChoice": false,
+  "multiChoice": false,
+})
 
 const defaultOptionSelect = [
   { select: "text", text: 'ข้อความ' },
@@ -220,7 +253,7 @@ const defaultOptionSelect = [
 function getDefaultCustomInput() {
   const defaultCustomInput = {
     input: '',
-    select: 'text',
+    select: 'singleChoice',
     required: true,
     showSettingSelect: false,
     limitCharecter: 0,
@@ -236,6 +269,7 @@ function getDefaultCustomInput() {
       maxAddDecimal: false,
       isEditing: false
     },
+    singleChoice: [{ text: "", isErr: false }]
 
   }
   return { ...defaultCustomInput }
@@ -263,7 +297,7 @@ function highlightTextSelcted(customIndex: number, obj: settingSelectOption) {
   return { color: customerInputs.value[customIndex].select === obj.select ? '#32A9FF' : '' }
 }
 
-function errInputSettingNumber(isErr: boolean) {
+function styleErrInputSetting(isErr: boolean) {
   return { borderColor: isErr ? '#E11D48' : "" }
 }
 
@@ -421,9 +455,9 @@ function handleSettingNumber(element: SettingItems) {
   if (element.number.isMin === false) element.number.minValue = "";
   if (element.number.isMax === false) element.number.maxValue = "";
   if (element.number.errMin || element.number.errMax) {
-    productSettingValidationRequire.value = true
+    customerValidate.value.number = true
   } else {
-    productSettingValidationRequire.value = false
+    customerValidate.value.number = false
   }
 
   numberValue.minValue = formatSettingNumber(isDecimal, numberValue.minValue, element, 'min');
@@ -433,6 +467,34 @@ function handleSettingNumber(element: SettingItems) {
   const max = isMaxValue ? parseFloat(numberValue.maxValue) : 0;
 
   return { element, min, max }
+}
+
+function handleInputSinglechoice(e: Event, customerIndex: number, choiceIndex: number) {
+  const inputValue = (e.target as HTMLInputElement).value;
+  const singleChoice = customerInputs.value[customerIndex].singleChoice
+  const isEmptyInput = inputValue.trim().length === 0
+
+  isEmptyInput ?
+    singleChoice[choiceIndex].isErr = true
+    : singleChoice[choiceIndex].isErr = false
+}
+
+function addSingleChoice(customerIndex: number) {
+  const countChoice = customerInputs.value[customerIndex].singleChoice.length
+  if (countChoice < 10) {
+    customerInputs.value[customerIndex].singleChoice.push({ text: "", isErr: false })
+  }
+}
+
+function deleteSingleChoice(customerIndex: number, index: number) {
+  if (index != 0) {
+    customerInputs.value[customerIndex].singleChoice.splice(index, 1)
+  }
+}
+
+function handleSettingSingleChoice(element: SettingItems) {
+  const choices = element.singleChoice.map(choice => choice.text)
+  return { element, choices }
 }
 
 watch(customerInputs.value, () => {
@@ -460,10 +522,29 @@ watch(customerInputs.value, () => {
       })
     }
 
+    if (element.select === 'singleChoice') {
+      const { element: updatedElement, choices } = handleSettingSingleChoice(element)
+      settingArr.push({
+        label: updatedElement.input,
+        type: updatedElement.select,
+        required: updatedElement.required,
+        choices,
+      })
+    }
+
     // other select value
   }
 
   storeAddProduct.SET_PRODUCT_SETTING(settingArr)
+})
+
+watch(customerValidate.value, (newCustomerValidate) => {
+  const arrErrSetting = Object.values(newCustomerValidate);
+  const isErrSetting = arrErrSetting.includes(true)
+
+  isErrSetting ?
+    productSettingValidationRequire.value = true
+    : productSettingValidationRequire.value = false
 })
 
 </script>
@@ -631,5 +712,32 @@ li {
   align-items: flex-start;
   gap: 8px;
   flex: 1 0 0;
+}
+
+.single-choice-container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 445px;
+}
+
+.button-add-choice {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 16px;
+  gap: 8px;
+
+  border-radius: var(--radius-rounded-8px, 8px);
+  border: 1px solid var(--color-button-default, #32A9FF);
+  background: var(--color-bg-default, #FFF);
+
+  color: var(--color-text-brand, #32A9FF);
+  text-align: center;
+  font-family: "DB HeaventRounded";
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
 }
 </style>
