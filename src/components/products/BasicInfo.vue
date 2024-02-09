@@ -27,7 +27,6 @@
           ({{ data.productNameCount }}/{{ data.productNameLength }})</p>
       </div>
 
-
     </div>
 
     <!-- Product Description -->
@@ -85,6 +84,8 @@ import Inputtag from '@/components/basecomponents/InputTag.vue'
 
 const store = useAddProduct();
 
+const basicInfoValidation = ref(false) 
+
 const data = ref({
   productName: '',
   productNameCount: 0,
@@ -110,10 +111,12 @@ const setProductNameCount = () => {
     store.SET_PRODUCT_NAME(data.value.productName)
     data.value.productNameIsError = false
     data.value.productNameCount = data.value.productName.length
+    validateBasicInfo()
   }
 
   if (data.value.productNameCount === 0) {
     data.value.productNameIsError = true
+    validateBasicInfo()
   }
 }
 
@@ -122,10 +125,12 @@ const setProductDescriptionCount = () => {
     store.SET_PRODUCT_DESCRIPTION(data.value.productDescription)
     data.value.productDescriptionIsError = false
     data.value.productDescriptionCount = data.value.productDescription.length
+    validateBasicInfo()
   }
 
   if (data.value.productDescriptionCount === 0) {
     data.value.productDescriptionIsError = true
+    validateBasicInfo()
   }
 }
 
@@ -141,6 +146,22 @@ const setUnitCount = () => {
     data.value.unitCount = data.value.unit.length
   }
 }
+
+const validateBasicInfo = () => {
+  if ( data.value.productNameIsError || data.value.productDescriptionIsError ){
+    basicInfoValidation.value = true
+    console.log(basicInfoValidation.value)
+  } else{
+    basicInfoValidation.value = false
+    console.log(basicInfoValidation.value)
+  }
+}
+
+defineExpose(
+  // return false if input are filled
+  basicInfoValidation
+)
+
 </script>
 
 <style scoped>

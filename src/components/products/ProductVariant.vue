@@ -259,6 +259,7 @@ const applyProductprice = ref('')
 const applyProductstock = ref('')
 const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp == '' ? [] : prodcutVariantOptionProp)
 const subVariantDetails = ref<Record<string, any>>({});
+const productCodeRequire = ref(false)
 const productVariantPriceValidationRequire = ref(false);
 const productVariantSkuValidationRequire = ref(false);
 
@@ -557,7 +558,8 @@ function setProductVariant() {
 
 defineExpose({
   validateProductPriceSubVariant,
-  validateProductOptionVariant
+  validateProductOptionVariant,
+  productVariantSkuValidationRequire
 })
 
 
