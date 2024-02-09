@@ -107,7 +107,8 @@
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                       fontWeight="thin">จำกัดตัวอักษร</ssk-text>
                     <input type="number" class="text-input-custom" v-model="customerInputs[i].text.limitCharecter"
-                      style="width: 100%;" v-if="customerInputs[i].text.isLimit">
+                      style="width: 100%;" v-if="customerInputs[i].text.isLimit" min="0"
+                      :style="styleErrInputSetting(customerInputs[i].text.isErr)">
                   </div>
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
@@ -179,8 +180,8 @@
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                       fontWeight="thin">กำหนดวันที่เร็วที่สุดที่สามารถเลือกได้</ssk-text>
                     <div v-if="customerInputs[i].date.isDate" style="display: flex;">
-                      <input type="number" class="text-input-custom-date" min="0"
-                        v-model="customerInputs[i].date.amount">&nbsp;&nbsp;
+                      <input type="number" class="text-input-custom-date" min="0" v-model="customerInputs[i].date.amount"
+                        :style="styleErrInputSetting(customerInputs[i].date.isErr)">&nbsp;&nbsp;
                       <ssk-text style="margin-top: 4px;" size="md" color="black.900" fontWeight="thin">วัน</ssk-text>
                     </div>
                   </div>
@@ -293,8 +294,7 @@ function getDefaultCustomInput() {
     select: 'text',
     required: true,
     showSettingSelect: false,
-    text: { isLimit: true, limitCharecter: 0, },
-    date: { isDate: true, amount: 0 },
+    text: { isLimit: true, limitCharecter: 0, isErr: false },
     number: {
       isDecimal: false,
       isMin: false,
@@ -307,6 +307,7 @@ function getDefaultCustomInput() {
       maxAddDecimal: false,
       isEditing: false
     },
+    date: { isDate: true, amount: 0, isErr: false },
     singleChoice: [{ text: "", isErr: false }],
     multiChoice: [{ text: "", isErr: false }],
 
@@ -485,6 +486,14 @@ function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItem
   return isDecimal ? text : text.split('.')[0];
 }
 
+function handleSettingText(element: SettingItems) {
+  const textValue = element.text
+  textValue.limitCharecter = textValue.isLimit ? textValue.limitCharecter : 0
+  const isErr = textValue.limitCharecter < 0 || textValue.limitCharecter.toString().length === 0
+  isErr ? textValue.isErr = true : textValue.isErr = false
+  return element
+}
+
 function handleSettingNumber(element: SettingItems) {
   const numberValue = element.number;
   const isMinValue = numberValue.minValue.length > 0;
@@ -511,19 +520,22 @@ function handleSettingNumber(element: SettingItems) {
 function handleSettingDate(element: SettingItems) {
   const dateValue = element.date;
   const amount = dateValue.amount;
+  const isDate = dateValue.isDate;
 
   const today = new Date();
   const nextDay = new Date(today);
   nextDay.setDate(today.getDate() + amount);
 
-  let day = nextDay.getDate();
-  let month = nextDay.getMonth() + 1;
-  const year = nextDay.getFullYear();
+  let day = isDate ? nextDay.getDate() : today.getDate();
+  let month = isDate ? nextDay.getMonth() + 1 : today.getMonth() + 1;
+  const year = isDate ? nextDay.getFullYear() : today.getFullYear();
 
   const formatedDay = day < 10 ? "0" + day : String(day);
   const formatedMont = month < 10 ? "0" + month : String(month);
-
   const result = `${year}-${formatedMont}-${formatedDay}`;
+
+  const isErr = dateValue.amount < 0 || dateValue.amount.toString().length === 0;
+  isErr ? dateValue.isErr = true : dateValue.isErr = false;
 
   return { element, result }
 }
@@ -561,11 +573,12 @@ watch(customerInputs.value, () => {
 
   for (const element of customerInputs.value) {
     if (element.select === 'text') {
+      const updatedElement = handleSettingText(element)
       settingArr.push({
-        label: element.input,
-        type: element.select,
-        required: element.required,
-        limit: element.text.limitCharecter,
+        label: updatedElement.input,
+        type: updatedElement.select,
+        required: updatedElement.required,
+        limit: updatedElement.text.limitCharecter,
       })
     }
 

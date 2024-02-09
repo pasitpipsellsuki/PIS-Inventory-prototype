@@ -3,8 +3,8 @@ export type SettingItems = {
   select: string
   required: boolean
   showSettingSelect: boolean
-  text: { isLimit: boolean; limitCharecter: number }
-  date: { isDate: boolean; amount: number }
+  text: { isLimit: boolean; limitCharecter: number; isErr: boolean }
+  date: { isDate: boolean; amount: number; isErr: boolean }
   number: SettingNumber
   singleChoice: { text: string; isErr: boolean }[]
   multiChoice: { text: string; isErr: boolean }[]
