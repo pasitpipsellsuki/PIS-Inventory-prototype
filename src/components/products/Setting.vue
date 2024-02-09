@@ -179,7 +179,7 @@
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                       fontWeight="thin">กำหนดวันที่เร็วที่สุดที่สามารถเลือกได้</ssk-text>
                     <div v-if="customerInputs[i].date.isDate" style="display: flex;">
-                      <input type="number" class="text-input-custom-date"
+                      <input type="number" class="text-input-custom-date" min="0"
                         v-model="customerInputs[i].date.amount">&nbsp;&nbsp;
                       <ssk-text style="margin-top: 4px;" size="md" color="black.900" fontWeight="thin">วัน</ssk-text>
                     </div>
@@ -508,6 +508,26 @@ function handleSettingNumber(element: SettingItems) {
   return { element, min, max }
 }
 
+function handleSettingDate(element: SettingItems) {
+  const dateValue = element.date;
+  const amount = dateValue.amount;
+
+  const today = new Date();
+  const nextDay = new Date(today);
+  nextDay.setDate(today.getDate() + amount);
+
+  let day = nextDay.getDate();
+  let month = nextDay.getMonth() + 1;
+  const year = nextDay.getFullYear();
+
+  const formatedDay = day < 10 ? "0" + day : String(day);
+  const formatedMont = month < 10 ? "0" + month : String(month);
+
+  const result = `${year}-${formatedMont}-${formatedDay}`;
+
+  return { element, result }
+}
+
 function handleInputSingleOrMulti(e: Event, customerIndex: number, choiceIndex: number, type: "singleChoice" | "multiChoice") {
   const inputValue = (e.target as HTMLInputElement).value;
   const isEmptyInput = inputValue.trim().length === 0
@@ -545,7 +565,7 @@ watch(customerInputs.value, () => {
         label: element.input,
         type: element.select,
         required: element.required,
-        limit: element.limitCharecter,
+        limit: element.text.limitCharecter,
       })
     }
 
@@ -570,11 +590,12 @@ watch(customerInputs.value, () => {
     }
 
     if (element.select === 'date') {
+      const { element: updatedElement, result } = handleSettingDate(element)
       settingArr.push({
-        label: element.input,
-        type: element.select,
-        required: element.required,
-        date: element.limitCharecter
+        label: updatedElement.input,
+        type: updatedElement.select,
+        required: updatedElement.required,
+        date: result
       })
     }
 
@@ -597,11 +618,8 @@ watch(customerInputs.value, () => {
         choices,
       })
     }
-
-    // other select value
   }
 
-  console.log('settingArr :>> ', settingArr);
   storeAddProduct.SET_PRODUCT_SETTING(settingArr)
 })
 
