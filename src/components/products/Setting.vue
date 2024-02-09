@@ -186,15 +186,40 @@
                     :key="choiceIndex" style="margin-bottom: 8px;">
                     <input type="text" class="text-input " v-model="choice.text"
                       :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
-                      @input="handleInputSinglechoice($event, i, choiceIndex)"
-                      @blur="handleInputSinglechoice($event, i, choiceIndex)">
+                      @input="handleInputSingleOrMulti($event, i, choiceIndex, 'singleChoice')"
+                      @blur="handleInputSingleOrMulti($event, i, choiceIndex, 'singleChoice')">
                     <ssk-icon name="solid-x-circle" v-if="choiceIndex > 0" size="sx" color="black"
-                      @click="deleteSingleChoice(i, choiceIndex)"></ssk-icon>
+                      @click="deleteChoiceSingleOrMulti(i, choiceIndex, 'singleChoice')"></ssk-icon>
                   </div>
-                  <button class="button-add-choice" @click="addSingleChoice(i)"
+                  <button class="button-add-choice" @click="addChoiceSingleOrMulti(i, 'singleChoice')"
                     v-if="customerInputs[i].singleChoice.length < 10">
                     <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon>
                     เพิ่มตัวเลือก {{ customerInputs[i].singleChoice.length }}/10
+                  </button>
+                  <div class="mt-8"
+                    style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                    <input class="input-checkbox" type="checkbox" name="custom-text-required"
+                      v-model="customerInputs[i].required" />
+                    <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+                  </div>
+                </div>
+
+                <!-- Customer multi Choice  -->
+                <div style="width: 500px;" v-if="customerInputs[i].select === 'multiChoice'"
+                  class="customer-input-multi-choice">
+                  <div class="multi-choice-container" v-for="(choice, choiceIndex) in customerInputs[i].multiChoice"
+                    :key="choiceIndex" style="margin-bottom: 8px;">
+                    <input type="text" class="text-input " v-model="choice.text"
+                      :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
+                      @input="handleInputSingleOrMulti($event, i, choiceIndex, 'multiChoice')"
+                      @blur="handleInputSingleOrMulti($event, i, choiceIndex, 'multiChoice')">
+                    <ssk-icon name="solid-x-circle" v-if="choiceIndex > 0" size="sx" color="black"
+                      @click="deleteChoiceSingleOrMulti(i, choiceIndex, 'multiChoice')"></ssk-icon>
+                  </div>
+                  <button class="button-add-choice" @click="addChoiceSingleOrMulti(i, 'multiChoice')"
+                    v-if="customerInputs[i].multiChoice.length < 10">
+                    <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon>
+                    เพิ่มตัวเลือก {{ customerInputs[i].multiChoice.length }}/10
                   </button>
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
@@ -253,7 +278,7 @@ const defaultOptionSelect = [
 function getDefaultCustomInput() {
   const defaultCustomInput = {
     input: '',
-    select: 'text',
+    select: 'multiChoice',
     required: true,
     showSettingSelect: false,
     limitCharecter: 0,
@@ -269,7 +294,8 @@ function getDefaultCustomInput() {
       maxAddDecimal: false,
       isEditing: false
     },
-    singleChoice: [{ text: "", isErr: false }]
+    singleChoice: [{ text: "", isErr: false }],
+    multiChoice: [{ text: "", isErr: false }],
 
   }
   return { ...defaultCustomInput }
@@ -469,31 +495,31 @@ function handleSettingNumber(element: SettingItems) {
   return { element, min, max }
 }
 
-function handleInputSinglechoice(e: Event, customerIndex: number, choiceIndex: number) {
+function handleInputSingleOrMulti(e: Event, customerIndex: number, choiceIndex: number, type: "singleChoice" | "multiChoice") {
   const inputValue = (e.target as HTMLInputElement).value;
-  const singleChoice = customerInputs.value[customerIndex].singleChoice
   const isEmptyInput = inputValue.trim().length === 0
+  const typeChoice = customerInputs.value[customerIndex][type]
 
   isEmptyInput ?
-    singleChoice[choiceIndex].isErr = true
-    : singleChoice[choiceIndex].isErr = false
+    typeChoice[choiceIndex].isErr = true
+    : typeChoice[choiceIndex].isErr = false
 }
 
-function addSingleChoice(customerIndex: number) {
-  const countChoice = customerInputs.value[customerIndex].singleChoice.length
+function addChoiceSingleOrMulti(customerIndex: number, type: "singleChoice" | "multiChoice") {
+  const countChoice = customerInputs.value[customerIndex][type].length
   if (countChoice < 10) {
-    customerInputs.value[customerIndex].singleChoice.push({ text: "", isErr: false })
+    customerInputs.value[customerIndex][type].push({ text: "", isErr: false })
   }
 }
 
-function deleteSingleChoice(customerIndex: number, index: number) {
+function deleteChoiceSingleOrMulti(customerIndex: number, index: number, type: "singleChoice" | "multiChoice") {
   if (index != 0) {
-    customerInputs.value[customerIndex].singleChoice.splice(index, 1)
+    customerInputs.value[customerIndex][type].splice(index, 1)
   }
 }
 
-function handleSettingSingleChoice(element: SettingItems) {
-  const choices = element.singleChoice.map(choice => choice.text)
+function handleSettingSingleOrMulti(element: SettingItems, type: "singleChoice" | "multiChoice") {
+  const choices = element[type].map(choice => choice.text)
   return { element, choices }
 }
 
@@ -523,7 +549,17 @@ watch(customerInputs.value, () => {
     }
 
     if (element.select === 'singleChoice') {
-      const { element: updatedElement, choices } = handleSettingSingleChoice(element)
+      const { element: updatedElement, choices } = handleSettingSingleOrMulti(element, 'singleChoice')
+      settingArr.push({
+        label: updatedElement.input,
+        type: updatedElement.select,
+        required: updatedElement.required,
+        choices,
+      })
+    }
+
+    if (element.select === 'multiChoice') {
+      const { element: updatedElement, choices } = handleSettingSingleOrMulti(element, 'multiChoice')
       settingArr.push({
         label: updatedElement.input,
         type: updatedElement.select,
@@ -535,6 +571,7 @@ watch(customerInputs.value, () => {
     // other select value
   }
 
+  console.log('settingArr :>> ', settingArr);
   storeAddProduct.SET_PRODUCT_SETTING(settingArr)
 })
 
@@ -714,7 +751,8 @@ li {
   flex: 1 0 0;
 }
 
-.single-choice-container {
+.single-choice-container,
+.multi-choice-container {
   display: flex;
   align-items: center;
   gap: 4px;
