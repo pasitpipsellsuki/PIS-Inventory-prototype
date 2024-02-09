@@ -559,7 +559,7 @@ function setProductVariant() {
 defineExpose({
   validateProductPriceSubVariant,
   validateProductOptionVariant,
-  productVariantSkuValidationRequire
+  productVariantSkuValidationRequire,
 })
 
 

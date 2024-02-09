@@ -28,7 +28,7 @@
     </div>
 
     <div ref="basicInfoRef">
-      <basic-info />
+      <basic-info ref="basicInfoRefComponent" />
     </div>
 
     <div ref="assetsRef">
@@ -38,7 +38,7 @@
 
     <div ref="variationsRef">
       <product-variants :prodcut-variant-option-prop="[{ _id: 1, variant: '', subVariant: [] }] as VariantItems[]"
-        :prodcut-variant-details-prop="[] as ProductVariantItem[]" />
+        :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef" />
     </div>
 
     <div ref="settingRef">
@@ -73,6 +73,9 @@ const variationsRef: Ref<HTMLElement | null> = ref(null);
 const settingRef: Ref<HTMLElement | null> = ref(null);
 
 const assetsRefComponent = ref<InstanceType<typeof ProductAssets> | null>(null)
+const basicInfoRefComponent = ref<InstanceType<typeof BasicInfo> | null>(null)
+const productVariantRef = ref<InstanceType<typeof ProductVariants> | null>(null)
+
 const scrollPosition = ref(0)
 
 const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
@@ -84,7 +87,12 @@ const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null 
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll);
+  initialize()
 });
+
+function initialize() {
+  basicInfoRefComponent.value?.validateBasicInfo()
+}
 
 const scrollToSection = (sectionName: string) => {
   const sectionRef = getSectionRef(sectionName);
@@ -136,8 +144,16 @@ async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
     await storeAddProduct.addProduct(requestBody)
+    const isVariantInfoComplete = !!(
+    productVariantRef.value?.validateProductOptionVariant()
+  )
+  console.log(isVariantInfoComplete)
   }
   catch (error) {
+    const isVariantInfoComplete = !!(
+    productVariantRef.value?.validateProductOptionVariant()
+  )
+  console.log(isVariantInfoComplete)
     return error
   }
 
@@ -196,18 +212,14 @@ const isButtonSubmitDisabled = computed(() => {
     assetsRefComponent.value?.productImagesValidation?.isErrorTemplateExist ||
     assetsRefComponent.value?.productImagesValidation?.isOnUploadProgressTemplateExist
   )
-  // const isBasicInfoComplete = !!(
-  //   productInfoRef.value?.validationInfoState?.isProductNameValid &&
-  //   productInfoRef.value?.validationInfoState?.isProductCodeValid &&
-  //   productInfoRef.value?.validationInfoState?.isProductDescriptionValid &&
-  //   productPriceRef.value?.validationPriceState?.isProductPriceValid
-  // );
 
-  // const isVariantInfoComplete = !!(
-  //   productVariantRef.value?.validateProductOptionVariant()
-  // )
-  // return !(isBasicInfoComplete && isVariantInfoComplete && isImagesComplete);
-  return !(isImagesComplete);
+  const isBasicInfoComplete = basicInfoRefComponent.value?.validateBasicInfo()
+
+  const isVariantInfoComplete = !!(
+    productVariantRef.value?.validateProductOptionVariant()
+  )
+
+  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete);
 });
 
 </script>

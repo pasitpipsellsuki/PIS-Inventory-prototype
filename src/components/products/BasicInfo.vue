@@ -151,15 +151,21 @@ const validateBasicInfo = () => {
   if ( data.value.productNameIsError || data.value.productDescriptionIsError ){
     basicInfoValidation.value = true
     console.log(basicInfoValidation.value)
+    
+    return false
   } else{
     basicInfoValidation.value = false
     console.log(basicInfoValidation.value)
+
+    return true
   }
 }
 
-defineExpose(
+defineExpose({
   // return false if input are filled
+  validateBasicInfo,
   basicInfoValidation
+}
 )
 
 </script>
