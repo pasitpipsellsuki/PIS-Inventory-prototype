@@ -11,7 +11,7 @@
         </li>
         <li class="item" @click="updateProductType(DIGITAL)">
           <input v-model="digital" class="checkbox" type="checkbox" />
-          <ssk-text size="md" color="black.900">ดิจิตอล</ssk-text>
+          <ssk-text size="md" color="black.900">ดิจิทัล</ssk-text>
         </li>
         <li class="item" @click="updateProductType(SERVICE)">
           <input v-model="service" class="checkbox" type="checkbox" />
@@ -20,7 +20,7 @@
       </div>
 
       <div id="input-container">
-        <input id="search-field" v-model="searchfield" placeholder="ชื่อสินค้า,ตัวเลือกสินค้า,รหัสสินค้า"
+        <input id="search-field" v-model="searchfield" placeholder="ชื่อสินค้า, ตัวเลือกสินค้า, รหัสสินค้า"
           @input="Search" />
         <img src="/MagnifyingGlass.svg" id="input-img" />
       </div>
@@ -70,7 +70,7 @@ function onSelectProductType() {
 }
 
 const PHYSICAL = 'ผลิตภัณฑ์'
-const DIGITAL = 'ดิจิตอล'
+const DIGITAL = 'ดิจิทัล'
 const SERVICE = 'บริการ'
 
 function updateProductType(type: string) {

@@ -40,7 +40,7 @@
             <div class="productType" v-if="columnIndex === 'productType'">
               <ssk-icon v-if="data === 'ผลิตภัณฑ์'" style="margin-bottom: -12px;" name="solid-shopping-bag"
                 Size="md"></ssk-icon>
-              <ssk-icon v-if="data === 'ดิจิตอล'" style="margin-bottom: -12px;" name="solid-qr-code" Size="md"></ssk-icon>
+              <ssk-icon v-if="data === 'ดิจิทัล'" style="margin-bottom: -12px;" name="solid-qr-code" Size="md"></ssk-icon>
               <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px;" name="solid-users" Size="md"></ssk-icon>{{
                 data }}
             </div>

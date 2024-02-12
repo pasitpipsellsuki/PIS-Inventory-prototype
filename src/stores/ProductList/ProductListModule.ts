@@ -10,7 +10,7 @@ function convertProductType(type: string) {
     case 'physical':
       return 'ผลิตภัณฑ์'
     case 'digital':
-      return 'ดิจิตอล'
+      return 'ดิจิทัล'
     case 'service':
       return 'บริการ'
     default:
