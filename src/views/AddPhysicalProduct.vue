@@ -45,6 +45,8 @@
       <setting :product-physical="true" ref="productSettingRef" />
     </div>
 
+    <AddProductToast :isOpenToast="isOpenToastAddProduct" />
+
   </div>
 </template>
 
@@ -54,13 +56,16 @@ import ProductAssets from '@/components/products/ProductAssets.vue'
 import BasicInfo from '@/components/products/BasicInfo.vue'
 import Setting from '@/components/products/Setting.vue'
 import ProductVariants from '@/components/products/ProductVariant.vue'
+import AddProductToast from '@/components/toast/AddProductToast.vue'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { ref, onMounted, type Ref, computed } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
+import { useRouter } from 'vue-router'
 
+const router = useRouter();
 const storeAddProduct = useAddProduct();
 
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
@@ -78,6 +83,7 @@ const productVariantRef = ref<InstanceType<typeof ProductVariants> | null>(null)
 const productSettingRef = ref<InstanceType<typeof Setting> | null>(null)
 
 const scrollPosition = ref(0)
+const isOpenToastAddProduct = ref(false)
 
 const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
   basicInfo: { name: "Basic Info.", ref: basicInfoRef },
@@ -145,6 +151,7 @@ async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
     await storeAddProduct.addProduct(requestBody)
+    onOpenToastAddProduct()
   }
   catch (error) {
     return error
@@ -219,6 +226,19 @@ const isButtonSubmitDisabled = computed(() => {
 
   return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
 });
+
+function onCloseToastAddProduct() {
+  isOpenToastAddProduct.value = false;
+}
+
+async function onOpenToastAddProduct() {
+  isOpenToastAddProduct.value = true
+
+  setTimeout(() => {
+    onCloseToastAddProduct()
+    router.push("/product-list")
+  }, 5000);
+}
 
 </script>
 
