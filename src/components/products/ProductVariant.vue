@@ -9,7 +9,7 @@
     <!-- Productcode section -->
     <div class="product-code">
       <div class="topic-input-text">
-        <p>ProductCode</p>
+        <p>ProductCode<span style="color: red;"> *</span></p>
       </div>
       <input class="text-input" :class="{
         'on-error-validation-border':
@@ -259,7 +259,6 @@ const applyProductprice = ref('')
 const applyProductstock = ref('')
 const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp == '' ? [] : prodcutVariantOptionProp)
 const subVariantDetails = ref<Record<string, any>>({});
-const productCodeRequire = ref(false)
 const productVariantPriceValidationRequire = ref(false);
 const productVariantSkuValidationRequire = ref(false);
 
@@ -559,7 +558,9 @@ function setProductVariant() {
 defineExpose({
   validateProductPriceSubVariant,
   validateProductOptionVariant,
+  validateProductCode,
   productVariantSkuValidationRequire,
+  productCodeValidation,
 })
 
 
@@ -674,8 +675,6 @@ defineExpose({
   margin-top: 24px;
   margin-bottom: 16px;
 }
-
-.product-code {}
 
 .topic-text-container {
   display: flex;

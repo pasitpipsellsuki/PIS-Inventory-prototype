@@ -111,12 +111,12 @@ const setProductNameCount = () => {
     store.SET_PRODUCT_NAME(data.value.productName)
     data.value.productNameIsError = false
     data.value.productNameCount = data.value.productName.length
-    validateBasicInfo()
+    isvalidateBasicInfoEmpty()
   }
 
   if (data.value.productNameCount === 0) {
     data.value.productNameIsError = true
-    validateBasicInfo()
+    isvalidateBasicInfoEmpty()
   }
 }
 
@@ -125,12 +125,12 @@ const setProductDescriptionCount = () => {
     store.SET_PRODUCT_DESCRIPTION(data.value.productDescription)
     data.value.productDescriptionIsError = false
     data.value.productDescriptionCount = data.value.productDescription.length
-    validateBasicInfo()
+    isvalidateBasicInfoEmpty()
   }
 
   if (data.value.productDescriptionCount === 0) {
     data.value.productDescriptionIsError = true
-    validateBasicInfo()
+    isvalidateBasicInfoEmpty()
   }
 }
 
@@ -147,15 +147,13 @@ const setUnitCount = () => {
   }
 }
 
-const validateBasicInfo = () => {
+const isvalidateBasicInfoEmpty = () => {
   if ( data.value.productNameIsError || data.value.productDescriptionIsError ){
     basicInfoValidation.value = true
-    console.log(basicInfoValidation.value)
-    
+
     return false
   } else{
     basicInfoValidation.value = false
-    console.log(basicInfoValidation.value)
 
     return true
   }
@@ -163,7 +161,7 @@ const validateBasicInfo = () => {
 
 defineExpose({
   // return false if input are filled
-  validateBasicInfo,
+  isvalidateBasicInfoEmpty,
   basicInfoValidation
 }
 )

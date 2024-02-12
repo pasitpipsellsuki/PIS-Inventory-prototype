@@ -37,12 +37,12 @@
     </div>
 
     <div ref="variationsRef">
-      <product-variants :prodcut-variant-option-prop="[{ _id: 1, variant: '', subVariant: [] }] as VariantItems[]"
+      <product-variants :prodcut-variant-option-prop="[] as VariantItems[]"
         :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef" />
     </div>
 
     <div ref="settingRef">
-      <setting :product-physical="true" />
+      <setting :product-physical="true" ref="productSettingRef" />
     </div>
 
   </div>
@@ -75,6 +75,7 @@ const settingRef: Ref<HTMLElement | null> = ref(null);
 const assetsRefComponent = ref<InstanceType<typeof ProductAssets> | null>(null)
 const basicInfoRefComponent = ref<InstanceType<typeof BasicInfo> | null>(null)
 const productVariantRef = ref<InstanceType<typeof ProductVariants> | null>(null)
+const productSettingRef = ref<InstanceType<typeof Setting> | null>(null)
 
 const scrollPosition = ref(0)
 
@@ -91,7 +92,7 @@ onMounted(() => {
 });
 
 function initialize() {
-  basicInfoRefComponent.value?.validateBasicInfo()
+  basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
 }
 
 const scrollToSection = (sectionName: string) => {
@@ -144,16 +145,8 @@ async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
     await storeAddProduct.addProduct(requestBody)
-    const isVariantInfoComplete = !!(
-    productVariantRef.value?.validateProductOptionVariant()
-  )
-  console.log(isVariantInfoComplete)
   }
   catch (error) {
-    const isVariantInfoComplete = !!(
-    productVariantRef.value?.validateProductOptionVariant()
-  )
-  console.log(isVariantInfoComplete)
     return error
   }
 
@@ -213,13 +206,18 @@ const isButtonSubmitDisabled = computed(() => {
     assetsRefComponent.value?.productImagesValidation?.isOnUploadProgressTemplateExist
   )
 
-  const isBasicInfoComplete = basicInfoRefComponent.value?.validateBasicInfo()
+  const isBasicInfoComplete = basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
 
   const isVariantInfoComplete = !!(
     productVariantRef.value?.validateProductOptionVariant()
   )
 
-  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete);
+  const isProductCodeIsValid = productVariantRef.value?.validateProductCode()
+  console.log(isProductCodeIsValid)
+
+  const isSettingComplete = productSettingRef.value?.validateProductSetting()
+
+  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
 });
 
 </script>

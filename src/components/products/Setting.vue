@@ -325,6 +325,8 @@ function addCustomerInput() {
 
 function deleteCustomerInput(index: number) {
   customerInputs.value.splice(index, 1)
+
+
 }
 
 watch(deliveryMethod, (newdeliveryMethod) => {
@@ -527,23 +529,34 @@ function handleSettingText(element: SettingItems) {
 
 function handleSettingNumber(element: SettingItems) {
   const numberValue = element.number;
-  const isMinValue = numberValue.minValue.length > 0;
-  const isMaxValue = numberValue.maxValue.length > 0;
   const isDecimal = element.number.isDecimal;
 
+  // Reset Input field when uncheck
   if (element.number.isMin === false) element.number.minValue = "";
   if (element.number.isMax === false) element.number.maxValue = "";
-  if (element.number.errMin || element.number.errMax) {
-    customerValidate.value.number = true
+
+  let min: number | null = null;
+  let max: number | null = null;
+
+  if (!element.number.isMax) {
+    max = null;
   } else {
-    customerValidate.value.number = false
+    max = 0
+    if (numberValue.maxValue != "") {
+      numberValue.maxValue = formatSettingNumber(isDecimal, numberValue.maxValue, element, 'max')
+      max = parseFloat(numberValue.maxValue)
+    }
   }
 
-  numberValue.minValue = formatSettingNumber(isDecimal, numberValue.minValue, element, 'min');
-  numberValue.maxValue = formatSettingNumber(isDecimal, numberValue.maxValue, element, 'max');
-
-  const min = isMinValue ? parseFloat(numberValue.minValue) : 0;
-  const max = isMaxValue ? parseFloat(numberValue.maxValue) : 0;
+  if (!element.number.isMin) {
+    min = null;
+  } else {
+    min = 0
+    if (numberValue.minValue != "") {
+      numberValue.minValue = formatSettingNumber(isDecimal, numberValue.minValue, element, 'min')
+      min = parseFloat(numberValue.minValue)
+    }
+  }
 
   return { element, min, max }
 }
@@ -587,6 +600,7 @@ function handleSettingSingleOrMulti(element: SettingItems, type: "singleChoice" 
 
 watch(customerInputs.value, () => {
   const settingArr = []
+  const tempArr = []
 
   for (const element of customerInputs.value) {
     if (element.select === 'text') {
@@ -617,6 +631,8 @@ watch(customerInputs.value, () => {
         min,
         max,
       })
+
+
     }
 
     if (element.select === 'date') {
@@ -651,6 +667,7 @@ watch(customerInputs.value, () => {
   }
 
   storeAddProduct.SET_PRODUCT_SETTING(settingArr)
+
 })
 
 watch(customerValidate.value, (newCustomerValidate) => {
@@ -660,6 +677,70 @@ watch(customerValidate.value, (newCustomerValidate) => {
   isErrSetting ?
     productSettingValidationRequire.value = true
     : productSettingValidationRequire.value = false
+})
+
+function validateProductSetting() {
+
+
+  // Check if any condition fails
+  if (storeAddProduct.productSetting.length > 0) {
+    // มีการ + ต้องเช็คข้างในว่า error ไหม ถ้าไม่ error ก็ผ่าน
+
+    const isCustomerInputEmpty = storeAddProduct.productSetting.map(item => item.label).includes('')
+
+    const isCustomerInputFieldEmpty = validateCustomerInputField(storeAddProduct.productSetting)
+
+    if (isCustomerInputEmpty ||isCustomerInputFieldEmpty) {
+      // Validation failed
+      return false;
+    }
+    else {
+      // Validation successful
+      return true
+    }
+  }
+  else {
+    // Validation successful
+    // ไม่มี การ  + กดได้
+    return true;
+  }
+}
+
+
+function validateCustomerInputField(datas: any) {
+
+  for (let index = 0; index < datas.length; index++) {
+
+    if (datas[index].type == "number") {
+
+      if (datas[index].min === 0 || datas[index].max ===0) return true  
+      if (datas[index].min !== null && datas[index].max !== null) {
+        if(datas[index].min >= datas[index].max) {
+          return true
+        }
+      }
+    }
+
+    if (datas[index].type == "singleChoice") {
+
+      const isHaveEmpty = datas[index].choices.includes('')
+      if(isHaveEmpty) return true
+    }
+    
+    if (datas[index].type == "multiChoice") {
+
+      const isHaveEmpty = datas[index].choices.includes('')
+      if(isHaveEmpty) return true
+    }
+
+  }
+
+  return false
+}
+
+
+defineExpose({
+  validateProductSetting
 })
 
 </script>
