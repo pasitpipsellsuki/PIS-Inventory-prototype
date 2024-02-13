@@ -35,16 +35,63 @@
       </div>
     </SubmitCancelContainer>
 
-    <ConfirmModel :isOpenModal="cancleAddProduct.show" :modalTitle="cancleAddProduct.title"
-      :modalText="cancleAddProduct.text" @close="onAddProductModalCancel" @confirm="onAddProductModalConfrim">
+    <ConfirmModel :isOpenModal="cancleAddProduct.show"
+      @close="onAddProductModalCancel" @confirm="onAddProductModalConfrim">
       <template #modal-body-content-bottom>
         <p class="modal-text-body-content-bottom"> คุณต้องการ ยกเลิก เพื่อกลับไปหน้า <br> เลือกประเภทสินค้า/บริการ
           ใหม่ใช่หรือไม่ </p>
+        <p class="modal-text-body-content-bottom" style="padding-top: 24px; color:#E11D48 ;"> ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก </p>
+      </template>
 
+      <template #first-button>
+        <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" >
+         ใช่ กลับไปหน้าเลือกใหม่
+        </ssk-button>
 
+      </template>
+      <template #second-button>
+        <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md" >
+         ไม่ อยู่หน้านี้ต่อ
+        </ssk-button>
       </template>
     </ConfirmModel>
 
+    <ConfirmModel :isOpenModal="cancleAddProduct2.show" 
+       @close="onAddProductModalCancel" @confirm="onAddProductModalConfrim">
+      <template #modal-body-content-bottom>
+        <p class="modal-text-body-content-bottom"> คุณต้องการ ยกเลิก เพื่อกลับไป <br> หน้า My Product หรือไม่</p>
+      </template>
+
+      <template #first-button>
+        <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" >
+         กลับไปหน้า My Product
+        </ssk-button>
+
+      </template>
+      <template #second-button>
+        <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md" >
+         ไม่ อยู่หน้านี้ต่อ
+        </ssk-button>
+      </template>
+    </ConfirmModel>
+
+    <ConfirmModel :isOpenModal="cancleAddProduct2.show" 
+       @close="onAddProductModalCancel" @confirm="onAddProductModalConfrim"> 
+      <template #modal-body-content-bottom>
+        <p class="modal-text-body-content-bottom"> คุณต้องการลบ ตัวเลือกสินค้า <br>
+        '{{}}' ใช่หรือไม่</p>
+      </template>
+      <template #first-button>
+        <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md" >
+         ใช่ต้องการลบ
+        </ssk-button>
+      </template>
+      <template #second-button>
+        <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" >
+         ไม่ อยู่หน้านี้ต่อ
+        </ssk-button>
+      </template>
+    </ConfirmModel>
 
   </section>
 </template>
@@ -103,12 +150,15 @@ function submitForm() {
 
 const cancleAddProduct = ref({
   show: false,
-  title: "คุณต้องการ ยกเลิก เพื่อกลับไปหน้า เลือกประเภทสินค้า/บริการ ใหม่ใช่หรือไม่ ",
-  text: "คุณต้องการ ยกเลิก เพื่อกลับไปหน้า เลือกประเภทสินค้า/บริการ ใหม่ใช่หรือไม่ ",
 })
 
+const cancleAddProduct2 = ref({
+  show: false,
+})
+
+
 function onAddProductModalCancel() {
-  cancleAddProduct.value.show = false;
+  cancleAddProduct2.value.show = false;
 }
 
 function onAddProductModalConfrim() {
@@ -116,7 +166,7 @@ function onAddProductModalConfrim() {
 }
 
 function onCancelAddProduct() {
-  cancleAddProduct.value.show = true;
+  cancleAddProduct2.value.show = true;
 }
 
 function createRequestBody() {
@@ -209,7 +259,8 @@ input[type=number] {
 .modal-text-body-content-bottom {
   display: flex;
   text-align: center;
-
+  justify-content: center;
+  justify-items: center;
 
 }
 

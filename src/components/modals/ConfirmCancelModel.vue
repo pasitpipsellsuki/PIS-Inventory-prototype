@@ -11,7 +11,7 @@
           <div class="icon-warning">
             <div class="icon-outline-outer">
               <div class="icon-outline-inner">
-                <ssk-icon name="outline-exclamation-circle" size="lg" color=red></ssk-icon>
+                <ssk-icon name="outline-exclamation-circle" size="lg" color=red @click="closeDialog"></ssk-icon>
               </div>
             </div>
           </div>
@@ -19,7 +19,6 @@
 
         <div class="model-body-content-bottom">
           <slot name="modal-body-content-bottom"></slot>
-          <div> test </div>
         </div>
 
       </div>
@@ -27,16 +26,8 @@
       <div class="modal-footer-action">
 
         <slot name="first-button"></slot>
-
-        <ssk-button class="cancel-button" variant="outline" color="black" themeColor="gray" Size="sm"
-          @click="closeDialog">
-          ยกเลิก
-        </ssk-button>
-
         <slot name="second-button"></slot>
 
-        <ssk-button class="submit-button" Size="sm" @click="confirmDialog">ตกลง
-        </ssk-button>
       </div>
 
     </div>
@@ -97,7 +88,7 @@ function confirmDialog() {
   display: flex;
   width: 440px;
   min-width: 300px;
-  height: 204px;
+  height: auto;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
@@ -137,6 +128,7 @@ function confirmDialog() {
 
   position: relative; 
 
+
 }
 
 .modal-footer-action {
@@ -159,8 +151,9 @@ function confirmDialog() {
 .model-body-content-bottom {
   display: flex;
   justify-content: center;
+  justify-items: center;
   flex-direction: column;
-  width: 392px;
+  width: auto;
 }
 
 .submit-button {}

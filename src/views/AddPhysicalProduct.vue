@@ -8,7 +8,7 @@
           </p>
         </div>
         <div class="button-submit-section">
-          <ssk-button themecolor="secondary" size="md" variant="outline"> ยกเลิก</ssk-button>
+          <ssk-button themecolor="secondary" size="md" variant="outline" @click="cancelForm"> ยกเลิก</ssk-button>
           <ssk-button themecolor="secondary" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
             บันทึกและเผยแพร่</ssk-button>
           <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
@@ -159,6 +159,14 @@ async function onSubmitForm() {
 
 }
 
+function cancelForm(){
+  console.log('isFormNotFilled.value',isFormNotFilled.value)
+  // ถ้า true == empty form 
+  // ถ้าไม่ == มีการกรอกแล้ว 
+
+
+}
+
 function createRequestBody() {
 
   const images: ProductImage[] = storeAddProduct.productImages.map((image: any) => ({
@@ -172,7 +180,7 @@ function createRequestBody() {
     description: storeAddProduct.productDescription,
     tag: storeAddProduct.productTag,
     unit: storeAddProduct.productUnit,
-    price: 1245,
+    price: 1,
     categoryId: "",
     sku: "",
     images: images,
@@ -239,6 +247,25 @@ async function onOpenToastAddProduct() {
     router.push("/product-list")
   }, 5000);
 }
+const isFormNotFilled = computed (() =>{
+  
+  const isbasicInfoSectionEmpty =  
+    storeAddProduct.productName === "" &&
+    storeAddProduct.productDescription === "" &&
+    storeAddProduct.productTag.length == 0 &&
+    storeAddProduct.productUnit === "";
+
+  const isVariantionSectionEmpty = 
+    storeAddProduct.productMainVariant.length === 0
+
+  const isAssetsSectionEmpty = 
+  storeAddProduct.productSetting.length === 0 
+  
+
+  return isbasicInfoSectionEmpty && isVariantionSectionEmpty && isAssetsSectionEmpty
+});
+
+
 
 </script>
 
