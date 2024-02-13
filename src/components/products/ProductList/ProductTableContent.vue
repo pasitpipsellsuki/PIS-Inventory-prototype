@@ -151,7 +151,7 @@ const toggleIcon = (index: number) => {
 
   iconName.value[index] = (iconName.value[index] === "solid-bars-arrow-down") ? "solid-bars-arrow-up" : "solid-bars-arrow-down";
   sort_by.value = headersName[index];
-  sort_dir.value = (iconName.value[index] === "solid-bars-arrow-down") ? "asc" : "desc";
+  sort_dir.value = (iconName.value[index] === "solid-bars-arrow-down") ? "desc" : "asc";
   const query: ProductItemParams = {
     offset: 0,
     limit: 10,
