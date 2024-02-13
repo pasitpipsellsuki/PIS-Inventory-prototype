@@ -652,7 +652,7 @@ defineExpose({
   padding: var(--space-24x, 24px) var(--space-32x, 32px);
   flex-direction: column;
   align-items: flex-start;
-  min-height: 400px;
+  min-height: 358px;
   border-radius: var(--radius-rounded-8px, 8px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
   background: var(--color-bg-default, #FFF);

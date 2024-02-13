@@ -326,8 +326,9 @@ function addCustomerInput() {
 function deleteCustomerInput(index: number) {
   customerInputs.value.splice(index, 1)
 
-
 }
+
+
 
 watch(deliveryMethod, (newdeliveryMethod) => {
   storeAddProduct.SET_PRODUCT_DELIVERY_METHOD(newdeliveryMethod)

@@ -1,38 +1,40 @@
-<template >
-  <div class="main-container-model" v-show="isOpenModal">
+<template>
+  <transition name="modal-fade">
+    <div class="main-container-model" v-show="isOpenModal">
 
-    <div class="modal-container">
-      <div class="modal-body-content">
+      <div class="modal-container">
+        <div class="modal-body-content">
 
-        <div class="model-body-content-top">
-          <div class="x-mark-icon">
-            <ssk-icon name="solid-x-mark" size="xs" color=black></ssk-icon>
-          </div>
-          <div class="icon-warning">
-            <div class="icon-outline-outer">
-              <div class="icon-outline-inner">
-                <ssk-icon name="outline-exclamation-circle" size="lg" color=red @click="closeDialog"></ssk-icon>
+          <div class="model-body-content-top">
+            <div class="x-mark-icon">
+              <ssk-icon name="solid-x-mark" size="xs" color=black @click="closeDialog"> </ssk-icon>
+            </div>
+            <div class="icon-warning">
+              <div class="icon-outline-outer">
+                <div class="icon-outline-inner">
+                  <ssk-icon name="outline-exclamation-circle" size="lg" color=red></ssk-icon>
+                </div>
               </div>
             </div>
           </div>
+
+          <div class="model-body-content-bottom">
+            <slot name="modal-body-content-bottom"></slot>
+          </div>
+
         </div>
 
-        <div class="model-body-content-bottom">
-          <slot name="modal-body-content-bottom"></slot>
+        <div class="modal-footer-action">
+
+          <slot name="first-button"></slot>
+          <slot name="second-button"></slot>
+
         </div>
-
-      </div>
-
-      <div class="modal-footer-action">
-
-        <slot name="first-button"></slot>
-        <slot name="second-button"></slot>
 
       </div>
 
     </div>
-
-  </div>
+  </transition>
 </template>
 
 <script setup lang="ts">
@@ -52,21 +54,20 @@ let { isOpenModal, modalTitle, modalText } = defineProps({
   },
 })
 
-const emit = defineEmits(['close', 'confirm']);
+const emits = defineEmits(['close', 'confirm']);
 
 function closeDialog() {
-  console.log("close dialog")
-  emit('close');
+  emits('close');
 }
 
 function confirmDialog() {
-  emit('confirm');
+  emits('confirm');
 }
 
 </script>
 
 <style scoped>
-.main-container-model{
+.main-container-model {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -126,7 +127,7 @@ function confirmDialog() {
   font-weight: 400;
   line-height: 100%;
 
-  position: relative; 
+  position: relative;
 
 
 }
@@ -134,7 +135,7 @@ function confirmDialog() {
 .modal-footer-action {
   display: flex;
   padding: 16px 24px;
-  justify-content:center;
+  justify-content: center;
   align-items: center;
   gap: 12px;
   align-self: stretch;
@@ -195,11 +196,11 @@ function confirmDialog() {
   right: 24px;
 }
 
-.x-mark-icon :hover{
- cursor: pointer;
+.x-mark-icon :hover {
+  cursor: pointer;
 }
 
-.modal-text-body-content-bottom{
+.modal-text-body-content-bottom {
   color: var(--color-text-default, #1F2937);
   text-align: center;
 
@@ -208,8 +209,18 @@ function confirmDialog() {
   font-size: 24px;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; /* 24px */
+  line-height: 100%;
+  /* 24px */
 }
 
 
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+  transition: opacity 0.2s;
+}
+
+.modal-fade-enter,
+.modal-fade-leave-to {
+  opacity: 0;
+}
 </style>

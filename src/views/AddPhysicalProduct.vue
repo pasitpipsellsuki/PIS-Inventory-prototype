@@ -50,28 +50,44 @@
   </div>
 
 
-    <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseCancelFormModel"
-      @confirm="OnCloseCancelFormModel">
-      <template #modal-body-content-bottom>
-        <p class="modal-text-body-content-bottom"> คุณต้องการ ยกเลิก เพื่อกลับไปหน้า <br> เลือกประเภทสินค้า/บริการ
-          ใหม่ใช่หรือไม่ </p>
-        <p class="modal-text-body-content-bottom" style="padding-top: 24px; color:#E11D48 ;">
-          ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก </p>
-      </template>
+  <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel" @confirm="onConfirmCancelFormModel">
+    <template #modal-body-content-bottom>
+      <p class="modal-text-body-content-bottom"> คุณต้องการ ยกเลิก เพื่อกลับไปหน้า <br> เลือกประเภทสินค้า/บริการ
+        ใหม่ใช่หรือไม่ </p>
+      <p class="modal-text-body-content-bottom" style="padding-top: 24px; color:#E11D48 ;">
+        ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก </p>
+    </template>
 
-      <template #first-button>
-        <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" @click="OnCloseCancelFormModel">
-          ใช่ กลับไปหน้าเลือกใหม่
-        </ssk-button>
+    <template #first-button>
+      <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" @click="onConfirmCancelFormModel">
+        ใช่ กลับไปหน้าเลือกใหม่
+      </ssk-button>
 
-      </template>
-      <template #second-button>
-        <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md">
-          ไม่ อยู่หน้านี้ต่อ
-        </ssk-button>
-      </template>
-    </ConfirmModel>
+    </template>
+    <template #second-button>
+      <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md" @click="OnCloseFormModel">
+        ไม่ อยู่หน้านี้ต่อ
+      </ssk-button>
+    </template>
+  </ConfirmModel>
 
+  <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel" @confirm="OnConfirmGoToProductList">
+    <template #modal-body-content-bottom>
+      <p class="modal-text-body-content-bottom"> คุณต้องการ ยกเลิก เพื่อกลับไป <br> หน้า My Product หรือไม่</p>
+    </template>
+
+    <template #first-button>
+      <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" @click="OnConfirmGoToProductList">
+        กลับไปหน้า My Product
+      </ssk-button>
+
+    </template>
+    <template #second-button>
+      <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md" @click="OnCloseFormModel">
+        ไม่ อยู่หน้านี้ต่อ
+      </ssk-button>
+    </template>
+  </ConfirmModel>
 </template>
 
 <script setup lang='ts'>
@@ -136,14 +152,39 @@ function initialize() {
 }
 
 function onCancelForm() {
-  cancelModelOnFilledForm.value.show = true;
+
+  const isFormFilled = isFormNotFilled.value
+
+  if (isFormFilled) {
+    cancelModelOnEmptyForm.value.show = true;
+  } else {
+    cancelModelOnFilledForm.value.show = true
+  }
+
 }
 
-function OnCloseCancelFormModel() {
+function onConfirmCancelFormModel() {
   cancelModelOnFilledForm.value.show = false;
-  router.push('/select-product-type');
-  console.log('isFormNotFilled.value', isFormNotFilled.value)
 
+  storeAddProduct.productName = "";
+  storeAddProduct.productDescription = "";
+  storeAddProduct.productTag = [];
+  storeAddProduct.productUnit = "";
+  storeAddProduct.productMainVariant = [] as VariantItems[]
+  storeAddProduct.productImages = [] as ProductImage[]
+  storeAddProduct.productSetting = [] as any
+
+  router.push('/select-product-type');
+}
+
+function OnCloseFormModel() {
+  cancelModelOnEmptyForm.value.show = false;
+}
+
+function OnConfirmGoToProductList() {
+  cancelModelOnEmptyForm.value.show = false;
+
+  router.push('/product-list');
 }
 
 const scrollToSection = (sectionName: string) => {
@@ -293,15 +334,16 @@ const isFormNotFilled = computed(() => {
     storeAddProduct.productDescription === "" &&
     storeAddProduct.productTag.length == 0 &&
     storeAddProduct.productUnit === "";
-
   const isVariantionSectionEmpty =
     storeAddProduct.productMainVariant.length === 0
 
   const isAssetsSectionEmpty =
+    storeAddProduct.productImages.length === 0
+
+  const isSettingSectionEmpty =
     storeAddProduct.productSetting.length === 0
 
-
-  return isbasicInfoSectionEmpty && isVariantionSectionEmpty && isAssetsSectionEmpty
+  return isbasicInfoSectionEmpty && isVariantionSectionEmpty && isAssetsSectionEmpty && isSettingSectionEmpty
 });
 
 
@@ -321,7 +363,6 @@ const isFormNotFilled = computed(() => {
   border-radius: var(--Measurement-0, 0px);
   background: var(--color-bg-default, #FFF);
 }
-
 
 .topic-info {
   display: flex;
@@ -477,5 +518,9 @@ const isFormNotFilled = computed(() => {
   letter-spacing: 0em;
   text-align: left;
 
+}
+
+.modal-text-body-content-bottom {
+  text-align: center;
 }
 </style>
