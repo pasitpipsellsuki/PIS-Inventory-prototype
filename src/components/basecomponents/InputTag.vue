@@ -6,6 +6,8 @@
       :style="{ 'padding-left': paddingLeft + 'px', width: inputWidth + 'px' }" class="text-input-sub-variant"
       :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false" @input="setTagCount"
       :maxlength="tagLength" />
+    <ssk-icon v-if="singleDeleteTag" size="md" name="outline-x-circle" class="outline-x-circle" @click="removeTagIcon"
+      themeColor="gray"></ssk-icon>
     <ul class="tags" ref="tagsUl">
       <li v-for="(tag, index) in tagsOnEdit" :key="tag" class="tag" :class="{ duplicate: tag === duplicate }">
         <div v-if="!tag.isEdit">
@@ -21,6 +23,7 @@
       </li>
     </ul>
   </div>
+
   <p v-if="showCount" class="character-count-text-area">({{ tagCount }}/{{ tagLength }})</p>
 </template>
 <script setup lang="ts">
@@ -36,7 +39,7 @@ interface Props {
 
 // Props
 const emit = defineEmits(['modelValue'])
-const { name, modelValue, options, allowCustom, showCount, onEdit, prodcutVariantDetailsProp, inputWidth, inputPlaceHolder } = defineProps(['name', 'modelValue', 'options', 'allowCustom', 'showCount', 'onEdit', 'prodcutVariantDetailsProp', 'inputWidth', 'inputPlaceHolder']);
+const { name, modelValue, options, allowCustom, showCount, onEdit, prodcutVariantDetailsProp, inputWidth, inputPlaceHolder, singleDeleteTag } = defineProps(['name', 'modelValue', 'options', 'allowCustom', 'showCount', 'onEdit', 'prodcutVariantDetailsProp', 'inputWidth', 'inputPlaceHolder', 'singleDeleteTag']);
 
 // Tags
 const tags = ref(modelValue);
@@ -73,8 +76,13 @@ const addTag = (tag: string) => {
 const removeTag = (index: number) => {
   tags.value.splice(index, 1);
   tagsOnEdit.value.splice(index, 1);
-
 };
+
+const removeTagIcon = () => {
+  tags.value.splice(-1, 1);
+  tagsOnEdit.value.splice(-1, 1);
+};
+
 const EditTag = (tag: string, index: number) => {
   tagsOnEdit.value[index].isEdit = true;
 }
@@ -134,6 +142,7 @@ const availableOptions = computed(() => {
   font-weight: 400;
   line-height: 100%;
 
+  z-index: 3;
 }
 
 .text-input-sub-variant:focus {
@@ -312,4 +321,18 @@ input {
   text-align: right;
   color: #6B7280;
   margin-top: 1px;
-}</style>
+}
+
+.outline-x-circle {
+  width: 0px;
+  height: 0px;
+  position: absolute;
+  right: 0;
+  top: 8px;
+  right: 32px;
+}
+
+.outline-x-circle:hover {
+  cursor: pointer;
+}
+</style>

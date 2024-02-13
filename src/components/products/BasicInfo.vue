@@ -60,7 +60,7 @@
           <!-- <input type="text" class="text-input" placeholder="Tag" :maxlength="data.tagLength" v-model="data.tag"
             @input="setTagCount"> -->
           <Inputtag v-model="data.tag" :onEdit="false" :prodcut-variant-details-prop="[]" input-width="366"
-            input-place-holder="Tag" :show-count="true" @model-value="setTagProduct" />
+            input-place-holder="Tag" :show-count="true" @model-value="setTagProduct" :single-delete-tag="false"/>
         </div>
 
       </div>

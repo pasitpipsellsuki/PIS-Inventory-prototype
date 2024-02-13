@@ -71,7 +71,7 @@
             <div class="middle-variant-container">
               <Inputtag v-model="item.subVariant" :onEdit="onEdit"
                 :prodcut-variant-details-prop="prodcutVariantDetailsProp" input-width="552"
-                input-place-holder="ตัวเลือกสินค้า" />
+                input-place-holder="ตัวเลือกสินค้า" :single-delete-tag="true" />
             </div>
 
             <div v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0" class="right-variant-container">
