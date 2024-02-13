@@ -37,12 +37,12 @@
     </div>
 
     <div ref="variationsRef">
-      <product-variants :prodcut-variant-option-prop="[] as VariantItems[]"
+      <product-variants :prodcut-variant-option-prop="[] as VariantItems[]" @openModal="onOpenModalDeleteItem"
         :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef" />
     </div>
 
     <div ref="settingRef">
-      <setting :product-physical="true" ref="productSettingRef" />
+      <setting :product-physical="true" ref="productSettingRef" @openModal="onOpenModalDeleteItem" />
     </div>
 
     <AddProductToast :isOpenToast="isOpenToastAddProduct" />
@@ -85,6 +85,25 @@
     <template #second-button>
       <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md" @click="OnCloseFormModel">
         ไม่ อยู่หน้านี้ต่อ
+      </ssk-button>
+    </template>
+  </ConfirmModel>
+
+  <ConfirmModel :isOpenModal="modalOnDeleteItem.show" @close="closeModalOnDeleteItem" @confirm="confrimModalOnDeleteItem">
+    <template #modal-body-content-bottom>
+      <div class="modal-text-body-content-bottom" style="display: flex; flex-direction: column; align-items: center;">
+        <p><span style="font-weight: 700;">คุณต้องการลบ</span> ตัวเลือกสินค้า</p>
+        <p><span style="font-weight: 700;">'{{ modalOnDeleteItem.title }}'</span> ใช่หรือไม่</p>
+      </div>
+    </template>
+    <template #first-button>
+      <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md" @click="closeModalOnDeleteItem">
+        ไม่ต้องการ
+      </ssk-button>
+    </template>
+    <template #second-button>
+      <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" @click="confrimModalOnDeleteItem">
+        ใช่ ต้องการลบ
       </ssk-button>
     </template>
   </ConfirmModel>
@@ -140,6 +159,10 @@ const cancelModelOnFilledForm = ref({
 
 const cancelModelOnEmptyForm = ref({
   show: false
+})
+
+const modalOnDeleteItem = ref({
+  show: false, title: "", index: 0, type: "setting"
 })
 
 onMounted(() => {
@@ -349,7 +372,23 @@ const isFormNotFilled = computed(() => {
   return isbasicInfoSectionEmpty && isVariantionSectionEmpty && isAssetsSectionEmpty && isSettingSectionEmpty
 });
 
+function confrimModalOnDeleteItem() {
+  if (modalOnDeleteItem.value.type === "setting") {
+    productSettingRef.value?.confirmDeleteCustomerInput(modalOnDeleteItem.value.index)
+  }
+  if (modalOnDeleteItem.value.type === "variant") {
+    productVariantRef.value?.confirmDeleteProductVariant(modalOnDeleteItem.value.index)
+  }
 
+  closeModalOnDeleteItem()
+}
+
+function closeModalOnDeleteItem() {
+  modalOnDeleteItem.value.show = false;
+  modalOnDeleteItem.value.title = "";
+  modalOnDeleteItem.value.index = 0
+  modalOnDeleteItem.value.type = "setting"
+}
 
 </script>
 
