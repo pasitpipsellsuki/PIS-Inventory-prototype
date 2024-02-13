@@ -1,5 +1,5 @@
 <template >
-  <div class="main-container" v-show="isOpenModal">
+  <div class="main-container-model" v-show="isOpenModal">
 
     <div class="modal-container">
       <div class="modal-body-content">
@@ -55,6 +55,7 @@ let { isOpenModal, modalTitle, modalText } = defineProps({
 const emit = defineEmits(['close', 'confirm']);
 
 function closeDialog() {
+  console.log("close dialog")
   emit('close');
 }
 
@@ -65,7 +66,7 @@ function confirmDialog() {
 </script>
 
 <style scoped>
-.main-container {
+.main-container-model{
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -77,7 +78,6 @@ function confirmDialog() {
   left: 0;
   z-index: 10;
   background-color: rgba(128, 128, 128, 0.7);
-
 
 }
 

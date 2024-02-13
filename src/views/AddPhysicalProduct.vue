@@ -8,7 +8,7 @@
           </p>
         </div>
         <div class="button-submit-section">
-          <ssk-button themecolor="secondary" size="md" variant="outline" @click="cancelForm"> ยกเลิก</ssk-button>
+          <ssk-button themecolor="secondary" size="md" variant="outline" @click="onCancelForm"> ยกเลิก</ssk-button>
           <ssk-button themecolor="secondary" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
             บันทึกและเผยแพร่</ssk-button>
           <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
@@ -48,6 +48,30 @@
     <AddProductToast :isOpenToast="isOpenToastAddProduct" />
 
   </div>
+
+
+    <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseCancelFormModel"
+      @confirm="OnCloseCancelFormModel">
+      <template #modal-body-content-bottom>
+        <p class="modal-text-body-content-bottom"> คุณต้องการ ยกเลิก เพื่อกลับไปหน้า <br> เลือกประเภทสินค้า/บริการ
+          ใหม่ใช่หรือไม่ </p>
+        <p class="modal-text-body-content-bottom" style="padding-top: 24px; color:#E11D48 ;">
+          ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก </p>
+      </template>
+
+      <template #first-button>
+        <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" @click="OnCloseCancelFormModel">
+          ใช่ กลับไปหน้าเลือกใหม่
+        </ssk-button>
+
+      </template>
+      <template #second-button>
+        <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md">
+          ไม่ อยู่หน้านี้ต่อ
+        </ssk-button>
+      </template>
+    </ConfirmModel>
+
 </template>
 
 <script setup lang='ts'>
@@ -63,7 +87,9 @@ import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { ref, onMounted, type Ref, computed } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
-import { useRouter } from 'vue-router'
+import ConfirmModel from '@/components/modals/ConfirmCancelModel.vue'
+import { useRouter } from 'vue-router';
+
 
 const router = useRouter();
 const storeAddProduct = useAddProduct();
@@ -92,6 +118,14 @@ const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null 
   setting: { name: "Setting", ref: settingRef }
 };
 
+const cancelModelOnFilledForm = ref({
+  show: false
+})
+
+const cancelModelOnEmptyForm = ref({
+  show: false
+})
+
 onMounted(() => {
   window.addEventListener('scroll', handleScroll);
   initialize()
@@ -99,6 +133,17 @@ onMounted(() => {
 
 function initialize() {
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
+}
+
+function onCancelForm() {
+  cancelModelOnFilledForm.value.show = true;
+}
+
+function OnCloseCancelFormModel() {
+  cancelModelOnFilledForm.value.show = false;
+  router.push('/select-product-type');
+  console.log('isFormNotFilled.value', isFormNotFilled.value)
+
 }
 
 const scrollToSection = (sectionName: string) => {
@@ -159,13 +204,7 @@ async function onSubmitForm() {
 
 }
 
-function cancelForm(){
-  console.log('isFormNotFilled.value',isFormNotFilled.value)
-  // ถ้า true == empty form 
-  // ถ้าไม่ == มีการกรอกแล้ว 
 
-
-}
 
 function createRequestBody() {
 
@@ -228,7 +267,6 @@ const isButtonSubmitDisabled = computed(() => {
   )
 
   const isProductCodeIsValid = productVariantRef.value?.validateProductCode()
-  console.log(isProductCodeIsValid)
 
   const isSettingComplete = productSettingRef.value?.validateProductSetting()
 
@@ -247,20 +285,21 @@ async function onOpenToastAddProduct() {
     router.push("/product-list")
   }, 5000);
 }
-const isFormNotFilled = computed (() =>{
-  
-  const isbasicInfoSectionEmpty =  
+
+const isFormNotFilled = computed(() => {
+
+  const isbasicInfoSectionEmpty =
     storeAddProduct.productName === "" &&
     storeAddProduct.productDescription === "" &&
     storeAddProduct.productTag.length == 0 &&
     storeAddProduct.productUnit === "";
 
-  const isVariantionSectionEmpty = 
+  const isVariantionSectionEmpty =
     storeAddProduct.productMainVariant.length === 0
 
-  const isAssetsSectionEmpty = 
-  storeAddProduct.productSetting.length === 0 
-  
+  const isAssetsSectionEmpty =
+    storeAddProduct.productSetting.length === 0
+
 
   return isbasicInfoSectionEmpty && isVariantionSectionEmpty && isAssetsSectionEmpty
 });
@@ -282,6 +321,7 @@ const isFormNotFilled = computed (() =>{
   border-radius: var(--Measurement-0, 0px);
   background: var(--color-bg-default, #FFF);
 }
+
 
 .topic-info {
   display: flex;
