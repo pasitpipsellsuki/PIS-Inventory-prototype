@@ -165,6 +165,7 @@ function onCancelForm() {
 
 function onConfirmCancelFormModel() {
   cancelModelOnFilledForm.value.show = false;
+  cancelModelOnEmptyForm.value.show = false;
 
   storeAddProduct.productName = "";
   storeAddProduct.productDescription = "";
@@ -178,12 +179,14 @@ function onConfirmCancelFormModel() {
 }
 
 function OnCloseFormModel() {
+  cancelModelOnFilledForm.value.show = false
   cancelModelOnEmptyForm.value.show = false;
 }
 
 function OnConfirmGoToProductList() {
+  cancelModelOnFilledForm.value.show = false
   cancelModelOnEmptyForm.value.show = false;
-
+  
   router.push('/product-list');
 }
 
