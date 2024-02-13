@@ -79,8 +79,8 @@ const removeTag = (index: number) => {
 };
 
 const removeTagIcon = () => {
-  tags.value.splice(-1, 1);
-  tagsOnEdit.value.splice(-1, 1);
+  tags.value.length = 0;
+  tagsOnEdit.value.length = 0;
 };
 
 const EditTag = (tag: string, index: number) => {
