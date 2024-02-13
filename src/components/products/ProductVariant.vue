@@ -219,6 +219,7 @@ const store = useAddProduct();
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 const storeProductVariants = useProductVaraints();
+const emit = defineEmits(['openModal']);
 
 const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp']);
 const columnCount = 6;
@@ -441,6 +442,16 @@ function addProductVariantOption(mainVariant: any, subVariant: any) {
 
 function deleteProductVariant(item: any) {
   const index = variantOptions.value.indexOf(item);
+  const isFieldEmpty = item.variant.length === 0
+
+  if (isFieldEmpty) {
+    confirmDeleteProductVariant(index)
+  } else {
+    emit('openModal', "Variant", index)
+  }
+}
+
+function confirmDeleteProductVariant(index: any) {
   if (index !== -1) {
     variantOptions.value.splice(index, 1);
   }
@@ -561,6 +572,7 @@ defineExpose({
   validateProductCode,
   productVariantSkuValidationRequire,
   productCodeValidation,
+  confirmDeleteProductVariant
 })
 
 

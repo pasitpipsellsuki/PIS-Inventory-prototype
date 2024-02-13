@@ -92,8 +92,7 @@
   <ConfirmModel :isOpenModal="modalOnDeleteItem.show" @close="closeModalOnDeleteItem" @confirm="confrimModalOnDeleteItem">
     <template #modal-body-content-bottom>
       <div class="modal-text-body-content-bottom" style="display: flex; flex-direction: column; align-items: center;">
-        <p><span style="font-weight: 700;">คุณต้องการลบ</span> ตัวเลือกสินค้า</p>
-        <p><span style="font-weight: 700;">'{{ modalOnDeleteItem.title }}'</span> ใช่หรือไม่</p>
+        <p><span style="font-weight: 700;">คุณต้องการลบ</span> {{ modalOnDeleteItem.type }} นี้ ใช่หรือไม่</p>
       </div>
     </template>
     <template #first-button>
@@ -162,7 +161,7 @@ const cancelModelOnEmptyForm = ref({
 })
 
 const modalOnDeleteItem = ref({
-  show: false, title: "", index: 0, type: "setting"
+  show: false, index: 0, type: "Setting"
 })
 
 onMounted(() => {
@@ -372,11 +371,17 @@ const isFormNotFilled = computed(() => {
   return isbasicInfoSectionEmpty && isVariantionSectionEmpty && isAssetsSectionEmpty && isSettingSectionEmpty
 });
 
+function onOpenModalDeleteItem(type: "Setting" | "Variant", index: number) {
+  modalOnDeleteItem.value.show = true;
+  modalOnDeleteItem.value.index = index
+  modalOnDeleteItem.value.type = type
+}
+
 function confrimModalOnDeleteItem() {
-  if (modalOnDeleteItem.value.type === "setting") {
+  if (modalOnDeleteItem.value.type === "Setting") {
     productSettingRef.value?.confirmDeleteCustomerInput(modalOnDeleteItem.value.index)
   }
-  if (modalOnDeleteItem.value.type === "variant") {
+  if (modalOnDeleteItem.value.type === "Variant") {
     productVariantRef.value?.confirmDeleteProductVariant(modalOnDeleteItem.value.index)
   }
 
@@ -385,9 +390,8 @@ function confrimModalOnDeleteItem() {
 
 function closeModalOnDeleteItem() {
   modalOnDeleteItem.value.show = false;
-  modalOnDeleteItem.value.title = "";
   modalOnDeleteItem.value.index = 0
-  modalOnDeleteItem.value.type = "setting"
+  modalOnDeleteItem.value.type = "Setting"
 }
 
 </script>

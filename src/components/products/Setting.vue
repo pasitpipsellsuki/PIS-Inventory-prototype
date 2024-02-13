@@ -65,7 +65,8 @@
             <div class="mb-24" v-for="(c, i) in customerInputs " :key="i">
               <div class="flex-between">
                 <div style="width: 400px;">
-                  <input class="text-input" type="text" v-model="customerInputs[i].input" />
+                  <input class="text-input" type="text" v-model="customerInputs[i].input"
+                    placeholder="ชื่อของข้อมูล Input" />
                 </div>
                 <div class="ml-16 flex-between" style="width: 500px;">
                   <div style="position: relative;">
@@ -89,8 +90,8 @@
                   </div>
 
                   <div>
-                    <button class="button-delete" @click="deleteCustomerInput(i)"><ssk-icon name="solid-trash" size="lg"
-                        style="padding: 8px;"></ssk-icon></button>
+                    <button class="button-delete" @click="hadleDeleteCustomerInput(i)"><ssk-icon name="solid-trash"
+                        size="lg" style="padding: 8px;"></ssk-icon></button>
                   </div>
                 </div>
               </div>
@@ -266,6 +267,7 @@ import type { SettingItems, settingSelectOption } from "@/entity/Type/Product/Se
 
 const { productPhysical, productDigital, productService } = defineProps(['productPhysical', 'productDigital', 'productService']);
 const storeAddProduct = useAddProduct();
+const emit = defineEmits(['openModal']);
 let deliveryMethod = ref('รับส่งหน้าร้าน')
 let expandDeliveryMethod = ref(true)
 let expandCustomerInput = ref(true)
@@ -323,12 +325,40 @@ function addCustomerInput() {
   customerInputs.value.push(getDefaultCustomInput())
 }
 
-function deleteCustomerInput(index: number) {
-  customerInputs.value.splice(index, 1)
-
+function hadleDeleteCustomerInput(index: number) {
+  const isFieldEmpty = hasValueInField(customerInputs.value[index])
+  if (isFieldEmpty) {
+    confirmDeleteCustomerInput(index)
+  } else {
+    emit('openModal', "Setting", index,)
+  }
 }
 
+function hasValueInField(element: SettingItems): boolean {
+  // check input left side
+  if (element.input.length !== 0) return false
 
+  // check setting type
+  switch (element.select) {
+    case "text":
+    case "date":
+      if (element.text.limitCharecter > 0 || element.date.amount > 0) return false
+      break
+    case "number":
+      if (element.number.minValue.length !== 0 || element.number.maxValue.length !== 0) return false
+      break
+    case "singleChoice":
+    case "multiChoice":
+      if (element.singleChoice.every((item) => item.text === "")) return false
+      if (element.multiChoice.every((item) => item.text === "")) return false
+      break
+  }
+  return true
+}
+
+function confirmDeleteCustomerInput(index: number) {
+  customerInputs.value.splice(index, 1)
+}
 
 watch(deliveryMethod, (newdeliveryMethod) => {
   storeAddProduct.SET_PRODUCT_DELIVERY_METHOD(newdeliveryMethod)
@@ -691,7 +721,7 @@ function validateProductSetting() {
 
     const isCustomerInputFieldEmpty = validateCustomerInputField(storeAddProduct.productSetting)
 
-    if (isCustomerInputEmpty ||isCustomerInputFieldEmpty) {
+    if (isCustomerInputEmpty || isCustomerInputFieldEmpty) {
       // Validation failed
       return false;
     }
@@ -714,9 +744,9 @@ function validateCustomerInputField(datas: any) {
 
     if (datas[index].type == "number") {
 
-      if (datas[index].min === 0 || datas[index].max ===0) return true  
+      if (datas[index].min === 0 || datas[index].max === 0) return true
       if (datas[index].min !== null && datas[index].max !== null) {
-        if(datas[index].min >= datas[index].max) {
+        if (datas[index].min >= datas[index].max) {
           return true
         }
       }
@@ -725,13 +755,13 @@ function validateCustomerInputField(datas: any) {
     if (datas[index].type == "singleChoice") {
 
       const isHaveEmpty = datas[index].choices.includes('')
-      if(isHaveEmpty) return true
+      if (isHaveEmpty) return true
     }
-    
+
     if (datas[index].type == "multiChoice") {
 
       const isHaveEmpty = datas[index].choices.includes('')
-      if(isHaveEmpty) return true
+      if (isHaveEmpty) return true
     }
 
   }
@@ -741,7 +771,8 @@ function validateCustomerInputField(datas: any) {
 
 
 defineExpose({
-  validateProductSetting
+  validateProductSetting,
+  confirmDeleteCustomerInput
 })
 
 </script>
