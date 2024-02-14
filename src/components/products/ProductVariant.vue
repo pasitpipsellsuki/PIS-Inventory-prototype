@@ -504,6 +504,7 @@ const applyPriceToAllProducts = () => {
   if (!isNaN(numericPrice)) {
     Object.values(subVariantItems.value).forEach(variant => {
       variant.price = numericPrice;
+      variant.priceError = false
     });
   }
 };
