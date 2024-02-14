@@ -155,8 +155,8 @@
                       v-model="customerInputs[i].number.minValue"
                       :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
                       @click="() => customerInputs[i].number.isEditing = true"
-                      @input="handleInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal, false)"
-                      @blur="handleInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal, true)"
+                      @input="onInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
+                      @blur="onBlurSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
                       :style="styleErrInputSetting(customerInputs[i].number.errMin)">
                   </div>
                   <div>
@@ -167,8 +167,8 @@
                       v-model="customerInputs[i].number.maxValue"
                       :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
                       @click="() => customerInputs[i].number.isEditing = true"
-                      @input="handleInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal, false)"
-                      @blur="handleInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal, true)"
+                      @input="onInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
+                      @blur="onBlurSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
                       :style="styleErrInputSetting(customerInputs[i].number.errMax)">
                   </div>
                   <div>
@@ -312,8 +312,6 @@ function getDefaultCustomInput() {
       maxValue: "",
       errMin: false,
       errMax: false,
-      minAddDecimal: false,
-      maxAddDecimal: false,
       isEditing: false
     },
     date: { isDate: true, amount: 0, isErr: false },
@@ -424,7 +422,15 @@ function convertToDecimal(text: string, isEditing: boolean) {
     }
   }
 
-  return filteredText
+
+  if (!isDecimal && !isEditing) {
+    if (intNum === "") {
+      return "0.00"
+    }
+    return intNum + '.00'
+  }
+
+  return intNum + '.' + decimalNum.slice(0, 2)
 }
 
 function convertToInteger(text: string) {
@@ -482,54 +488,41 @@ function validateInputNumber(key: "minValue" | "maxValue", index: number) {
 
 }
 
-function addDecimal(text: string, isAddDecimal: boolean) {
-  const isAlredyDecimal = text.split("").includes('.')
-  return (isAddDecimal && !isAlredyDecimal) ? text + ".00" : text
-}
 
-function handleInputSettingNumber(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean, onBlur: boolean) {
-  validateInputNumber(key, index)
+function onInputSettingNumber(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean) {
   const elementNumber = customerInputs.value[index].number
   const inputValue = (e.target as HTMLInputElement).value;
+  elementNumber.isEditing = true
+
+  validateInputNumber(key, index)
   const formattedValue = isDecimal ? convertToDecimal(inputValue, elementNumber.isEditing) : convertToInteger(inputValue);
   customerInputs.value[index].number[key] = formattedValue;
 
-  if (onBlur) {
-    if (elementNumber.minValue.length > 0 && elementNumber.isDecimal) {
-      elementNumber.minAddDecimal = true
-      elementNumber.minValue = addDecimal(elementNumber.minValue, elementNumber.minAddDecimal);
-    }
+}
+function onBlurSettingNumber(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean) {
+  const elementNumber = customerInputs.value[index].number
+  const inputValue = (e.target as HTMLInputElement).value;
+  elementNumber.isEditing = false
 
-    if (elementNumber.maxValue.length > 0 && elementNumber.isDecimal) {
-      elementNumber.maxAddDecimal = true
-      elementNumber.maxValue = addDecimal(elementNumber.maxValue, elementNumber.maxAddDecimal);
-    }
+  validateInputNumber(key, index)
+  const formattedValue = isDecimal ? convertToDecimal(inputValue, elementNumber.isEditing) : convertToInteger(inputValue);
+  customerInputs.value[index].number[key] = formattedValue;
 
-    elementNumber.isEditing = false
-  } else {
-    elementNumber.minAddDecimal = false
-    elementNumber.maxAddDecimal = false
-    elementNumber.isEditing = true
-  }
 }
 
-function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItems, type: 'min' | 'max') {
-  if (text.length === 0) {
-    return "";
-  }
 
-  const typeAddDecimal = type === 'min' ? 'minAddDecimal' : 'maxAddDecimal'
+function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItems, type: 'min' | 'max') {
   const typeValue = type === 'min' ? 'minValue' : 'maxValue'
 
-  if (isDecimal && !item.number[typeAddDecimal]) {
-    item.number[typeAddDecimal] = true;
+  if (text.length === 0) return ""
+
+  if (isDecimal) {
     const isAlredyDecimal = item.number[typeValue].split("").includes('.');
     if (!isAlredyDecimal && !item.number.isEditing) item.number[typeValue] += ".00"
     return item.number[typeValue]
   }
 
-  if (!isDecimal && item.number[typeAddDecimal]) {
-    item.number[typeAddDecimal] = false;
+  if (!isDecimal) {
     const isAlredyDecimal = item.number[typeValue].split("").includes('.');
     if (isAlredyDecimal) item.number[typeValue] = item.number[typeValue].split('.')[0];
     return item.number[typeValue]
