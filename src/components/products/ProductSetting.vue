@@ -154,6 +154,7 @@
                     <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
                       v-model="customerInputs[i].number.minValue"
                       :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
+                      @click="() => customerInputs[i].number.isEditing = true"
                       @input="handleInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal, false)"
                       @blur="handleInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal, true)"
                       :style="styleErrInputSetting(customerInputs[i].number.errMin)">
@@ -165,6 +166,7 @@
                     <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
                       v-model="customerInputs[i].number.maxValue"
                       :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
+                      @click="() => customerInputs[i].number.isEditing = true"
                       @input="handleInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal, false)"
                       @blur="handleInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal, true)"
                       :style="styleErrInputSetting(customerInputs[i].number.errMax)">
@@ -400,7 +402,7 @@ function clearCustomerInputField(index: number) {
   customerInputs.value[index].input.value = ""
 }
 
-function convertToDecimal(text: string) {
+function convertToDecimal(text: string, isEditing: boolean) {
   const filteredText = text.replace(/[^0-9.]/g, '');
   const textArr = filteredText.split('.');
   const isDecimal = textArr.length > 1;
@@ -414,7 +416,7 @@ function convertToDecimal(text: string) {
     if (textAfterFirst.length > 0) intNum = textAfterFirst
   }
 
-  if (isDecimal) {
+  if (isDecimal && !isEditing) {
     if (intNum === "") {
       return "0." + decimalNum.slice(0, 2)
     } else {
@@ -422,7 +424,7 @@ function convertToDecimal(text: string) {
     }
   }
 
-  return intNum
+  return filteredText
 }
 
 function convertToInteger(text: string) {
@@ -487,11 +489,11 @@ function addDecimal(text: string, isAddDecimal: boolean) {
 
 function handleInputSettingNumber(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean, onBlur: boolean) {
   validateInputNumber(key, index)
+  const elementNumber = customerInputs.value[index].number
   const inputValue = (e.target as HTMLInputElement).value;
-  const formattedValue = isDecimal ? convertToDecimal(inputValue) : convertToInteger(inputValue);
+  const formattedValue = isDecimal ? convertToDecimal(inputValue, elementNumber.isEditing) : convertToInteger(inputValue);
   customerInputs.value[index].number[key] = formattedValue;
 
-  const elementNumber = customerInputs.value[index].number
   if (onBlur) {
     if (elementNumber.minValue.length > 0 && elementNumber.isDecimal) {
       elementNumber.minAddDecimal = true
