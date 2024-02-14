@@ -1,5 +1,5 @@
 export type SettingItems = {
-  input: string
+  input: { value: string; isErr: boolean }
   select: string
   required: boolean
   showSettingSelect: boolean

@@ -64,9 +64,12 @@
           <div class="custom-Input-container" style="width: 100%;">
             <div class="mb-24" v-for="(c, i) in customerInputs " :key="i">
               <div class="flex-between">
-                <div style="width: 400px;">
-                  <input class="text-input" type="text" v-model="customerInputs[i].input"
-                    placeholder="ชื่อของข้อมูล Input" />
+                <div class="custom-inputfield-container">
+                  <input class="text-input" type="text" v-model="customerInputs[i].input.value"
+                    placeholder="ชื่อของข้อมูล Input" @input="handleCustomerInput(i)" @blur="handleCustomerInput(i)"
+                    :style="styleErrInputSetting(customerInputs[i].input.isErr)" />
+                  <ssk-icon class="icon-clear-customer-input" name="outline-x-circle" color="#6B7280"
+                    v-if="customerInputs[i].input.value.length > 0" @click="clearCustomerInputField(i)"></ssk-icon>
                 </div>
                 <div class="ml-16 flex-between" style="width: 500px;">
                   <div style="position: relative;">
@@ -294,7 +297,7 @@ const defaultOptionSelect = [
 
 function getDefaultCustomInput() {
   const defaultCustomInput = {
-    input: '',
+    input: { value: "", isErr: false },
     select: 'text',
     required: true,
     showSettingSelect: false,
@@ -336,7 +339,7 @@ function hadleDeleteCustomerInput(index: number) {
 
 function hasValueInField(element: SettingItems): boolean {
   // check input left side
-  if (element.input.length !== 0) return false
+  if (element.input.value.length !== 0) return false
 
   // check setting type
   switch (element.select) {
@@ -383,6 +386,17 @@ function onFocusSelectSetting(customIndex: number) {
 function onClickSelectSetting(item: SettingItems, selectedObj: settingSelectOption) {
   item.select = selectedObj.select;
   item.showSettingSelect = false
+}
+
+function handleCustomerInput(index: number) {
+  const isInputEmprty = customerInputs.value[index].input.value.length === 0;
+  isInputEmprty ?
+    customerInputs.value[index].input.isErr = true :
+    customerInputs.value[index].input.isErr = false;
+}
+
+function clearCustomerInputField(index: number) {
+  customerInputs.value[index].input.value = ""
 }
 
 function convertToDecimal(text: string) {
@@ -737,13 +751,11 @@ function validateProductSetting() {
   }
 }
 
-
 function validateCustomerInputField(datas: any) {
 
   for (let index = 0; index < datas.length; index++) {
 
     if (datas[index].type == "number") {
-
       if (datas[index].min === 0 || datas[index].max === 0) return true
       if (datas[index].min !== null && datas[index].max !== null) {
         if (datas[index].min >= datas[index].max) {
@@ -753,13 +765,11 @@ function validateCustomerInputField(datas: any) {
     }
 
     if (datas[index].type == "singleChoice") {
-
       const isHaveEmpty = datas[index].choices.includes('')
       if (isHaveEmpty) return true
     }
 
     if (datas[index].type == "multiChoice") {
-
       const isHaveEmpty = datas[index].choices.includes('')
       if (isHaveEmpty) return true
     }
@@ -968,5 +978,17 @@ li {
   font-style: normal;
   font-weight: 400;
   line-height: 100%;
+}
+
+.custom-inputfield-container {
+  width: 400px;
+  position: relative;
+}
+
+.icon-clear-customer-input {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  cursor: pointer;
 }
 </style>
