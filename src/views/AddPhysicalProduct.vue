@@ -112,7 +112,7 @@
 
 import ProductAssets from '@/components/products/ProductAssets.vue'
 import BasicInfo from '@/components/products/BasicInfo.vue'
-import Setting from '@/components/products/Setting.vue'
+import Setting from '@/components/products/ProductSetting.vue'
 import ProductVariants from '@/components/products/ProductVariant.vue'
 import AddProductToast from '@/components/toast/AddProductToast.vue'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'

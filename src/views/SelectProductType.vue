@@ -78,7 +78,7 @@ const cards = [
     description: 'เป็นสินค้าที่จับต้องได้ ต้องการพื้นที่คลังในการจัดเก็บ เช่น เสื้อผ้า อาหาร อุปกรณ์เครื่องมือ',
     orangeArrow: '/arrow-right-circle-orange.svg',
     grayArrow: '/arrow-right-circle.svg',
-    productType: 'add-physical-product'
+    productType: 'add-product-type/physical'
   },
   {
     title: 'สินค้า Digital',
@@ -86,7 +86,7 @@ const cards = [
     description: 'เป็นสินค้าที่จับต้องไม่ได้ แต่ใช้งานได้ทางช่องทางดิจิทัล เช่น Ebooks, Gift voucher, Code redemption',
     orangeArrow: '/arrow-right-circle-orange.svg',
     grayArrow: '/arrow-right-circle.svg',
-    productType: 'add-digital-product'
+    productType: 'add-product-type/digital'
   },
   {
     title: 'บริการ Service',
@@ -94,7 +94,7 @@ const cards = [
     description: 'เป็นสินค้ารูปแบบบริการ ไม่ต้องการคลังสินค้าในการจัดเก็บ เช่น การนวด การทำผม การดูดวง',
     orangeArrow: '/arrow-right-circle-orange.svg',
     grayArrow: '/arrow-right-circle.svg',
-    productType: 'add-service-product'
+    productType: 'add-product-type/service'
   },
 ];
 
