@@ -1,5 +1,5 @@
 <template>
-  <div class="main-container" >
+  <div class="main-container">
     <div :class="scrollPosition == 0 ? 'navbar-on-top-position' : 'nav-bar'">
       <div class="top-nav-section">
         <div class="header-section">
@@ -42,7 +42,7 @@
     </div>
 
     <div ref="settingRef">
-      <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef" />
+      <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef" @openModal="onOpenModalDeleteItem" />
     </div>
 
     <AddProductToast :isOpenToast="isOpenToastAddProduct" />
@@ -84,6 +84,24 @@
     <template #second-button>
       <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md" @click="OnCloseFormModel">
         ไม่ อยู่หน้านี้ต่อ
+      </ssk-button>
+    </template>
+  </ConfirmModel>
+
+  <ConfirmModel :isOpenModal="modalOnDeleteItem.show" @close="closeModalOnDeleteItem" @confirm="confrimModalOnDeleteItem">
+    <template #modal-body-content-bottom>
+      <div class="modal-text-body-content-bottom" style="display: flex; flex-direction: column; align-items: center;">
+        <p><span style="font-weight: 700;">คุณต้องการลบ</span> {{ modalOnDeleteItem.type }} นี้ ใช่หรือไม่</p>
+      </div>
+    </template>
+    <template #first-button>
+      <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md" @click="closeModalOnDeleteItem">
+        ไม่ต้องการ
+      </ssk-button>
+    </template>
+    <template #second-button>
+      <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" @click="confrimModalOnDeleteItem">
+        ใช่ ต้องการลบ
       </ssk-button>
     </template>
   </ConfirmModel>
@@ -151,13 +169,17 @@ const cancelModelOnEmptyForm = ref({
   show: false
 })
 
+const modalOnDeleteItem = ref({
+  show: false, index: 0, type: "Setting"
+})
+
 onMounted(() => {
   window.addEventListener('scroll', handleScroll);
   initialize()
 });
 
 onUnmounted(() => {
-      window.removeEventListener('scroll', handleScroll);
+  window.removeEventListener('scroll', handleScroll);
 });
 
 function initialize() {
@@ -360,6 +382,29 @@ const isFormNotFilled = computed(() => {
 
   return isbasicInfoSectionEmpty && isVariantionSectionEmpty && isAssetsSectionEmpty && isSettingSectionEmpty
 });
+
+function onOpenModalDeleteItem(type: "Setting" | "Variant", index: number) {
+  modalOnDeleteItem.value.show = true;
+  modalOnDeleteItem.value.index = index
+  modalOnDeleteItem.value.type = type
+}
+
+function confrimModalOnDeleteItem() {
+  if (modalOnDeleteItem.value.type === "Setting") {
+    productSettingRef.value?.confirmDeleteCustomerInput(modalOnDeleteItem.value.index)
+  }
+  if (modalOnDeleteItem.value.type === "Variant") {
+    productVariantRef.value?.confirmDeleteProductVariant(modalOnDeleteItem.value.index)
+  }
+
+  closeModalOnDeleteItem()
+}
+
+function closeModalOnDeleteItem() {
+  modalOnDeleteItem.value.show = false;
+  modalOnDeleteItem.value.index = 0
+  modalOnDeleteItem.value.type = "Setting"
+}
 
 </script>
 
