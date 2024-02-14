@@ -683,7 +683,7 @@ watch(customerInputs.value, () => {
     if (element.select === 'text') {
       const updatedElement = handleSettingText(element)
       settingArr.push({
-        label: updatedElement.input,
+        label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.required,
         limit: updatedElement.text.limitCharecter,
@@ -692,7 +692,7 @@ watch(customerInputs.value, () => {
 
     if (element.select === 'email' || element.select === 'mobile') {
       settingArr.push({
-        label: element.input,
+        label: element.input.value,
         type: element.select,
         required: element.required,
       })
@@ -701,7 +701,7 @@ watch(customerInputs.value, () => {
     if (element.select === 'number') {
       const { element: updatedElement, min, max } = handleSettingNumber(element)
       settingArr.push({
-        label: updatedElement.input,
+        label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.required,
         isDecimal: updatedElement.number.isDecimal,
@@ -713,7 +713,7 @@ watch(customerInputs.value, () => {
     if (element.select === 'date') {
       const { element: updatedElement, result } = handleSettingDate(element)
       settingArr.push({
-        label: updatedElement.input,
+        label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.required,
         date: result
@@ -723,7 +723,7 @@ watch(customerInputs.value, () => {
     if (element.select === 'singleChoice') {
       const { element: updatedElement, choices } = handleSettingSingleOrMulti(element, 'singleChoice')
       settingArr.push({
-        label: updatedElement.input,
+        label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.required,
         choices,
@@ -733,7 +733,7 @@ watch(customerInputs.value, () => {
     if (element.select === 'multiChoice') {
       const { element: updatedElement, choices } = handleSettingSingleOrMulti(element, 'multiChoice')
       settingArr.push({
-        label: updatedElement.input,
+        label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.required,
         choices,
