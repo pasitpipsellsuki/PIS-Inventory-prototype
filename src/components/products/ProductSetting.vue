@@ -330,10 +330,11 @@ function addCustomerInput() {
 
 function hadleDeleteCustomerInput(index: number) {
   const isFieldEmpty = hasValueInField(customerInputs.value[index])
+  const type = "Setting"
   if (isFieldEmpty) {
     confirmDeleteCustomerInput(index)
   } else {
-    emit('openModal', "Setting", index,)
+    emit('openModal', type, index,)
   }
 }
 
@@ -645,7 +646,6 @@ function handleSettingSingleOrMulti(element: SettingItems, type: "singleChoice" 
 
 watch(customerInputs.value, () => {
   const settingArr = []
-  const tempArr = []
 
   for (const element of customerInputs.value) {
     if (element.select === 'text') {
