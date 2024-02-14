@@ -18,6 +18,8 @@ export type SettingNumber = {
   maxValue: string
   errMin: boolean
   errMax: boolean
+  errMinMsg: string
+  errMaxMsg: string
   isEditing: boolean
 }
 

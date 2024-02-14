@@ -68,6 +68,8 @@
                   <input class="text-input" type="text" v-model="customerInputs[i].input.value"
                     placeholder="ชื่อของข้อมูล Input" @input="handleCustomerInput(i)" @blur="handleCustomerInput(i)"
                     :style="styleErrInputSetting(customerInputs[i].input.isErr)" />
+                  <ssk-text class="inputfield-error-msg" color="red" v-if="customerInputs[i].input.isErr" size="xs">
+                    กรุณากรอกชื่อของข้อมูล Input</ssk-text>
                   <ssk-icon class="icon-clear-customer-input" name="outline-x-circle" color="#6B7280"
                     v-if="customerInputs[i].input.value.length > 0" @click="clearCustomerInputField(i)"></ssk-icon>
                 </div>
@@ -151,25 +153,33 @@
                     <input class="input-checkbox" type="checkbox" name="custom-number-min"
                       v-model="customerInputs[i].number.isMin" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Add Min Value</ssk-text>
-                    <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
-                      v-model="customerInputs[i].number.minValue"
-                      :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
-                      @click="() => customerInputs[i].number.isEditing = true"
-                      @input="onInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
-                      @blur="onBlurSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
-                      :style="styleErrInputSetting(customerInputs[i].number.errMin)">
+                    <div style="width: 100%;">
+                      <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
+                        v-model="customerInputs[i].number.minValue"
+                        :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
+                        @click="() => customerInputs[i].number.isEditing = true"
+                        @input="onInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
+                        @blur="onBlurSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
+                        :style="styleErrInputSetting(customerInputs[i].number.errMin)">
+                      <ssk-text color="red" v-if="customerInputs[i].number.errMin" size="xs">
+                        {{ customerInputs[i].number.errMinMsg }}</ssk-text>
+                    </div>
                   </div>
                   <div>
                     <input class=" input-checkbox" type="checkbox" name="custom-number-max"
                       v-model="customerInputs[i].number.isMax" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Add Max Value</ssk-text>
-                    <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
-                      v-model="customerInputs[i].number.maxValue"
-                      :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
-                      @click="() => customerInputs[i].number.isEditing = true"
-                      @input="onInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
-                      @blur="onBlurSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
-                      :style="styleErrInputSetting(customerInputs[i].number.errMax)">
+                    <div style="width: 100%;">
+                      <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
+                        v-model="customerInputs[i].number.maxValue"
+                        :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
+                        @click="() => customerInputs[i].number.isEditing = true"
+                        @input="onInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
+                        @blur="onBlurSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
+                        :style="styleErrInputSetting(customerInputs[i].number.errMax)">
+                      <ssk-text color="red" v-if="customerInputs[i].number.errMax" size="xs">
+                        {{ customerInputs[i].number.errMaxMsg }}</ssk-text>
+                    </div>
                   </div>
                   <div>
                     <input class="input-checkbox-1" type="checkbox" name="custom-text-required"
@@ -205,12 +215,17 @@
                   class="customer-input-single-choice">
                   <div class="single-choice-container" v-for="(choice, choiceIndex) in customerInputs[i].singleChoice"
                     :key="choiceIndex" style="margin-bottom: 8px;">
-                    <input type="text" class="text-input " v-model="choice.text"
-                      :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
-                      @input="handleInputSingleOrMulti($event, i, choiceIndex, 'singleChoice')"
-                      @blur="handleInputSingleOrMulti($event, i, choiceIndex, 'singleChoice')">
+                    <div style="width: 100%;">
+                      <input type="text" class="text-input " v-model="choice.text"
+                        :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
+                        @input="handleInputSingleOrMulti($event, i, choiceIndex, 'singleChoice')"
+                        @blur="handleInputSingleOrMulti($event, i, choiceIndex, 'singleChoice')">
+                      <ssk-text color="red" v-if="choice.isErr" size="xs">
+                        กรุณากรอกตัวเลือกที่ {{ choiceIndex + 1 }}</ssk-text>
+                    </div>
                     <ssk-icon name="solid-x-circle" v-if="choiceIndex > 0" size="sx" color="black"
-                      @click="deleteChoiceSingleOrMulti(i, choiceIndex, 'singleChoice')"></ssk-icon>
+                      @click="deleteChoiceSingleOrMulti(i, choiceIndex, 'singleChoice')"
+                      style="padding-top: 12px;"></ssk-icon>
                   </div>
                   <button class="button-add-choice" @click="addChoiceSingleOrMulti(i, 'singleChoice')"
                     v-if="customerInputs[i].singleChoice.length < 10">
@@ -230,12 +245,17 @@
                   class="customer-input-multi-choice">
                   <div class="multi-choice-container" v-for="(choice, choiceIndex) in customerInputs[i].multiChoice"
                     :key="choiceIndex" style="margin-bottom: 8px;">
-                    <input type="text" class="text-input " v-model="choice.text"
-                      :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
-                      @input="handleInputSingleOrMulti($event, i, choiceIndex, 'multiChoice')"
-                      @blur="handleInputSingleOrMulti($event, i, choiceIndex, 'multiChoice')">
+                    <div style="width: 100%;">
+                      <input type="text" class="text-input " v-model="choice.text"
+                        :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
+                        @input="handleInputSingleOrMulti($event, i, choiceIndex, 'multiChoice')"
+                        @blur="handleInputSingleOrMulti($event, i, choiceIndex, 'multiChoice')">
+                      <ssk-text color="red" v-if="choice.isErr" size="xs">
+                        กรุณากรอกตัวเลือกที่ {{ choiceIndex + 1 }}</ssk-text>
+                    </div>
                     <ssk-icon name="solid-x-circle" v-if="choiceIndex > 0" size="sx" color="black"
-                      @click="deleteChoiceSingleOrMulti(i, choiceIndex, 'multiChoice')"></ssk-icon>
+                      @click="deleteChoiceSingleOrMulti(i, choiceIndex, 'multiChoice')"
+                      style="padding-top: 12px;"></ssk-icon>
                   </div>
                   <button class="button-add-choice" @click="addChoiceSingleOrMulti(i, 'multiChoice')"
                     v-if="customerInputs[i].multiChoice.length < 10">
@@ -312,6 +332,8 @@ function getDefaultCustomInput() {
       maxValue: "",
       errMin: false,
       errMax: false,
+      errMinMsg: "",
+      errMaxMsg: "",
       isEditing: false
     },
     date: { isDate: true, amount: 0, isErr: false },
@@ -425,7 +447,7 @@ function convertToDecimal(text: string, isEditing: boolean) {
 
   if (!isDecimal && !isEditing) {
     if (intNum === "") {
-      return "0.00"
+      return ""
     }
     return intNum + '.00'
   }
@@ -454,40 +476,55 @@ function validateInputNumber(key: "minValue" | "maxValue", index: number) {
   const typeAtMin = key === "minValue";
   const typeAtMax = key === "maxValue";
 
+  // Reset Err
   if (typeAtMin && minLength > 0 && elementnumber.isMin) {
     elementnumber.errMin = false
+    elementnumber.errMinMsg = ""
   }
   if (typeAtMax && maxLength > 0 && elementnumber.isMax) {
     elementnumber.errMax = false
+    elementnumber.errMaxMsg = ""
   }
 
+  // Not fill Input MIN
   if (typeAtMin && minLength === 0 && elementnumber.isMin) {
     if (errMax) elementnumber.errMax = true
     elementnumber.errMin = true
+
+    elementnumber.errMinMsg = "กรุณากรอกตัวเลข"
   }
 
+  // Not fill Input MIN
   if (typeAtMax && maxLength === 0 && elementnumber.isMax) {
     if (errMin) elementnumber.errMin = true
     elementnumber.errMax = true
+
+    elementnumber.errMaxMsg = "กรุณากรอกตัวเลข"
   }
 
+  // Input MIN equal or more than MAX
   if (typeAtMin && bothValue && minLength > 0 && minValue >= maxValue) {
     customerInputs.value[index].number.errMin = true
+    elementnumber.errMinMsg = "กรุณากรอกค่าน้อยกว่า max"
   }
 
+  // Input MAX less than MAX
   if (typeAtMax && bothValue && maxLength > 0 && maxValue <= minValue) {
     customerInputs.value[index].number.errMax = true
+    elementnumber.errMaxMsg = "กรุณากรอกค่ามากกว่า min"
   }
 
+  // Happy case
   if (minValue !== 0 && minValue < maxValue) {
     elementnumber.errMin = false
+    elementnumber.errMinMsg = ""
   }
   if (maxValue !== 0 && minValue < maxValue) {
     elementnumber.errMax = false
+    elementnumber.errMaxMsg = ""
   }
 
 }
-
 
 function onInputSettingNumber(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean) {
   const elementNumber = customerInputs.value[index].number
@@ -671,8 +708,6 @@ watch(customerInputs.value, () => {
         min,
         max,
       })
-
-
     }
 
     if (element.select === 'date') {
@@ -924,9 +959,10 @@ li {
 
 .customer-input-number>div {
   display: grid;
-  grid-template-columns: 25px 200px 200px;
+  grid-template-columns: 25px 200px 1fr;
   align-items: center;
   min-height: 40px;
+  max-width: 445px;
 }
 
 .text-input-custom-number {
@@ -937,7 +973,7 @@ li {
 
   color: #1f2937;
   outline: none;
-  width: 227px;
+  width: 100%;
   text-align: right;
   display: flex;
   height: var(--space-40x, 40px);
@@ -950,7 +986,6 @@ li {
 .single-choice-container,
 .multi-choice-container {
   display: flex;
-  align-items: center;
   gap: 4px;
   max-width: 445px;
 }
@@ -978,6 +1013,13 @@ li {
 .custom-inputfield-container {
   width: 400px;
   position: relative;
+}
+
+.inputfield-error-msg {
+  position: absolute;
+  top: 45px;
+  left: 0;
+  width: 100%;
 }
 
 .icon-clear-customer-input {
