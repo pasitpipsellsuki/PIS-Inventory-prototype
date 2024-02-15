@@ -60,7 +60,7 @@
           <!-- <input type="text" class="text-input" placeholder="Tag" :maxlength="data.tagLength" v-model="data.tag"
             @input="setTagCount"> -->
           <Inputtag v-model="data.tag" :onEdit="false" :prodcut-variant-details-prop="[]" input-width="366"
-            input-place-holder="Tag" :show-count="true" @model-value="setTagProduct" :single-delete-tag="false"/>
+            input-place-holder="Tag" :show-count="true" @model-value="setTagProduct" :single-delete-tag="false" />
         </div>
 
       </div>
@@ -81,10 +81,9 @@ import { ref } from 'vue';
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 
-
 const store = useAddProduct();
 
-const basicInfoValidation = ref(false) 
+const basicInfoValidation = ref(false)
 
 const data = ref({
   productName: '',
@@ -148,11 +147,11 @@ const setUnitCount = () => {
 }
 
 const isvalidateBasicInfoEmpty = () => {
-  if ( data.value.productNameIsError || data.value.productDescriptionIsError ){
+  if (data.value.productNameIsError || data.value.productDescriptionIsError) {
     basicInfoValidation.value = true
 
     return false
-  } else{
+  } else {
     basicInfoValidation.value = false
 
     return true

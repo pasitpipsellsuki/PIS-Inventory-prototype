@@ -215,6 +215,7 @@ function closeModalDelete() {
 }
 
 async function refreshRemoteProductItemData() {
+  // eslint-disable-next-line no-useless-catch
   try {
     await getProductItem()
     nextTick()

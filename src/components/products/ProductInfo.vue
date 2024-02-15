@@ -17,7 +17,7 @@
         </p>
       </div>
     </div>
-    
+
     <div class="product-code">
       <div class="topic-input-text">
         <p>รหัสสินค้า <span style="color: red;">*</span></p>
@@ -136,7 +136,7 @@ function validateProductName() {
   if (trimmedName === '') {
     productNameValidation.value.require = true;
     validationInfoState.value.isProductNameValid = false;
-  } 
+  }
   else {
     productNameValidation.value.require = false;
     validationInfoState.value.isProductNameValid = true;

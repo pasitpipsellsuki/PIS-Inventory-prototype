@@ -1,5 +1,5 @@
 <template>
-      <div class="assets-container">
+  <div class="assets-container">
 
     <div class="">
       <ssk-text size="lg" color="black.900" fontWeight="bold">Assets</ssk-text>
@@ -87,7 +87,7 @@
       </div>
     </div>
 
-</div>
+  </div>
 </template>
 
 
@@ -132,8 +132,6 @@ const openFileDialogReUpload = (index: number) => {
     fileInputReUpload.value?.click();
   }
 };
-
-
 
 const handleFileUpload = async ($event: any, isReUpload: Boolean) => {
   const selectedFile = $event.target as HTMLInputElement;
@@ -249,10 +247,10 @@ async function deleteImage(index: number, image_url: string, id: number) {
     if (store === storeAddProduct) {
       storeAddProduct.productImages.splice(index, 1);
       items.value.splice(index, 1);
-      
+
       updateVariantImages(id)
 
-        } 
+    }
     else {
       const imageIndex = storeEditProduct.productItemById.productImage.findIndex(item => item.image_url === image_url);
       if (imageIndex !== -1) {
@@ -317,7 +315,7 @@ function handleDrop(evt: DragEvent, item: any) {
   return false;
 }
 
-function updateVariantImages(imageId : any) {
+function updateVariantImages(imageId: any) {
   for (const variant of Object.values(storeAddProduct.productVariant)) {
     if (imageId === variant.images[0].id) {
       variant.images[0].id = '';
@@ -421,6 +419,7 @@ defineExpose({
 
 <style scoped>
 @import '../../assets/input.css';
+
 .assets-container {
   display: flex;
   width: 1048px;
@@ -434,6 +433,7 @@ defineExpose({
   border: 1px solid var(--color-stroke-default, #E5E7EB);
   background: var(--color-bg-default, #FFF);
 }
+
 .topic-text {
   font-size: 24px;
   margin: 0;

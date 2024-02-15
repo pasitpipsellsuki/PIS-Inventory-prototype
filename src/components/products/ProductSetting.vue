@@ -756,10 +756,8 @@ watch(customerValidate.value, (newCustomerValidate) => {
 
 function validateProductSetting() {
 
-
   // Check if any condition fails
   if (storeAddProduct.productSetting.length > 0) {
-    // มีการ + ต้องเช็คข้างในว่า error ไหม ถ้าไม่ error ก็ผ่าน
 
     const isCustomerInputEmpty = storeAddProduct.productSetting.map(item => item.label).includes('')
 
@@ -776,7 +774,6 @@ function validateProductSetting() {
   }
   else {
     // Validation successful
-    // ไม่มี การ  + กดได้
     return true;
   }
 }

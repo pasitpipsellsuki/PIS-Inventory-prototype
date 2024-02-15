@@ -250,8 +250,6 @@ const getSectionRef = (sectionName: string): Ref<HTMLElement | null> => {
   }
 };
 
-
-
 const handleScroll = () => {
 
   scrollPosition.value = window.scrollY;

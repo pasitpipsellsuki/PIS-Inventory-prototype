@@ -4,10 +4,7 @@
 
     <button class="selection-product-cat">
       <p>หมวดหมู่สินค้า</p>
-      <ssk-icon
-      name="outline-chevron-down"
-      color="#6B7280"
-      ></ssk-icon>
+      <ssk-icon name="outline-chevron-down" color="#6B7280"></ssk-icon>
     </button>
   </section>
 </template>
@@ -17,11 +14,11 @@
 </script>
 
 <style scoped>
-
-.topic-input-text{
-    font-size: 24px;
+.topic-input-text {
+  font-size: 24px;
 }
-.selection-product-cat{
+
+.selection-product-cat {
 
   width: 448px;
   display: flex;
@@ -36,11 +33,11 @@
   font-family: DB HeaventRounded;
   font-style: normal;
   font-weight: 400;
-  line-height: 100%; 
+  line-height: 100%;
 
 }
 
-.selection-product-cat:hover{
+.selection-product-cat:hover {
   cursor: pointer;
 }
 </style>
