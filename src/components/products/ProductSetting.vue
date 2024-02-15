@@ -54,7 +54,11 @@
     <!-- Customer Inputs -->
     <div class="setting-container mt-24">
       <div style="width: 100%;display: flex; justify-content: space-between; align-items: center;">
-        <ssk-text size="md" color="black.900" fontWeight="bold">Customer Inputs(Advance Info.)</ssk-text>
+        <div style="display: flex;">
+          <ssk-text size="md" color="black.900" fontWeight="medium">Customer Inputs </ssk-text> &nbsp;
+          <ssk-text size="md" color="black.900">(Advance Info.)</ssk-text>&nbsp;&nbsp;
+          <ssk-icon name="outline-information-circle" color="#6B7280"></ssk-icon>
+        </div>
         <ssk-icon :name="expandCustomerInput ? 'outline-chevron-up' : 'outline-chevron-down'" color="#6B7280"
           @click=" expandCustomerInput = !expandCustomerInput"></ssk-icon>
       </div>

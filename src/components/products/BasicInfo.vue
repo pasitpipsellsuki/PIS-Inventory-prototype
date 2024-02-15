@@ -33,7 +33,7 @@
     <div class="width-100">
       <label for="productDescription" class="font-size-24">คำอธิบายสินค้า <span style="color: red;">*</span></label><br>
       <textarea :class="{ 'text-input-area': true, 'text-input-area-danger': data.productDescriptionIsError }"
-        name="productDescription" id="productDescription" cols="30" rows="10" placeholder="คำอธิบายสินค้า..."
+        name="productDescription" id="productDescription" cols="30" rows="10" placeholder="คำอธิบายสินค้า"
         :maxlength="data.productDescriptionLength" v-model="data.productDescription"
         @input="setProductDescriptionCount"></textarea>
       <div class="flex-between">
@@ -67,8 +67,8 @@
       <div style="width: 500px;">
         <div class="section-info-input">
           <p class="topic-input-text">หน่วยของสินค้า</p>
-          <input type="text" class="text-input" placeholder="หน่วย" :maxlength="data.unitLength" v-model="data.unit"
-            @input="setUnitCount">
+          <input type="text" class="text-input" placeholder="หน่วยการนับสินค้า" :maxlength="data.unitLength"
+            v-model="data.unit" @input="setUnitCount">
           <p class="character-count-text-area">({{ data.unitCount }}/{{ data.unitLength }})</p>
         </div>
       </div>

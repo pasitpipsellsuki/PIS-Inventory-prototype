@@ -4,7 +4,7 @@
       <div class="top-nav-section">
         <div class="header-section">
           <p class="nav-header-text">
-            เพิ่มสินค้า {{ productTypeText }}
+            {{ productTypeTitle }}
           </p>
         </div>
         <div class="button-submit-section">
@@ -138,6 +138,8 @@ const hoveredItem = ref<string | null>('basicInfo');
 
 const productType = ref(route.params.type);
 const productTypeText = (productType.value as string).charAt(0).toUpperCase() + (productType.value as string).slice(1);
+const productTypeTitle = computed(() => productTypeText === "Service" ? "เพิ่มบริการ " + productTypeText : "เพิ่มสินค้า " + productTypeText)
+
 const isPhysicalProduct = computed(() => {
   return productType.value === "physical";
 });
