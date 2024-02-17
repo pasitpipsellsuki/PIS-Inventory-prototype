@@ -60,12 +60,12 @@
 
     <template #first-button>
       <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" @click="onConfirmCancelFormModel">
-        ใช่ กลับไปหน้าเลือกใหม่
+        ใช่ กลับไปหน้า My Product
       </ssk-button>
 
     </template>
     <template #second-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md" @click="OnCloseFormModel">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="OnCloseFormModel">
         ไม่ อยู่หน้านี้ต่อ
       </ssk-button>
     </template>
@@ -83,7 +83,7 @@
 
     </template>
     <template #second-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md" @click="OnCloseFormModel">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="OnCloseFormModel">
         ไม่ อยู่หน้านี้ต่อ
       </ssk-button>
     </template>
@@ -92,11 +92,11 @@
   <ConfirmModel :isOpenModal="modalOnDeleteItem.show" @close="closeModalOnDeleteItem" @confirm="confrimModalOnDeleteItem">
     <template #modal-body-content-bottom>
       <div class="modal-text-body-content-bottom" style="display: flex; flex-direction: column; align-items: center;">
-        <p><span style="font-weight: 700;">คุณต้องการลบ</span> {{ modalOnDeleteItem.type }} นี้ ใช่หรือไม่</p>
+        <p><span style="font-weight: 500  ;">คุณต้องการลบ</span> {{ modalOnDeleteItem.type }} นี้ ใช่หรือไม่</p>
       </div>
     </template>
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md" @click="closeModalOnDeleteItem">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteItem">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -212,8 +212,8 @@ function onConfirmCancelFormModel() {
   storeAddProduct.productMainVariant = [] as VariantItems[]
   storeAddProduct.productImages = [] as ProductImage[]
   storeAddProduct.productSetting = [] as any
-
-  router.push('/select-product-type');
+  
+  router.push('/product-list');
 }
 
 function OnCloseFormModel() {
@@ -224,6 +224,14 @@ function OnCloseFormModel() {
 function OnConfirmGoToProductList() {
   cancelModelOnFilledForm.value.show = false
   cancelModelOnEmptyForm.value.show = false;
+
+  storeAddProduct.productName = "";
+  storeAddProduct.productDescription = "";
+  storeAddProduct.productTag = [];
+  storeAddProduct.productUnit = "";
+  storeAddProduct.productMainVariant = [] as VariantItems[]
+  storeAddProduct.productImages = [] as ProductImage[]
+  storeAddProduct.productSetting = [] as any
 
   router.push('/product-list');
 }

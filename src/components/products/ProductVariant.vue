@@ -20,7 +20,7 @@
         'text-input-disabled': onEdit == true
       }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode" @blur="validateProductCode"
         :disabled="onEdit == true ? true : false" style="width: 980px">
-      <div class="helper-text" id="product-code-id">
+      <div class="helper-text-variant-section" id="product-code-id-variant-section">
         <div class="validation-text">
           <p v-if="productCodeValidation.require">กรุณากรอกรหัสสินค้า</p>
           <p v-else-if="productCodeValidation.lengthLessThan2">กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร</p>
@@ -148,22 +148,42 @@
                       <div style="max-width: 123px;">{{ item[1].name }}</div>
                     </td>
                     <td id="table-data-sku">
-                      <input class="table-data-sku-input" :class="{ 'table-data-sku-input-on-error': item[1].skuError }"
-                        placeholder="SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)"
+                      <input class="table-data-sku-input"
+                        :class="{ 'table-data-sku-input-on-error': item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthMoreThan30 || item[1].skuErroridenticalProductCode }"
+                        placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)"
                         @blur="validateProductCodeInVariant(item)">
+                      <div class="helper-text" id="product-code-id"
+                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
+                        <div class="validation-text">
+                          <p v-if="item[1].skuError">กรุณากรอกรหัสสินค้า</p>
+                          <p v-else-if="item[1].skuErrorlengthLessThan2">กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร</p>
+                          <p v-else-if="item[1].skuErrorlengthMoreThan30">รหัสสินค้ารองรับสูงสุด 30 ตัวอักษร</p>
+                          <p v-else-if="item[1].skuErroridenticalProductCode">รหัสสินค้าซ้ำ</p>
+                        </div>
+                      </div>
                     </td>
                     <td id="table-data-barcode">
-                      <input class="table-data-barcode-input" placeholder="BC123456789012" v-model="item[1].barcode">
+                      <input class="table-data-barcode-input" placeholder="1234567890123" v-model="item[1].barcode"
+                        @input="validateProductBarcode(item)">
+                      <div class="helper-text" id="product-code-id"
+                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
+                      </div>
                     </td>
                     <td id="table-data-price">
                       <input class="table-data-price-input"
                         :class="{ 'table-data-price-input-on-error': item[1].priceError }" placeholder="0"
                         v-model="item[1].price" @input="validateProductPriceSubVariant(item)"
                         @blur="validateProductPriceSubVariant(item)">
+                      <div class="helper-text" id="product-code-id"
+                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
+                      </div>
                     </td>
                     <td id="table-data-stock">
-                      <input class="table-data-stock-input" placeholder="0" v-model="item[1].stock"
+                      <input class="table-data-stock-input" placeholder="0" v-model="item[1].stock" 
                         @input="validateProductStockSubVariant(item)" @blur="validateProductStockSubVariant(item)">
+                      <div class="helper-text" id="product-code-id"
+                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
+                      </div>
                     </td>
                   </tr>
 
@@ -207,6 +227,8 @@ import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import { useProductVaraints } from "@/stores/ProductVariants/ProductVariantsModule"
 import { filteredProductPrice } from '@/utils/ValidationRules/Product/PriceValidation'
 import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/ProductSubVariantPriceValidation'
+import { filteredProductBarCode } from '@/utils/ValidationRules/Product/BarCodeValidation'
+import { filteredProductStock } from '@/utils/ValidationRules/Product/StockValidation'
 
 import { ref, onMounted, computed } from 'vue'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
@@ -357,20 +379,38 @@ function validateProductCode() {
 }
 
 function validateProductCodeInVariant(item: any) {
+
+  const isProductCodeAvailable = checkAvailableProductCodeInDataTable(item)
+
   item[1].sku = filteredProductCode(item[1].sku);
   if (item[1].sku === '') {
     productVariantSkuValidationRequire.value = true;
     item[1].skuError = true;
-  } else {
+  } else if (isLengthLessThan2(item[1].sku)) {
+    productVariantSkuValidationRequire.value = true;
+    item[1].skuErrorlengthLessThan2 = true;
+  } else if (isProductCodeAvailable) {
+    productVariantSkuValidationRequire.value = true;
+    item[1].skuErroridenticalProductCode = true;
+  }
+  else {
     productVariantSkuValidationRequire.value = false;
+    item[1].skuErroridenticalProductCode = false;
+    item[1].skuErrorlengthLessThan2 = false;
     item[1].skuError = false;
   }
+}
+
+function validateProductBarcode(item: any) {
+  item[1].barcode = filteredProductBarCode(item[1].barcode);
 }
 
 const updateProductCode = () => {
   store.SET_PRODUCT_CODE(productCode.value)
   productCodeCount.value = productCode.value.length
 }
+
+
 
 function checkAvailableProductCode() {
   if (nameTimer.value !== null) {
@@ -395,6 +435,29 @@ function checkAvailableProductCode() {
     }
   }, 200);
 }
+
+function checkAvailableProductCodeInDataTable(item: any) {
+  let isCodeAvailable: boolean = false;
+
+  if (nameTimer.value !== null) {
+    clearTimeout(nameTimer.value);
+  }
+  nameTimer.value = setTimeout(async () => {
+    try {
+      const result = await store.checkAvailableProductCode(item[1].sku);
+
+      if (result.code) {
+        isCodeAvailable = true;
+      }
+    } catch (e: any) {
+      isCodeAvailable = false;
+    }
+  }, 200);
+
+  return isCodeAvailable;
+}
+
+
 
 function createSubVariantsFromVariantOptions(variantOptions: any) {
   return variantOptions.map((variant: any) => variant.subVariant);
@@ -421,6 +484,9 @@ const subVariantItems = computed(() => {
         }
       ],
       skuError: false,
+      skuErrorlengthLessThan2: false,
+      skuErrorlengthMoreThan30: false,
+      skuErroridenticalProductCode: false,
       priceError: false
     }
   })
@@ -442,7 +508,7 @@ function addProductVariantOption(mainVariant: any, subVariant: any) {
 
 function deleteProductVariant(item: any) {
   const index = variantOptions.value.indexOf(item);
-  const isFieldEmpty = item.variant.length === 0
+  const isFieldEmpty = item.variant.length === 0 && item.subVariant.length === 0
 
   if (isFieldEmpty) {
     confirmDeleteProductVariant(index)
@@ -493,7 +559,7 @@ const validateProductVariantPrice = () => {
 };
 
 const validateProductVariantStock = () => {
-  applyProductstock.value = filteredProductPrice(applyProductstock.value);
+  applyProductstock.value = filteredProductStock(applyProductstock.value);
 };
 
 const applyPriceToAllProducts = () => {
@@ -536,7 +602,7 @@ function validateProductPriceSubVariant(item?: any) {
 }
 
 function validateProductStockSubVariant(item?: any) {
-  item[1].stock = filteredNumber(item[1]?.stock);
+  item[1].stock = filteredProductStock(item[1]?.stock);
 }
 
 function filteredItems(item: any) {
@@ -942,7 +1008,7 @@ defineExpose({
 .table-data-stock-input,
 .table-data-barcode-input {
   display: flex;
-  height: 40px;
+  min-height: 40px;
   align-items: flex-start;
   flex: 1 0 0;
   border-radius: var(--radius-rounded-8-px, 8px);
@@ -1286,5 +1352,23 @@ defineExpose({
   object-fit: cover;
   border-radius: 4px;
   border: 1px solid var(--color-stroke-default, #E5E7EB);
+}
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type=number] {
+  -moz-appearance: textfield;
+  /* Firefox */
+}
+
+
+
+#product-code-id {
+  max-width: 162px;
+  min-height: 32px;
 }
 </style>
