@@ -481,7 +481,6 @@ function onInputSettingText(index: number) {
   isErr ?
     textElement.isErr = true
     : textElement.isErr = false
-
 }
 
 function onBlurSettingText(index: number) {
@@ -499,7 +498,6 @@ function convertToDecimal(text: string, isEditing: boolean) {
   const filteredText = text.replace(/[^0-9.]/g, '');
   const textArr = filteredText.split('.');
   const isDecimal = textArr.length > 1;
-
   let intNum = textArr[0]
   let decimalNum = textArr[1]
 
@@ -561,6 +559,7 @@ function validateInputNumber(key: "minValue" | "maxValue", index: number) {
     elementnumber.errMin = false
     elementnumber.errMinMsg = ""
   }
+
   if (typeAtMax && maxLength > 0 && elementnumber.isMax) {
     elementnumber.errMax = false
     elementnumber.errMaxMsg = ""
@@ -599,6 +598,7 @@ function validateInputNumber(key: "minValue" | "maxValue", index: number) {
     elementnumber.errMin = false
     elementnumber.errMinMsg = ""
   }
+
   if (maxValue !== 0 && minValue < maxValue) {
     elementnumber.errMax = false
     elementnumber.errMaxMsg = ""
@@ -626,21 +626,19 @@ function onBlurSettingNumber(e: Event, index: number, key: "minValue" | "maxValu
   customerInputs.value[index].number[key] = formattedValue;
 }
 
-function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItems, type: 'min' | 'max') {
-  const typeValue = type === 'min' ? 'minValue' : 'maxValue'
-
+function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItems, type: 'minValue' | 'maxValue') {
   if (text.length === 0) return ""
 
   if (isDecimal) {
-    const isAlredyDecimal = item.number[typeValue].split("").includes('.');
-    if (!isAlredyDecimal && !item.number.isEditing) item.number[typeValue] += ".00"
-    return item.number[typeValue]
+    const isAlredyDecimal = item.number[type].split("").includes('.');
+    if (!isAlredyDecimal && !item.number.isEditing) item.number[type] += ".00"
+    return item.number[type]
   }
 
   if (!isDecimal) {
-    const isAlredyDecimal = item.number[typeValue].split("").includes('.');
-    if (isAlredyDecimal) item.number[typeValue] = item.number[typeValue].split('.')[0];
-    return item.number[typeValue]
+    const isAlredyDecimal = item.number[type].split("").includes('.');
+    if (isAlredyDecimal) item.number[type] = item.number[type].split('.')[0];
+    return item.number[type]
   }
 
   return isDecimal ? text : text.split('.')[0];
@@ -738,7 +736,7 @@ function handleSettingNumber(element: SettingItems) {
   } else {
     max = 0
     if (numberValue.maxValue != "") {
-      numberValue.maxValue = formatSettingNumber(isDecimal, numberValue.maxValue, element, 'max')
+      numberValue.maxValue = formatSettingNumber(isDecimal, numberValue.maxValue, element, 'maxValue')
       max = parseFloat(numberValue.maxValue)
     }
   }
@@ -748,7 +746,7 @@ function handleSettingNumber(element: SettingItems) {
   } else {
     min = 0
     if (numberValue.minValue != "") {
-      numberValue.minValue = formatSettingNumber(isDecimal, numberValue.minValue, element, 'min')
+      numberValue.minValue = formatSettingNumber(isDecimal, numberValue.minValue, element, 'minValue')
       min = parseFloat(numberValue.minValue)
     }
   }
@@ -869,7 +867,6 @@ watch(customerInputs.value, () => {
   }
 
   storeAddProduct.SET_PRODUCT_SETTING(settingArr)
-
 })
 
 function validateProductSetting() {
