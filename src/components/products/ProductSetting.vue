@@ -425,7 +425,8 @@ function onClickSelectSetting(index: number, newSelect: typeSelect) {
 
   resetSetting(index, oldTypeSelected)
   element.select = newSelect;
-  element.showSettingSelect = false
+  element.showSettingSelect = false;
+  element.input.value = "";
 }
 
 function resetSetting(index: number, oldTypeSelected: typeSelect) {
