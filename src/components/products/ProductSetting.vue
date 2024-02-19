@@ -355,35 +355,39 @@ function addCustomerInput() {
 }
 
 function hadleDeleteCustomerInput(index: number) {
-  const isFieldEmpty = hasValueInField(customerInputs.value[index])
+  const isHaveValue = hasValueInField(customerInputs.value[index])
   const type = "Setting"
-  if (isFieldEmpty) {
-    confirmDeleteCustomerInput(index)
-  } else {
+  if (isHaveValue) {
     emit('openModal', type, index,)
+  } else {
+    confirmDeleteCustomerInput(index)
   }
 }
 
 function hasValueInField(element: SettingItems): boolean {
   // check input left side
-  if (element.input.value.length !== 0) return false
+  if (element.input.value.length !== 0) return true
 
   // check setting type
   switch (element.select) {
     case "text":
+      if (element.text.limitCharecter > 0) return true
+      break
     case "date":
-      if (element.text.limitCharecter > 0 || element.date.amount > 0) return false
+      if (element.date.amount > 0) return true
       break
     case "number":
-      if (element.number.minValue.length !== 0 || element.number.maxValue.length !== 0) return false
+      if (element.number.minValue.length !== 0 || element.number.maxValue.length !== 0) return true
       break
     case "singleChoice":
+      console.log('con :>> ', element.singleChoice.every((item) => item.text === ""));
+      if (element.singleChoice.every((item) => item.text !== "")) return true
+      break
     case "multiChoice":
-      if (element.singleChoice.every((item) => item.text === "")) return false
-      if (element.multiChoice.every((item) => item.text === "")) return false
+      if (element.multiChoice.every((item) => item.text !== "")) return true
       break
   }
-  return true
+  return false
 }
 
 function confirmDeleteCustomerInput(index: number) {
