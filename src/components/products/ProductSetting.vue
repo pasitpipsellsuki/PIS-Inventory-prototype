@@ -361,9 +361,8 @@ function addCustomerInput() {
 
 function hadleDeleteCustomerInput(index: number) {
   const isHaveValue = hasValueInField(customerInputs.value[index])
-  const type = "Setting"
   if (isHaveValue) {
-    emit('openModal', type, index,)
+    emit('openModal', index,)
   } else {
     confirmDeleteCustomerInput(index)
   }

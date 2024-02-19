@@ -39,11 +39,12 @@
     <div ref="variationsRef">
       <product-variants :prodcut-variant-option-prop="[] as VariantItems[]"
         :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
-        @openModal="onOpenModalDeleteItem" />
+        @openModal="onOpenModalDeleteVariant" />
     </div>
 
     <div ref="settingRef">
-      <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef" @openModal="onOpenModalDeleteItem" />
+      <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef"
+        @openModal="onOpenModalDeleteSetting" />
     </div>
 
     <AddProductToast :isOpenToast="isOpenToastAddProduct" />
@@ -89,10 +90,31 @@
     </template>
   </ConfirmModel>
 
-  <ConfirmModel :isOpenModal="modalOnDeleteItem.show" @close="closeModalOnDeleteItem" @confirm="confrimModalOnDeleteItem">
+  <ConfirmModel :isOpenModal="modalOnDeleteVariant.show" @close="closeModalOnDeleteVariant"
+    @confirm="confrimModalOnDeleteVariant">
     <template #modal-body-content-bottom>
       <div class="modal-text-body-content-bottom" style="display: flex; flex-direction: column; align-items: center;">
-        <p><span style="font-weight: 500  ;">คุณต้องการลบ</span> {{ modalOnDeleteItem.type }} นี้ ใช่หรือไม่</p>
+        <p><span style="font-weight: 500;">คุณต้องการลบ</span> Variant นี้ ใช่หรือไม่</p>
+      </div>
+    </template>
+    <template #first-button>
+      <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md" @click="closeModalOnDeleteVariant">
+        ไม่ต้องการ
+      </ssk-button>
+    </template>
+    <template #second-button>
+      <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md"
+        @click="confrimModalOnDeleteVariant">
+        ใช่ ต้องการลบ
+      </ssk-button>
+    </template>
+  </ConfirmModel>
+
+  <ConfirmModel :isOpenModal="modalOnDeleteSetting.show" @close="closeModalOnDeleteSetting"
+    @confirm="confrimModalOnDeleteSetting">
+    <template #modal-body-content-bottom>
+      <div class="modal-text-body-content-bottom" style="display: flex; flex-direction: column; align-items: center;">
+        <p><span style="font-weight: 500;">คุณต้องการลบ</span> Setting นี้ ใช่หรือไม่</p>
       </div>
     </template>
     <template #first-button>
@@ -101,7 +123,8 @@
       </ssk-button>
     </template>
     <template #second-button>
-      <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" @click="confrimModalOnDeleteItem">
+      <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md"
+        @click="confrimModalOnDeleteSetting">
         ใช่ ต้องการลบ
       </ssk-button>
     </template>
@@ -172,9 +195,9 @@ const cancelModelOnEmptyForm = ref({
   show: false
 })
 
-const modalOnDeleteItem = ref({
-  show: false, index: 0, type: "Setting"
-})
+const modalOnDeleteSetting = ref({ show: false, index: 0 })
+
+const modalOnDeleteVariant = ref({ show: false, index: 0 })
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll);
@@ -212,7 +235,7 @@ function onConfirmCancelFormModel() {
   storeAddProduct.productMainVariant = [] as VariantItems[]
   storeAddProduct.productImages = [] as ProductImage[]
   storeAddProduct.productSetting = [] as any
-  
+
   router.push('/product-list');
 }
 
@@ -392,27 +415,34 @@ const isFormNotFilled = computed(() => {
   return isbasicInfoSectionEmpty && isVariantionSectionEmpty && isAssetsSectionEmpty && isSettingSectionEmpty
 });
 
-function onOpenModalDeleteItem(type: "Setting" | "Variant", index: number) {
-  modalOnDeleteItem.value.show = true;
-  modalOnDeleteItem.value.index = index
-  modalOnDeleteItem.value.type = type
+function onOpenModalDeleteVariant(index: number) {
+  modalOnDeleteVariant.value.show = true;
+  modalOnDeleteVariant.value.index = index
 }
 
-function confrimModalOnDeleteItem() {
-  if (modalOnDeleteItem.value.type === "Setting") {
-    productSettingRef.value?.confirmDeleteCustomerInput(modalOnDeleteItem.value.index)
-  }
-  if (modalOnDeleteItem.value.type === "Variant") {
-    productVariantRef.value?.confirmDeleteProductVariant(modalOnDeleteItem.value.index)
-  }
-
-  closeModalOnDeleteItem()
+function confrimModalOnDeleteVariant() {
+  productVariantRef.value?.confirmDeleteProductVariant(modalOnDeleteVariant.value.index)
+  closeModalOnDeleteVariant()
 }
 
-function closeModalOnDeleteItem() {
-  modalOnDeleteItem.value.show = false;
-  modalOnDeleteItem.value.index = 0
-  modalOnDeleteItem.value.type = "Setting"
+function closeModalOnDeleteVariant() {
+  modalOnDeleteVariant.value.show = false;
+  modalOnDeleteVariant.value.index = 0
+}
+
+function onOpenModalDeleteSetting(index: number) {
+  modalOnDeleteSetting.value.show = true;
+  modalOnDeleteSetting.value.index = index
+}
+
+function confrimModalOnDeleteSetting() {
+  productSettingRef.value?.confirmDeleteCustomerInput(modalOnDeleteSetting.value.index)
+  closeModalOnDeleteSetting()
+}
+
+function closeModalOnDeleteSetting() {
+  modalOnDeleteSetting.value.show = false;
+  modalOnDeleteSetting.value.index = 0
 }
 
 </script>

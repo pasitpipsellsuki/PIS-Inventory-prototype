@@ -513,7 +513,7 @@ function deleteProductVariant(item: any) {
   if (isFieldEmpty) {
     confirmDeleteProductVariant(index)
   } else {
-    emit('openModal', "Variant", index)
+    emit('openModal', index)
   }
 }
 
