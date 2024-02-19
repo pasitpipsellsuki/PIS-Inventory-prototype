@@ -91,7 +91,7 @@
                     <template v-if="customerInputs[i].showSettingSelect">
                       <ul class="ul-input-setlect">
                         <li class="li-input-setlect" v-for="(obj, objIndex) in defaultOptionSelect" :key="objIndex"
-                          @click="onClickSelectSetting(customerInputs[i], obj.select as typeSelect)"
+                          @click="onClickSelectSetting(i, obj.select as typeSelect)"
                           :style="highlightTextSelcted(i, obj)">
                           {{ obj.text }}
                         </li>
@@ -112,14 +112,19 @@
                 <!-- Customer Input Text -->
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'text'">
                   <div
-                    style="display: grid; align-items: center; grid-template-columns: 25px 200px 200px; min-height: 40px;">
+                    style="display: grid; align-items: center; grid-template-columns: 25px 200px 1fr; min-height: 40px; max-width: 445px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-max"
                       v-model="customerInputs[i].text.isLimit" />
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                       fontWeight="thin">จำกัดตัวอักษร</ssk-text>
-                    <input type="number" class="text-input-custom" v-model="customerInputs[i].text.limitCharecter"
-                      style="width: 100%;" v-if="customerInputs[i].text.isLimit" min="0"
-                      :style="styleErrInputSetting(customerInputs[i].text.isErr)">
+                    <div style="position: relative; height: 40px;">
+                      <input type="number" class="text-input-custom" v-model="customerInputs[i].text.limitCharecter"
+                        placeholder="0" style="width: 100%;" v-if="customerInputs[i].text.isLimit"
+                        @input="onInputSettingText(i)" @blur="onBlurSettingText(i)"
+                        :style="styleErrInputSetting(customerInputs[i].text.isErr)">
+                      <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
+                        size="xs"> กรุณากรอกค่ามากกว่า 0</ssk-text>
+                    </div>
                   </div>
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
@@ -166,7 +171,8 @@
                         @input="onInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
                         @blur="onBlurSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
                         :style="styleErrInputSetting(customerInputs[i].number.errMin)">
-                      <ssk-text color="red" v-if="customerInputs[i].number.errMin" size="xs">
+                      <ssk-text color="red" v-if="customerInputs[i].number.errMin && customerInputs[i].number.isMin"
+                        size="xs">
                         {{ customerInputs[i].number.errMinMsg }}</ssk-text>
                     </div>
                   </div>
@@ -182,7 +188,8 @@
                         @input="onInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
                         @blur="onBlurSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
                         :style="styleErrInputSetting(customerInputs[i].number.errMax)">
-                      <ssk-text color="red" v-if="customerInputs[i].number.errMax" size="xs">
+                      <ssk-text color="red" v-if="customerInputs[i].number.errMax && customerInputs[i].number.isMax"
+                        size="xs">
                         {{ customerInputs[i].number.errMaxMsg }}</ssk-text>
                     </div>
                   </div>
@@ -201,9 +208,15 @@
                       v-model="customerInputs[i].date.isDate" />
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                       fontWeight="thin">กำหนดวันที่เร็วที่สุดที่สามารถเลือกได้</ssk-text>
-                    <div v-if="customerInputs[i].date.isDate" style="display: flex;">
-                      <input type="number" class="text-input-custom-date" min="0" v-model="customerInputs[i].date.amount"
-                        :style="styleErrInputSetting(customerInputs[i].date.isErr)">&nbsp;&nbsp;
+                    <div v-if="customerInputs[i].date.isDate" style="display: flex; align-items: center;">
+                      <div style="position: relative; margin-left: 20px; margin-right: 10px;">
+                        <input type="number" class="text-input-custom-date" v-model="customerInputs[i].date.amount"
+                          placeholder="0" :style="styleErrInputSetting(customerInputs[i].date.isErr)"
+                          @input="onInputSettingDate(i)" @blur="onBlurSettingDate(i)">
+                        <ssk-text color="red" v-if="customerInputs[i].date.isErr && customerInputs[i].date.isDate"
+                          size="xs" style="position: absolute; top: 40px; left: 0;"> กรุณากรอกค่ามากกว่าหรือเท่ากับ
+                          0</ssk-text>
+                      </div>
                       <ssk-text style="margin-top: 4px;" size="md" color="black.900" fontWeight="thin">วัน</ssk-text>
                     </div>
                   </div>
@@ -296,23 +309,12 @@
 import { ref, watch } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
-
 const { productPhysical, productDigital, productService } = defineProps(['productPhysical', 'productDigital', 'productService']);
 const storeAddProduct = useAddProduct();
 const emit = defineEmits(['openModal']);
 let deliveryMethod = ref('รับส่งหน้าร้าน')
 let expandDeliveryMethod = ref(true)
 let expandCustomerInput = ref(true)
-const productSettingValidationRequire = ref(false);
-const customerValidate = ref({
-  "text": false,
-  "email": false,
-  "mobile": false,
-  "number": false,
-  "date": false,
-  "singleChoice": false,
-  "multiChoice": false,
-})
 
 const defaultOptionSelect = [
   { select: "text", text: 'ข้อความ' },
@@ -329,7 +331,7 @@ function getDefaultCustomInput() {
     select: "text" as typeSelect,
     input: { value: "", isErr: false },
     showSettingSelect: false,
-    text: { isLimit: true, limitCharecter: 0, isErr: false, isRequire: true },
+    text: { isLimit: true, limitCharecter: null, isErr: false, isRequire: true },
     email: { isRequire: true },
     mobile: { isRequire: true },
     number: {
@@ -345,7 +347,7 @@ function getDefaultCustomInput() {
       errMinMsg: "",
       errMaxMsg: ""
     },
-    date: { isDate: true, amount: 0, isErr: false, isRequire: true },
+    date: { isDate: true, amount: null, isErr: false, isRequire: true },
     singleChoice: { choices: [{ text: "", isErr: false }], isRequire: true },
     multiChoice: { choices: [{ text: "", isErr: false }], isRequire: true },
 
@@ -375,10 +377,10 @@ function hasValueInField(element: SettingItems): boolean {
   // check setting type
   switch (element.select) {
     case "text":
-      if (element.text.limitCharecter > 0) return true
+      if (element.text.limitCharecter && element.text.limitCharecter > 0) return true
       break
     case "date":
-      if (element.date.amount > 0) return true
+      if (element.date.amount !== null && element.date.amount >= 0) return true
       break
     case "number":
       if (element.number.minValue.length !== 0 || element.number.maxValue.length !== 0) return true
@@ -417,11 +419,48 @@ function onFocusSelectSetting(customIndex: number) {
   customerInputs.value[customIndex].showSettingSelect = !customerInputs.value[customIndex].showSettingSelect
 }
 
-function onClickSelectSetting(item: SettingItems, newSelect: typeSelect) {
-  const oldSelected = item.select
-  item.select = newSelect;
-  item[oldSelected].isRequire = true
-  item.showSettingSelect = false
+function onClickSelectSetting(index: number, newSelect: typeSelect) {
+  const element = customerInputs.value[index]
+  const oldTypeSelected = element.select
+
+  resetSetting(index, oldTypeSelected)
+  element.select = newSelect;
+  element.showSettingSelect = false
+}
+
+function resetSetting(index: number, oldTypeSelected: typeSelect) {
+  const element = customerInputs.value[index]
+
+  // reset require on old selected
+  element[oldTypeSelected].isRequire = true
+
+  // reset setting on old selected
+  switch (element.select) {
+    case "text":
+      element.text.limitCharecter = null
+      element.text.isErr = false
+      break
+    case "number":
+      element.number.isMin = false
+      element.number.isMax = false
+      element.number.errMin = false
+      element.number.errMax = false
+      element.number.minValue = ""
+      element.number.maxValue = ""
+      element.number.errMinMsg = ""
+      element.number.errMaxMsg = ""
+      break
+    case "date":
+      element.date.isDate = true
+      element.date.isErr = false
+      element.date.amount = null
+      break
+    case "singleChoice":
+    case "multiChoice":
+      element.singleChoice.choices = [{ text: "", isErr: false }]
+      element.multiChoice.choices = [{ text: "", isErr: false }]
+      break
+  }
 }
 
 function handleCustomerInput(index: number) {
@@ -433,6 +472,27 @@ function handleCustomerInput(index: number) {
 
 function clearCustomerInputField(index: number) {
   customerInputs.value[index].input.value = ""
+}
+
+function onInputSettingText(index: number) {
+  const textElement = customerInputs.value[index].text
+  const isErr = textElement.limitCharecter !== null && textElement.limitCharecter < 1
+
+  isErr ?
+    textElement.isErr = true
+    : textElement.isErr = false
+
+}
+
+function onBlurSettingText(index: number) {
+  const textElement = customerInputs.value[index].text
+  const isLimitAndNull = textElement.isLimit && textElement.limitCharecter === null
+  const isLowerThanOne = textElement.isLimit && textElement.limitCharecter !== null && textElement.limitCharecter < 1
+  const isErr = isLimitAndNull || isLowerThanOne
+
+  isErr ?
+    textElement.isErr = true
+    : customerInputs.value[index].text.isErr = false
 }
 
 function convertToDecimal(text: string, isEditing: boolean) {
@@ -554,8 +614,8 @@ function onInputSettingNumber(e: Event, index: number, key: "minValue" | "maxVal
   validateInputNumber(key, index);
   const formattedValue = isDecimal ? convertToDecimal(inputValue, elementNumber.isEditing) : convertToInteger(inputValue);
   customerInputs.value[index].number[key] = formattedValue;
-
 }
+
 function onBlurSettingNumber(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean) {
   const elementNumber = customerInputs.value[index].number
   const inputValue = (e.target as HTMLInputElement).value;
@@ -564,9 +624,7 @@ function onBlurSettingNumber(e: Event, index: number, key: "minValue" | "maxValu
   validateInputNumber(key, index)
   const formattedValue = isDecimal ? convertToDecimal(inputValue, elementNumber.isEditing) : convertToInteger(inputValue);
   customerInputs.value[index].number[key] = formattedValue;
-
 }
-
 
 function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItems, type: 'min' | 'max') {
   const typeValue = type === 'min' ? 'minValue' : 'maxValue'
@@ -586,6 +644,29 @@ function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItem
   }
 
   return isDecimal ? text : text.split('.')[0];
+}
+
+function onInputSettingDate(index: number) {
+  const dateElement = customerInputs.value[index].date
+
+  if (dateElement.isDate) {
+    const isErr = dateElement.amount !== null && dateElement.amount < 0
+
+    isErr ?
+      dateElement.isErr = true
+      : dateElement.isErr = false
+  }
+}
+
+function onBlurSettingDate(index: number) {
+  const dateElement = customerInputs.value[index].date
+  const isDateAndNull = dateElement.isDate && dateElement.amount === null
+  const isLowerThanZero = dateElement.isDate && dateElement.amount !== null && dateElement.amount < 0
+  const isErr = isDateAndNull || isLowerThanZero
+
+  isErr ?
+    dateElement.isErr = true
+    : dateElement.isErr = false
 }
 
 function addChoiceSingleOrMulti(customerIndex: number, type: "singleChoice" | "multiChoice") {
@@ -613,16 +694,32 @@ function handleInputSingleOrMulti(e: Event, customerIndex: number, choiceIndex: 
 
 function handleSettingText(element: SettingItems) {
   const textValue = element.text
-  textValue.limitCharecter = textValue.isLimit ? textValue.limitCharecter : 0
-  const isErr = textValue.limitCharecter < 0 || textValue.limitCharecter.toString().length === 0
-  if (isErr) {
-    textValue.isErr = true
-    customerValidate.value.text = true
-  } else {
+  let limit: number | null = null;
+
+  // reset limit and err when uncheck 
+  if (!textValue.isLimit) {
+    textValue.limitCharecter = null
     textValue.isErr = false
-    customerValidate.value.text = false
   }
-  return element
+
+  // if is limit and empty set to zero that failed condition in validate submit form
+  if (textValue.isLimit && String(textValue.limitCharecter).length === 0) {
+    limit = 0
+  }
+
+  if (textValue.isLimit && textValue.limitCharecter === null) {
+    limit = 0
+  }
+
+  if (textValue.isLimit && textValue.limitCharecter) {
+    limit = textValue.limitCharecter
+  }
+
+  if (textValue.limitCharecter === 0) {
+    limit = 0
+  }
+
+  return { element, limit }
 }
 
 function handleSettingNumber(element: SettingItems) {
@@ -661,38 +758,40 @@ function handleSettingNumber(element: SettingItems) {
 
 function handleSettingDate(element: SettingItems) {
   const dateValue = element.date;
-  const amount = dateValue.amount;
+  const amount = dateValue.amount
   const isDate = dateValue.isDate;
+  let date = null
 
-  const today = new Date();
-  const nextDay = new Date(today);
-  nextDay.setDate(today.getDate() + amount);
-
-  let day = isDate ? nextDay.getDate() : today.getDate();
-  let month = isDate ? nextDay.getMonth() + 1 : today.getMonth() + 1;
-  const year = isDate ? nextDay.getFullYear() : today.getFullYear();
-
-  const formatedDay = day < 10 ? "0" + day : String(day);
-  const formatedMont = month < 10 ? "0" + month : String(month);
-  const result = `${year}-${formatedMont}-${formatedDay}`;
-
-  const isErr = dateValue.amount < 0 || dateValue.amount.toString().length === 0;
-  if (isErr) {
-    dateValue.isErr = true;
-    customerValidate.value.text = true;
-  } else {
+  // reset on uncheck isDate
+  if (!isDate) {
     dateValue.isErr = false;
-    customerValidate.value.text = false;
+    dateValue.amount = null
   }
 
-  return { element, result }
+  if (amount !== null) {
+    const today = new Date();
+    const nextDay = new Date(today);
+    nextDay.setDate(today.getDate() + amount);
+
+    let day = isDate ? nextDay.getDate() : today.getDate();
+    let month = isDate ? nextDay.getMonth() + 1 : today.getMonth() + 1;
+    const year = isDate ? nextDay.getFullYear() : today.getFullYear();
+
+    const formatedDay = day < 10 ? "0" + day : String(day);
+    const formatedMont = month < 10 ? "0" + month : String(month);
+    date = `${year}-${formatedMont}-${formatedDay}`;
+  }
+
+  // Retun 0 due to failed case on empty field and amount lower than 0
+  if (isDate && (amount === null || amount < 0 || String(amount).length === 0)) date = 0
+  if (!isDate) date === 0
+
+  return { element, date }
 }
 
 
 function handleSettingSingleOrMulti(element: SettingItems, type: "singleChoice" | "multiChoice") {
   const choicesArr = element[type].choices.map(choice => choice.text)
-  const isError = element[type].choices.map(item => item.isErr).includes(true)
-  isError ? customerValidate.value[type] = true : customerValidate.value[type] = false;
   return { element, choices: choicesArr }
 }
 
@@ -701,12 +800,12 @@ watch(customerInputs.value, () => {
 
   for (const element of customerInputs.value) {
     if (element.select === 'text') {
-      const updatedElement = handleSettingText(element)
+      const { element: updatedElement, limit } = handleSettingText(element)
       settingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.text.isRequire,
-        limit: updatedElement.text.limitCharecter,
+        limit,
       })
     }
 
@@ -739,12 +838,12 @@ watch(customerInputs.value, () => {
     }
 
     if (element.select === 'date') {
-      const { element: updatedElement, result } = handleSettingDate(element)
+      const { element: updatedElement, date } = handleSettingDate(element)
       settingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.date.isRequire,
-        date: result
+        date
       })
     }
 
@@ -773,15 +872,6 @@ watch(customerInputs.value, () => {
 
 })
 
-watch(customerValidate.value, (newCustomerValidate) => {
-  const arrErrSetting = Object.values(newCustomerValidate);
-  const isErrSetting = arrErrSetting.includes(true)
-
-  isErrSetting ?
-    productSettingValidationRequire.value = true
-    : productSettingValidationRequire.value = false
-})
-
 function validateProductSetting() {
 
   // Check if any condition fails
@@ -807,8 +897,10 @@ function validateProductSetting() {
 }
 
 function validateCustomerInputField(datas: any) {
-
   for (let index = 0; index < datas.length; index++) {
+    if (datas[index].type === "text") {
+      if (datas[index].limit === 0) return true
+    }
 
     if (datas[index].type == "number") {
       if (datas[index].min === 0 || datas[index].max === 0) return true
@@ -817,6 +909,11 @@ function validateCustomerInputField(datas: any) {
           return true
         }
       }
+    }
+
+    if (datas[index].type === "date") {
+      console.log('object :>> ', datas[index]);
+      if (datas[index].date === 0) return true
     }
 
     if (datas[index].type == "singleChoice") {
@@ -912,9 +1009,15 @@ defineExpose({
   font-size: 16px;
   color: #1f2937;
   outline: none;
-  height: 30px;
+  height: 40px;
   width: 295px;
-  margin-left: 30px;
+  text-align: right;
+}
+
+.text-input-custom-err-msg {
+  position: absolute;
+  top: 40px;
+  left: 0px;
 }
 
 .text-input-custom-date {
@@ -925,9 +1028,9 @@ defineExpose({
   font-size: 16px;
   color: #1f2937;
   outline: none;
-  height: 30px;
+  height: 40px;
   width: 180px;
-  margin-left: 30px;
+  text-align: right;
 }
 
 .setting-container {

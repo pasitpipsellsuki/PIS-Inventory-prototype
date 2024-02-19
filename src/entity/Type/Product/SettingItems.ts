@@ -29,7 +29,7 @@ export type SettingInputField = { value: string; isErr: boolean }
 
 export type SettingText = {
   isLimit: boolean
-  limitCharecter: number
+  limitCharecter: number | null
   isErr: boolean
   isRequire: boolean
 }
@@ -54,7 +54,7 @@ export type SettingNumber = {
 
 export type SettingDate = {
   isDate: boolean
-  amount: number
+  amount: number | null
   isErr: boolean
   isRequire: boolean
 }

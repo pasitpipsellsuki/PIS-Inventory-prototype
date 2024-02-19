@@ -307,8 +307,9 @@ function submitForm() {
 async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
-    await storeAddProduct.addProduct(requestBody)
-    onOpenToastAddProduct()
+    console.log('requestBody :>> ', requestBody);
+    // await storeAddProduct.addProduct(requestBody)
+    // onOpenToastAddProduct()
   }
   catch (error) {
     return error
