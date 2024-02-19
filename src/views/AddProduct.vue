@@ -122,7 +122,7 @@
       </div>
     </template>
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteItem">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteSetting">
         ไม่ต้องการ
       </ssk-button>
     </template>
