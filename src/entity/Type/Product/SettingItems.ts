@@ -1,29 +1,70 @@
 export type SettingItems = {
-  input: { value: string; isErr: boolean }
-  select: string
-  required: boolean
+  select: typeSelect
+  input: SettingInputField
   showSettingSelect: boolean
-  text: { isLimit: boolean; limitCharecter: number; isErr: boolean }
-  date: { isDate: boolean; amount: number; isErr: boolean }
+  text: SettingText
+  email: SettingEmail
+  mobile: SettingMobile
   number: SettingNumber
-  singleChoice: { text: string; isErr: boolean }[]
-  multiChoice: { text: string; isErr: boolean }[]
+  date: SettingDate
+  singleChoice: SettingSingleChoice
+  multiChoice: SettingMultiChoice
 }
+
+export type typeSelect =
+  | 'text'
+  | 'email'
+  | 'mobile'
+  | 'number'
+  | 'date'
+  | 'singleChoice'
+  | 'multiChoice'
+
+export type settingSelectOption = {
+  select: string
+  text: string
+}
+
+export type SettingInputField = { value: string; isErr: boolean }
+
+export type SettingText = {
+  isLimit: boolean
+  limitCharecter: number
+  isErr: boolean
+  isRequire: boolean
+}
+
+export type SettingEmail = { isRequire: boolean }
+
+export type SettingMobile = { isRequire: boolean }
 
 export type SettingNumber = {
   isDecimal: boolean
   isMin: boolean
   isMax: boolean
-  minValue: string
-  maxValue: string
+  isRequire: boolean
   errMin: boolean
   errMax: boolean
+  isEditing: boolean
+  minValue: string
+  maxValue: string
   errMinMsg: string
   errMaxMsg: string
-  isEditing: boolean
 }
 
-export type settingSelectOption = {
-  select: string
-  text: string
+export type SettingDate = {
+  isDate: boolean
+  amount: number
+  isErr: boolean
+  isRequire: boolean
+}
+
+export type SettingSingleChoice = {
+  choices: { text: string; isErr: boolean }[]
+  isRequire: boolean
+}
+
+export type SettingMultiChoice = {
+  choices: { text: string; isErr: boolean }[]
+  isRequire: boolean
 }

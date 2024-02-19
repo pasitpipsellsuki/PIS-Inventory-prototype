@@ -91,7 +91,8 @@
                     <template v-if="customerInputs[i].showSettingSelect">
                       <ul class="ul-input-setlect">
                         <li class="li-input-setlect" v-for="(obj, objIndex) in defaultOptionSelect" :key="objIndex"
-                          @click="onClickSelectSetting(customerInputs[i], obj)" :style="highlightTextSelcted(i, obj)">
+                          @click="onClickSelectSetting(customerInputs[i], obj.select as typeSelect)"
+                          :style="highlightTextSelcted(i, obj)">
                           {{ obj.text }}
                         </li>
                       </ul>
@@ -123,7 +124,7 @@
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].required" />
+                      v-model="customerInputs[i].text.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -132,7 +133,7 @@
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
                   <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].required" />
+                      v-model="customerInputs[i].email.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -141,7 +142,7 @@
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
                   <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].required" />
+                      v-model="customerInputs[i].mobile.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -187,7 +188,7 @@
                   </div>
                   <div>
                     <input class="input-checkbox-1" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].required" />
+                      v-model="customerInputs[i].number.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -209,7 +210,7 @@
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].required" />
+                      v-model="customerInputs[i].date.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -217,8 +218,9 @@
                 <!-- Customer Single Choice -->
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'singleChoice'"
                   class="customer-input-single-choice">
-                  <div class="single-choice-container" v-for="(choice, choiceIndex) in customerInputs[i].singleChoice"
-                    :key="choiceIndex" style="margin-bottom: 8px;">
+                  <div class="single-choice-container"
+                    v-for="(choice, choiceIndex) in customerInputs[i].singleChoice.choices" :key="choiceIndex"
+                    style="margin-bottom: 8px;">
                     <div style="width: 100%;">
                       <input type="text" class="text-input " v-model="choice.text"
                         :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
@@ -232,14 +234,14 @@
                       style="padding-top: 12px;"></ssk-icon>
                   </div>
                   <button class="button-add-choice" @click="addChoiceSingleOrMulti(i, 'singleChoice')"
-                    v-if="customerInputs[i].singleChoice.length < 10">
+                    v-if="customerInputs[i].singleChoice.choices.length < 10">
                     <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon>
-                    เพิ่มตัวเลือก {{ customerInputs[i].singleChoice.length }}/10
+                    เพิ่มตัวเลือก {{ customerInputs[i].singleChoice.choices.length }}/10
                   </button>
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].required" />
+                      v-model="customerInputs[i].singleChoice.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -247,8 +249,9 @@
                 <!-- Customer multi Choice  -->
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'multiChoice'"
                   class="customer-input-multi-choice">
-                  <div class="multi-choice-container" v-for="(choice, choiceIndex) in customerInputs[i].multiChoice"
-                    :key="choiceIndex" style="margin-bottom: 8px;">
+                  <div class="multi-choice-container"
+                    v-for="(choice, choiceIndex) in customerInputs[i].multiChoice.choices" :key="choiceIndex"
+                    style="margin-bottom: 8px;">
                     <div style="width: 100%;">
                       <input type="text" class="text-input " v-model="choice.text"
                         :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
@@ -262,14 +265,14 @@
                       style="padding-top: 12px;"></ssk-icon>
                   </div>
                   <button class="button-add-choice" @click="addChoiceSingleOrMulti(i, 'multiChoice')"
-                    v-if="customerInputs[i].multiChoice.length < 10">
+                    v-if="customerInputs[i].multiChoice.choices.length < 10">
                     <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon>
-                    เพิ่มตัวเลือก {{ customerInputs[i].multiChoice.length }}/10
+                    เพิ่มตัวเลือก {{ customerInputs[i].multiChoice.choices.length }}/10
                   </button>
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].required" />
+                      v-model="customerInputs[i].multiChoice.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -292,7 +295,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
-import type { SettingItems, settingSelectOption } from "@/entity/Type/Product/SettingItems"
+import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
 
 const { productPhysical, productDigital, productService } = defineProps(['productPhysical', 'productDigital', 'productService']);
 const storeAddProduct = useAddProduct();
@@ -323,26 +326,28 @@ const defaultOptionSelect = [
 
 function getDefaultCustomInput() {
   const defaultCustomInput = {
+    select: "text" as typeSelect,
     input: { value: "", isErr: false },
-    select: 'text',
-    required: true,
     showSettingSelect: false,
-    text: { isLimit: true, limitCharecter: 0, isErr: false },
+    text: { isLimit: true, limitCharecter: 0, isErr: false, isRequire: true },
+    email: { isRequire: true },
+    mobile: { isRequire: true },
     number: {
       isDecimal: false,
       isMin: false,
       isMax: false,
-      minValue: "",
-      maxValue: "",
+      isRequire: true,
       errMin: false,
       errMax: false,
+      isEditing: false,
+      minValue: "",
+      maxValue: "",
       errMinMsg: "",
-      errMaxMsg: "",
-      isEditing: false
+      errMaxMsg: ""
     },
-    date: { isDate: true, amount: 0, isErr: false },
-    singleChoice: [{ text: "", isErr: false }],
-    multiChoice: [{ text: "", isErr: false }],
+    date: { isDate: true, amount: 0, isErr: false, isRequire: true },
+    singleChoice: { choices: [{ text: "", isErr: false }], isRequire: true },
+    multiChoice: { choices: [{ text: "", isErr: false }], isRequire: true },
 
   }
   return { ...defaultCustomInput }
@@ -380,11 +385,10 @@ function hasValueInField(element: SettingItems): boolean {
       if (element.number.minValue.length !== 0 || element.number.maxValue.length !== 0) return true
       break
     case "singleChoice":
-      console.log('con :>> ', element.singleChoice.every((item) => item.text === ""));
-      if (element.singleChoice.every((item) => item.text !== "")) return true
+      if (element.singleChoice.choices.every((item) => item.text !== "")) return true
       break
     case "multiChoice":
-      if (element.multiChoice.every((item) => item.text !== "")) return true
+      if (element.multiChoice.choices.every((item) => item.text !== "")) return true
       break
   }
   return false
@@ -414,8 +418,10 @@ function onFocusSelectSetting(customIndex: number) {
   customerInputs.value[customIndex].showSettingSelect = !customerInputs.value[customIndex].showSettingSelect
 }
 
-function onClickSelectSetting(item: SettingItems, selectedObj: settingSelectOption) {
-  item.select = selectedObj.select;
+function onClickSelectSetting(item: SettingItems, newSelect: typeSelect) {
+  const oldSelected = item.select
+  item.select = newSelect;
+  item[oldSelected].isRequire = true
   item.showSettingSelect = false
 }
 
@@ -584,26 +590,26 @@ function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItem
 }
 
 function addChoiceSingleOrMulti(customerIndex: number, type: "singleChoice" | "multiChoice") {
-  const countChoice = customerInputs.value[customerIndex][type].length
+  const countChoice = customerInputs.value[customerIndex][type].choices.length
   if (countChoice < 10) {
-    customerInputs.value[customerIndex][type].push({ text: "", isErr: false })
+    customerInputs.value[customerIndex][type].choices.push({ text: "", isErr: false })
   }
 }
 
 function deleteChoiceSingleOrMulti(customerIndex: number, index: number, type: "singleChoice" | "multiChoice") {
   if (index != 0) {
-    customerInputs.value[customerIndex][type].splice(index, 1)
+    customerInputs.value[customerIndex][type].choices.splice(index, 1)
   }
 }
 
 function handleInputSingleOrMulti(e: Event, customerIndex: number, choiceIndex: number, type: "singleChoice" | "multiChoice") {
   const inputValue = (e.target as HTMLInputElement).value;
   const isEmptyInput = inputValue.trim().length === 0
-  const typeChoice = customerInputs.value[customerIndex][type]
+  const item = customerInputs.value[customerIndex][type].choices
 
   isEmptyInput ?
-    typeChoice[choiceIndex].isErr = true
-    : typeChoice[choiceIndex].isErr = false;
+    item[choiceIndex].isErr = true
+    : item[choiceIndex].isErr = false;
 }
 
 function handleSettingText(element: SettingItems) {
@@ -685,10 +691,10 @@ function handleSettingDate(element: SettingItems) {
 
 
 function handleSettingSingleOrMulti(element: SettingItems, type: "singleChoice" | "multiChoice") {
-  const choices = element[type].map(choice => choice.text)
-  const isError = element[type].map(item => item.isErr).includes(true)
+  const choicesArr = element[type].choices.map(choice => choice.text)
+  const isError = element[type].choices.map(item => item.isErr).includes(true)
   isError ? customerValidate.value[type] = true : customerValidate.value[type] = false;
-  return { element, choices }
+  return { element, choices: choicesArr }
 }
 
 watch(customerInputs.value, () => {
@@ -700,16 +706,24 @@ watch(customerInputs.value, () => {
       settingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
-        required: updatedElement.required,
+        required: updatedElement.text.isRequire,
         limit: updatedElement.text.limitCharecter,
       })
     }
 
-    if (element.select === 'email' || element.select === 'mobile') {
+    if (element.select === 'email') {
       settingArr.push({
         label: element.input.value,
         type: element.select,
-        required: element.required,
+        required: element.email.isRequire,
+      })
+    }
+
+    if (element.select === 'mobile') {
+      settingArr.push({
+        label: element.input.value,
+        type: element.select,
+        required: element.mobile.isRequire,
       })
     }
 
@@ -718,7 +732,7 @@ watch(customerInputs.value, () => {
       settingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
-        required: updatedElement.required,
+        required: updatedElement.number.isRequire,
         isDecimal: updatedElement.number.isDecimal,
         min,
         max,
@@ -730,7 +744,7 @@ watch(customerInputs.value, () => {
       settingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
-        required: updatedElement.required,
+        required: updatedElement.date.isRequire,
         date: result
       })
     }
@@ -740,7 +754,7 @@ watch(customerInputs.value, () => {
       settingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
-        required: updatedElement.required,
+        required: updatedElement.singleChoice,
         choices,
       })
     }
@@ -750,7 +764,7 @@ watch(customerInputs.value, () => {
       settingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
-        required: updatedElement.required,
+        required: updatedElement.multiChoice.isRequire,
         choices,
       })
     }
