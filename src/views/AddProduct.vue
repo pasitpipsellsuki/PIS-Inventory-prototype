@@ -53,10 +53,12 @@
 
   <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel" @confirm="onConfirmCancelFormModel">
     <template #modal-body-content-bottom>
-      <p class="modal-text-body-content-bottom"> คุณต้องการ ยกเลิก เพื่อกลับไปหน้า <br> เลือกประเภทสินค้า/บริการ
-        ใหม่ใช่หรือไม่ </p>
+      <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไปหน้า
+        <br><span style="font-weight: 500;">เลือกประเภทสินค้า/บริการ</span> ใหม่ใช่หรือไม่
+      </p>
       <p class="modal-text-body-content-bottom" style="padding-top: 24px; color:#E11D48 ;">
-        ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก </p>
+        <span style="font-weight: 500;">ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก</span>
+      </p>
     </template>
 
     <template #first-button>
@@ -74,7 +76,9 @@
 
   <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel" @confirm="OnConfirmGoToProductList">
     <template #modal-body-content-bottom>
-      <p class="modal-text-body-content-bottom"> คุณต้องการ ยกเลิก เพื่อกลับไป <br> หน้า My Product หรือไม่</p>
+      <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไป
+        <br>หน้า <span style="font-weight: 500;">My Product</span> หรือไม่
+      </p>
     </template>
 
     <template #first-button>
@@ -307,9 +311,8 @@ function submitForm() {
 async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
-    console.log('requestBody :>> ', requestBody);
-    // await storeAddProduct.addProduct(requestBody)
-    // onOpenToastAddProduct()
+    await storeAddProduct.addProduct(requestBody)
+    onOpenToastAddProduct()
   }
   catch (error) {
     return error
@@ -394,7 +397,7 @@ async function onOpenToastAddProduct() {
   setTimeout(() => {
     onCloseToastAddProduct()
     router.push("/product-list")
-  }, 5000);
+  }, 3000);
 }
 
 const isFormNotFilled = computed(() => {

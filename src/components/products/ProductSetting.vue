@@ -912,7 +912,6 @@ function validateCustomerInputField(datas: any) {
     }
 
     if (datas[index].type === "date") {
-      console.log('object :>> ', datas[index]);
       if (datas[index].date === 0) return true
     }
 
