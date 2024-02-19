@@ -56,7 +56,7 @@ export const useProductList = defineStore('productlist', {
           productCode: item.code,
           productPrice: item.price,
           productType: convertProductType(item.type),
-          productDate: item.created_at,
+          productDate: item.updated_at,
           productAction: ''
         }))
         this.SET_PRODUCT_ITEM(results)
