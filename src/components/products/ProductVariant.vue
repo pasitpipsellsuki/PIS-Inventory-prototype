@@ -179,7 +179,7 @@
                       </div>
                     </td>
                     <td id="table-data-stock">
-                      <input class="table-data-stock-input" placeholder="0" v-model="item[1].stock" 
+                      <input class="table-data-stock-input" placeholder="0" v-model="item[1].stock"
                         @input="validateProductStockSubVariant(item)" @blur="validateProductStockSubVariant(item)">
                       <div class="helper-text" id="product-code-id"
                         v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
@@ -389,6 +389,7 @@ function validateProductCodeInVariant(item: any) {
   } else if (isLengthLessThan2(item[1].sku)) {
     productVariantSkuValidationRequire.value = true;
     item[1].skuErrorlengthLessThan2 = true;
+    item[1].skuError = false;
   } else if (isProductCodeAvailable) {
     productVariantSkuValidationRequire.value = true;
     item[1].skuErroridenticalProductCode = true;

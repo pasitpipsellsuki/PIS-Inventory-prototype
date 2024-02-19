@@ -3,7 +3,7 @@
     <div class="toast-body">
       <div class="toast-body-content">
         <ssk-icon name="solid-exclamation-circle" size="lg"></ssk-icon>
-        <ssk-text class="toast-title" color="#1F2937" size="md">บัททึกข้อมูลสินค้า / บริการใหม่สำเร็จ</ssk-text>
+        <ssk-text class="toast-title" color="#1F2937" size="md">บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ</ssk-text>
       </div>
 
 

@@ -102,7 +102,7 @@
       </div>
     </template>
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="black" Size="md" @click="closeModalOnDeleteVariant">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteVariant">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -383,6 +383,13 @@ const isButtonSubmitDisabled = computed(() => {
   const isProductCodeIsValid = productVariantRef.value?.validateProductCode()
 
   const isSettingComplete = productSettingRef.value?.validateProductSetting()
+
+  console.log('isImagesComplete :>> ', isImagesComplete);
+  console.log('isBasicInfoComplete :>> ', isBasicInfoComplete);
+  console.log('isVariantInfoComplete :>> ', isVariantInfoComplete);
+  console.log('isProductCodeIsValid :>> ', isProductCodeIsValid);
+  console.log('isSettingComplete :>> ', isSettingComplete);
+  console.log('----------------');
 
   return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
 });

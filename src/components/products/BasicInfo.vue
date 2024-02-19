@@ -147,14 +147,10 @@ const setUnitCount = () => {
 }
 
 const isvalidateBasicInfoEmpty = () => {
-  if (data.value.productNameIsError || data.value.productDescriptionIsError) {
-    basicInfoValidation.value = true
-
-    return false
-  } else {
-    basicInfoValidation.value = false
-
+  if (data.value.productName.length > 0 && data.value.productDescription.length > 0) {
     return true
+  } else {
+    return false
   }
 }
 
