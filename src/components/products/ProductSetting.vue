@@ -452,12 +452,19 @@ function convertToDecimal(text: string, isEditing: boolean) {
     }
   }
 
-
   if (!isDecimal && !isEditing) {
     if (intNum === "") {
       return ""
     }
     return intNum + '.00'
+  }
+
+  if (isDecimal && isEditing) {
+    return intNum + '.' + decimalNum.slice(0, 2)
+  }
+
+  if (!isDecimal && isEditing) {
+    return intNum
   }
 
   return intNum + '.' + decimalNum.slice(0, 2)
@@ -539,7 +546,7 @@ function onInputSettingNumber(e: Event, index: number, key: "minValue" | "maxVal
   const inputValue = (e.target as HTMLInputElement).value;
   elementNumber.isEditing = true
 
-  validateInputNumber(key, index)
+  validateInputNumber(key, index);
   const formattedValue = isDecimal ? convertToDecimal(inputValue, elementNumber.isEditing) : convertToInteger(inputValue);
   customerInputs.value[index].number[key] = formattedValue;
 
