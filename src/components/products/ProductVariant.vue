@@ -379,7 +379,7 @@ function validateProductCode() {
 }
 
 function validateProductCodeInVariant(item: any) {
-
+  checkAvailableProductCodeInDataTable(item)
   const isProductCodeAvailable = checkAvailableProductCodeInDataTable(item)
 
   item[1].sku = filteredProductCode(item[1].sku);
@@ -445,8 +445,8 @@ function checkAvailableProductCodeInDataTable(item: any) {
   }
   nameTimer.value = setTimeout(async () => {
     try {
-      const result = await store.checkAvailableProductCode(item[1].sku);
-
+      const result = await store.checkAvailableProductSkuVariant(item[1].sku);
+      console.log(item[1].sku)
       if (result.code) {
         isCodeAvailable = true;
       }

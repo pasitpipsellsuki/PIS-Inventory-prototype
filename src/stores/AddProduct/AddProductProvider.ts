@@ -39,6 +39,11 @@ export class AddProductProvider extends HttpRequest {
     return instance.axios.get(`/products/code/${productCode}`)
   }
 
+  static async checkAvailableProductSkuVariant(productSkuVariant : string){
+    const instance = this.getInstance();
+    return instance.axios.get(`/products/sku-variant/${productSkuVariant}`)
+  }
+  
   static async uploadProductImage(productimage : any, onUploadProgress: (progress: number) => void){
     const instance = this.getInstance();
     const formData = new FormData();

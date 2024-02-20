@@ -64,6 +64,20 @@ export const useAddProduct = defineStore('add-product', {
         throw new Error(`unknown error: ${err}`)
       }
     },
+    async checkAvailableProductSkuVariant(productSku: string) {
+      try {
+        const resp = await AddProductProvider.checkAvailableProductSkuVariant(productSku)
+        console.log(resp.data)
+        return resp.data
+      } catch (err: any) {
+        if (err.response?.data) {
+          const code = err.response?.data.error_code
+          const message = err.response?.data.error
+          throw new Error(`unknown error: ${message} code : ${code}`)
+        }
+        throw new Error(`unknown error: ${err}`)
+      }
+    },
     async uploadProductImage(productImage: any, index: number) {
       try {
         let uploadProgress = 0
