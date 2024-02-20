@@ -385,13 +385,6 @@ const isButtonSubmitDisabled = computed(() => {
 
   const isSettingComplete = productSettingRef.value?.validateProductSetting()
 
-  console.log('isImagesComplete :>> ', isImagesComplete);
-  console.log('isBasicInfoComplete :>> ', isBasicInfoComplete);
-  console.log('isVariantInfoComplete :>> ', isVariantInfoComplete);
-  console.log('isProductCodeIsValid :>> ', isProductCodeIsValid);
-  console.log('isSettingComplete :>> ', isSettingComplete);
-  console.log('----------------');
-
   return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
 });
 
