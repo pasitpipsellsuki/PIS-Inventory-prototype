@@ -155,7 +155,7 @@
                       <div class="helper-text" id="product-code-id"
                         v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
                         <div class="validation-text">
-                          <p v-if="item[1].skuError">กรุณากรอกรหัสสินค้า</p>
+                          <p v-if="item[1].skuError">กรุณากรอกSKU</p>
                           <p v-else-if="item[1].skuErrorlengthLessThan2">กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร</p>
                           <p v-else-if="item[1].skuErrorlengthMoreThan30">รหัสสินค้ารองรับสูงสุด 30 ตัวอักษร</p>
                           <p v-else-if="item[1].skuErroridenticalProductCode">รหัสสินค้าซ้ำ</p>
