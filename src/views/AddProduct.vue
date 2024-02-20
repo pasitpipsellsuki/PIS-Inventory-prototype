@@ -312,6 +312,7 @@ async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
     await storeAddProduct.addProduct(requestBody)
+    storeAddProduct.productImages = []
     onOpenToastAddProduct()
   }
   catch (error) {
