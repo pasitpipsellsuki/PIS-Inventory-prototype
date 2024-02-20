@@ -10,7 +10,7 @@
 
                     <div class="dialog-panel">
                         <div class="dialog-title">{{ dialogTitle }}</div>
-                        <div class="divider"></div>
+
 
                         <div class="dialog-description">
                             {{ dialogText }}
@@ -122,7 +122,7 @@ function confirmDialog() {
 
     width: 440px;
     min-width: 300px;
-    height: 204px;
+
 
     border-radius: var(--radius-rounded-8px, 8px);
     background: var(--color-bg-default, #FFF);
