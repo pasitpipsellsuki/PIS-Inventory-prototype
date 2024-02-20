@@ -155,7 +155,7 @@
                       <div class="helper-text" id="product-code-id"
                         v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
                         <div class="validation-text">
-                          <p v-if="item[1].skuError">กรุณากรอกรหัส SKU</p>
+                          <p v-if="item[1].skuError">กรุณากรอกรหัสสินค้า</p>
                           <p v-else-if="item[1].skuErrorlengthLessThan2">กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร</p>
                           <p v-else-if="item[1].skuErrorlengthMoreThan30">รหัสสินค้ารองรับสูงสุด 30 ตัวอักษร</p>
                           <p v-else-if="item[1].skuErroridenticalProductCode">รหัสสินค้าซ้ำ</p>
@@ -525,6 +525,11 @@ function confirmDeleteProductVariant(index: any) {
 };
 
 function validateProductOptionVariant() {
+  // Check if all Option varient isEmpty
+  const someOptionVariantHaveValue = variantOptions.value.some((option: any) => {
+    return option.variant !== "" && option.subVariant.length !== 0;
+  })
+
   // Check if any option variant is empty
   const isOptionVariantsEmpty = variantOptions.value.some((option: any) => {
     return option.variant === "" || option.subVariant.length === 0;
@@ -540,7 +545,7 @@ function validateProductOptionVariant() {
 
   // Check if any condition fails
   if (hasVariantOptions) {
-    if (isSubVariantsEmpty || isOptionVariantsEmpty) {
+    if (someOptionVariantHaveValue && isSubVariantsEmpty) {
       // Validation failed
       return false;
     }

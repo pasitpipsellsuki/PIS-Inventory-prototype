@@ -872,60 +872,62 @@ watch(customerInputs.value, () => {
 
 function validateProductSetting() {
 
-  // Check if any condition fails
-  if (storeAddProduct.productSetting.length > 0) {
+  // // Check if any condition fails
+  // if (storeAddProduct.productSetting.length > 0) {
 
-    const isCustomerInputEmpty = storeAddProduct.productSetting.map(item => item.label).includes('')
+  //   const isCustomerInputEmpty = storeAddProduct.productSetting.map(item => item.label).includes('')
 
-    const isCustomerInputFieldEmpty = validateCustomerInputField(storeAddProduct.productSetting)
+  //   const isCustomerInputFieldEmpty = validateCustomerInputField(storeAddProduct.productSetting)
 
-    if (isCustomerInputEmpty || isCustomerInputFieldEmpty) {
-      // Validation failed
-      return false;
-    }
-    else {
-      // Validation successful
-      return true
-    }
-  }
-  else {
-    // Validation successful
-    return true;
-  }
+  //   if (isCustomerInputEmpty || isCustomerInputFieldEmpty) {
+  //     // Validation failed
+  //     return false;
+  //   }
+  //   else {
+  //     // Validation successful
+  //     return true
+  //   }
+  // }
+  // else {
+  //   // Validation successful
+  //   return true;
+  // }
+
+  return true
 }
 
 function validateCustomerInputField(datas: any) {
-  for (let index = 0; index < datas.length; index++) {
-    if (datas[index].type === "text") {
-      if (datas[index].limit === 0) return true
-    }
+  // for (let index = 0; index < datas.length; index++) {
+  //   if (datas[index].type === "text") {
+  //     if (datas[index].limit === 0) return true
+  //   }
 
-    if (datas[index].type == "number") {
-      if (datas[index].min === 0 || datas[index].max === 0) return true
-      if (datas[index].min !== null && datas[index].max !== null) {
-        if (datas[index].min >= datas[index].max) {
-          return true
-        }
-      }
-    }
+  //   if (datas[index].type == "number") {
+  //     if (datas[index].min === 0 || datas[index].max === 0) return true
+  //     if (datas[index].min !== null && datas[index].max !== null) {
+  //       if (datas[index].min >= datas[index].max) {
+  //         return true
+  //       }
+  //     }
+  //   }
 
-    if (datas[index].type === "date") {
-      if (datas[index].date === 0) return true
-    }
+  //   if (datas[index].type === "date") {
+  //     if (datas[index].date === 0) return true
+  //   }
 
-    if (datas[index].type == "singleChoice") {
-      const isHaveEmpty = datas[index].choices.includes('')
-      if (isHaveEmpty) return true
-    }
+  //   if (datas[index].type == "singleChoice") {
+  //     const isHaveEmpty = datas[index].choices.includes('')
+  //     if (isHaveEmpty) return true
+  //   }
 
-    if (datas[index].type == "multiChoice") {
-      const isHaveEmpty = datas[index].choices.includes('')
-      if (isHaveEmpty) return true
-    }
+  //   if (datas[index].type == "multiChoice") {
+  //     const isHaveEmpty = datas[index].choices.includes('')
+  //     if (isHaveEmpty) return true
+  //   }
 
-  }
+  // }
 
-  return false
+  // return false
 }
 
 
