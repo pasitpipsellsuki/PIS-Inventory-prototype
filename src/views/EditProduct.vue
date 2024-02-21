@@ -152,6 +152,7 @@ import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBod
 import ConfirmModel from '@/components/modals/ConfirmCancelModel.vue'
 import { useRouter, useRoute } from 'vue-router';
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
+import type { typeSelect } from '@/entity/Type/Product/SettingItems'
 
 defineOptions({
   inheritAttrs: false
@@ -456,76 +457,102 @@ function closeModalOnDeleteSetting() {
   modalOnDeleteSetting.value.index = 0
 }
 
-function createTypeSetting() {
+function processTypeSetting(data: any) {
+  const setting: { [key: string]: any } = {}
+  let type = '';
+
+  data.forEach((item: { Key: string; Value: any }) => {
+    switch (item.Key) {
+      case 'type':
+        setting.select = item.Value
+        setting[item.Value] = {}
+        type = item.Value
+        break;
+      case 'label':
+        setting.input = { value: item.Value }
+        break;
+    }
+  })
+
+  return { setting, type }
+}
+
+function convertDateToAmount(dateStr: string): number {
+  const apiDate = new Date(dateStr)
+  const today = new Date()
+
+  const timeDiff = today.getTime() - apiDate.getTime()
+  const dateDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24))
+
+  return dateDiff
+}
+
+
+
+function addDetailTypeSetting(data: any, type: string, item: { Key: string; Value: any }) {
+  switch (item.Key) {
+    case 'required':
+      data[type] = { ...data[type], "isRequire": item.Value }
+      break;
+
+    case 'limit':
+      item.Value !== null ?
+        data[type] = { ...data[type], "limitCharecter": item.Value, isLimit: true }
+        : data[type] = { ...data[type], "limitCharecter": null }
+      break;
+
+    case 'min':
+      item.Value !== null ?
+        data[type] = { ...data[type], "minValue": String(item.Value), isMin: true }
+        : data[type] = { ...data[type], "minValue": null }
+      if (item.Value.toString().split(".").length > 1) data[type] = { ...data[type], isDecimal: true }
+      break;
+
+    case 'max':
+      item.Value !== null ?
+        data[type] = { ...data[type], "maxValue": String(item.Value), isMax: true }
+        : data[type] = { ...data[type], "minValue": null }
+      if (item.Value.toString().split(".").length > 1) data[type] = { ...data[type], isDecimal: true }
+      break;
+
+    case 'date':
+      data[type] = { ...data[type], "amount": convertDateToAmount(item.Value), isDate: true }
+      break;
+
+    case 'choices':
+      data[type] = { ...data[type], "choices": item.Value }
+      break;
+  }
+}
+
+function createSettingArr() {
   const productSettingStore = storeProductOnEdit.productItemById.productSetting
 
   if (!productSettingStore || productSettingStore.length === 0) return []
 
   return productSettingStore.map((data: any[]) => {
-    const setting: { [key: string]: any } = {}
-    let type = '';
-
     // Create key of Type setting
-    data.forEach((item: { Key: string; Value: any }) => {
-      if (item.Key === 'type') {
-        setting.select = item.Value
-        setting[item.Value] = {}
-        type = item.Value
-      }
-      if (item.Key === 'label') {
-        setting.input = { value: item.Value, isErr: false }
-      }
-    })
+    const { setting, type } = processTypeSetting(data)
 
     // Add detail to Type
     data.forEach((item: { Key: string; Value: any }) => {
-      // required
-      if (item.Key === 'required') {
-        setting[type] = { ...setting[type], "isRequire": item.Value }
-      }
-
-      // Type text limit
-      if (item.Key === 'limit') {
-        if (item.Value > 0) {
-          setting[type] = { ...setting[type], "limitCharecter": item.Value, "isLimit": true, isErr: false }
-        } else {
-          setting[type] = { ...setting[type], "limitCharecter": null, "isLimit": true, isErr: false }
-        }
-      }
-
-      if (item.Key === 'min') {
-        if (item.Value) {
-          setting[type] = { ...setting[type], "minValue": String(item.Value) }
-        }
-      }
-      if (item.Key === 'max') {
-        if (item.Value) {
-          setting[type] = { ...setting[type], "maxValue": String(item.Value) }
-        }
-      }
-      if (type === "number") {
-        setting[type] = { ...setting[type], "isDecimal": false, "isMin": false, "isMax": false, errMin: false, errMax: false, errMinMsg: "", errMaxMsg: "" }
-      }
-
-      if (item.Key === 'date') {
-        console.log('item.Value :>> ', item.Value);
-      }
-
-      if (type === 'singleChoice' || type === 'multiChoices') {
-        setting[type] = { ...setting[type], "choices": item.Value }
-      }
-
+      addDetailTypeSetting(setting, type, item)
     })
+
     return setting
   })
 }
 
+function addMissingKeySetting(responseArrSetting: any) {
+  console.log('responseArrSetting :>> ', responseArrSetting);
 
+  return responseArrSetting
+}
 
 function formatPropSetting() {
-  const resArr = createTypeSetting()
-
-  console.log('resArr :>> ', resArr);
+  const responseArrSetting = createSettingArr()
+  const formattedSetting = addMissingKeySetting(responseArrSetting)
+  settingProp.value = formattedSetting;
 }
 </script>
 
