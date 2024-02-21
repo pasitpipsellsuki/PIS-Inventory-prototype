@@ -511,7 +511,7 @@ function addDetailTypeSetting(data: any, type: string, item: { Key: string; Valu
         : data[type] = { ...data[type], "minValue": null, isMin: false }
 
       // Check is deciaml number
-      item.Value.toString().split(".").length > 1 ?
+      item.Value && item.Value.toString().split(".").length > 1 ?
         data[type] = { ...data[type], isDecimal: true }
         : data[type] = { ...data[type], isDecimal: false };
 
@@ -527,7 +527,7 @@ function addDetailTypeSetting(data: any, type: string, item: { Key: string; Valu
         : data[type] = { ...data[type], "minValue": null, isMax: false }
 
       // Check is deciaml number
-      item.Value.toString().split(".").length > 1 ?
+      item.Value && item.Value.toString().split(".").length > 1 ?
         data[type] = { ...data[type], isDecimal: true }
         : data[type] = { ...data[type], isDecimal: false };
 
@@ -606,6 +606,8 @@ function addMissingKeySetting(responseArrSetting: Partial<SettingItems>[]): Sett
 function formatPropSetting() {
   const responseArrSetting = createSettingArr()
   const formattedSetting = addMissingKeySetting(responseArrSetting)
+
+  console.log('formattedSetting :>> ', formattedSetting);
   settingProp.value = formattedSetting;
 }
 </script>
