@@ -158,7 +158,7 @@
                           <p v-if="item[1].skuError">กรุณากรอกรหัส SKU</p>
                           <p v-else-if="item[1].skuErrorlengthLessThan2">กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร</p>
                           <p v-else-if="item[1].skuErrorlengthMoreThan30">รหัสสินค้ารองรับสูงสุด 30 ตัวอักษร</p>
-                          <p v-else-if="item[1].skuErroridenticalProductCode">รหัสสินค้าซ้ำ</p>
+                          <p v-else-if="item[1].skuErroridenticalProductCode">รหัส SKU ซ้ำ</p>
                         </div>
                       </div>
                     </td>
