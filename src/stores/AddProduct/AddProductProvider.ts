@@ -1,10 +1,10 @@
 import axios from 'axios'
-import type { AxiosInstance} from 'axios'
+import type { AxiosInstance } from 'axios'
 import { HTTP_REQUEST_TIMEOUT, BASE_API_URL, API_KEY } from '@/utils/constants'
 import HttpRequest from '../http_request'
 
 export class AddProductProvider extends HttpRequest {
-  private static instance: AddProductProvider | null = null;
+  private static instance: AddProductProvider | null = null
   axios: AxiosInstance
   constructor() {
     super()
@@ -19,45 +19,45 @@ export class AddProductProvider extends HttpRequest {
 
   static getInstance() {
     if (!this.instance) {
-      this.instance = new AddProductProvider();
+      this.instance = new AddProductProvider()
     }
-    return this.instance;
+    return this.instance
   }
 
-  static async addProduct(body : any) {
-    const instance = this.getInstance();
+  static async addProduct(body: any) {
+    const instance = this.getInstance()
     return instance.axios.post('/products', body)
   }
 
-  static async editProduct(body : any, id : string) {
-    const instance = this.getInstance();
+  static async editProduct(body: any, id: string) {
+    const instance = this.getInstance()
     return instance.axios.patch(`/products/${id}`, body)
   }
 
-  static async checkAvailableProductCode(productCode : string){
-    const instance = this.getInstance();
+  static async checkAvailableProductCode(productCode: string) {
+    const instance = this.getInstance()
     return instance.axios.get(`/products/code/${productCode}`)
   }
 
-  static async checkAvailableProductSkuVariant(productSkuVariant : string){
-    const instance = this.getInstance();
+  static async checkAvailableProductSkuVariant(productSkuVariant: string) {
+    const instance = this.getInstance()
     return instance.axios.get(`/products/sku-variant/${productSkuVariant}`)
   }
-  
-  static async uploadProductImage(productimage : any, onUploadProgress: (progress: number) => void){
-    const instance = this.getInstance();
-    const formData = new FormData();
-    formData.append('image', productimage);
 
-    return instance.axios.post('/files', formData,{
+  static async uploadProductImage(productimage: any, onUploadProgress: (progress: number) => void) {
+    const instance = this.getInstance()
+    const formData = new FormData()
+    formData.append('image', productimage)
+
+    return instance.axios.post('/files', formData, {
       headers: {
-        'Content-Type': 'multipart/form-data',
+        'Content-Type': 'multipart/form-data'
       },
-      onUploadProgress: (progressEvent :any) => {
+      onUploadProgress: (progressEvent: any) => {
         // Calculate and call the callback with the upload progress
-        const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-        onUploadProgress(progress);
-      },
-    });
+        const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total)
+        onUploadProgress(progress)
+      }
+    })
   }
 }

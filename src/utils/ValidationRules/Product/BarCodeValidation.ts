@@ -4,6 +4,5 @@ export function filteredProductBarCode(value: string): string {
   if (cleanedValue.length >= 13) {
     cleanedValue = cleanedValue.slice(0, 13)
   }
-  console.log(value, cleanedValue)
   return cleanedValue
 }

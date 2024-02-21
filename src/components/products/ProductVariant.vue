@@ -155,7 +155,7 @@
                       <div class="helper-text" id="product-code-id"
                         v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
                         <div class="validation-text">
-                          <p v-if="item[1].skuError">กรุณากรอกSKU</p>
+                          <p v-if="item[1].skuError">กรุณากรอกรหัส SKU</p>
                           <p v-else-if="item[1].skuErrorlengthLessThan2">กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร</p>
                           <p v-else-if="item[1].skuErrorlengthMoreThan30">รหัสสินค้ารองรับสูงสุด 30 ตัวอักษร</p>
                           <p v-else-if="item[1].skuErroridenticalProductCode">รหัสสินค้าซ้ำ</p>
@@ -270,6 +270,7 @@ const productCodeValidation = ref({
 });
 
 const nameTimer = ref<number | any>(null);
+const nameTimer2 = ref<number | any>(null);
 const showSuggestions = ref<number | null>(null);
 const defaultSuggestions = [
   { id: 1, name: 'สี' },
@@ -379,10 +380,10 @@ function validateProductCode() {
 }
 
 function validateProductCodeInVariant(item: any) {
-  checkAvailableProductCodeInDataTable(item)
-  const isProductCodeAvailable = checkAvailableProductCodeInDataTable(item)
 
   item[1].sku = filteredProductCode(item[1].sku);
+  checkAvailableProductCodeInDataTable(item)
+
   if (item[1].sku === '') {
     productVariantSkuValidationRequire.value = true;
     item[1].skuError = true;
@@ -390,13 +391,14 @@ function validateProductCodeInVariant(item: any) {
     productVariantSkuValidationRequire.value = true;
     item[1].skuErrorlengthLessThan2 = true;
     item[1].skuError = false;
-  } else if (isProductCodeAvailable) {
+  } else if (item[1].skuErroridenticalProductCode) {
     productVariantSkuValidationRequire.value = true;
-    item[1].skuErroridenticalProductCode = true;
+    item[1].skuError = false;
+    item[1].skuErrorlengthLessThan2 = false;
   }
   else {
-    productVariantSkuValidationRequire.value = false;
     item[1].skuErroridenticalProductCode = false;
+    productVariantSkuValidationRequire.value = false;
     item[1].skuErrorlengthLessThan2 = false;
     item[1].skuError = false;
   }
@@ -411,14 +413,13 @@ const updateProductCode = () => {
   productCodeCount.value = productCode.value.length
 }
 
-
-
 function checkAvailableProductCode() {
   if (nameTimer.value !== null) {
     clearTimeout(nameTimer.value);
   }
   nameTimer.value = setTimeout(async () => {
     try {
+
       const result = await store.checkAvailableProductCode(productCode.value);
 
       // if (onEdit) {
@@ -438,27 +439,24 @@ function checkAvailableProductCode() {
 }
 
 function checkAvailableProductCodeInDataTable(item: any) {
-  let isCodeAvailable: boolean = false;
 
-  if (nameTimer.value !== null) {
-    clearTimeout(nameTimer.value);
+  if (nameTimer2.value !== null) {
+    clearTimeout(nameTimer2.value);
   }
-  nameTimer.value = setTimeout(async () => {
+  nameTimer2.value = setTimeout(async () => {
     try {
-      const result = await store.checkAvailableProductSkuVariant(item[1].sku);
-      console.log(item[1].sku)
+      const result = await store.checkAvailableProductSkuVariant(item[1].sku)
       if (result.code) {
-        isCodeAvailable = true;
+        item[1].skuErroridenticalProductCode = true;
       }
     } catch (e: any) {
-      isCodeAvailable = false;
+
+      item[1].skuErroridenticalProductCode = false;
+      throw new Error('Error: ' + e.message);
     }
   }, 200);
 
-  return isCodeAvailable;
 }
-
-
 
 function createSubVariantsFromVariantOptions(variantOptions: any) {
   return variantOptions.map((variant: any) => variant.subVariant);

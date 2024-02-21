@@ -182,7 +182,6 @@ async function onClickCopyProductCode(productCode: string) {
 }
 
 function navigateToAddProduct() {
-  // deleteModel.value.show = true
   router.push('/select-product-type');
 }
 
