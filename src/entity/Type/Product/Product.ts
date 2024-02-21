@@ -13,5 +13,7 @@ export type Product = {
   productVariantOption: VariantItems[]
   productVariantDetails: any
   productAction: string
+  productUnit: string
+  productTags: []
   productSetting: any[]
 }

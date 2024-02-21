@@ -77,37 +77,58 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
+import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 
+const { productNameProp, productUnitProp, productTagsProp, productDescriptionProp, onEdit } = defineProps(['productNameProp', 'productUnitProp', 'productTagsProp', 'productDescriptionProp', 'onEdit']);
 const store = useAddProduct();
-
+const storeEdit = useEditProduct();
 const basicInfoValidation = ref(false)
-
 const data = ref({
-  productName: '',
+  productName: !onEdit ? '' : productNameProp,
   productNameCount: 0,
   productNameLength: 120,
   productNameIsError: false,
 
-  productDescription: '',
+  productDescription: !onEdit ? '' : productDescriptionProp,
   productDescriptionCount: 0,
   productDescriptionLength: 500,
   productDescriptionIsError: false,
 
-  tag: [],
+  tag: !onEdit ? []  : productTagsProp,
   tagCount: 0,
   tagLength: 50,
 
-  unit: '',
+  unit: !onEdit ? '' : productUnitProp,
   unitCount: 0,
   unitLength: 50,
 })
 
+
+onMounted(() => {
+  initialize()
+});
+
+function initialize() {
+  console.log(productTagsProp)
+  if (onEdit) {
+    setProductNameCount()
+    setProductDescriptionCount()
+    setTagProduct(data.value.tag)
+    setUnitCount()
+  }
+
+}
+
 const setProductNameCount = () => {
   if (data.value.productNameCount <= data.value.productNameLength) {
-    store.SET_PRODUCT_NAME(data.value.productName)
+    if (onEdit) {
+      storeEdit.SET_PRODUCT_NAME(data.value.productName)
+    } else {
+      store.SET_PRODUCT_NAME(data.value.productName)
+    }
     data.value.productNameIsError = false
     data.value.productNameCount = data.value.productName.length
     isvalidateBasicInfoEmpty()
@@ -121,7 +142,11 @@ const setProductNameCount = () => {
 
 const setProductDescriptionCount = () => {
   if (data.value.productDescriptionCount <= data.value.productDescriptionLength) {
-    store.SET_PRODUCT_DESCRIPTION(data.value.productDescription)
+    if (onEdit) {
+      storeEdit.SET_PRODUCT_DESCRIPTION(data.value.productDescription)
+    } else {
+      store.SET_PRODUCT_DESCRIPTION(data.value.productDescription)
+    }
     data.value.productDescriptionIsError = false
     data.value.productDescriptionCount = data.value.productDescription.length
     isvalidateBasicInfoEmpty()
@@ -135,13 +160,21 @@ const setProductDescriptionCount = () => {
 
 const setTagProduct = (tags: string[]) => {
   if (tags.length > 0) {
-    store.SET_PRODUCT_TAG(tags)
+    if (onEdit) {
+      storeEdit.SET_PRODUCT_TAG(tags)
+    } else {
+      store.SET_PRODUCT_TAG(tags)
+    }
   }
 }
 
 const setUnitCount = () => {
   if (data.value.unitCount <= data.value.unitLength) {
-    store.SET_PRODUCT_UNIT(data.value.unit)
+    if (onEdit) {
+      storeEdit.SET_PRODUCT_UNIT(data.value.unit)
+    } else {
+      store.SET_PRODUCT_UNIT(data.value.unit)
+    }
     data.value.unitCount = data.value.unit.length
   }
 }

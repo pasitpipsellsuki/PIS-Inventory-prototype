@@ -11,6 +11,8 @@ export const useEditProduct = defineStore('edit-product', {
     productCode: '',
     productDescription: '',
     productPrice: 0,
+    productTags: [],
+    productUnit: '',
     productImages: [] as ProductImage[],
     productMainVariant: [] as VariantItems[],
     productVariant: [] as ProductVariantItem[],
@@ -83,9 +85,11 @@ export const useEditProduct = defineStore('edit-product', {
           })) as VariantItems[],
           productVariantDetails: resp.data.variant,
           productAction: '',
-          productSetting: resp.data.customer_inputs
+          productSetting: resp.data.customer_inputs,
+          productTags: resp.data.tags,
+          productUnit: resp.data.unit
         }
-
+        console.log(resp.data)
         this.SET_PRODUCT_ITEM_BY_ID(results)
       } catch (err) {
         throw new Error(`get product item failed: ${err}`)
@@ -141,6 +145,12 @@ export const useEditProduct = defineStore('edit-product', {
     },
     SET_PRODUCT_DELIVERY_METHOD(value: string) {
       this.productDeliveryMethod = value
+    },
+    SET_PRODUCT_TAG(value: any) {
+      this.productTags = value
+    },
+    SET_PRODUCT_UNIT(value: any) {
+      this.productUnit = value
     }
   }
 })
