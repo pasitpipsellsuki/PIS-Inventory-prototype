@@ -28,7 +28,16 @@
     </div>
 
     <div ref="basicInfoRef">
-      <product-basic-info ref="basicInfoRefComponent" />
+      <product-basic-info ref="basicInfoRefComponent" 
+      v-if="(
+        storeProductOnEdit.productItemById.productName &&
+        storeProductOnEdit.productItemById.productDescription
+      )
+        " :onEdit="true" 
+        :product-name-prop="storeProductOnEdit.productItemById.productName"
+        :product-unit-prop="storeProductOnEdit.productItemById.productUnit"
+        :product-description-prop="storeProductOnEdit.productItemById.productDescription"
+        :product-tags-prop="storeProductOnEdit.productItemById.productTags" />
     </div>
 
     <div ref="assetsRef">
@@ -157,7 +166,6 @@ import type { SettingItems, typeSelect } from '@/entity/Type/Product/SettingItem
 defineOptions({
   inheritAttrs: false
 })
-
 const router = useRouter();
 const route = useRoute()
 
@@ -219,8 +227,10 @@ onUnmounted(() => {
 const productIdOnEdit = ref(route.params.id);
 
 async function initialize() {
+  basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
   storeAddProduct.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
   await storeProductOnEdit.getProductItemById(storeAddProduct.productItemIdOnEdit)
+  console.log(storeProductOnEdit.productItemById)
   formatPropSetting()
 }
 
@@ -511,7 +521,7 @@ function addDetailTypeSetting(data: any, type: string, item: { Key: string; Valu
         : data[type] = { ...data[type], "minValue": null, isMin: false }
 
       // Check is deciaml number
-      item.Value.toString().split(".").length > 1 ?
+      item.Value && item.Value.toString().split(".").length > 1 ?
         data[type] = { ...data[type], isDecimal: true }
         : data[type] = { ...data[type], isDecimal: false };
 
@@ -527,7 +537,7 @@ function addDetailTypeSetting(data: any, type: string, item: { Key: string; Valu
         : data[type] = { ...data[type], "minValue": null, isMax: false }
 
       // Check is deciaml number
-      item.Value.toString().split(".").length > 1 ?
+      item.Value && item.Value.toString().split(".").length > 1 ?
         data[type] = { ...data[type], isDecimal: true }
         : data[type] = { ...data[type], isDecimal: false };
 
