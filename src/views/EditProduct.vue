@@ -28,13 +28,11 @@
     </div>
 
     <div ref="basicInfoRef">
-      <product-basic-info ref="basicInfoRefComponent" 
-      v-if="(
+      <product-basic-info ref="basicInfoRefComponent" v-if="(
         storeProductOnEdit.productItemById.productName &&
         storeProductOnEdit.productItemById.productDescription
       )
-        " :onEdit="true" 
-        :product-name-prop="storeProductOnEdit.productItemById.productName"
+        " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
         :product-unit-prop="storeProductOnEdit.productItemById.productUnit"
         :product-description-prop="storeProductOnEdit.productItemById.productDescription"
         :product-tags-prop="storeProductOnEdit.productItemById.productTags" />
@@ -231,7 +229,6 @@ async function initialize() {
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
   storeAddProduct.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
   await storeProductOnEdit.getProductItemById(storeAddProduct.productItemIdOnEdit)
-  console.log(storeProductOnEdit.productItemById)
   formatPropSetting()
 }
 
