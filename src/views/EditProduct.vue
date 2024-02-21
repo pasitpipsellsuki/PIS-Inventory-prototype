@@ -41,8 +41,9 @@
     </div>
 
     <div ref="assetsRef">
-      <product-assets :image-items="[{ id_index: 0, id: 1, content: 'add-image-template', img_url: '' }]"
-        ref="assetsRefComponent" />
+      <product-assets v-if="storeProductOnEdit.productItemById.productImage"
+        :image-items="storeProductOnEdit.productItemById.productImage.length === 9 ? [...storeProductOnEdit.productItemById.productImage] : [...storeProductOnEdit.productItemById.productImage, { id_index: 0, id: 1, content: 'add-image-template', image_url: '' }]"
+        ref="assetsRefComponent" :onEdit="true" />
     </div>
 
     <div ref="variationsRef">
@@ -161,7 +162,7 @@ import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBod
 import ConfirmModel from '@/components/modals/ConfirmCancelModel.vue'
 import { useRouter, useRoute } from 'vue-router';
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
-import type { SettingItems, typeSelect } from '@/entity/Type/Product/SettingItems'
+import type { SettingItems } from '@/entity/Type/Product/SettingItems'
 
 defineOptions({
   inheritAttrs: false
