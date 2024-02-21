@@ -170,7 +170,7 @@ const hoveredItem = ref<string | null>('basicInfo');
 const productType = ref(route.params.type);
 
 const isPhysicalProduct = computed(() => {
-  return productType.value === "physical";
+  return storeProductOnEdit.productItemById.productType === "physical";
 });
 
 const basicInfoRef: Ref<HTMLElement | null> = ref(null);
@@ -319,8 +319,9 @@ function submitForm() {
 async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
-    await storeAddProduct.addProduct(requestBody)
-    onOpenToastAddProduct()
+    console.log('requestBody EDIT :>> ', requestBody);
+    // await storeAddProduct.addProduct(requestBody)
+    // onOpenToastAddProduct()
   }
   catch (error) {
     return error
@@ -330,22 +331,22 @@ async function onSubmitForm() {
 
 function createRequestBody() {
 
-  const images: ProductImage[] = storeAddProduct.productImages.map((image: any) => ({
+  const images: ProductImage[] = storeProductOnEdit.productImages.map((image: any) => ({
     id: image.id,
     image_url: image.image_url,
   }));
 
   const requestBody: ProductRequestBody = {
-    name: storeAddProduct.productName,
-    code: storeAddProduct.productCode,
-    description: storeAddProduct.productDescription,
-    tag: storeAddProduct.productTag,
-    unit: storeAddProduct.productUnit,
+    name: storeProductOnEdit.productName,
+    code: storeProductOnEdit.productCode,
+    description: storeProductOnEdit.productDescription,
+    tag: [],
+    unit: '',
     price: 1,
     categoryId: "",
     sku: "",
     images: images,
-    variant: Object.values(storeAddProduct.productVariant).map((variant) => ({
+    variant: Object.values(storeProductOnEdit.productVariant).map((variant) => ({
       name: variant.name,
       barcode: variant.barcode,
       sku: variant.sku,
@@ -354,13 +355,13 @@ function createRequestBody() {
       price: parseFloat(variant.price),
       images: variant.images,
     })),
-    variant_option: Object.values(storeAddProduct.productMainVariant).map((value) => ({
+    variant_option: Object.values(storeProductOnEdit.productMainVariant).map((value) => ({
       key: value.variant,
       values: value.subVariant,
       type: 'input-text'
     })),
-    delivery_method: storeAddProduct.productDeliveryMethod,
-    customer_inputs: storeAddProduct.productSetting,
+    delivery_method: storeProductOnEdit.productDeliveryMethod,
+    customer_inputs: storeProductOnEdit.productSetting,
     metaData: {},
     type: productType.value as string
   }

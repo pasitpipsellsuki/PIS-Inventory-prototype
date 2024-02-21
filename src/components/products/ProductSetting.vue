@@ -306,7 +306,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
@@ -316,7 +316,7 @@ const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 
 const emit = defineEmits(['openModal']);
-let deliveryMethod = ref('รับส่งหน้าร้าน')
+let deliveryMethod = ref(productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS")
 let expandDeliveryMethod = ref(true)
 let expandCustomerInput = ref(true)
 
@@ -404,7 +404,10 @@ function confirmDeleteCustomerInput(index: number) {
 }
 
 watch(deliveryMethod, (newdeliveryMethod) => {
-  storeAddProduct.SET_PRODUCT_DELIVERY_METHOD(newdeliveryMethod)
+
+  onEdit ?
+    storeProductOnEdit.SET_PRODUCT_DELIVERY_METHOD(newdeliveryMethod)
+    : storeAddProduct.SET_PRODUCT_DELIVERY_METHOD(newdeliveryMethod)
 })
 
 function getTextSelect(selectField: string) {
@@ -798,7 +801,7 @@ function handleSettingSingleOrMulti(element: SettingItems, type: "singleChoice" 
   return { element, choices: choicesArr }
 }
 
-watch(customerInputs.value, () => {
+function setValueCustomerInputToStore() {
   const settingArr = []
 
   for (const element of customerInputs.value) {
@@ -874,6 +877,14 @@ watch(customerInputs.value, () => {
   onEdit ?
     storeProductOnEdit.SET_PRODUCT_SETTING(settingArr)
     : storeAddProduct.SET_PRODUCT_SETTING(settingArr)
+}
+
+watch(customerInputs.value, () => {
+  setValueCustomerInputToStore()
+})
+
+onMounted(() => {
+  if (onEdit) setValueCustomerInputToStore()
 })
 
 function validateProductSetting() {
@@ -935,7 +946,6 @@ function validateCustomerInputField(datas: any) {
 
   // return false
 }
-
 
 defineExpose({
   validateProductSetting,
