@@ -16,7 +16,8 @@ export const useEditProduct = defineStore('edit-product', {
     productVariant: [] as ProductVariantItem[],
     productItemById: {} as Product,
     productImageStatusPercents: [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    isOnUploadImage: false
+    isOnUploadImage: false,
+    productType: ''
   }),
   actions: {
     async editProduct(body: any, productId: string) {
@@ -78,8 +79,11 @@ export const useEditProduct = defineStore('edit-product', {
             subVariant: data.values
           })) as VariantItems[],
           productVariantDetails: resp.data.variant,
-          productAction: ''
+          productAction: '',
+          productSetting: resp.data.customer_inputs
         }
+
+        console.log('results :>> ', results)
 
         this.SET_PRODUCT_ITEM_BY_ID(results)
       } catch (err) {

@@ -1,182 +1,367 @@
 <template>
-  <section>
-    <div class="page-title">เพิ่มสินค้า</div>
-
-    <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-images 
-      ref="ProductImagesRef"
-      v-if="storeProductOnEdit.productItemById.productImage"
-      :image-items="storeProductOnEdit.productItemById.productImage.length === 9 ? [...storeProductOnEdit.productItemById.productImage] : [...storeProductOnEdit.productItemById.productImage, { id_index: 0 , id: 1, content: 'add-image-template', image_url: '' }]"      
-      :onEdit="true"
-      />
-    </CenterContainer>
-
-    <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-info 
-      ref="productInfoRef" 
-      v-if=" (storeProductOnEdit.productItemById.productName &&
-     storeProductOnEdit.productItemById.productCode &&
-     storeProductOnEdit.productItemById.productDescription) ||
-     (storeProductOnEdit.productItemById.productName === '' &&
-     storeProductOnEdit.productItemById.productDescription === '')
-      "
-      :onEdit="true"
-      :product-name-prop="storeProductOnEdit.productItemById.productName"
-      :product-code-prop="storeProductOnEdit.productItemById.productCode"
-      :product-description-prop="storeProductOnEdit.productItemById.productDescription"
-      />
-    </CenterContainer>
-
-    <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-cat />
-    </CenterContainer>
-
-    <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-price 
-      ref="productPriceRef" 
-      v-if="storeProductOnEdit.productItemById.productPrice || storeProductOnEdit.productItemById.productPrice === ''"
-      :prodcut-price-prop="storeProductOnEdit.productItemById.productPrice"
-      :onEdit="true"
-      />
-    </CenterContainer>
-
-    <CenterContainer Width="1050px" BoxMargin="24px" BoxPadding="40px">
-      <product-variant 
-      ref="productVariantRef"
-      v-if="storeProductOnEdit.productItemById.productVariantOption"
-      :prodcut-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
-      :prodcut-variant-details-prop="storeProductOnEdit.productItemById.productVariantDetails"
-      :onEdit="true"
-      />
-    </CenterContainer>
-
-    <SubmitCancelContainer class="submit-cancel-section">
-      <div class="submit-cancel-warper">
-
-        <ssk-button class="cancel-button" variant="outline" color="black" themeColor="gray" @click="onCancelAddProduct">
-          ยกเลิก
-        </ssk-button>
-
-        <ssk-button @click="submitForm" :disabled="isButtonSubmitDisabled">บันทึกสินค้า</ssk-button>
+  <div class="main-container">
+    <div :class="scrollPosition == 0 ? 'navbar-on-top-position' : 'nav-bar'">
+      <div class="top-nav-section">
+        <div class="header-section">
+          <p class="nav-header-text">
+            Title
+          </p>
+        </div>
+        <div class="button-submit-section">
+          <ssk-button themecolor="secondary" size="md" variant="outline" @click="onCancelForm"> ยกเลิก</ssk-button>
+          <ssk-button themecolor="secondary" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
+            บันทึกและเผยแพร่</ssk-button>
+          <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
+        </div>
       </div>
-    </SubmitCancelContainer>
 
-    <BasicModal :isOpenModal="cancleAddProduct.show" :modalTitle="cancleAddProduct.title"
-      :modalText="cancleAddProduct.text" @close="onAddProductModalCancel" @confirm="onAddProductModalConfrim" />
+      <div class="buttom-nav-section">
+        <div class="nav-tab-bar">
+          <ul class="nav-tab-bar-ul">
+            <li class="nav-tab-bar-li" v-for="(item, index) in  listNavBar " :key="index"
+              :class="{ 'nav-tab-bar-li-hovered': hoveredItem === listNavBar[index] }" @click="scrollToSection(item)">
+              {{ sectionRefs[item].name }}
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
 
-  </section>
+    <div ref="basicInfoRef">
+      <product-basic-info ref="basicInfoRefComponent" />
+    </div>
+
+    <div ref="assetsRef">
+      <product-assets :image-items="[{ id_index: 0, id: 1, content: 'add-image-template', img_url: '' }]"
+        ref="assetsRefComponent" />
+    </div>
+
+    <div ref="variationsRef">
+      <product-variants :prodcut-variant-option-prop="[] as VariantItems[]"
+        :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
+        @openModal="onOpenModalDeleteVariant" />
+    </div>
+
+    <div ref="settingRef">
+      <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef" @openModal="onOpenModalDeleteSetting"
+        v-if="settingProp !== null" :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
+        :productSettingProp="settingProp" />
+    </div>
+
+    <AddProductToast :isOpenToast="isOpenToastAddProduct" />
+
+  </div>
+
+  <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel" @confirm="onConfirmCancelFormModel">
+    <template #modal-body-content-bottom>
+      <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไปหน้า
+        <br><span style="font-weight: 500;">เลือกประเภทสินค้า/บริการ</span> ใหม่ใช่หรือไม่
+      </p>
+      <p class="modal-text-body-content-bottom" style="padding-top: 24px; color:#E11D48 ;">
+        <span style="font-weight: 500;">ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก</span>
+      </p>
+    </template>
+
+    <template #first-button>
+      <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" @click="onConfirmCancelFormModel">
+        ใช่ กลับไปหน้า My Product
+      </ssk-button>
+
+    </template>
+    <template #second-button>
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="OnCloseFormModel">
+        ไม่ อยู่หน้านี้ต่อ
+      </ssk-button>
+    </template>
+  </ConfirmModel>
+
+  <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel" @confirm="OnConfirmGoToProductList">
+    <template #modal-body-content-bottom>
+      <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไป
+        <br>หน้า <span style="font-weight: 500;">My Product</span> หรือไม่
+      </p>
+    </template>
+
+    <template #first-button>
+      <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" @click="OnConfirmGoToProductList">
+        กลับไปหน้า My Product
+      </ssk-button>
+
+    </template>
+    <template #second-button>
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="OnCloseFormModel">
+        ไม่ อยู่หน้านี้ต่อ
+      </ssk-button>
+    </template>
+  </ConfirmModel>
+
+  <ConfirmModel :isOpenModal="modalOnDeleteVariant.show" @close="closeModalOnDeleteVariant"
+    @confirm="confrimModalOnDeleteVariant">
+    <template #modal-body-content-bottom>
+      <div class="modal-text-body-content-bottom" style="display: flex; flex-direction: column; align-items: center;">
+        <p><span style="font-weight: 500;">คุณต้องการลบ</span> Variant นี้ ใช่หรือไม่</p>
+      </div>
+    </template>
+    <template #first-button>
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteVariant">
+        ไม่ต้องการ
+      </ssk-button>
+    </template>
+    <template #second-button>
+      <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md"
+        @click="confrimModalOnDeleteVariant">
+        ใช่ ต้องการลบ
+      </ssk-button>
+    </template>
+  </ConfirmModel>
+
+  <ConfirmModel :isOpenModal="modalOnDeleteSetting.show" @close="closeModalOnDeleteSetting"
+    @confirm="confrimModalOnDeleteSetting">
+    <template #modal-body-content-bottom>
+      <div class="modal-text-body-content-bottom" style="display: flex; flex-direction: column; align-items: center;">
+        <p><span style="font-weight: 500;">คุณต้องการลบ</span> Setting นี้ ใช่หรือไม่</p>
+      </div>
+    </template>
+    <template #first-button>
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteSetting">
+        ไม่ต้องการ
+      </ssk-button>
+    </template>
+    <template #second-button>
+      <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md"
+        @click="confrimModalOnDeleteSetting">
+        ใช่ ต้องการลบ
+      </ssk-button>
+    </template>
+  </ConfirmModel>
 </template>
 
-<script setup lang="ts">
+<script setup lang='ts'>
+
+import ProductAssets from '@/components/products/ProductAssets.vue'
+import ProductBasicInfo from '@/components/products/BasicInfo.vue'
+import ProductSetting from '@/components/products/ProductSetting.vue'
+import ProductVariants from '@/components/products/ProductVariant.vue'
+import AddProductToast from '@/components/toast/AddProductToast.vue'
+import type { VariantItems } from '@/entity/Type/Product/VariantItems'
+import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
+import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
-import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
-import CenterContainer from '../components/basecomponents/CenterContainer.vue';
-import SubmitCancelContainer from '../components/basecomponents/SubmitCancelContainer.vue'
-import BasicModal from '@/components/modals/BasicModal.vue'
-import ProductImages from '@/components/products/ProductImages.vue'
-import ProductInfo from '@/components/products/ProductInfo.vue'
-import ProductCat from '@/components/products/ProductCat.vue'
-import ProductPrice from '@/components/products/ProductPrice.vue'
-import ProductVariant from '@/components/products/ProductMulti/ProductVariant.vue'
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted, type Ref, computed, onUnmounted } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
-import { useRoute } from 'vue-router';
+import ConfirmModel from '@/components/modals/ConfirmCancelModel.vue'
+import { useRouter, useRoute } from 'vue-router';
+import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
+
+defineOptions({
+  inheritAttrs: false
+})
+
+const router = useRouter();
+const route = useRoute()
 
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 
-const route = useRoute()
-const productPriceRef = ref<InstanceType<typeof ProductPrice> | null>(null)
-const productInfoRef = ref<InstanceType<typeof ProductInfo> | null>(null)
-const productVariantRef = ref<InstanceType<typeof ProductVariant> | null>(null)
-const ProductImagesRef = ref<InstanceType<typeof ProductImages> | null>(null)
+const listNavBar = ["basicInfo", "assets", "variations", "setting"]
+const hoveredItem = ref<string | null>('basicInfo');
 
-const isButtonSubmitDisabled = computed(() => {
-  
-const isImagesComplete = !(
-    ProductImagesRef.value?.productImagesValidation?.isErrorTemplateExist ||
-    ProductImagesRef.value?.productImagesValidation?.isOnUploadProgressTemplateExist
-)  
+const productType = ref(route.params.type);
 
-const isBasicInfoComplete = !!(
-  productInfoRef.value?.validationInfoState?.isProductNameValid &&
-  productInfoRef.value?.validationInfoState?.isProductCodeValid &&
-  productInfoRef.value?.validationInfoState?.isProductDescriptionValid &&
-  productPriceRef.value?.validationPriceState?.isProductPriceValid
-);
+const isPhysicalProduct = computed(() => {
+  return productType.value === "physical";
+});
 
-const isVariantInfoComplete = !!(
-  productVariantRef.value?.validateProductOptionVariant()
-)
+const basicInfoRef: Ref<HTMLElement | null> = ref(null);
+const assetsRef: Ref<HTMLElement | null> = ref(null);
+const variationsRef: Ref<HTMLElement | null> = ref(null);
+const settingRef: Ref<HTMLElement | null> = ref(null);
 
-return !(isBasicInfoComplete && isVariantInfoComplete && isImagesComplete);  
+const assetsRefComponent = ref<InstanceType<typeof ProductAssets> | null>(null)
+const basicInfoRefComponent = ref<InstanceType<typeof ProductBasicInfo> | null>(null)
+const productVariantRef = ref<InstanceType<typeof ProductVariants> | null>(null)
+const productSettingRef = ref<InstanceType<typeof ProductSetting> | null>(null)
+
+const scrollPosition = ref(window.scrollY)
+const isOpenToastAddProduct = ref(false)
+
+const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
+  basicInfo: { name: "Basic Info.", ref: basicInfoRef },
+  assets: { name: "Assets", ref: assetsRef },
+  variations: { name: "Variations", ref: variationsRef },
+  setting: { name: "Setting", ref: settingRef }
+};
+
+const cancelModelOnFilledForm = ref({
+  show: false
+})
+
+const cancelModelOnEmptyForm = ref({
+  show: false
+})
+
+const modalOnDeleteSetting = ref({ show: false, index: 0 })
+
+const modalOnDeleteVariant = ref({ show: false, index: 0 })
+
+const settingProp = ref(null)
+
+onMounted(async () => {
+  window.addEventListener('scroll', handleScroll);
+  await initialize()
+});
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll);
 });
 
 const productIdOnEdit = ref(route.params.id);
 
-onMounted(async()=>{
-  await initialize();
-})
-
-async function initialize(){
+async function initialize() {
   storeAddProduct.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
   await storeProductOnEdit.getProductItemById(storeAddProduct.productItemIdOnEdit)
+  formatPropSetting()
 }
 
-function submitForm(){
-  const validationResults = [];
-  validationResults.push(productInfoRef.value?.validateProductName());
-  validationResults.push(productPriceRef.value?.validateProductPrice());
-  validationResults.push(productInfoRef.value?.validateProductDescription());
+function onCancelForm() {
 
-  if (validationResults.every(result => result === true)) {
-    onSubmitForm();
+  const isFormFilled = isFormNotFilled.value
+
+  if (isFormFilled) {
+    cancelModelOnEmptyForm.value.show = true;
+  } else {
+    cancelModelOnFilledForm.value.show = true
   }
+
 }
 
-const cancleAddProduct = ref({
-  show: false,
-  title: "ยกเลิกบันทึกสินค้า ",
-  text: "คุณต้องการยกเลิกการเพิ่มสินค้าหรือไม่",
-})
+function onConfirmCancelFormModel() {
+  cancelModelOnFilledForm.value.show = false;
+  cancelModelOnEmptyForm.value.show = false;
 
-function onAddProductModalCancel(){
-  cancleAddProduct.value.show = false;
+  storeAddProduct.productName = "";
+  storeAddProduct.productDescription = "";
+  storeAddProduct.productTag = [];
+  storeAddProduct.productUnit = "";
+  storeAddProduct.productMainVariant = [] as VariantItems[]
+  storeAddProduct.productImages = [] as ProductImage[]
+  storeAddProduct.productSetting = [] as any
+
+  router.push('/product-list');
 }
 
-function onAddProductModalConfrim(){
-  cancleAddProduct.value.show = false;
+function OnCloseFormModel() {
+  cancelModelOnFilledForm.value.show = false
+  cancelModelOnEmptyForm.value.show = false;
 }
 
-function onCancelAddProduct() {
-  cancleAddProduct.value.show = true;
+function OnConfirmGoToProductList() {
+  cancelModelOnFilledForm.value.show = false
+  cancelModelOnEmptyForm.value.show = false;
+
+  storeAddProduct.productName = "";
+  storeAddProduct.productDescription = "";
+  storeAddProduct.productTag = [];
+  storeAddProduct.productUnit = "";
+  storeAddProduct.productMainVariant = [] as VariantItems[]
+  storeAddProduct.productImages = [] as ProductImage[]
+  storeAddProduct.productSetting = [] as any
+
+  router.push('/product-list');
 }
 
-function createRequestBody(){
+const scrollToSection = (sectionName: string) => {
+  const sectionRef = getSectionRef(sectionName);
+  const offSetNavBar = 160;
+  if (sectionRef && sectionRef.value) {
+    const topOffset = sectionRef.value.getBoundingClientRect().top + window.scrollY - offSetNavBar;
+    window.scrollTo({ top: topOffset, behavior: 'smooth' });
+  }
+};
 
-  const images: any[] = [...storeProductOnEdit.productItemById.productImage]
-  storeProductOnEdit.SET_PRODUCT_IMAGE_ON_EDIT(images)   
-    const requestBody : ProductRequestBody = {
+const getSectionRef = (sectionName: string): Ref<HTMLElement | null> => {
+  switch (sectionName) {
+    case 'basicInfo':
+      return basicInfoRef;
+    case 'assets':
+      return assetsRef;
+    case 'variations':
+      return variationsRef;
+    case 'setting':
+      return settingRef;
+    default:
+      return basicInfoRef;
+  }
+};
+
+const handleScroll = () => {
+
+  scrollPosition.value = window.scrollY;
+  const offSetNavBar = 160;
+
+  for (const [sectionName, { ref }] of Object.entries(sectionRefs)) {
+    const sectionRef = ref as Ref<HTMLElement | null>;
+    if (sectionRef.value) {
+      const sectionTop = sectionRef.value.getBoundingClientRect().top + window.scrollY - offSetNavBar;
+
+      if (scrollPosition.value >= sectionTop && scrollPosition.value < sectionTop + sectionRef.value.clientHeight) {
+        hoveredItem.value = sectionName;
+      }
+    }
+  }
+};
+
+function submitForm() {
+  onSubmitForm();
+}
+
+async function onSubmitForm() {
+  try {
+    const requestBody = createRequestBody();
+    await storeAddProduct.addProduct(requestBody)
+    onOpenToastAddProduct()
+  }
+  catch (error) {
+    return error
+  }
+
+}
+
+function createRequestBody() {
+
+  const images: ProductImage[] = storeAddProduct.productImages.map((image: any) => ({
+    id: image.id,
+    image_url: image.image_url,
+  }));
+
+  const requestBody: ProductRequestBody = {
     name: storeAddProduct.productName,
     code: storeAddProduct.productCode,
     description: storeAddProduct.productDescription,
-    price: storeAddProduct.productPrice,
+    tag: storeAddProduct.productTag,
+    unit: storeAddProduct.productUnit,
+    price: 1,
     categoryId: "",
     sku: "",
-    images:images,
-    variant:Object.values(storeProductOnEdit.productVariant).map((variant) => ({
-    name: variant.name,
-    sku: variant.sku,
-    description: variant.description,
-    price: parseFloat(variant.price),
-    images: variant.images,
-  })),
-    variant_option: Object.values(storeProductOnEdit.productMainVariant).map((value) => ({
-      key : value.variant,
-      values : value.subVariant,
-      type : 'input-text'
+    images: images,
+    variant: Object.values(storeAddProduct.productVariant).map((variant) => ({
+      name: variant.name,
+      barcode: variant.barcode,
+      sku: variant.sku,
+      stock: variant.stock,
+      description: variant.description,
+      price: parseFloat(variant.price),
+      images: variant.images,
     })),
-    metaData: {}
+    variant_option: Object.values(storeAddProduct.productMainVariant).map((value) => ({
+      key: value.variant,
+      values: value.subVariant,
+      type: 'input-text'
+    })),
+    delivery_method: storeAddProduct.productDeliveryMethod,
+    customer_inputs: storeAddProduct.productSetting,
+    metaData: {},
+    type: productType.value as string
   }
   if (
     requestBody.variant &&
@@ -186,53 +371,335 @@ function createRequestBody(){
     requestBody.variant = [];
   }
 
-    return requestBody
+  return requestBody
 
 }
 
-async function onSubmitForm() {
-    try {
-    const requestBody = createRequestBody();
-    await storeAddProduct.editProduct(requestBody,storeAddProduct.productItemIdOnEdit);
-  }
-  catch (error) {
-    return error
-  }
-  }
+const isButtonSubmitDisabled = computed(() => {
+  const isImagesComplete = !(
+    assetsRefComponent.value?.productImagesValidation?.isErrorTemplateExist ||
+    assetsRefComponent.value?.productImagesValidation?.isOnUploadProgressTemplateExist
+  )
+
+  const isBasicInfoComplete = basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
+
+  const isVariantInfoComplete = !!(
+    productVariantRef.value?.validateProductOptionVariant()
+  )
+
+  const isProductCodeIsValid = productVariantRef.value?.validateProductCode()
+
+  const isSettingComplete = productSettingRef.value?.validateProductSetting()
+
+  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
+});
+
+function onCloseToastAddProduct() {
+  isOpenToastAddProduct.value = false;
+}
+
+async function onOpenToastAddProduct() {
+  isOpenToastAddProduct.value = true
+
+  setTimeout(() => {
+    onCloseToastAddProduct()
+    router.push("/product-list")
+  }, 3000);
+}
+
+const isFormNotFilled = computed(() => {
+
+  const isbasicInfoSectionEmpty =
+    storeAddProduct.productName === "" &&
+    storeAddProduct.productDescription === "" &&
+    storeAddProduct.productTag.length == 0 &&
+    storeAddProduct.productUnit === "";
+  const isVariantionSectionEmpty =
+    storeAddProduct.productMainVariant.length === 0
+
+  const isAssetsSectionEmpty =
+    storeAddProduct.productImages.length === 0
+
+  const isSettingSectionEmpty =
+    storeAddProduct.productSetting.length === 0
+
+  return isbasicInfoSectionEmpty && isVariantionSectionEmpty && isAssetsSectionEmpty && isSettingSectionEmpty
+});
+
+function onOpenModalDeleteVariant(index: number) {
+  modalOnDeleteVariant.value.show = true;
+  modalOnDeleteVariant.value.index = index
+}
+
+function confrimModalOnDeleteVariant() {
+  productVariantRef.value?.confirmDeleteProductVariant(modalOnDeleteVariant.value.index)
+  closeModalOnDeleteVariant()
+}
+
+function closeModalOnDeleteVariant() {
+  modalOnDeleteVariant.value.show = false;
+  modalOnDeleteVariant.value.index = 0
+}
+
+function onOpenModalDeleteSetting(index: number) {
+  modalOnDeleteSetting.value.show = true;
+  modalOnDeleteSetting.value.index = index
+}
+
+function confrimModalOnDeleteSetting() {
+  productSettingRef.value?.confirmDeleteCustomerInput(modalOnDeleteSetting.value.index)
+  closeModalOnDeleteSetting()
+}
+
+function closeModalOnDeleteSetting() {
+  modalOnDeleteSetting.value.show = false;
+  modalOnDeleteSetting.value.index = 0
+}
+
+function createTypeSetting() {
+  const productSettingStore = storeProductOnEdit.productItemById.productSetting
+
+  if (!productSettingStore || productSettingStore.length === 0) return []
+
+  return productSettingStore.map((data: any[]) => {
+    const setting: { [key: string]: any } = {}
+    let type = '';
+
+    // Create key of Type setting
+    data.forEach((item: { Key: string; Value: any }) => {
+      if (item.Key === 'type') {
+        setting.select = item.Value
+        setting[item.Value] = {}
+        type = item.Value
+      }
+      if (item.Key === 'label') {
+        setting.input = { value: item.Value, isErr: false }
+      }
+    })
+
+    // Add detail to Type
+    data.forEach((item: { Key: string; Value: any }) => {
+      // required
+      if (item.Key === 'required') {
+        setting[type] = { ...setting[type], "isRequire": item.Value }
+      }
+
+      // Type text limit
+      if (item.Key === 'limit') {
+        if (item.Value > 0) {
+          setting[type] = { ...setting[type], "limitCharecter": item.Value, "isLimit": true, isErr: false }
+        } else {
+          setting[type] = { ...setting[type], "limitCharecter": null, "isLimit": true, isErr: false }
+        }
+      }
+
+      if (item.Key === 'min') {
+        if (item.Value) {
+          setting[type] = { ...setting[type], "minValue": String(item.Value) }
+        }
+      }
+      if (item.Key === 'max') {
+        if (item.Value) {
+          setting[type] = { ...setting[type], "maxValue": String(item.Value) }
+        }
+      }
+      if (type === "number") {
+        setting[type] = { ...setting[type], "isDecimal": false, "isMin": false, "isMax": false, errMin: false, errMax: false, errMinMsg: "", errMaxMsg: "" }
+      }
+
+      if (item.Key === 'date') {
+        console.log('item.Value :>> ', item.Value);
+      }
+
+      if (type === 'singleChoice' || type === 'multiChoices') {
+        setting[type] = { ...setting[type], "choices": item.Value }
+      }
+
+    })
+    return setting
+  })
+}
 
 
+
+function formatPropSetting() {
+  const resArr = createTypeSetting()
+
+  console.log('resArr :>> ', resArr);
+}
 </script>
 
-<style>
-.page-title {
-  font-family: DB HeaventRounded;
-  font-size: 44px;
-  font-weight: 500;
-  line-height: 44px;
-  letter-spacing: 0em;
-  text-align: left;
-  margin-left: 24px;
-  margin-top: 24px;
+<style scoped>
+.main-container {
+  width: 1128px;
+
+  display: inline-flex;
+  padding: var(--Measurement-0, 180px) var(--space-40x, 40px) var(--space-32x, 32px) var(--space-40x, 40px);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-24x, 24px);
+
+  border-radius: var(--Measurement-0, 0px);
+  background: var(--color-bg-default, #FFF);
 }
 
-.submit-cancel-warper {
+.topic-info {
   display: flex;
+  width: 984px;
+  flex-direction: column;
+  align-items: flex-start;
+  background: var(--color-bg-default, #FFF);
+}
+
+.input-1 {
+  width: 200px;
+}
+
+.nav-bar {
+  display: flex;
+  width: 1048px;
+  padding: var(--space-32x, 32px) var(--space-24x, 24px) var(--space-16x, 16px) var(--space-24x, 24px);
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-24x, 24px);
+
+  background: var(--color-bg-default, #FFF);
+  box-shadow: 0px 0px 0px 0px rgba(17, 24, 39, 0.09), 0px 1px 2px 0px rgba(17, 24, 39, 0.07), 0px 3px 3px 0px rgba(17, 24, 39, 0.05), 0px 7px 4px 0px rgba(17, 24, 39, 0.03), 0px 12px 5px 0px rgba(17, 24, 39, 0.01), 0px 19px 5px 0px rgba(17, 24, 39, 0.00);
+
+
+  position: fixed;
+  left: 40px;
+  top: 0;
+  z-index: 2;
+}
+
+.navbar-on-top-position {
+  display: flex;
+  width: 1048px;
+  padding: var(--space-32x, 32px) var(--space-24x, 24px) var(--space-16x, 16px) var(--space-24x, 24px);
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-24x, 24px);
+
+  background: var(--color-bg-default, #FFF);
+
+  position: fixed;
+  left: 40px;
+  top: 0;
+  z-index: 2;
+}
+
+.top-nav-section {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
   justify-content: space-between;
 }
 
-.submit-cancel-section{
-  z-index: 1;
+.header-section {}
+
+.nav-header-text {
+  color: var(--Black, var(--Base-Color-Gray-1000, #000));
+
+  font-family: "DB HeaventRounded";
+  font-size: 36px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 100%;
 }
 
-/* Chrome, Safari, Edge, Opera */
-input::-webkit-outer-spin-button,
-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
+.button-submit-section {
+  display: flex;
+  gap: 8px;
 }
 
-/* Firefox */
-input[type=number] {
-  appearance: textfield;
+.nav-tab-bar {
+  display: flex;
+  flex-direction: row;
+}
+
+.nav-tab-bar-ul {
+  display: flex;
+  list-style: none;
+  height: 44px;
+  padding: 0;
+  border-bottom: 1px solid #E5E7EB;
+
+}
+
+.nav-tab-bar-li {
+
+  width: auto;
+  height: 100%;
+  padding-left: 16px;
+  padding-right: 16px;
+
+  display: flex;
+  align-self: center;
+  align-items: center;
+
+  color: var(--color-text-default, #1F2937);
+  font-family: "DB HeaventRounded";
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
+
+
+}
+
+.nav-tab-bar-li-hovered {
+  border-bottom: 3px solid #32A9FF;
+  color: #32A9FF;
+  cursor: pointer;
+}
+
+.nav-tab-bar-li:hover {
+  border-bottom: 3px solid #32A9FF;
+  color: #32A9FF;
+  cursor: pointer;
+}
+
+.solid-ellipsis-horizontal {
+  display: flex;
+  align-self: center;
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.solid-ellipsis-horizontal:hover {
+  cursor: pointer;
+}
+
+.li-ssk-text {
+  color: #32A9FF;
+}
+
+.li-ssk-text:hover {
+  cursor: pointer;
+}
+
+.ssk-toast {
+  width: 1040px;
+  height: 60px;
+  position: absolute;
+  left: 0px;
+  top: 30px;
+}
+
+.text-in-toast {
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0em;
+  text-align: left;
+
+}
+
+.modal-text-body-content-bottom {
+  text-align: center;
 }
 </style>

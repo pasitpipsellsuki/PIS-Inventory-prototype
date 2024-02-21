@@ -309,8 +309,10 @@
 import { ref, watch } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
-const { productPhysical, productDigital, productService } = defineProps(['productPhysical', 'productDigital', 'productService']);
+const { productPhysical, productSettingProp, productDigital, productService, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDigital', 'productService', 'onEdit']);
+
 const storeAddProduct = useAddProduct();
+
 const emit = defineEmits(['openModal']);
 let deliveryMethod = ref('รับส่งหน้าร้าน')
 let expandDeliveryMethod = ref(true)
@@ -355,7 +357,7 @@ function getDefaultCustomInput() {
   return { ...defaultCustomInput }
 }
 
-const customerInputs = ref<SettingItems[]>([]);
+const customerInputs = ref<SettingItems[]>(onEdit ? productSettingProp : []);
 
 function addCustomerInput() {
   customerInputs.value.push(getDefaultCustomInput())
