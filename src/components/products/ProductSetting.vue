@@ -874,8 +874,6 @@ watch(customerInputs.value, () => {
   onEdit ?
     storeProductOnEdit.SET_PRODUCT_SETTING(settingArr)
     : storeAddProduct.SET_PRODUCT_SETTING(settingArr)
-
-  console.log('setting value in edit store :>> ', storeProductOnEdit.productSetting);
 })
 
 function validateProductSetting() {
