@@ -308,10 +308,12 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
+import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
 const { productPhysical, productSettingProp, productDigital, productService, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDigital', 'productService', 'onEdit']);
 
 const storeAddProduct = useAddProduct();
+const storeProductOnEdit = useEditProduct();
 
 const emit = defineEmits(['openModal']);
 let deliveryMethod = ref('รับส่งหน้าร้าน')
@@ -869,7 +871,11 @@ watch(customerInputs.value, () => {
     }
   }
 
-  storeAddProduct.SET_PRODUCT_SETTING(settingArr)
+  onEdit ?
+    storeProductOnEdit.SET_PRODUCT_SETTING(settingArr)
+    : storeAddProduct.SET_PRODUCT_SETTING(settingArr)
+
+  console.log('setting value in edit store :>> ', storeProductOnEdit.productSetting);
 })
 
 function validateProductSetting() {

@@ -14,6 +14,7 @@ export const useEditProduct = defineStore('edit-product', {
     productImages: [] as ProductImage[],
     productMainVariant: [] as VariantItems[],
     productVariant: [] as ProductVariantItem[],
+    productSetting: [] as any[],
     productItemById: {} as Product,
     productImageStatusPercents: [0, 0, 0, 0, 0, 0, 0, 0, 0],
     isOnUploadImage: false,
@@ -132,6 +133,9 @@ export const useEditProduct = defineStore('edit-product', {
     SET_IS_ON_UPLOAD_IMAGE(value: boolean) {
       this.isOnUploadImage = value
     },
-    DELETE_PRODUCT_IMAGE_ON_EDIT(image_url: any) {}
+    DELETE_PRODUCT_IMAGE_ON_EDIT(image_url: any) {},
+    SET_PRODUCT_SETTING(value: any) {
+      this.productSetting = value
+    }
   }
 })

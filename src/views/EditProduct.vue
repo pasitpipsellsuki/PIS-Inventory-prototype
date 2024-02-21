@@ -152,7 +152,7 @@ import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBod
 import ConfirmModel from '@/components/modals/ConfirmCancelModel.vue'
 import { useRouter, useRoute } from 'vue-router';
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
-import type { typeSelect } from '@/entity/Type/Product/SettingItems'
+import type { SettingItems, typeSelect } from '@/entity/Type/Product/SettingItems'
 
 defineOptions({
   inheritAttrs: false
@@ -205,7 +205,7 @@ const modalOnDeleteSetting = ref({ show: false, index: 0 })
 
 const modalOnDeleteVariant = ref({ show: false, index: 0 })
 
-const settingProp = ref(null)
+const settingProp = ref<SettingItems[] | null>(null)
 
 onMounted(async () => {
   window.addEventListener('scroll', handleScroll);
@@ -469,7 +469,7 @@ function processTypeSetting(data: any) {
         type = item.Value
         break;
       case 'label':
-        setting.input = { value: item.Value }
+        setting.input = { value: item.Value, isErr: false }
         break;
     }
   })
@@ -499,26 +499,44 @@ function addDetailTypeSetting(data: any, type: string, item: { Key: string; Valu
 
     case 'limit':
       item.Value !== null ?
-        data[type] = { ...data[type], "limitCharecter": item.Value, isLimit: true }
-        : data[type] = { ...data[type], "limitCharecter": null }
+        data[type] = { ...data[type], "limitCharecter": item.Value, isLimit: true, isErr: false }
+        : data[type] = { ...data[type], "limitCharecter": null, isLimit: true, isErr: false }
       break;
 
     case 'min':
+      // Check have Value
       item.Value !== null ?
         data[type] = { ...data[type], "minValue": String(item.Value), isMin: true }
-        : data[type] = { ...data[type], "minValue": null }
-      if (item.Value.toString().split(".").length > 1) data[type] = { ...data[type], isDecimal: true }
+        : data[type] = { ...data[type], "minValue": null, isMin: false }
+
+      // Check is deciaml number
+      item.Value.toString().split(".").length > 1 ?
+        data[type] = { ...data[type], isDecimal: true }
+        : data[type] = { ...data[type], isDecimal: false };
+
+      // Add necessary number detail 
+      data[type] = { ...data[type], errMin: false, isEditing: false, errMinMsg: "" }
+
       break;
 
     case 'max':
+      // Check have Value
       item.Value !== null ?
         data[type] = { ...data[type], "maxValue": String(item.Value), isMax: true }
-        : data[type] = { ...data[type], "minValue": null }
-      if (item.Value.toString().split(".").length > 1) data[type] = { ...data[type], isDecimal: true }
+        : data[type] = { ...data[type], "minValue": null, isMax: false }
+
+      // Check is deciaml number
+      item.Value.toString().split(".").length > 1 ?
+        data[type] = { ...data[type], isDecimal: true }
+        : data[type] = { ...data[type], isDecimal: false };
+
+      // Add necessary number detail 
+      data[type] = { ...data[type], errMax: false, isEditing: false, errMaxMsg: "" }
+
       break;
 
     case 'date':
-      data[type] = { ...data[type], "amount": convertDateToAmount(item.Value), isDate: true }
+      data[type] = { ...data[type], "amount": convertDateToAmount(item.Value), isDate: true, isErr: false }
       break;
 
     case 'choices':
@@ -544,10 +562,44 @@ function createSettingArr() {
   })
 }
 
-function addMissingKeySetting(responseArrSetting: any) {
-  console.log('responseArrSetting :>> ', responseArrSetting);
+function addMissingKeySetting(responseArrSetting: Partial<SettingItems>[]): SettingItems[] {
+  const defaultCustomInput: SettingItems = {
+    select: 'text',
+    input: { value: '', isErr: false },
+    showSettingSelect: false,
+    text: { isLimit: true, limitCharecter: null, isErr: false, isRequire: true },
+    email: { isRequire: true },
+    mobile: { isRequire: true },
+    number: {
+      isDecimal: false,
+      isMin: false,
+      isMax: false,
+      isRequire: true,
+      errMin: false,
+      errMax: false,
+      isEditing: false,
+      minValue: '',
+      maxValue: '',
+      errMinMsg: '',
+      errMaxMsg: ''
+    },
+    date: { isDate: true, amount: null, isErr: false, isRequire: true },
+    singleChoice: { choices: [{ text: '', isErr: false }], isRequire: true },
+    multiChoice: { choices: [{ text: '', isErr: false }], isRequire: true },
+  };
 
-  return responseArrSetting
+  const settingArr: SettingItems[] = responseArrSetting.map((setting) => {
+    const newCustomerInput: SettingItems = { ...defaultCustomInput };
+
+    for (const key in newCustomerInput) {
+      if (key in setting) {
+        (newCustomerInput as any)[key] = (setting as any)[key]!;
+      }
+    }
+    return newCustomerInput;
+  });
+
+  return settingArr;
 }
 
 function formatPropSetting() {
