@@ -487,7 +487,9 @@ function convertDateToAmount(dateStr: string): number {
   return dateDiff
 }
 
-
+function createChoices(choices: string[]) {
+  return choices.map((choice) => ({ text: choice, isErr: false }))
+}
 
 function addDetailTypeSetting(data: any, type: string, item: { Key: string; Value: any }) {
   switch (item.Key) {
@@ -520,7 +522,7 @@ function addDetailTypeSetting(data: any, type: string, item: { Key: string; Valu
       break;
 
     case 'choices':
-      data[type] = { ...data[type], "choices": item.Value }
+      data[type] = { ...data[type], "choices": createChoices(item.Value) }
       break;
   }
 }
@@ -538,7 +540,6 @@ function createSettingArr() {
     data.forEach((item: { Key: string; Value: any }) => {
       addDetailTypeSetting(setting, type, item)
     })
-
     return setting
   })
 }

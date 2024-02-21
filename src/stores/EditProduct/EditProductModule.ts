@@ -83,8 +83,6 @@ export const useEditProduct = defineStore('edit-product', {
           productSetting: resp.data.customer_inputs
         }
 
-        console.log('results :>> ', results)
-
         this.SET_PRODUCT_ITEM_BY_ID(results)
       } catch (err) {
         throw new Error(`get product item failed: ${err}`)
