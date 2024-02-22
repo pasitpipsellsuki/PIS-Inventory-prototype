@@ -97,7 +97,7 @@ const data = ref({
   productDescriptionLength: 500,
   productDescriptionIsError: false,
 
-  tag: !onEdit ? []  : productTagsProp,
+  tag: !onEdit ? [] : productTagsProp,
   tagCount: 0,
   tagLength: 50,
 
@@ -112,7 +112,6 @@ onMounted(() => {
 });
 
 function initialize() {
-  console.log(productTagsProp)
   if (onEdit) {
     setProductNameCount()
     setProductDescriptionCount()
