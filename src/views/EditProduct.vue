@@ -616,6 +616,8 @@ function addMissingKeySetting(responseArrSetting: Partial<SettingItems>[]): Sett
 function formatPropSetting() {
   const responseArrSetting = createSettingArr()
   const formattedSetting = addMissingKeySetting(responseArrSetting)
+
+  console.log('formattedSetting :>> ', formattedSetting);
   settingProp.value = formattedSetting;
 }
 </script>
