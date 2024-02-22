@@ -339,7 +339,7 @@ async function onSubmitForm() {
 
 function createRequestBody() {
 
-  const images: ProductImage[] = storeProductOnEdit.productImages.map((image: any) => ({
+  const images: ProductImage[] = storeProductOnEdit.productItemById.productImage.map((image: any) => ({
     id: image.id,
     image_url: image.image_url,
   }));
