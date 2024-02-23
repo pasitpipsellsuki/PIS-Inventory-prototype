@@ -52,8 +52,9 @@
 
     <div ref="settingRef">
       <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef" @openModal="onOpenModalDeleteSetting"
-        v-if="settingProp !== null" :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
-        :productSettingProp="settingProp" />
+        v-if="settingProp !== null && deliveryMethodProp !== ''" :onEdit="true"
+        :product-name-prop="storeProductOnEdit.productItemById.productName"
+        :productDeliveryMethodProp="deliveryMethodProp" :productSettingProp="settingProp" />
     </div>
 
     <AddProductToast :isOpenToast="isOpenToastAddProduct" />
@@ -213,6 +214,8 @@ const modalOnDeleteSetting = ref({ show: false, index: 0 })
 const modalOnDeleteVariant = ref({ show: false, index: 0 })
 
 const settingProp = ref<SettingItems[] | null>(null)
+
+const deliveryMethodProp = ref("")
 
 onMounted(async () => {
   window.addEventListener('scroll', handleScroll);
@@ -622,6 +625,10 @@ function formatPropSetting() {
 
   console.log('formattedSetting :>> ', formattedSetting);
   settingProp.value = formattedSetting;
+
+  const respDeliveryMethod = storeProductOnEdit.productItemById.deliveryMethod
+  deliveryMethodProp.value = respDeliveryMethod
+
 }
 </script>
 

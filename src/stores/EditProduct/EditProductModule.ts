@@ -87,7 +87,8 @@ export const useEditProduct = defineStore('edit-product', {
           productAction: '',
           productSetting: resp.data.customer_inputs,
           productTags: resp.data.tags,
-          productUnit: resp.data.unit
+          productUnit: resp.data.unit,
+          deliveryMethod: resp.data.delivery_method
         }
         console.log(resp.data)
         this.SET_PRODUCT_ITEM_BY_ID(results)

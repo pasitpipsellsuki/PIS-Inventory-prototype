@@ -310,13 +310,13 @@ import { onMounted, ref, watch } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
-const { productPhysical, productSettingProp, productDigital, productService, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDigital', 'productService', 'onEdit']);
+const { productPhysical, productSettingProp, productDeliveryMethodProp, productDigital, productService, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDeliveryMethodProp', 'productDigital', 'productService', 'onEdit']);
 
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 
 const emit = defineEmits(['openModal']);
-let deliveryMethod = ref(productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS")
+let deliveryMethod = ref(onEdit ? productDeliveryMethodProp : productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS")
 let expandDeliveryMethod = ref(true)
 let expandCustomerInput = ref(true)
 
