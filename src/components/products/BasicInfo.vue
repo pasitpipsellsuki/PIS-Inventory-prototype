@@ -113,7 +113,6 @@ onMounted(() => {
 });
 
 function initialize() {
-  console.log(productTagsProp)
   if (onEdit) {
     setProductNameCount()
     setProductDescriptionCount()
