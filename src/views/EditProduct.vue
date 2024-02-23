@@ -4,7 +4,7 @@
       <div class="top-nav-section">
         <div class="header-section">
           <p class="nav-header-text">
-            Title
+            {{ productTypeTitle }}
           </p>
         </div>
         <div class="button-submit-section">
@@ -175,11 +175,7 @@ const storeProductOnEdit = useEditProduct();
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
 const hoveredItem = ref<string | null>('basicInfo');
 
-const productType = ref(route.params.type);
-
-const isPhysicalProduct = computed(() => {
-  return storeProductOnEdit.productItemById.productType === "physical";
-});
+const productTypeTitle = computed(() => storeProductOnEdit.productItemById.productType === "service" ? "แก้ไขบริการ " + storeProductOnEdit.productItemById.productType : "แก้ไขสินค้า " + storeProductOnEdit.productItemById.productType)
 
 const basicInfoRef: Ref<HTMLElement | null> = ref(null);
 const assetsRef: Ref<HTMLElement | null> = ref(null);
