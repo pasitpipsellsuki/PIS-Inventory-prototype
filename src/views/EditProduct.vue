@@ -372,7 +372,7 @@ function createRequestBody() {
     delivery_method: storeProductOnEdit.productDeliveryMethod,
     customer_inputs: storeProductOnEdit.productSetting,
     metaData: {},
-    type: productType.value as string
+    type: storeProductOnEdit.productItemById.productType
   }
   if (
     requestBody.variant &&
