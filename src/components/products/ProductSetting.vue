@@ -774,7 +774,7 @@ function handleSettingDate(element: SettingItems) {
     dateValue.amount = null
   }
 
-  if (amount !== null) {
+  if (amount !== null && String(amount) !== "") {
     const today = new Date();
     const nextDay = new Date(today);
     nextDay.setDate(today.getDate() + amount);
@@ -785,12 +785,10 @@ function handleSettingDate(element: SettingItems) {
 
     const formatedDay = day < 10 ? "0" + day : String(day);
     const formatedMont = month < 10 ? "0" + month : String(month);
+
     date = `${year}-${formatedMont}-${formatedDay}`;
   }
 
-  // Retun 0 due to failed case on empty field and amount lower than 0
-  if (isDate && (amount === null || amount < 0 || String(amount).length === 0)) date = 0
-  if (!isDate) date === 0
 
   return { element, date }
 }

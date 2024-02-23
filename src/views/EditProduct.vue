@@ -329,6 +329,7 @@ async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
     console.log('requestBody EDIT :>> ', requestBody);
+    await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
     // await storeAddProduct.addProduct(requestBody)
     // onOpenToastAddProduct()
   }
@@ -349,8 +350,8 @@ function createRequestBody() {
     name: storeProductOnEdit.productName,
     code: storeProductOnEdit.productCode,
     description: storeProductOnEdit.productDescription,
-    tag: [],
-    unit: '',
+    tag: storeProductOnEdit.productTags,
+    unit: storeProductOnEdit.productUnit,
     price: 1,
     categoryId: "",
     sku: "",
@@ -491,7 +492,10 @@ function convertDateToAmount(dateStr: string): number {
   const apiDate = new Date(dateStr)
   const today = new Date()
 
-  const timeDiff = today.getTime() - apiDate.getTime()
+  apiDate.setHours(0, 0, 0, 0)
+  today.setHours(0, 0, 0, 0)
+
+  const timeDiff = apiDate.getTime() - today.getTime()
   const dateDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24))
 
   return dateDiff
