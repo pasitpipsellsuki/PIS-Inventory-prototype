@@ -82,7 +82,7 @@
           </div>
           <div >
             <button @click="addProductVariantOption('', [])" class="button-add-variant"
-              :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false"> <ssk-icon
+              > <ssk-icon
                 name="solid-plus-small" themeColor="scondary"></ssk-icon>
               เพิ่ม Attribute</button>
           </div>
@@ -259,7 +259,7 @@ const imageSelectionModel = ref({
   text: "คุณต้องการลบสินค้าหรือไม่",
 })
 const openedhindenrow: any = ref([]);
-const productCode = ref(productCodeProp);
+const productCode = ref(productCodeProp != '' ? productCodeProp : generateRandomProductCodeString(16));
 const productCodeCount = ref(0);
 const isProductCodeAvailable = ref(true);
 const productCodeValidation = ref({
@@ -340,6 +340,7 @@ function findIndexByImageUrl(targetImageUrl: string) {
 }
 
 function setProductCode() {
+  console.log(productCode.value)
   store.SET_PRODUCT_CODE(productCode.value)
   productCodeCount.value = productCode.value.length
   if(!onEdit){

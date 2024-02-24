@@ -37,7 +37,9 @@
     </div>
 
     <div ref="variationsRef">
-      <product-variants :prodcut-variant-option-prop="[] as VariantItems[]"
+      <product-variants 
+        :product-code-prop="''"
+        :prodcut-variant-option-prop="[] as VariantItems[]"
         :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
         @openModal="onOpenModalDeleteVariant" />
     </div>
@@ -312,6 +314,7 @@ function submitForm() {
 async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
+    console.log(requestBody,'requestBody')
     await storeAddProduct.addProduct(requestBody)
     storeAddProduct.productImages = []
     onOpenToastAddProduct()
