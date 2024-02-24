@@ -17,9 +17,9 @@
           productCodeValidation.identicalProductCode ||
           productCodeValidation.lengthLessThan2 ||
           productCodeValidation.lengthMoreThan30,
-        'text-input-disabled': onEdit == true
+      
       }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode" @blur="validateProductCode"
-        :disabled="onEdit == true ? true : false" style="width: 980px">
+         style="width: 980px">
       <div class="helper-text-variant-section" id="product-code-id-variant-section">
         <div class="validation-text">
           <p v-if="productCodeValidation.require">กรุณากรอกรหัสสินค้า</p>
@@ -52,7 +52,7 @@
                   color="#6B7280"></ssk-icon>
 
                 <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
-                  @focus="onInputFocus(index)" :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false"
+                  @focus="onInputFocus(index)" 
                   style="width: 360px;">
 
               </div>
@@ -69,18 +69,18 @@
             </div>
 
             <div class="middle-variant-container">
-              <Inputtag v-model="item.subVariant" :onEdit="onEdit"
+              <Inputtag v-model="item.subVariant" 
                 :prodcut-variant-details-prop="prodcutVariantDetailsProp" input-width="552"
                 input-place-holder="กรอกตัวเลือกย่อย" :single-delete-tag="true" />
             </div>
 
-            <div v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0" class="right-variant-container">
+            <div  class="right-variant-container">
               <button @click="deleteProductVariant(item)" class="button-delete-variant"><ssk-icon name="solid-trash"
                   size="lg" style="padding: 8px;"></ssk-icon></button>
             </div>
 
           </div>
-          <div v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0">
+          <div >
             <button @click="addProductVariantOption('', [])" class="button-add-variant"
               :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false"> <ssk-icon
                 name="solid-plus-small" themeColor="scondary"></ssk-icon>
@@ -259,7 +259,7 @@ const imageSelectionModel = ref({
   text: "คุณต้องการลบสินค้าหรือไม่",
 })
 const openedhindenrow: any = ref([]);
-const productCode = ref(generateRandomProductCodeString(16));
+const productCode = ref(productCodeProp);
 const productCodeCount = ref(0);
 const isProductCodeAvailable = ref(true);
 const productCodeValidation = ref({
@@ -288,11 +288,14 @@ const productVariantSkuValidationRequire = ref(false);
 
 function initialize() {
   if (onEdit) {
+
     setProductVariant()
   }
   setProductCode()
 }
-
+console.log(productCodeProp,'productCodeProp')
+    console.log(prodcutVariantDetailsProp,'prodcutVariantDetailsProp')
+    console.log(prodcutVariantOptionProp,'prodcutVariantOptionProp')
 function togglehindenrow(index: number) {
   const indexOfIndex = openedhindenrow.value.indexOf(index);
 
@@ -339,7 +342,9 @@ function findIndexByImageUrl(targetImageUrl: string) {
 function setProductCode() {
   store.SET_PRODUCT_CODE(productCode.value)
   productCodeCount.value = productCode.value.length
-  validateProductCode()
+  if(!onEdit){
+    validateProductCode()
+  }
 }
 
 let validationVariantsState = ref({
@@ -422,11 +427,11 @@ function checkAvailableProductCode() {
 
       const result = await store.checkAvailableProductCode(productCode.value);
 
-      // if (onEdit) {
-      //   if (result.code === productCode.value) {
-      //     isProductCodeAvailable.value = true;
-      //   }
-      // }
+      if (onEdit) {
+        if (result.code === productCode.value) {
+          isProductCodeAvailable.value = true;
+        }
+      }
 
       if (result.code) {
         isProductCodeAvailable.value = false;
@@ -472,10 +477,10 @@ const subVariantItems = computed(() => {
     subVariantDetails.value[index] = {
       name: item,
       sku: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].sku ?? '') : storeAddProduct.productCode + `-${index + 1}`,
-      barcode: '',
+      barcode: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].barcode ?? '') : '',
       description: '',
       price: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].price ?? 0) : '',
-      stock: '',
+      stock: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].stock ?? 0) : '',
       images: [
         {
           id: '',

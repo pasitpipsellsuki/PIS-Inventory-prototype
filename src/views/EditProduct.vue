@@ -45,8 +45,12 @@
     </div>
 
     <div ref="variationsRef">
-      <product-variants :prodcut-variant-option-prop="[] as VariantItems[]"
-        :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
+      <product-variants 
+        v-if="storeProductOnEdit.productItemById.productCode"
+        :on-edit="true"
+        :product-code-prop="storeProductOnEdit.productItemById.productCode"
+        :prodcut-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
+        :prodcut-variant-details-prop="storeProductOnEdit.productItemById.productVariantDetails" ref="productVariantRef"
         @openModal="onOpenModalDeleteVariant" />
     </div>
 
