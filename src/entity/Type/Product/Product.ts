@@ -16,4 +16,5 @@ export type Product = {
   productUnit: string
   productTags: []
   productSetting: any[]
+  deliveryMethod: string
 }

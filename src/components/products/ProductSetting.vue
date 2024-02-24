@@ -310,13 +310,13 @@ import { onMounted, ref, watch } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
-const { productPhysical, productSettingProp, productDigital, productService, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDigital', 'productService', 'onEdit']);
+const { productPhysical, productSettingProp, productDeliveryMethodProp, productDigital, productService, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDeliveryMethodProp', 'productDigital', 'productService', 'onEdit']);
 
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 
 const emit = defineEmits(['openModal']);
-let deliveryMethod = ref(productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS")
+let deliveryMethod = ref(onEdit ? productDeliveryMethodProp : productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS")
 let expandDeliveryMethod = ref(true)
 let expandCustomerInput = ref(true)
 
@@ -774,7 +774,7 @@ function handleSettingDate(element: SettingItems) {
     dateValue.amount = null
   }
 
-  if (amount !== null) {
+  if (amount !== null && String(amount) !== "") {
     const today = new Date();
     const nextDay = new Date(today);
     nextDay.setDate(today.getDate() + amount);
@@ -785,12 +785,10 @@ function handleSettingDate(element: SettingItems) {
 
     const formatedDay = day < 10 ? "0" + day : String(day);
     const formatedMont = month < 10 ? "0" + month : String(month);
+
     date = `${year}-${formatedMont}-${formatedDay}`;
   }
 
-  // Retun 0 due to failed case on empty field and amount lower than 0
-  if (isDate && (amount === null || amount < 0 || String(amount).length === 0)) date = 0
-  if (!isDate) date === 0
 
   return { element, date }
 }

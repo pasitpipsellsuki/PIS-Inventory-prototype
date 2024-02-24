@@ -4,7 +4,7 @@
       <div class="top-nav-section">
         <div class="header-section">
           <p class="nav-header-text">
-            Title
+            {{ productTypeTitle }}
           </p>
         </div>
         <div class="button-submit-section">
@@ -52,8 +52,9 @@
 
     <div ref="settingRef">
       <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef" @openModal="onOpenModalDeleteSetting"
-        v-if="settingProp !== null" :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
-        :productSettingProp="settingProp" />
+        v-if="settingProp !== null && deliveryMethodProp !== ''" :onEdit="true"
+        :product-name-prop="storeProductOnEdit.productItemById.productName"
+        :productDeliveryMethodProp="deliveryMethodProp" :productSettingProp="settingProp" />
     </div>
 
     <AddProductToast :isOpenToast="isOpenToastAddProduct" />
@@ -174,11 +175,7 @@ const storeProductOnEdit = useEditProduct();
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
 const hoveredItem = ref<string | null>('basicInfo');
 
-const productType = ref(route.params.type);
-
-const isPhysicalProduct = computed(() => {
-  return storeProductOnEdit.productItemById.productType === "physical";
-});
+const productTypeTitle = computed(() => storeProductOnEdit.productItemById.productType === "service" ? "แก้ไขบริการ " + storeProductOnEdit.productItemById.productType : "แก้ไขสินค้า " + storeProductOnEdit.productItemById.productType)
 
 const basicInfoRef: Ref<HTMLElement | null> = ref(null);
 const assetsRef: Ref<HTMLElement | null> = ref(null);
@@ -214,6 +211,8 @@ const modalOnDeleteVariant = ref({ show: false, index: 0 })
 
 const settingProp = ref<SettingItems[] | null>(null)
 
+const deliveryMethodProp = ref("")
+
 onMounted(async () => {
   window.addEventListener('scroll', handleScroll);
   await initialize()
@@ -229,6 +228,7 @@ async function initialize() {
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
   storeAddProduct.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
   await storeProductOnEdit.getProductItemById(storeAddProduct.productItemIdOnEdit)
+  console.log(storeProductOnEdit.productItemById)
   formatPropSetting()
 }
 
@@ -328,6 +328,7 @@ async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
     console.log('requestBody EDIT :>> ', requestBody);
+    await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
     // await storeAddProduct.addProduct(requestBody)
     // onOpenToastAddProduct()
   }
@@ -348,8 +349,8 @@ function createRequestBody() {
     name: storeProductOnEdit.productName,
     code: storeProductOnEdit.productCode,
     description: storeProductOnEdit.productDescription,
-    tag: [],
-    unit: '',
+    tag: storeProductOnEdit.productTags,
+    unit: storeProductOnEdit.productUnit,
     price: 1,
     categoryId: "",
     sku: "",
@@ -371,7 +372,7 @@ function createRequestBody() {
     delivery_method: storeProductOnEdit.productDeliveryMethod,
     customer_inputs: storeProductOnEdit.productSetting,
     metaData: {},
-    type: productType.value as string
+    type: storeProductOnEdit.productItemById.productType
   }
   if (
     requestBody.variant &&
@@ -490,7 +491,10 @@ function convertDateToAmount(dateStr: string): number {
   const apiDate = new Date(dateStr)
   const today = new Date()
 
-  const timeDiff = today.getTime() - apiDate.getTime()
+  apiDate.setHours(0, 0, 0, 0)
+  today.setHours(0, 0, 0, 0)
+
+  const timeDiff = apiDate.getTime() - today.getTime()
   const dateDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24))
 
   return dateDiff
@@ -614,7 +618,13 @@ function addMissingKeySetting(responseArrSetting: Partial<SettingItems>[]): Sett
 function formatPropSetting() {
   const responseArrSetting = createSettingArr()
   const formattedSetting = addMissingKeySetting(responseArrSetting)
+
+  console.log('formattedSetting :>> ', formattedSetting);
   settingProp.value = formattedSetting;
+
+  const respDeliveryMethod = storeProductOnEdit.productItemById.deliveryMethod
+  deliveryMethodProp.value = respDeliveryMethod
+
 }
 </script>
 

@@ -86,6 +86,7 @@ const { productNameProp, productUnitProp, productTagsProp, productDescriptionPro
 const store = useAddProduct();
 const storeEdit = useEditProduct();
 const basicInfoValidation = ref(false)
+
 const data = ref({
   productName: !onEdit ? '' : productNameProp,
   productNameCount: 0,
