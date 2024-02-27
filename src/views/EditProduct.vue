@@ -45,9 +45,7 @@
     </div>
 
     <div ref="variationsRef">
-      <product-variants 
-        v-if="storeProductOnEdit.productItemById.productCode"
-        :on-edit="true"
+      <product-variants v-if="storeProductOnEdit.productItemById.productCode" :on-edit="true"
         :product-code-prop="storeProductOnEdit.productItemById.productCode"
         :prodcut-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
         :prodcut-variant-details-prop="storeProductOnEdit.productItemById.productVariantDetails" ref="productVariantRef"
@@ -55,7 +53,7 @@
     </div>
 
     <div ref="settingRef">
-      <product-setting  ref="productSettingRef" @openModal="onOpenModalDeleteSetting"
+      <product-setting ref="productSettingRef" @openModal="onOpenModalDeleteSetting"
         v-if="settingProp !== null && deliveryMethodProp !== ''" :onEdit="true"
         :product-name-prop="storeProductOnEdit.productItemById.productName"
         :productDeliveryMethodProp="deliveryMethodProp" :productSettingProp="settingProp" />
@@ -332,7 +330,8 @@ async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
     console.log('requestBody EDIT :>> ', requestBody);
-    await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
+    console.log(storeAddProduct.productVariant, 'storeProductOnEdit.productVariant');
+    // await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
     // await storeAddProduct.addProduct(requestBody)
     onOpenToastAddProduct()
     onSaveEditProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ")
@@ -428,7 +427,7 @@ const isButtonSubmitDisabled = computed(() => {
 
   // return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
 
-  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete );
+  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete);
 });
 
 function onCloseToastAddProduct() {

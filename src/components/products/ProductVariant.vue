@@ -205,7 +205,7 @@
                       <div v-if="onEdit" style="height: 140px; width: 155px; margin-left: 57.96px;"
                         class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
-                        @click="openSelectImageModel(index, item[1].images[0].image_url)">
+                        @click="openSelectImageModel(index, storeProductOnEdit.productItemById.productVariantDetails[index].images[0].image_url)">
                         <div class="img-table-data" :style="{
                           'background-image': `url(${storeProductOnEdit.productItemById.productVariantDetails[index].images[0].image_url !== '' ? storeProductOnEdit.productItemById.productVariantDetails[index].images[0].image_url : '/UploadImage.png'})`,
                           'background-repeat': 'no-repeat',
@@ -318,9 +318,11 @@ function togglehindenrow(index: number) {
 }
 
 function openSelectImageModel(index: number, data: string) {
+  console.log(index, 'index', data, 'data')
   if (data) {
     findIndexByImageUrl(data)
     storeProductVariants.SET_IMAGE_URL_ON_SELECTED(data)
+    console.log(storeProductVariants.imgUrlOnSelected, 'storeProductVariants.imgUrlOnSelected')
   } else {
     storeProductVariants.SET_INDEX_IMAGE_VARIANTS_ITEM(-2)
   }
@@ -329,11 +331,14 @@ function openSelectImageModel(index: number, data: string) {
 }
 
 function confrimModal(imageUrl: string, imageId: string) {
-  subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
-  subVariantItems.value[indexOfSelectedImageVariant.value].images[0].id = imageId;
 
   // storeProductOnEdit.productItemById.productVariantDetails.images.image_url = imageUrl;
-  storeProductOnEdit.productItemById.productVariantDetails[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl
+  if (onEdit) {
+    storeProductOnEdit.productItemById.productVariantDetails[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl
+  } else {
+    subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
+    subVariantItems.value[indexOfSelectedImageVariant.value].images[0].id = imageId;
+  }
   imageSelectionModel.value.show = false
 }
 
@@ -480,10 +485,10 @@ function checkAvailableProductCodeInDataTable(item: any) {
 function createSubVariantsFromVariantOptions(variantOptions: any) {
   return variantOptions.map((variant: any) => variant.subVariant);
 }
+
 const subVariantItems = computed(() => {
 
   const subVariants = createSubVariantsFromVariantOptions(variantOptions.value)
-
   const combinedVariantsArray: string[] = generateCombinations(subVariants);
   const subVariantDetails = ref<Record<string, any>>({});
   combinedVariantsArray.forEach((item: any, index: any) => {
@@ -513,9 +518,15 @@ const subVariantItems = computed(() => {
 
   storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
   storeProductOnEdit.SET_PRODUCT_VARIANT(subVariantDetails.value)
-
+  console.log(storeProductOnEdit.productVariant)
   return subVariantDetails.value
 })
+
+const subVariantItemsTest = {
+  
+}
+
+
 
 function addProductVariantOption(mainVariant: any, subVariant: any) {
   const id = variantOptions.value.length > 0 ? variantOptions.value[variantOptions.value.length - 1]._id + 1 : 1;
