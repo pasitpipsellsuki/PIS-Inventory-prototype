@@ -214,8 +214,7 @@
                           placeholder="0" :style="styleErrInputSetting(customerInputs[i].date.isErr)"
                           @input="onInputSettingDate(i)" @blur="onBlurSettingDate(i)">
                         <ssk-text color="red" v-if="customerInputs[i].date.isErr && customerInputs[i].date.isDate"
-                          size="xs" style="position: absolute; top: 40px; left: 0;"> กรุณากรอกค่ามากกว่าหรือเท่ากับ
-                          0</ssk-text>
+                          size="xs" style="position: absolute; top: 40px; left: 0;"> กรุณากรอกค่ามากกว่า 0</ssk-text>
                       </div>
                       <ssk-text style="margin-top: 4px;" size="md" color="black.900" fontWeight="thin">วัน</ssk-text>
                     </div>
@@ -656,7 +655,7 @@ function onInputSettingDate(index: number) {
   const dateElement = customerInputs.value[index].date
 
   if (dateElement.isDate) {
-    const isErr = dateElement.amount !== null && dateElement.amount < 0
+    const isErr = dateElement.amount !== null && dateElement.amount <= 0
 
     isErr ?
       dateElement.isErr = true
@@ -667,7 +666,7 @@ function onInputSettingDate(index: number) {
 function onBlurSettingDate(index: number) {
   const dateElement = customerInputs.value[index].date
   const isDateAndNull = dateElement.isDate && dateElement.amount === null
-  const isLowerThanZero = dateElement.isDate && dateElement.amount !== null && dateElement.amount < 0
+  const isLowerThanZero = dateElement.isDate && dateElement.amount !== null && dateElement.amount <= 0
   const isErr = isDateAndNull || isLowerThanZero
 
   isErr ?
@@ -702,27 +701,21 @@ function handleSettingText(element: SettingItems) {
   const textValue = element.text
   let limit: number | null = null;
 
-  // reset limit and err when uncheck 
+  // Reset limit and err when uncheck 
   if (!textValue.isLimit) {
     textValue.limitCharecter = null
     textValue.isErr = false
   }
 
-  // if is limit and empty set to zero that failed condition in validate submit form
-  if (textValue.isLimit && String(textValue.limitCharecter).length === 0) {
-    limit = 0
-  }
+  if (textValue.isLimit && textValue.limitCharecter !== null) {
+    if (textValue.limitCharecter >= 0) {
+      limit = textValue.limitCharecter
+    }
 
-  if (textValue.isLimit && textValue.limitCharecter === null) {
-    limit = 0
-  }
-
-  if (textValue.isLimit && textValue.limitCharecter) {
-    limit = textValue.limitCharecter
-  }
-
-  if (textValue.limitCharecter === 0) {
-    limit = 0
+    // if limit empty set "limit" zero. On validate is not accept 0
+    if (String(textValue.limitCharecter).length === 0 || textValue.limitCharecter <= 0) {
+      limit = 0
+    }
   }
 
   return { element, limit }
@@ -766,7 +759,7 @@ function handleSettingDate(element: SettingItems) {
   const dateValue = element.date;
   const amount = dateValue.amount
   const isDate = dateValue.isDate;
-  let date = null
+  let dateAmount = null
 
   // reset on uncheck isDate
   if (!isDate) {
@@ -774,23 +767,18 @@ function handleSettingDate(element: SettingItems) {
     dateValue.amount = null
   }
 
-  if (amount !== null && String(amount) !== "") {
-    const today = new Date();
-    const nextDay = new Date(today);
-    nextDay.setDate(today.getDate() + amount);
+  if (isDate && amount !== null) {
+    if (amount >= 0) {
+      dateAmount = amount
+    }
 
-    let day = isDate ? nextDay.getDate() : today.getDate();
-    let month = isDate ? nextDay.getMonth() + 1 : today.getMonth() + 1;
-    const year = isDate ? nextDay.getFullYear() : today.getFullYear();
-
-    const formatedDay = day < 10 ? "0" + day : String(day);
-    const formatedMont = month < 10 ? "0" + month : String(month);
-
-    date = `${year}-${formatedMont}-${formatedDay}`;
+    // if amount empty set "date" zero. On validate is not accept 0
+    if (String(amount).length === 0 || amount <= 0) {
+      dateAmount = 0
+    }
   }
 
-
-  return { element, date }
+  return { element, dateAmount }
 }
 
 
@@ -842,12 +830,12 @@ function setValueCustomerInputToStore() {
     }
 
     if (element.select === 'date') {
-      const { element: updatedElement, date } = handleSettingDate(element)
+      const { element: updatedElement, dateAmount } = handleSettingDate(element)
       settingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.date.isRequire,
-        date
+        amount: dateAmount
       })
     }
 
@@ -886,63 +874,68 @@ onMounted(() => {
 })
 
 function validateProductSetting() {
+  const store = onEdit ? storeProductOnEdit.productSetting : storeAddProduct.productSetting
 
-  // // Check if any condition fails
-  // if (storeAddProduct.productSetting.length > 0) {
+  // Check if any condition fails
+  if (store.length > 0) {
 
-  //   const isCustomerInputEmpty = storeAddProduct.productSetting.map(item => item.label).includes('')
+    const isCustomerInputEmpty = store.map(item => item.label).includes('')
+    const isCustomerInputFieldEmpty = validateCustomerInputField(store)
 
-  //   const isCustomerInputFieldEmpty = validateCustomerInputField(storeAddProduct.productSetting)
+    if (isCustomerInputEmpty || isCustomerInputFieldEmpty) {
+      // Validation failed
+      return false;
+    }
+    else {
+      // Validation successful
+      return true
+    }
+  }
+  else {
+    // Validation successful
+    return true;
+  }
 
-  //   if (isCustomerInputEmpty || isCustomerInputFieldEmpty) {
-  //     // Validation failed
-  //     return false;
-  //   }
-  //   else {
-  //     // Validation successful
-  //     return true
-  //   }
-  // }
-  // else {
-  //   // Validation successful
-  //   return true;
-  // }
 
-  return true
 }
 
 function validateCustomerInputField(datas: any) {
-  // for (let index = 0; index < datas.length; index++) {
-  //   if (datas[index].type === "text") {
-  //     if (datas[index].limit === 0) return true
-  //   }
 
-  //   if (datas[index].type == "number") {
-  //     if (datas[index].min === 0 || datas[index].max === 0) return true
-  //     if (datas[index].min !== null && datas[index].max !== null) {
-  //       if (datas[index].min >= datas[index].max) {
-  //         return true
-  //       }
-  //     }
-  //   }
+  for (let index = 0; index < datas.length; index++) {
+    if (datas[index].type === "text") {
+      if (datas[index].limit === 0 && datas[index].limit !== null) {
+        return true
+      }
+    }
 
-  //   if (datas[index].type === "date") {
-  //     if (datas[index].date === 0) return true
-  //   }
+    if (datas[index].type == "number") {
+      if (datas[index].min === 0 || datas[index].max === 0) return true
+      if (datas[index].min !== null && datas[index].max !== null) {
+        if (datas[index].min >= datas[index].max) {
+          return true
+        }
+      }
+    }
 
-  //   if (datas[index].type == "singleChoice") {
-  //     const isHaveEmpty = datas[index].choices.includes('')
-  //     if (isHaveEmpty) return true
-  //   }
+    if (datas[index].type === "date") {
+      if (datas[index].amount === 0 && datas[index].amount !== null) {
+        return true
+      }
+    }
 
-  //   if (datas[index].type == "multiChoice") {
-  //     const isHaveEmpty = datas[index].choices.includes('')
-  //     if (isHaveEmpty) return true
-  //   }
+    // if (datas[index].type == "singleChoice") {
+    //   const isHaveEmpty = datas[index].choices.includes('')
+    //   if (isHaveEmpty) return true
+    // }
 
-  // }
+    // if (datas[index].type == "multiChoice") {
+    //   const isHaveEmpty = datas[index].choices.includes('')
+    //   if (isHaveEmpty) return true
+    // }
 
-  // return false
+  }
+
+  return false
 }
 
 defineExpose({
