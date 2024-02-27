@@ -514,6 +514,25 @@ function deleteProductVariant(item: any) {
   } else {
     emit('openModal', index)
   }
+
+  onDeleteVaraint()
+}
+
+function onDeleteVaraint() {
+  console.log('onDeleteVaraint')
+  window.parent.postMessage(JSON.stringify({
+    topic: "pis.product.varaint",
+    sender: "pis.product",
+    payload: {
+      "modal": {
+        "message": "คุณต้องการลบ Variant นี้ ใช่หรือไม่",
+        "icon": {
+          "style": "round",
+          "icon": "solid-exclamation-circle"
+        }
+      }
+    }
+  }), "*");
 }
 
 function confirmDeleteProductVariant(index: any) {

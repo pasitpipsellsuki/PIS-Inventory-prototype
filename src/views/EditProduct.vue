@@ -332,11 +332,31 @@ async function onSubmitForm() {
     await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
     // await storeAddProduct.addProduct(requestBody)
     onOpenToastAddProduct()
+    onSaveEditProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ")
   }
   catch (error) {
+    onSaveEditProduct("บันทึกข้อมูลสินค้า / บริการใหม่ไม่สำเร็จ", false)
     return error
   }
 
+}
+
+function onSaveEditProduct(msg: string, isSuccess: boolean = true) {
+  console.log("onSaveEditProduct")
+  window.parent.postMessage(JSON.stringify({
+    topic: "pis.product.create",
+    sender: "pis.product",
+    payload: {
+      "toast": {
+        "message": msg,
+        "icon": {
+          "style": "round",
+          "color": isSuccess ? "success" : "danger",
+          "icon": "solid-exclamation-circle"
+        }
+      }
+    }
+  }), "*");
 }
 
 function createRequestBody() {

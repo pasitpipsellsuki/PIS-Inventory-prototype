@@ -371,6 +371,25 @@ function hadleDeleteCustomerInput(index: number) {
   } else {
     confirmDeleteCustomerInput(index)
   }
+
+  onDeleteCustomerInput()
+}
+
+function onDeleteCustomerInput() {
+  console.log('onDeleteCustomerInput')
+  window.parent.postMessage(JSON.stringify({
+    topic: "pis.product.customer-input",
+    sender: "pis.product",
+    payload: {
+      "modal": {
+        "message": "คุณต้องการลบ Setting นี้ ใช่หรือไม่",
+        "icon": {
+          "style": "round",
+          "icon": "solid-exclamation-circle"
+        }
+      }
+    }
+  }), "*");
 }
 
 function hasValueInField(element: SettingItems): boolean {

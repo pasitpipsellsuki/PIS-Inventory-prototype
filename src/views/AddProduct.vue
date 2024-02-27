@@ -226,6 +226,7 @@ function onCancelForm() {
     cancelModelOnFilledForm.value.show = true
   }
 
+  onCancelCreateProduct()
 }
 
 function onConfirmCancelFormModel() {
@@ -314,8 +315,10 @@ async function onSubmitForm() {
     await storeAddProduct.addProduct(requestBody)
     storeAddProduct.productImages = []
     onOpenToastAddProduct()
+    onSaveProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ")
   }
   catch (error) {
+    onSaveProduct("บันทึกข้อมูลสินค้า / บริการใหม่ไม่สำเร็จ", false)
     return error
   }
 
@@ -448,6 +451,41 @@ function confrimModalOnDeleteSetting() {
 function closeModalOnDeleteSetting() {
   modalOnDeleteSetting.value.show = false;
   modalOnDeleteSetting.value.index = 0
+}
+
+function onSaveProduct(msg: string, isSuccess: boolean = true) {
+  console.log("onSaveProduct")
+  window.parent.postMessage(JSON.stringify({
+    topic: "pis.product.create",
+    sender: "pis.product",
+    payload: {
+      "toast": {
+        "message": msg,
+        "icon": {
+          "style": "round",
+          "color": isSuccess ? "success" : "danger",
+          "icon": "solid-exclamation-circle"
+        }
+      }
+    }
+  }), "*");
+}
+
+function onCancelCreateProduct() {
+  console.log("onCancelCreateProduct")
+  window.parent.postMessage(JSON.stringify({
+    topic: "pis.product.cancel",
+    sender: "pis.product",
+    payload: {
+      "modal": {
+        "message": "คุณต้องการ ยกเลิก เพื่อกลับไปหน้า My Product หรือไม่",
+        "icon": {
+          "style": "round",
+          "icon": "solid-exclamation-circle"
+        }
+      }
+    }
+  }), "*");
 }
 
 </script>
