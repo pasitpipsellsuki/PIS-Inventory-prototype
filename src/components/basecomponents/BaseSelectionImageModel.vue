@@ -14,7 +14,7 @@
 
             <div class="grid-image-container">
 
-              <div v-for="(item, index) in testItem" :key="index + '-'" :style="getBackgroundStyle(item)"
+              <div v-for="(item, index) in itemsImages" :key="index + '-'" :style="getBackgroundStyle(item)"
                 class="items-images" @click="selectItem(index)"
                 :class="{ 'selected': storeProductVariants.selectedIndexImageVariants === index, 'selected-first-item': storeProductVariants.selectedIndexImageVariants === 0 && index === 0, 'selected-first-item-hover': index === 0 }">
                 <div v-if="storeProductVariants.selectedIndexImageVariants === index" class="solid-check-circle-icon">
@@ -77,8 +77,13 @@ const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 const storeProductVariants = useProductVaraints();
 
-let itemsImages = computed(() => storeAddProduct.productImages.slice(1));
-let testItem = computed(() => storeProductOnEdit.productItemById.productVariantDetails.images.image_url.slice(1));
+let itemsImages = computed(() => {
+  if (onEdit) {
+    return storeProductOnEdit.productItemById.productImage.slice(1);
+  } else {
+    return storeAddProduct.productImages.slice(1);
+  }
+});
 const emit = defineEmits(['close', 'confirm']);
 
 function closeDialog() {

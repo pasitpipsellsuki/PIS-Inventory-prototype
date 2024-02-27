@@ -207,7 +207,7 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(index, item[1].images[0].image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${prodcutVariantDetailsProp[index].images[0].image_url !== '' ? prodcutVariantDetailsProp[index].images[0].image_url : '/UploadImage.png'})`,
+                          'background-image': `url(${storeProductOnEdit.productItemById.productVariantDetails[index].images[0].image_url !== '' ? storeProductOnEdit.productItemById.productVariantDetails[index].images[0].image_url : '/UploadImage.png'})`,
                           'background-repeat': 'no-repeat',
                           'background-size': '100% 100%',
                           'width': '100.5px',
@@ -226,9 +226,8 @@
       </div>
     </div>
     <BaseSelectionImageModel :isOpenDialog="imageSelectionModel.show" :dialogTitle="imageSelectionModel.title"
-      :dialogText="imageSelectionModel.text" :img-url="imgUrlOnSelected" @close="closeModal" @confirm="confrimModal" 
-      :on-edit="onEdit"
-      />
+      :dialogText="imageSelectionModel.text" :img-url="imgUrlOnSelected" @close="closeModal" @confirm="confrimModal"
+      :on-edit="onEdit" />
   </div>
 </template>
 
@@ -333,6 +332,8 @@ function confrimModal(imageUrl: string, imageId: string) {
   subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
   subVariantItems.value[indexOfSelectedImageVariant.value].images[0].id = imageId;
 
+  // storeProductOnEdit.productItemById.productVariantDetails.images.image_url = imageUrl;
+  storeProductOnEdit.productItemById.productVariantDetails[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl
   imageSelectionModel.value.show = false
 }
 
