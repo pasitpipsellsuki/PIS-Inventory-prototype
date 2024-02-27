@@ -195,7 +195,7 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(index, item[1].images[0].image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${storeAddProduct.productVariant[index].images[0].image_url !== '' ? storeAddProduct.productVariant[index].images[0].image_url : '/UploadImage.png'})`,
+                          'background-image': `url(${prodcutVariantDetailsProp[index].images[0].image_url !== '' ? prodcutVariantDetailsProp[index].images[0].image_url : '/UploadImage.png'})`,
                           'background-repeat': 'no-repeat',
                           'background-size': '100% 100%',
                           'width': '100.5px',
@@ -294,8 +294,8 @@ function initialize() {
   setProductCode()
 }
 console.log(productCodeProp,'productCodeProp')
-    console.log(prodcutVariantDetailsProp,'prodcutVariantDetailsProp')
-    console.log(prodcutVariantOptionProp,'prodcutVariantOptionProp')
+console.log(prodcutVariantDetailsProp,'prodcutVariantDetailsProp')
+console.log(prodcutVariantOptionProp,'prodcutVariantOptionProp')
 function togglehindenrow(index: number) {
   const indexOfIndex = openedhindenrow.value.indexOf(index);
 
@@ -656,9 +656,19 @@ function onClickSelectVariant(item: any, variant: string) {
   showSuggestions.value = null;
 }
 
+
 function setProductVariant() {
-  storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
-  storeAddProduct.SET_PRODUCT_VARIANT(subVariantDetails.value)
+  if(onEdit){
+    storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+    storeProductOnEdit.SET_PRODUCT_VARIANT(subVariantDetails.value)
+  }else{
+    storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+    storeAddProduct.SET_PRODUCT_VARIANT(subVariantDetails.value)
+  }
+
+
+
+
   validateProductOptionVariant()
 }
 
