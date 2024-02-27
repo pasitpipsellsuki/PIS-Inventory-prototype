@@ -329,7 +329,7 @@ async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
     console.log('requestBody EDIT :>> ', requestBody);
-    // await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
+    await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
     // await storeAddProduct.addProduct(requestBody)
     onOpenToastAddProduct()
   }
