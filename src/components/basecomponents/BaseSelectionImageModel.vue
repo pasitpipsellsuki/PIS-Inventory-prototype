@@ -14,13 +14,14 @@
 
             <div class="grid-image-container">
 
-              <div v-for="(item, index) in itemsImages" :key="index + '-'" :style="getBackgroundStyle(item)"
+              <div v-for="(item, index) in testItem" :key="index + '-'" :style="getBackgroundStyle(item)"
                 class="items-images" @click="selectItem(index)"
                 :class="{ 'selected': storeProductVariants.selectedIndexImageVariants === index, 'selected-first-item': storeProductVariants.selectedIndexImageVariants === 0 && index === 0, 'selected-first-item-hover': index === 0 }">
                 <div v-if="storeProductVariants.selectedIndexImageVariants === index" class="solid-check-circle-icon">
                   <ssk-icon name="solid-check-circle" Size="lg" themecolor="primary"></ssk-icon>
                 </div>
               </div>
+
             </div>
 
             <div class="confirm-cancel-section">
@@ -29,7 +30,8 @@
                 ยกเลิก
               </button>
 
-              <button type="button" class="button-cancel" @click="confirmDialog(storeProductVariants.selectedIndexImageVariants)">
+              <button type="button" class="button-cancel"
+                @click="confirmDialog(storeProductVariants.selectedIndexImageVariants)">
                 ตกลง
               </button>
 
@@ -44,10 +46,11 @@
 
 import { ref, computed } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
+import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import { useProductVaraints } from "@/stores/ProductVariants/ProductVariantsModule"
 
 
-let { isOpenDialog, dialogTitle, dialogText, imgUrl } = defineProps({
+let { isOpenDialog, dialogTitle, dialogText, imgUrl, onEdit } = defineProps({
   isOpenDialog: {
     type: Boolean,
     default: false,
@@ -63,14 +66,19 @@ let { isOpenDialog, dialogTitle, dialogText, imgUrl } = defineProps({
   imgUrl: {
     type: String,
     default: ""
+  },
+  onEdit: {
+    type: Boolean,
+    default: false,
   }
 })
 
 const storeAddProduct = useAddProduct();
+const storeProductOnEdit = useEditProduct();
 const storeProductVariants = useProductVaraints();
 
 let itemsImages = computed(() => storeAddProduct.productImages.slice(1));
-
+let testItem = computed(() => storeProductOnEdit.productItemById.productVariantDetails.images.image_url.slice(1));
 const emit = defineEmits(['close', 'confirm']);
 
 function closeDialog() {
@@ -81,7 +89,7 @@ function confirmDialog(itemImageUrlIndex: number) {
   const imageUrl = itemsImages.value[itemImageUrlIndex].image_url;
   const imageId = itemsImages.value[itemImageUrlIndex].id;
 
-  emit('confirm', imageUrl,imageId);
+  emit('confirm', imageUrl, imageId);
 }
 
 function selectItem(index: number) {

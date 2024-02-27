@@ -17,9 +17,9 @@
           productCodeValidation.identicalProductCode ||
           productCodeValidation.lengthLessThan2 ||
           productCodeValidation.lengthMoreThan30,
-      
+
       }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode" @blur="validateProductCode"
-         style="width: 980px">
+        style="width: 980px">
       <div class="helper-text-variant-section" id="product-code-id-variant-section">
         <div class="validation-text">
           <p v-if="productCodeValidation.require">กรุณากรอกรหัสสินค้า</p>
@@ -52,8 +52,7 @@
                   color="#6B7280"></ssk-icon>
 
                 <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
-                  @focus="onInputFocus(index)" 
-                  style="width: 360px;">
+                  @focus="onInputFocus(index)" style="width: 360px;">
 
               </div>
               <!-- Suggestion bar -->
@@ -69,21 +68,19 @@
             </div>
 
             <div class="middle-variant-container">
-              <Inputtag v-model="item.subVariant" 
-                :prodcut-variant-details-prop="prodcutVariantDetailsProp" input-width="552"
-                input-place-holder="กรอกตัวเลือกย่อย" :single-delete-tag="true" />
+              <Inputtag v-model="item.subVariant" :prodcut-variant-details-prop="prodcutVariantDetailsProp"
+                input-width="552" input-place-holder="กรอกตัวเลือกย่อย" :single-delete-tag="true" />
             </div>
 
-            <div  class="right-variant-container">
+            <div class="right-variant-container">
               <button @click="deleteProductVariant(item)" class="button-delete-variant"><ssk-icon name="solid-trash"
                   size="lg" style="padding: 8px;"></ssk-icon></button>
             </div>
 
           </div>
-          <div >
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"
-              > <ssk-icon
-                name="solid-plus-small" themeColor="scondary"></ssk-icon>
+          <div>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
+                themeColor="scondary"></ssk-icon>
               เพิ่ม Attribute</button>
           </div>
         </div>
@@ -191,7 +188,22 @@
                   <tr v-show="openedhindenrow.includes(index)" class="collapsableDiv"
                     :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }">
                     <td :colspan="columnCount">
-                      <div style="height: 140px; width: 155px; margin-left: 57.96px;" class="img-container-table-data"
+                      <div v-if="!onEdit" style="height: 140px; width: 155px; margin-left: 57.96px;"
+                        class="img-container-table-data"
+                        :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
+                        @click="openSelectImageModel(index, item[1].images[0].image_url)">
+                        <div class="img-table-data" :style="{
+                          'background-image': `url(${storeAddProduct.productVariant[index].images[0].image_url !== '' ? storeAddProduct.productVariant[index].images[0].image_url : '/UploadImage.png'})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '100.5px',
+                          'height': '100.5px',
+                          'position': 'relative',
+                        }">
+                        </div>
+                      </div>
+                      <div v-if="onEdit" style="height: 140px; width: 155px; margin-left: 57.96px;"
+                        class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(index, item[1].images[0].image_url)">
                         <div class="img-table-data" :style="{
@@ -214,7 +226,9 @@
       </div>
     </div>
     <BaseSelectionImageModel :isOpenDialog="imageSelectionModel.show" :dialogTitle="imageSelectionModel.title"
-      :dialogText="imageSelectionModel.text" :img-url="imgUrlOnSelected" @close="closeModal" @confirm="confrimModal" />
+      :dialogText="imageSelectionModel.text" :img-url="imgUrlOnSelected" @close="closeModal" @confirm="confrimModal" 
+      :on-edit="onEdit"
+      />
   </div>
 </template>
 
@@ -293,9 +307,7 @@ function initialize() {
   }
   setProductCode()
 }
-console.log(productCodeProp,'productCodeProp')
-console.log(prodcutVariantDetailsProp,'prodcutVariantDetailsProp')
-console.log(prodcutVariantOptionProp,'prodcutVariantOptionProp')
+
 function togglehindenrow(index: number) {
   const indexOfIndex = openedhindenrow.value.indexOf(index);
 
@@ -340,10 +352,10 @@ function findIndexByImageUrl(targetImageUrl: string) {
 }
 
 function setProductCode() {
-  console.log(productCode.value)
+
   store.SET_PRODUCT_CODE(productCode.value)
   productCodeCount.value = productCode.value.length
-  if(!onEdit){
+  if (!onEdit) {
     validateProductCode()
   }
 }
@@ -467,7 +479,6 @@ function checkAvailableProductCodeInDataTable(item: any) {
 function createSubVariantsFromVariantOptions(variantOptions: any) {
   return variantOptions.map((variant: any) => variant.subVariant);
 }
-
 const subVariantItems = computed(() => {
 
   const subVariants = createSubVariantsFromVariantOptions(variantOptions.value)
@@ -478,7 +489,7 @@ const subVariantItems = computed(() => {
     subVariantDetails.value[index] = {
       name: item,
       sku: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].sku ?? '') : storeAddProduct.productCode + `-${index + 1}`,
-      barcode: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].barcode ?? '') : '',
+      barcode: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].barcode) : '',
       description: '',
       price: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].price ?? 0) : '',
       stock: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].stock ?? 0) : '',
@@ -606,12 +617,11 @@ const applyPriceToAllProducts = () => {
 
 const applyStockToAllProducts = () => {
   const inputPrice = applyProductstock.value;
-  const formattedPrice = parseFloat(inputPrice).toFixed(2);
-  const numericPrice = parseFloat(formattedPrice);
 
-  if (!isNaN(numericPrice)) {
+
+  if (inputPrice) {
     Object.values(subVariantItems.value).forEach(variant => {
-      variant.stock = numericPrice;
+      variant.stock = inputPrice;
     });
   }
 };
@@ -658,10 +668,10 @@ function onClickSelectVariant(item: any, variant: string) {
 
 
 function setProductVariant() {
-  if(onEdit){
+  if (onEdit) {
     storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
     storeProductOnEdit.SET_PRODUCT_VARIANT(subVariantDetails.value)
-  }else{
+  } else {
     storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
     storeAddProduct.SET_PRODUCT_VARIANT(subVariantDetails.value)
   }
