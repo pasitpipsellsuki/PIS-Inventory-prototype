@@ -860,6 +860,8 @@ function setValueCustomerInputToStore() {
     }
   }
 
+  console.log('settintArr :>> ', settingArr);
+
   onEdit ?
     storeProductOnEdit.SET_PRODUCT_SETTING(settingArr)
     : storeAddProduct.SET_PRODUCT_SETTING(settingArr)
