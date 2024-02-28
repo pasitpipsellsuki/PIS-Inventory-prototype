@@ -9,7 +9,7 @@ const counter = useCounterStore();
 
 const closeDropdown = () => {
   const items = document.querySelector('.items') as HTMLElement
-  items.style.display = 'none'
+  if (items) items.style.display = 'none'
 }
 
 function handlerPage() {

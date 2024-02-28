@@ -897,10 +897,10 @@ function validateProductSetting() {
   // Check if any condition fails
   if (store.length > 0) {
 
-    const isCustomerInputEmpty = store.map(item => item.label).includes('')
+    // const isCustomerInputEmpty = store.map(item => item.label).includes('')
     const isCustomerInputFieldEmpty = validateCustomerInputField(store)
 
-    if (isCustomerInputEmpty || isCustomerInputFieldEmpty) {
+    if (isCustomerInputFieldEmpty) {
       // Validation failed
       return false;
     }
