@@ -175,6 +175,7 @@ const storeProductOnEdit = useEditProduct();
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
 const hoveredItem = ref<string | null>('basicInfo');
 
+const isPhysicalProduct = computed(() => storeProductOnEdit.productItemById.productType === "physical")
 const productTypeTitle = computed(() => storeProductOnEdit.productItemById.productType === "service" ? "แก้ไขบริการ " + storeProductOnEdit.productItemById.productType : "แก้ไขสินค้า " + storeProductOnEdit.productItemById.productType)
 
 const basicInfoRef: Ref<HTMLElement | null> = ref(null);
@@ -330,12 +331,32 @@ async function onSubmitForm() {
     console.log('requestBody EDIT :>> ', requestBody);
     await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
     // await storeAddProduct.addProduct(requestBody)
-    // onOpenToastAddProduct()
+    onOpenToastAddProduct()
+    onSaveEditProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ")
   }
   catch (error) {
+    onSaveEditProduct("บันทึกข้อมูลสินค้า / บริการใหม่ไม่สำเร็จ", false)
     return error
   }
 
+}
+
+function onSaveEditProduct(msg: string, isSuccess: boolean = true) {
+  console.log("onSaveEditProduct")
+  window.parent.postMessage(JSON.stringify({
+    topic: "pis.product.create",
+    sender: "pis.product",
+    payload: {
+      "toast": {
+        "message": msg,
+        "icon": {
+          "style": "round",
+          "color": isSuccess ? "success" : "danger",
+          "icon": "solid-exclamation-circle"
+        }
+      }
+    }
+  }), "*");
 }
 
 function createRequestBody() {
@@ -487,19 +508,6 @@ function processTypeSetting(data: any) {
   return { setting, type }
 }
 
-function convertDateToAmount(dateStr: string): number {
-  const apiDate = new Date(dateStr)
-  const today = new Date()
-
-  apiDate.setHours(0, 0, 0, 0)
-  today.setHours(0, 0, 0, 0)
-
-  const timeDiff = apiDate.getTime() - today.getTime()
-  const dateDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24))
-
-  return dateDiff
-}
-
 function createChoices(choices: string[]) {
   return choices.map((choice) => ({ text: choice, isErr: false }))
 }
@@ -548,8 +556,8 @@ function addDetailTypeSetting(data: any, type: string, item: { Key: string; Valu
 
       break;
 
-    case 'date':
-      data[type] = { ...data[type], "amount": convertDateToAmount(item.Value), isDate: true, isErr: false }
+    case 'amount':
+      data[type] = { ...data[type], "amount": item.Value, isDate: true, isErr: false }
       break;
 
     case 'choices':
