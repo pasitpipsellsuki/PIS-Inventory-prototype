@@ -70,8 +70,7 @@
               <div class="flex-between">
                 <div class="custom-inputfield-container">
                   <input class="text-input" type="text" v-model="customerInputs[i].input.value"
-                    placeholder="ชื่อของข้อมูล Input" @input="handleCustomerInput(i)" @blur="handleCustomerInput(i)"
-                    :style="styleErrInputSetting(customerInputs[i].input.isErr)" />
+                    placeholder="ชื่อของข้อมูล Input" />
                   <ssk-text class="inputfield-error-msg" color="red" v-if="customerInputs[i].input.isErr" size="xs">
                     กรุณากรอกชื่อของข้อมูล Input</ssk-text>
                   <ssk-icon class="icon-clear-customer-input" name="outline-x-circle" color="#6B7280"
@@ -120,6 +119,7 @@
                     <div style="position: relative; height: 40px;">
                       <input type="number" class="text-input-custom" v-model="customerInputs[i].text.limitCharecter"
                         placeholder="0" style="width: 100%;" v-if="customerInputs[i].text.isLimit"
+                        @input="onInputSettingText(i)" @blur="onBlurSettingText(i)"
                         :style="styleErrInputSetting(customerInputs[i].text.isErr)">
                       <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
                         size="xs"> กรุณากรอกค่ามากกว่า 0</ssk-text>
@@ -488,15 +488,28 @@ function resetCustomerInput(index: number, oldTypeSelected: typeSelect) {
   }
 }
 
-function handleCustomerInput(index: number) {
-  const isInputEmprty = customerInputs.value[index].input.value.length === 0;
-  isInputEmprty ?
-    customerInputs.value[index].input.isErr = true :
-    customerInputs.value[index].input.isErr = false;
-}
-
 function clearCustomerInputField(index: number) {
   customerInputs.value[index].input.value = ""
+}
+
+function onInputSettingText(index: number) {
+  const textElement = customerInputs.value[index].text
+  const isErr = textElement.limitCharecter !== null && textElement.limitCharecter < 1
+
+  isErr ?
+    textElement.isErr = true
+    : textElement.isErr = false
+}
+
+function onBlurSettingText(index: number) {
+  const textElement = customerInputs.value[index].text
+  const isLimitAndNull = textElement.isLimit && textElement.limitCharecter === null
+  const isLowerThanOne = textElement.isLimit && textElement.limitCharecter !== null && textElement.limitCharecter < 1
+  const isErr = isLimitAndNull || isLowerThanOne
+
+  isErr ?
+    textElement.isErr = true
+    : customerInputs.value[index].text.isErr = false
 }
 
 function convertToDecimal(text: string, isEditing: boolean) {
