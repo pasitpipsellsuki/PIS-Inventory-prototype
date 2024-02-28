@@ -329,10 +329,7 @@ function submitForm() {
 async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
-    console.log('requestBody EDIT :>> ', requestBody);
-    console.log(storeAddProduct.productVariant, 'storeProductOnEdit.productVariant');
-    // await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
-    // await storeAddProduct.addProduct(requestBody)
+    await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
     onOpenToastAddProduct()
     onSaveEditProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ")
   }
@@ -344,7 +341,6 @@ async function onSubmitForm() {
 }
 
 function onSaveEditProduct(msg: string, isSuccess: boolean = true) {
-  console.log("onSaveEditProduct")
   window.parent.postMessage(JSON.stringify({
     topic: "pis.product.create",
     sender: "pis.product",

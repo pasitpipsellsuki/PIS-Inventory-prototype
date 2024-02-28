@@ -314,7 +314,6 @@ function submitForm() {
 async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
-    console.log(requestBody,'requestBody')
     await storeAddProduct.addProduct(requestBody)
     storeAddProduct.productImages = []
     onOpenToastAddProduct()
@@ -457,7 +456,6 @@ function closeModalOnDeleteSetting() {
 }
 
 function onSaveProduct(msg: string, isSuccess: boolean = true) {
-  console.log("onSaveProduct")
   window.parent.postMessage(JSON.stringify({
     topic: "pis.product.create",
     sender: "pis.product",
@@ -475,7 +473,6 @@ function onSaveProduct(msg: string, isSuccess: boolean = true) {
 }
 
 function onCancelCreateProduct() {
-  console.log("onCancelCreateProduct")
   window.parent.postMessage(JSON.stringify({
     topic: "pis.product.cancel",
     sender: "pis.product",
