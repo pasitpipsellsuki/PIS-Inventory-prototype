@@ -376,7 +376,6 @@ function hadleDeleteCustomerInput(index: number) {
 }
 
 function onDeleteCustomerInput() {
-  console.log('onDeleteCustomerInput')
   window.parent.postMessage(JSON.stringify({
     topic: "pis.product.customer-input",
     sender: "pis.product",

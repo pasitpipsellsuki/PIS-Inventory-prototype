@@ -45,13 +45,15 @@
     </div>
 
     <div ref="variationsRef">
-      <product-variants :prodcut-variant-option-prop="[] as VariantItems[]"
-        :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
+      <product-variants v-if="storeProductOnEdit.productItemById.productCode" :on-edit="true"
+        :product-code-prop="storeProductOnEdit.productItemById.productCode"
+        :prodcut-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
+        :prodcut-variant-details-prop="storeProductOnEdit.productItemById.productVariantDetails" ref="productVariantRef"
         @openModal="onOpenModalDeleteVariant" />
     </div>
 
     <div ref="settingRef">
-      <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef" @openModal="onOpenModalDeleteSetting"
+      <product-setting ref="productSettingRef" @openModal="onOpenModalDeleteSetting"
         v-if="settingProp !== null && deliveryMethodProp !== ''" :onEdit="true"
         :product-name-prop="storeProductOnEdit.productItemById.productName"
         :productDeliveryMethodProp="deliveryMethodProp" :productSettingProp="settingProp" />
@@ -229,7 +231,6 @@ async function initialize() {
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
   storeAddProduct.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
   await storeProductOnEdit.getProductItemById(storeAddProduct.productItemIdOnEdit)
-  console.log(storeProductOnEdit.productItemById)
   formatPropSetting()
 }
 
@@ -328,9 +329,7 @@ function submitForm() {
 async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
-    console.log('requestBody EDIT :>> ', requestBody);
     await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
-    // await storeAddProduct.addProduct(requestBody)
     onOpenToastAddProduct()
     onSaveEditProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ")
   }
@@ -342,7 +341,6 @@ async function onSubmitForm() {
 }
 
 function onSaveEditProduct(msg: string, isSuccess: boolean = true) {
-  console.log("onSaveEditProduct")
   window.parent.postMessage(JSON.stringify({
     topic: "pis.product.create",
     sender: "pis.product",
@@ -419,11 +417,13 @@ const isButtonSubmitDisabled = computed(() => {
     productVariantRef.value?.validateProductOptionVariant()
   )
 
-  const isProductCodeIsValid = productVariantRef.value?.validateProductCode()
+  // const isProductCodeIsValid = productVariantRef.value?.validateProductCode()
 
   const isSettingComplete = productSettingRef.value?.validateProductSetting()
 
-  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
+  // return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
+
+  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete);
 });
 
 function onCloseToastAddProduct() {
@@ -627,7 +627,6 @@ function formatPropSetting() {
   const responseArrSetting = createSettingArr()
   const formattedSetting = addMissingKeySetting(responseArrSetting)
 
-  console.log('formattedSetting :>> ', formattedSetting);
   settingProp.value = formattedSetting;
 
   const respDeliveryMethod = storeProductOnEdit.productItemById.deliveryMethod

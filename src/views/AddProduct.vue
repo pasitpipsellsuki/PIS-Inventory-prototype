@@ -37,7 +37,9 @@
     </div>
 
     <div ref="variationsRef">
-      <product-variants :prodcut-variant-option-prop="[] as VariantItems[]"
+      <product-variants 
+        :product-code-prop="''"
+        :prodcut-variant-option-prop="[] as VariantItems[]"
         :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
         @openModal="onOpenModalDeleteVariant" />
     </div>
@@ -454,7 +456,6 @@ function closeModalOnDeleteSetting() {
 }
 
 function onSaveProduct(msg: string, isSuccess: boolean = true) {
-  console.log("onSaveProduct")
   window.parent.postMessage(JSON.stringify({
     topic: "pis.product.create",
     sender: "pis.product",
@@ -472,7 +473,6 @@ function onSaveProduct(msg: string, isSuccess: boolean = true) {
 }
 
 function onCancelCreateProduct() {
-  console.log("onCancelCreateProduct")
   window.parent.postMessage(JSON.stringify({
     topic: "pis.product.cancel",
     sender: "pis.product",

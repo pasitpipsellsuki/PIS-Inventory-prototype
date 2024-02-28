@@ -17,9 +17,9 @@
           productCodeValidation.identicalProductCode ||
           productCodeValidation.lengthLessThan2 ||
           productCodeValidation.lengthMoreThan30,
-        'text-input-disabled': onEdit == true
+
       }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode" @blur="validateProductCode"
-        :disabled="onEdit == true ? true : false" style="width: 980px">
+        style="width: 980px">
       <div class="helper-text-variant-section" id="product-code-id-variant-section">
         <div class="validation-text">
           <p v-if="productCodeValidation.require">กรุณากรอกรหัสสินค้า</p>
@@ -52,8 +52,7 @@
                   color="#6B7280"></ssk-icon>
 
                 <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
-                  @focus="onInputFocus(index)" :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false"
-                  style="width: 360px;">
+                  @focus="onInputFocus(index)" style="width: 360px;">
 
               </div>
               <!-- Suggestion bar -->
@@ -69,21 +68,19 @@
             </div>
 
             <div class="middle-variant-container">
-              <Inputtag v-model="item.subVariant" :onEdit="onEdit"
-                :prodcut-variant-details-prop="prodcutVariantDetailsProp" input-width="552"
-                input-place-holder="กรอกตัวเลือกย่อย" :single-delete-tag="true" />
+              <Inputtag v-model="item.subVariant" :prodcut-variant-details-prop="prodcutVariantDetailsProp"
+                input-width="552" input-place-holder="กรอกตัวเลือกย่อย" :single-delete-tag="true" />
             </div>
 
-            <div v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0" class="right-variant-container">
+            <div class="right-variant-container">
               <button @click="deleteProductVariant(item)" class="button-delete-variant"><ssk-icon name="solid-trash"
                   size="lg" style="padding: 8px;"></ssk-icon></button>
             </div>
 
           </div>
-          <div v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0">
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"
-              :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false"> <ssk-icon
-                name="solid-plus-small" themeColor="scondary"></ssk-icon>
+          <div>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
+                themeColor="scondary"></ssk-icon>
               เพิ่ม Attribute</button>
           </div>
         </div>
@@ -191,11 +188,26 @@
                   <tr v-show="openedhindenrow.includes(index)" class="collapsableDiv"
                     :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }">
                     <td :colspan="columnCount">
-                      <div style="height: 140px; width: 155px; margin-left: 57.96px;" class="img-container-table-data"
+                      <div v-if="!onEdit" style="height: 140px; width: 155px; margin-left: 57.96px;"
+                        class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(index, item[1].images[0].image_url)">
                         <div class="img-table-data" :style="{
                           'background-image': `url(${storeAddProduct.productVariant[index].images[0].image_url !== '' ? storeAddProduct.productVariant[index].images[0].image_url : '/UploadImage.png'})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '100.5px',
+                          'height': '100.5px',
+                          'position': 'relative',
+                        }">
+                        </div>
+                      </div>
+                      <div v-if="onEdit" style="height: 140px; width: 155px; margin-left: 57.96px;"
+                        class="img-container-table-data"
+                        :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
+                        @click="openSelectImageModel(index, storeProductOnEdit.productItemById.productVariantDetails[index]?.images[0]?.image_url)">
+                        <div class="img-table-data" :style="{
+                          'background-image': `url(${(storeProductOnEdit.productVariant[index]?.images[0]?.image_url || '/UploadImage.png')})`,
                           'background-repeat': 'no-repeat',
                           'background-size': '100% 100%',
                           'width': '100.5px',
@@ -214,7 +226,8 @@
       </div>
     </div>
     <BaseSelectionImageModel :isOpenDialog="imageSelectionModel.show" :dialogTitle="imageSelectionModel.title"
-      :dialogText="imageSelectionModel.text" :img-url="imgUrlOnSelected" @close="closeModal" @confirm="confrimModal" />
+      :dialogText="imageSelectionModel.text" :img-url="imgUrlOnSelected" @close="closeModal" @confirm="confrimModal"
+      :on-edit="onEdit" />
   </div>
 </template>
 
@@ -259,7 +272,7 @@ const imageSelectionModel = ref({
   text: "คุณต้องการลบสินค้าหรือไม่",
 })
 const openedhindenrow: any = ref([]);
-const productCode = ref(generateRandomProductCodeString(16));
+const productCode = ref(productCodeProp != '' ? productCodeProp : generateRandomProductCodeString(16));
 const productCodeCount = ref(0);
 const isProductCodeAvailable = ref(true);
 const productCodeValidation = ref({
@@ -288,6 +301,7 @@ const productVariantSkuValidationRequire = ref(false);
 
 function initialize() {
   if (onEdit) {
+
     setProductVariant()
   }
   setProductCode()
@@ -315,9 +329,16 @@ function openSelectImageModel(index: number, data: string) {
 }
 
 function confrimModal(imageUrl: string, imageId: string) {
-  subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
-  subVariantItems.value[indexOfSelectedImageVariant.value].images[0].id = imageId;
 
+  // storeProductOnEdit.productItemById.productVariantDetails.images.image_url = imageUrl;
+  if (onEdit) {
+    subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
+    subVariantItems.value[indexOfSelectedImageVariant.value].images[0].id = imageId;
+    
+  } else {
+    subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
+    subVariantItems.value[indexOfSelectedImageVariant.value].images[0].id = imageId;
+  }
   imageSelectionModel.value.show = false
 }
 
@@ -337,9 +358,12 @@ function findIndexByImageUrl(targetImageUrl: string) {
 }
 
 function setProductCode() {
+
   store.SET_PRODUCT_CODE(productCode.value)
   productCodeCount.value = productCode.value.length
-  validateProductCode()
+  if (!onEdit) {
+    validateProductCode()
+  }
 }
 
 let validationVariantsState = ref({
@@ -422,11 +446,11 @@ function checkAvailableProductCode() {
 
       const result = await store.checkAvailableProductCode(productCode.value);
 
-      // if (onEdit) {
-      //   if (result.code === productCode.value) {
-      //     isProductCodeAvailable.value = true;
-      //   }
-      // }
+      if (onEdit) {
+        if (result.code === productCode.value) {
+          isProductCodeAvailable.value = true;
+        }
+      }
 
       if (result.code) {
         isProductCodeAvailable.value = false;
@@ -465,21 +489,27 @@ function createSubVariantsFromVariantOptions(variantOptions: any) {
 const subVariantItems = computed(() => {
 
   const subVariants = createSubVariantsFromVariantOptions(variantOptions.value)
-
   const combinedVariantsArray: string[] = generateCombinations(subVariants);
+
   const subVariantDetails = ref<Record<string, any>>({});
   combinedVariantsArray.forEach((item: any, index: any) => {
+    const variantDetails = prodcutVariantDetailsProp[index];
+    const sku = variantDetails ? variantDetails.sku || '' : storeProductOnEdit.productItemById.productCode + `-${index + 1}`;
+    const barcode = variantDetails ? variantDetails.barcode : '';
+    const price = variantDetails ? variantDetails.price ?? 0 : '';
+    const stock = variantDetails ? variantDetails.stock ?? 0 : '';
+    const image_url = variantDetails ? variantDetails.images[0].image_url : '';
     subVariantDetails.value[index] = {
       name: item,
-      sku: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].sku ?? '') : storeAddProduct.productCode + `-${index + 1}`,
-      barcode: '',
+      sku: onEdit && prodcutVariantDetailsProp.length != 0 ? sku : storeAddProduct.productCode + `-${index + 1}`,
+      barcode: onEdit && prodcutVariantDetailsProp.length != 0 ? barcode : '',
       description: '',
-      price: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].price ?? 0) : '',
-      stock: '',
+      price: onEdit && prodcutVariantDetailsProp.length != 0 ? price : '',
+      stock: onEdit && prodcutVariantDetailsProp.length != 0 ? stock : '',
       images: [
         {
           id: '',
-          image_url: '',
+          image_url: onEdit && prodcutVariantDetailsProp.length != 0 ? image_url : '',
         }
       ],
       skuError: false,
@@ -496,6 +526,8 @@ const subVariantItems = computed(() => {
   storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
   storeProductOnEdit.SET_PRODUCT_VARIANT(subVariantDetails.value)
 
+
+  
   return subVariantDetails.value
 })
 
@@ -519,7 +551,6 @@ function deleteProductVariant(item: any) {
 }
 
 function onDeleteVaraint() {
-  console.log('onDeleteVaraint')
   window.parent.postMessage(JSON.stringify({
     topic: "pis.product.varaint",
     sender: "pis.product",
@@ -600,12 +631,11 @@ const applyPriceToAllProducts = () => {
 
 const applyStockToAllProducts = () => {
   const inputPrice = applyProductstock.value;
-  const formattedPrice = parseFloat(inputPrice).toFixed(2);
-  const numericPrice = parseFloat(formattedPrice);
 
-  if (!isNaN(numericPrice)) {
+
+  if (inputPrice) {
     Object.values(subVariantItems.value).forEach(variant => {
-      variant.stock = numericPrice;
+      variant.stock = inputPrice;
     });
   }
 };
@@ -650,9 +680,19 @@ function onClickSelectVariant(item: any, variant: string) {
   showSuggestions.value = null;
 }
 
+
 function setProductVariant() {
-  storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
-  storeAddProduct.SET_PRODUCT_VARIANT(subVariantDetails.value)
+  if (onEdit) {
+    storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+    storeProductOnEdit.SET_PRODUCT_VARIANT(subVariantDetails.value)
+  } else {
+    storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+    storeAddProduct.SET_PRODUCT_VARIANT(subVariantDetails.value)
+  }
+
+
+
+
   validateProductOptionVariant()
 }
 
