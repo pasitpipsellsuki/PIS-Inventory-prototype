@@ -526,7 +526,7 @@ const subVariantItems = computed(() => {
   storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
   storeProductOnEdit.SET_PRODUCT_VARIANT(subVariantDetails.value)
 
-
+  console.log(subVariantItems.value,'subVariantItems')
   
   return subVariantDetails.value
 })

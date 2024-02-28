@@ -63,6 +63,20 @@ export const useEditProduct = defineStore('edit-product', {
         this.SET_PRODUCT_ITEM_BY_ID([])
         const resp = await EditProductProvider.getProductById(id)
 
+        let productVariantOption = resp.data.variant_option.map((data: any, index: number) => ({
+          _id: index,
+          variant: data.key || '',
+          subVariant: data.values || []
+        })) as VariantItems[];
+    
+        // Check if all variants and sub-variants are empty
+        const allEmpty = productVariantOption.every(option => option.variant === '' && option.subVariant.length === 0);
+    
+        // If all variants and sub-variants are empty, set productVariantOption to an empty array
+        if (allEmpty) {
+          productVariantOption = [];
+        }
+    
         const results = {
           id: resp.data.id,
           productImage: resp.data.images.map((data: any, index: number) => ({
@@ -78,11 +92,7 @@ export const useEditProduct = defineStore('edit-product', {
           productPrice: resp.data.price.toString(),
           productType: resp.data.type,
           productDate: resp.data.created_at,
-          productVariantOption: resp.data.variant_option.map((data: any, index: number) => ({
-            _id: index,
-            variant: data.key,
-            subVariant: data.values
-          })) as VariantItems[],
+          productVariantOption: productVariantOption,
           productVariantDetails: resp.data.variant,
           productAction: '',
           productSetting: resp.data.customer_inputs,
@@ -90,6 +100,7 @@ export const useEditProduct = defineStore('edit-product', {
           productUnit: resp.data.unit,
           deliveryMethod: resp.data.delivery_method
         }
+        console.log(results)
         this.SET_PRODUCT_ITEM_BY_ID(results)
       } catch (err) {
         throw new Error(`get product item failed: ${err}`)
