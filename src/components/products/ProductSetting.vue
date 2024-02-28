@@ -731,8 +731,13 @@ function handleSettingText(element: SettingItems) {
     }
 
     // if limit empty set "limit" zero. On validate is not accept 0
-    if (String(textValue.limitCharecter).length === 0 || textValue.limitCharecter <= 0) {
+    if (textValue.limitCharecter <= 0) {
       limit = 0
+    }
+
+    if (String(textValue.limitCharecter).length === 0) {
+      textValue.isErr = false
+      limit = null
     }
   }
 
@@ -791,8 +796,13 @@ function handleSettingDate(element: SettingItems) {
     }
 
     // if amount empty set "date" zero. On validate is not accept 0
-    if (String(amount).length === 0 || amount <= 0) {
+    if (amount <= 0) {
       dateAmount = 0
+    }
+
+    if (String(amount).length === 0) {
+      dateValue.isErr = false
+      dateAmount = null
     }
   }
 
