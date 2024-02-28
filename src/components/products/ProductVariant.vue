@@ -205,9 +205,9 @@
                       <div v-if="onEdit" style="height: 140px; width: 155px; margin-left: 57.96px;"
                         class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
-                        @click="openSelectImageModel(index, storeProductOnEdit.productItemById.productVariantDetails[index].images[0].image_url)">
+                        @click="openSelectImageModel(index, storeProductOnEdit.productItemById.productVariantDetails[index]?.images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${storeProductOnEdit.productItemById.productVariantDetails[index].images[0].image_url !== '' ? storeProductOnEdit.productItemById.productVariantDetails[index].images[0].image_url : '/UploadImage.png'})`,
+                          'background-image': `url(${(storeProductOnEdit.productVariant[index]?.images[0]?.image_url || '/UploadImage.png')})`,
                           'background-repeat': 'no-repeat',
                           'background-size': '100% 100%',
                           'width': '100.5px',
@@ -334,7 +334,9 @@ function confrimModal(imageUrl: string, imageId: string) {
 
   // storeProductOnEdit.productItemById.productVariantDetails.images.image_url = imageUrl;
   if (onEdit) {
-    storeProductOnEdit.productItemById.productVariantDetails[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl
+    subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
+    subVariantItems.value[indexOfSelectedImageVariant.value].images[0].id = imageId;
+    
   } else {
     subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
     subVariantItems.value[indexOfSelectedImageVariant.value].images[0].id = imageId;
@@ -490,19 +492,27 @@ const subVariantItems = computed(() => {
 
   const subVariants = createSubVariantsFromVariantOptions(variantOptions.value)
   const combinedVariantsArray: string[] = generateCombinations(subVariants);
+
   const subVariantDetails = ref<Record<string, any>>({});
   combinedVariantsArray.forEach((item: any, index: any) => {
+    const variantDetails = prodcutVariantDetailsProp[index];
+    const sku = variantDetails ? variantDetails.sku || '' : storeProductOnEdit.productItemById.productCode + `-${index + 1}`;
+    const barcode = variantDetails ? variantDetails.barcode : '';
+    const price = variantDetails ? variantDetails.price ?? 0 : '';
+    const stock = variantDetails ? variantDetails.stock ?? 0 : '';
+    const image_url = variantDetails ? variantDetails.images[0].image_url : '';
+    console.log(image_url,'image_urlimage_url')
     subVariantDetails.value[index] = {
       name: item,
-      sku: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].sku ?? '') : storeAddProduct.productCode + `-${index + 1}`,
-      barcode: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].barcode) : '',
+      sku: onEdit && prodcutVariantDetailsProp.length != 0 ? sku : storeAddProduct.productCode + `-${index + 1}`,
+      barcode: onEdit && prodcutVariantDetailsProp.length != 0 ? barcode : '',
       description: '',
-      price: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].price ?? 0) : '',
-      stock: onEdit && prodcutVariantDetailsProp.length != 0 ? (prodcutVariantDetailsProp[index].stock ?? 0) : '',
+      price: onEdit && prodcutVariantDetailsProp.length != 0 ? price : '',
+      stock: onEdit && prodcutVariantDetailsProp.length != 0 ? stock : '',
       images: [
         {
           id: '',
-          image_url: '',
+          image_url: onEdit && prodcutVariantDetailsProp.length != 0 ? image_url : '',
         }
       ],
       skuError: false,
@@ -518,14 +528,48 @@ const subVariantItems = computed(() => {
 
   storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
   storeProductOnEdit.SET_PRODUCT_VARIANT(subVariantDetails.value)
+
+
+  
   console.log(storeProductOnEdit.productVariant)
   return subVariantDetails.value
 })
 
-const subVariantItemsTest = {
-  
-}
+const subVariantItemsTest = ref({
 
+})
+
+// function testMakeVariant (){
+
+//   const subVariants = createSubVariantsFromVariantOptions(variantOptions.value)
+//   const combinedVariantsArray: string[] = generateCombinations(subVariants);
+
+//   const subVariantDetails = ref<Record<string, any>>({});
+//   combinedVariantsArray.forEach((item: any, index: any) => {
+
+//     console.log(image_url,'image_urlimage_url')
+//     subVariantDetails.value[index] = {
+//       name: item,
+//       sku: onEdit && prodcutVariantDetailsProp.length != 0 ? sku : storeAddProduct.productCode + `-${index + 1}`,
+//       barcode: onEdit && prodcutVariantDetailsProp.length != 0 ? barcode : '',
+//       description: '',
+//       price: onEdit && prodcutVariantDetailsProp.length != 0 ? price : '',
+//       stock: onEdit && prodcutVariantDetailsProp.length != 0 ? stock : '',
+//       images: [
+//         {
+//           id: '',
+//           image_url: onEdit && prodcutVariantDetailsProp.length != 0 ? image_url : '',
+//         }
+//       ],
+//       skuError: false,
+//       skuErrorlengthLessThan2: false,
+//       skuErrorlengthMoreThan30: false,
+//       skuErroridenticalProductCode: false,
+//       priceError: false
+//     }
+//   })
+
+// }
 
 
 function addProductVariantOption(mainVariant: any, subVariant: any) {
