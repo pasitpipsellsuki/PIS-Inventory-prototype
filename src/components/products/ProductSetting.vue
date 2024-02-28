@@ -119,8 +119,7 @@
                       fontWeight="thin">จำกัดตัวอักษร</ssk-text>
                     <div style="position: relative; height: 40px;">
                       <input type="number" class="text-input-custom" v-model="customerInputs[i].text.limitCharecter"
-                        placeholder="0" style="width: 100%;" v-if="customerInputs[i].text.isLimit" min="0"
-                        @input="onInputSettingText(i)" @blur="onBlurSettingText(i)"
+                        placeholder="0" style="width: 100%;" v-if="customerInputs[i].text.isLimit"
                         :style="styleErrInputSetting(customerInputs[i].text.isErr)">
                       <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
                         size="xs"> กรุณากรอกค่ามากกว่า 0</ssk-text>
@@ -211,7 +210,7 @@
                     <div v-if="customerInputs[i].date.isDate" style="display: flex; align-items: center;">
                       <div style="position: relative; margin-left: 20px; margin-right: 10px;">
                         <input type="number" class="text-input-custom-date" v-model="customerInputs[i].date.amount"
-                          placeholder="0" :style="styleErrInputSetting(customerInputs[i].date.isErr)" min="0"
+                          placeholder="0" :style="styleErrInputSetting(customerInputs[i].date.isErr)"
                           @input="onInputSettingDate(i)" @blur="onBlurSettingDate(i)">
                         <ssk-text color="red" v-if="customerInputs[i].date.isErr && customerInputs[i].date.isDate"
                           size="xs" style="position: absolute; top: 40px; left: 0;"> กรุณากรอกค่ามากกว่า 0</ssk-text>
@@ -359,6 +358,7 @@ function getDefaultCustomInput() {
 }
 
 const customerInputs = ref<SettingItems[]>(onEdit ? productSettingProp : []);
+const settingArr = ref<any[]>([]);
 
 function addCustomerInput() {
   customerInputs.value.push(getDefaultCustomInput())
@@ -447,13 +447,13 @@ function onClickSelectSetting(index: number, newSelect: typeSelect) {
   const element = customerInputs.value[index]
   const oldTypeSelected = element.select
 
-  resetSetting(index, oldTypeSelected)
+  resetCustomerInput(index, oldTypeSelected)
   element.select = newSelect;
   element.showSettingSelect = false;
   element.input.value = "";
 }
 
-function resetSetting(index: number, oldTypeSelected: typeSelect) {
+function resetCustomerInput(index: number, oldTypeSelected: typeSelect) {
   const element = customerInputs.value[index]
 
   // reset require on old selected
@@ -499,25 +499,25 @@ function clearCustomerInputField(index: number) {
   customerInputs.value[index].input.value = ""
 }
 
-function onInputSettingText(index: number) {
-  const textElement = customerInputs.value[index].text
-  const isErr = textElement.limitCharecter !== null && textElement.limitCharecter < 1
+// function onInputSettingText(index: number) {
+//   const textElement = customerInputs.value[index].text
+//   const isErr = textElement.limitCharecter !== null && textElement.limitCharecter < 1
 
-  isErr ?
-    textElement.isErr = true
-    : textElement.isErr = false
-}
+//   isErr ?
+//     textElement.isErr = true
+//     : textElement.isErr = false
+// }
 
-function onBlurSettingText(index: number) {
-  const textElement = customerInputs.value[index].text
-  const isLimitAndNull = textElement.isLimit && textElement.limitCharecter === null
-  const isLowerThanOne = textElement.isLimit && textElement.limitCharecter !== null && textElement.limitCharecter < 1
-  const isErr = isLimitAndNull || isLowerThanOne
+// function onBlurSettingText(index: number) {
+//   const textElement = customerInputs.value[index].text
+//   const isLimitAndNull = textElement.isLimit && textElement.limitCharecter === null
+//   const isLowerThanOne = textElement.isLimit && textElement.limitCharecter !== null && textElement.limitCharecter < 1
+//   const isErr = isLimitAndNull || isLowerThanOne
 
-  isErr ?
-    textElement.isErr = true
-    : customerInputs.value[index].text.isErr = false
-}
+//   isErr ?
+//     textElement.isErr = true
+//     : customerInputs.value[index].text.isErr = false
+// }
 
 function convertToDecimal(text: string, isEditing: boolean) {
   const filteredText = text.replace(/[^0-9.]/g, '');
@@ -726,19 +726,17 @@ function handleSettingText(element: SettingItems) {
   }
 
   if (textValue.isLimit && textValue.limitCharecter !== null) {
-    if (textValue.limitCharecter >= 0) {
+    if (textValue.limitCharecter > 0) {
       limit = textValue.limitCharecter
+      textValue.isErr = false
     }
 
     // if limit empty set "limit" zero. On validate is not accept 0
-    if (textValue.limitCharecter <= 0) {
+    if (String(textValue.limitCharecter).length === 0 || textValue.limitCharecter <= 0) {
       limit = 0
+      textValue.isErr = true
     }
 
-    if (String(textValue.limitCharecter).length === 0) {
-      textValue.isErr = false
-      limit = null
-    }
   }
 
   return { element, limit }
@@ -791,18 +789,15 @@ function handleSettingDate(element: SettingItems) {
   }
 
   if (isDate && amount !== null) {
-    if (amount >= 0) {
+    if (amount > 0) {
       dateAmount = amount
+      dateValue.isErr = false;
     }
 
     // if amount empty set "date" zero. On validate is not accept 0
-    if (amount <= 0) {
+    if (String(amount).length === 0 || amount <= 0) {
       dateAmount = 0
-    }
-
-    if (String(amount).length === 0) {
-      dateValue.isErr = false
-      dateAmount = null
+      dateValue.isErr = true;
     }
   }
 
@@ -816,12 +811,12 @@ function handleSettingSingleOrMulti(element: SettingItems, type: "singleChoice" 
 }
 
 function setValueCustomerInputToStore() {
-  const settingArr = []
+  const tempSettingArr = []
 
   for (const element of customerInputs.value) {
     if (element.select === 'text') {
       const { element: updatedElement, limit } = handleSettingText(element)
-      settingArr.push({
+      tempSettingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.text.isRequire,
@@ -830,7 +825,7 @@ function setValueCustomerInputToStore() {
     }
 
     if (element.select === 'email') {
-      settingArr.push({
+      tempSettingArr.push({
         label: element.input.value,
         type: element.select,
         required: element.email.isRequire,
@@ -838,7 +833,7 @@ function setValueCustomerInputToStore() {
     }
 
     if (element.select === 'mobile') {
-      settingArr.push({
+      tempSettingArr.push({
         label: element.input.value,
         type: element.select,
         required: element.mobile.isRequire,
@@ -847,7 +842,7 @@ function setValueCustomerInputToStore() {
 
     if (element.select === 'number') {
       const { element: updatedElement, min, max } = handleSettingNumber(element)
-      settingArr.push({
+      tempSettingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.number.isRequire,
@@ -859,7 +854,7 @@ function setValueCustomerInputToStore() {
 
     if (element.select === 'date') {
       const { element: updatedElement, dateAmount } = handleSettingDate(element)
-      settingArr.push({
+      tempSettingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.date.isRequire,
@@ -869,7 +864,7 @@ function setValueCustomerInputToStore() {
 
     if (element.select === 'singleChoice') {
       const { element: updatedElement, choices } = handleSettingSingleOrMulti(element, 'singleChoice')
-      settingArr.push({
+      tempSettingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.singleChoice,
@@ -879,7 +874,7 @@ function setValueCustomerInputToStore() {
 
     if (element.select === 'multiChoice') {
       const { element: updatedElement, choices } = handleSettingSingleOrMulti(element, 'multiChoice')
-      settingArr.push({
+      tempSettingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.multiChoice.isRequire,
@@ -888,9 +883,40 @@ function setValueCustomerInputToStore() {
     }
   }
 
+  settingArr.value = tempSettingArr;
+  const filterSettingArr = filterCustomerInputArr(tempSettingArr)
+
   onEdit ?
-    storeProductOnEdit.SET_PRODUCT_SETTING(settingArr)
-    : storeAddProduct.SET_PRODUCT_SETTING(settingArr)
+    storeProductOnEdit.SET_PRODUCT_SETTING(filterSettingArr)
+    : storeAddProduct.SET_PRODUCT_SETTING(filterSettingArr)
+}
+
+function filterCustomerInputArr(rawData: any) {
+  const filteredArr: any[] = []
+
+  for (const element of rawData) {
+    switch (element.type) {
+      case "text":
+        if (element.label.length > 0 || (element.limit !== null && element.limit > 0)) filteredArr.push(element)
+        break;
+      case "email":
+      case "mobile":
+        if (element.label.length > 0) filteredArr.push(element)
+        break;
+      case "number":
+        if (element.label.length > 0 || element.min !== null && element.max !== null) filteredArr.push(element)
+        break;
+      case "date":
+        if (element.label.length > 0 || (element.amount !== null && element.amount !== 0)) filteredArr.push(element)
+        break;
+      case "singleChoice":
+      case "multiChoice":
+        if (element.label.length > 0 || element.choices.some((item: string) => item !== "")) filteredArr.push(element)
+        break;
+    }
+  }
+
+  return filteredArr;
 }
 
 watch(customerInputs.value, () => {
@@ -898,17 +924,22 @@ watch(customerInputs.value, () => {
 })
 
 onMounted(() => {
-  if (onEdit) setValueCustomerInputToStore()
+  if (onEdit) setValueCustomerInputToStore();
+  resetSettingStore()
 })
 
-function validateProductSetting() {
-  const store = onEdit ? storeProductOnEdit.productSetting : storeAddProduct.productSetting
+function resetSettingStore() {
+  settingArr.value = [];
+  storeAddProduct.SET_PRODUCT_SETTING([])
+  storeProductOnEdit.SET_PRODUCT_SETTING([])
+}
 
+function validateProductSetting() {
   // Check if any condition fails
-  if (store.length > 0) {
+  if (settingArr.value.length > 0) {
 
     // const isCustomerInputEmpty = store.map(item => item.label).includes('')
-    const isCustomerInputFieldEmpty = validateCustomerInputField(store)
+    const isCustomerInputFieldEmpty = validateCustomerInputField(settingArr.value)
 
     if (isCustomerInputFieldEmpty) {
       // Validation failed
