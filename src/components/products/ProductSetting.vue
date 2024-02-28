@@ -756,7 +756,6 @@ function handleSettingNumber(element: SettingItems) {
   if (!element.number.isMax) {
     max = null;
   } else {
-    max = 0
     if (numberValue.maxValue != "") {
       numberValue.maxValue = formatSettingNumber(isDecimal, numberValue.maxValue, element, 'maxValue')
       max = parseFloat(numberValue.maxValue)
@@ -766,7 +765,6 @@ function handleSettingNumber(element: SettingItems) {
   if (!element.number.isMin) {
     min = null;
   } else {
-    min = 0
     if (numberValue.minValue != "") {
       numberValue.minValue = formatSettingNumber(isDecimal, numberValue.minValue, element, 'minValue')
       min = parseFloat(numberValue.minValue)
@@ -904,7 +902,7 @@ function filterCustomerInputArr(rawData: any) {
         if (element.label.length > 0) filteredArr.push(element)
         break;
       case "number":
-        if (element.label.length > 0 || element.min !== null && element.max !== null) filteredArr.push(element)
+        if (element.label.length > 0 || element.min !== null || element.max !== null) filteredArr.push(element)
         break;
       case "date":
         if (element.label.length > 0 || (element.amount !== null && element.amount !== 0)) filteredArr.push(element)
@@ -968,7 +966,7 @@ function validateCustomerInputField(datas: any) {
     }
 
     if (datas[index].type == "number") {
-      if (datas[index].min === 0 || datas[index].max === 0) return true
+      if (datas[index].min === 0 && datas[index].max === 0) return true
       if (datas[index].min !== null && datas[index].max !== null) {
         if (datas[index].min >= datas[index].max) {
           return true
