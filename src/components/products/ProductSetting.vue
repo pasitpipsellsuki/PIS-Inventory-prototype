@@ -499,26 +499,6 @@ function clearCustomerInputField(index: number) {
   customerInputs.value[index].input.value = ""
 }
 
-// function onInputSettingText(index: number) {
-//   const textElement = customerInputs.value[index].text
-//   const isErr = textElement.limitCharecter !== null && textElement.limitCharecter < 1
-
-//   isErr ?
-//     textElement.isErr = true
-//     : textElement.isErr = false
-// }
-
-// function onBlurSettingText(index: number) {
-//   const textElement = customerInputs.value[index].text
-//   const isLimitAndNull = textElement.isLimit && textElement.limitCharecter === null
-//   const isLowerThanOne = textElement.isLimit && textElement.limitCharecter !== null && textElement.limitCharecter < 1
-//   const isErr = isLimitAndNull || isLowerThanOne
-
-//   isErr ?
-//     textElement.isErr = true
-//     : customerInputs.value[index].text.isErr = false
-// }
-
 function convertToDecimal(text: string, isEditing: boolean) {
   const filteredText = text.replace(/[^0-9.]/g, '');
   const textArr = filteredText.split('.');
