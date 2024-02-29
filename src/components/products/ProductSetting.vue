@@ -915,8 +915,9 @@ watch(customerInputs.value, () => {
 })
 
 onMounted(() => {
-  if (onEdit) setValueCustomerInputToStore();
   resetSettingStore()
+  if (onEdit) setValueCustomerInputToStore();
+  console.log('store :>> ', storeProductOnEdit.productSetting);
 })
 
 function resetSettingStore() {
