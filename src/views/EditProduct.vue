@@ -530,30 +530,23 @@ function addDetailTypeSetting(data: any, type: string, item: { Key: string; Valu
         data[type] = { ...data[type], "minValue": String(item.Value), isMin: true }
         : data[type] = { ...data[type], "minValue": null, isMin: false }
 
-      // Check is deciaml number
-      item.Value && item.Value.toString().split(".").length > 1 ?
-        data[type] = { ...data[type], isDecimal: true }
-        : data[type] = { ...data[type], isDecimal: false };
-
       // Add necessary number detail 
       data[type] = { ...data[type], errMin: false, isEditing: false, errMinMsg: "" }
-
       break;
 
     case 'max':
       // Check have Value
       item.Value !== null ?
         data[type] = { ...data[type], "maxValue": String(item.Value), isMax: true }
-        : data[type] = { ...data[type], "minValue": null, isMax: false }
-
-      // Check is deciaml number
-      item.Value && item.Value.toString().split(".").length > 1 ?
-        data[type] = { ...data[type], isDecimal: true }
-        : data[type] = { ...data[type], isDecimal: false };
+        : data[type] = { ...data[type], "maxValue": null, isMax: false }
 
       // Add necessary number detail 
       data[type] = { ...data[type], errMax: false, isEditing: false, errMaxMsg: "" }
+      break;
 
+    case 'isDecimal':
+      console.log('data :>> ', data);
+      data[type] = { ...data[type], "isDecimal": item.Value }
       break;
 
     case 'amount':
