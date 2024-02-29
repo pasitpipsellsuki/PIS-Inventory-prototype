@@ -54,7 +54,7 @@
 
     <div ref="settingRef">
       <product-setting ref="productSettingRef" @openModal="onOpenModalDeleteSetting"
-        v-if="settingProp !== null && deliveryMethodProp !== ''" :onEdit="true"
+        v-if="settingProp !== null && deliveryMethodProp !== ''" :onEdit="true" :productPhysical="isPhysicalProduct"
         :product-name-prop="storeProductOnEdit.productItemById.productName"
         :productDeliveryMethodProp="deliveryMethodProp" :productSettingProp="settingProp" />
     </div>
@@ -631,7 +631,6 @@ function formatPropSetting() {
 
   const respDeliveryMethod = storeProductOnEdit.productItemById.deliveryMethod
   deliveryMethodProp.value = respDeliveryMethod
-
 }
 </script>
 
