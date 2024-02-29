@@ -334,7 +334,7 @@ function confrimModal(imageUrl: string, imageId: string) {
   if (onEdit) {
     subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
     subVariantItems.value[indexOfSelectedImageVariant.value].images[0].id = imageId;
-    
+
   } else {
     subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
     subVariantItems.value[indexOfSelectedImageVariant.value].images[0].id = imageId;
@@ -526,8 +526,8 @@ const subVariantItems = computed(() => {
   storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
   storeProductOnEdit.SET_PRODUCT_VARIANT(subVariantDetails.value)
 
-  console.log(subVariantItems.value,'subVariantItems')
-  
+  // console.log(subVariantItems.value,'subVariantItems')
+
   return subVariantDetails.value
 })
 
