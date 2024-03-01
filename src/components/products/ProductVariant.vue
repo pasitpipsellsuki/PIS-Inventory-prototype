@@ -256,7 +256,7 @@ const storeProductOnEdit = useEditProduct();
 const storeProductVariants = useProductVaraints();
 const emit = defineEmits(['openModal']);
 
-const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp']);
+const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp, productIdProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'productIdProp']);
 const columnCount = 6;
 
 onMounted(() => {
@@ -273,6 +273,7 @@ const imageSelectionModel = ref({
 })
 const openedhindenrow: any = ref([]);
 const productCode = ref(productCodeProp != '' ? productCodeProp : generateRandomProductCodeString(16));
+const productId = ref(productIdProp)
 const productCodeCount = ref(0);
 const isProductCodeAvailable = ref(true);
 const productCodeValidation = ref({
@@ -298,6 +299,7 @@ const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp == '' ? [] :
 const subVariantDetails = ref<Record<string, any>>({});
 const productVariantPriceValidationRequire = ref(false);
 const productVariantSkuValidationRequire = ref(false);
+const productskuErroridenticalProductCode = ref(false);
 
 function initialize() {
   if (onEdit) {
@@ -446,13 +448,16 @@ function checkAvailableProductCode() {
 
       const result = await store.checkAvailableProductCode(productCode.value);
 
-      if (onEdit) {
-        if (result.code === productCode.value) {
+      if (onEdit && result.code) {
+        console.log(result.id, productId.value)
+        if (result.id === productId.value && result.code === productCode.value) {
           isProductCodeAvailable.value = true;
+        } else {
+          isProductCodeAvailable.value = false;
         }
       }
 
-      if (result.code) {
+      if (!onEdit && result.code) {
         isProductCodeAvailable.value = false;
       }
     } catch (e: any) {
@@ -470,11 +475,37 @@ function checkAvailableProductCodeInDataTable(item: any) {
   nameTimer2.value = setTimeout(async () => {
     try {
       const result = await store.checkAvailableProductSkuVariant(item[1].sku)
-      if (result.code) {
+      if (onEdit && result.code) {
+        if (result.id === productId.value) {
+          const skus = result.variant.map((item: { sku: string }) => item.sku);
+
+          if (skus.includes(item[1].sku)) {
+            item[1].skuErroridenticalProductCode = false;
+            productskuErroridenticalProductCode.value = false;
+            console.log(`${item[1].sku} is in the skus array.`);
+          }
+
+          console.log(skus, 'result.id === productId.value')
+          console.log(result.variant, 'result.varaint')
+          console.log(item[1].sku, 'item[1].')
+        } else if (result.id !== productId.value) {
+          console.log('ttttttttttttttttttt')
+          item[1].skuErroridenticalProductCode = true;
+          productskuErroridenticalProductCode.value = true;
+        }
+
+      }
+
+
+      if (!onEdit && result.code) {
+        console.log('!onEdit && result.code')
+
         item[1].skuErroridenticalProductCode = true;
+        productskuErroridenticalProductCode.value = true;
       }
     } catch (e: any) {
-
+      console.log('eeeeeeeeeeeeeeeeee')
+      productskuErroridenticalProductCode.value = false;
       item[1].skuErroridenticalProductCode = false;
       throw new Error('Error: ' + e.message);
     }
@@ -594,6 +625,9 @@ function validateProductOptionVariant() {
   // Check if any condition fails
   if (hasVariantOptions) {
     if (someOptionVariantHaveValue && isSubVariantsEmpty) {
+      // Validation failed
+      return false;
+    }else if (productskuErroridenticalProductCode.value === true){
       // Validation failed
       return false;
     }

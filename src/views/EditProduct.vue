@@ -49,6 +49,7 @@
         :product-code-prop="storeProductOnEdit.productItemById.productCode"
         :prodcut-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
         :prodcut-variant-details-prop="storeProductOnEdit.productItemById.productVariantDetails" ref="productVariantRef"
+        :product-id-prop="storeProductOnEdit.productItemById.id"
         @openModal="onOpenModalDeleteVariant" />
     </div>
 
