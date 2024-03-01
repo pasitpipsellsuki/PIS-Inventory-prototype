@@ -606,7 +606,6 @@ function formatPropSetting() {
   const responseArrSetting = createSettingArr()
   const formattedSetting = addMissingKeySetting(responseArrSetting)
 
-  console.log('formattedSetting :>> ', formattedSetting);
   settingProp.value = formattedSetting;
 
   const respDeliveryMethod = storeProductOnEdit.productItemById.deliveryMethod
