@@ -1002,7 +1002,7 @@ function filterCustomerInputArr(rawData: any) {
       if (!onEdit) {
         if (element.label.length > 0 || element.choices.some((item: string) => item !== "") || element.required !== true) {
           element.choices = element.choices.filter((item: string) => item !== "")
-          if (element.choices.length === 0) element.choice = ['']
+          if (element.choices.length === 0) element.choices = ['']
           delete element.isNewItem
           delete element.isInterAction
           filteredArr.push(element)
@@ -1010,7 +1010,8 @@ function filterCustomerInputArr(rawData: any) {
       } else {
         if (element.isNewItem && element.isInterAction || !element.isNewItem) {
           element.choices = element.choices.filter((item: string) => item !== "")
-          if (element.choices.length === 0) element.choice = ['']
+          console.log('element.choices :>> ', element.choices);
+          if (element.choices.length === 0) element.choices = ['']
           delete element.isNewItem
           delete element.isInterAction
           filteredArr.push(element)
