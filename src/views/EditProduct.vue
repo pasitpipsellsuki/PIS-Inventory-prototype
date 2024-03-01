@@ -10,7 +10,7 @@
         <div class="button-submit-section">
           <ssk-button themecolor="secondary" size="md" variant="outline" @click="onCancelForm"> ยกเลิก</ssk-button>
           <ssk-button themecolor="secondary" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
-            บันทึกและเผยแพร่</ssk-button>
+            บันทึกการแก้ไข</ssk-button>
           <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
         </div>
       </div>
@@ -64,45 +64,25 @@
 
   </div>
 
-  <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel" @confirm="onConfirmCancelFormModel">
+  <ConfirmModel :isOpenModal="cancelModelOnEdit.show" @close="OnCloseFormModel" @confirm="onConfirmCancelFormModel">
     <template #modal-body-content-bottom>
-      <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไปหน้า
-        <br><span style="font-weight: 500;">เลือกประเภทสินค้า/บริการ</span> ใหม่ใช่หรือไม่
+      <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> การแก้ไข
+        <br> เพื่อกลับไปหน้า <span style="font-weight: 500;">My Product</span> รายการใช่หรือไม่
       </p>
       <p class="modal-text-body-content-bottom" style="padding-top: 24px; color:#E11D48 ;">
-        <span style="font-weight: 500;">ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก</span>
+        <span style="font-weight: 500;">*ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก</span>
       </p>
     </template>
 
     <template #first-button>
       <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" @click="onConfirmCancelFormModel">
-        ใช่ กลับไปหน้า My Product
+        ใช่ ยกเลิกการแก้ไข
       </ssk-button>
 
     </template>
     <template #second-button>
       <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="OnCloseFormModel">
-        ไม่ อยู่หน้านี้ต่อ
-      </ssk-button>
-    </template>
-  </ConfirmModel>
-
-  <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel" @confirm="OnConfirmGoToProductList">
-    <template #modal-body-content-bottom>
-      <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไป
-        <br>หน้า <span style="font-weight: 500;">My Product</span> หรือไม่
-      </p>
-    </template>
-
-    <template #first-button>
-      <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" @click="OnConfirmGoToProductList">
-        กลับไปหน้า My Product
-      </ssk-button>
-
-    </template>
-    <template #second-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="OnCloseFormModel">
-        ไม่ อยู่หน้านี้ต่อ
+        ไม่ กลับไปแก้ไขต่อ
       </ssk-button>
     </template>
   </ConfirmModel>
@@ -201,7 +181,7 @@ const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null 
   setting: { name: "Setting", ref: settingRef }
 };
 
-const cancelModelOnFilledForm = ref({
+const cancelModelOnEdit = ref({
   show: false
 })
 
@@ -236,19 +216,11 @@ async function initialize() {
 }
 
 function onCancelForm() {
-
-  const isFormFilled = isFormNotFilled.value
-
-  if (isFormFilled) {
-    cancelModelOnEmptyForm.value.show = true;
-  } else {
-    cancelModelOnFilledForm.value.show = true
-  }
-
+    cancelModelOnEdit.value.show = true
 }
 
 function onConfirmCancelFormModel() {
-  cancelModelOnFilledForm.value.show = false;
+  cancelModelOnEdit.value.show = false;
   cancelModelOnEmptyForm.value.show = false;
 
   storeAddProduct.productName = "";
@@ -263,12 +235,12 @@ function onConfirmCancelFormModel() {
 }
 
 function OnCloseFormModel() {
-  cancelModelOnFilledForm.value.show = false
+  cancelModelOnEdit.value.show = false
   cancelModelOnEmptyForm.value.show = false;
 }
 
 function OnConfirmGoToProductList() {
-  cancelModelOnFilledForm.value.show = false
+  cancelModelOnEdit.value.show = false
   cancelModelOnEmptyForm.value.show = false;
 
   storeAddProduct.productName = "";
@@ -418,13 +390,13 @@ const isButtonSubmitDisabled = computed(() => {
     productVariantRef.value?.validateProductOptionVariant()
   )
 
-  // const isProductCodeIsValid = productVariantRef.value?.validateProductCode()
+  const isProductCodeIsValid = productVariantRef.value?.validateProductCode()
 
   const isSettingComplete = productSettingRef.value?.validateProductSetting()
 
-  // return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
+  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
 
-  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete);
+  // return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete);
 });
 
 function onCloseToastAddProduct() {

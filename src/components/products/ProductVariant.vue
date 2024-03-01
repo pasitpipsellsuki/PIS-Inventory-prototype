@@ -300,6 +300,8 @@ const subVariantDetails = ref<Record<string, any>>({});
 const productVariantPriceValidationRequire = ref(false);
 const productVariantSkuValidationRequire = ref(false);
 const productskuErroridenticalProductCode = ref(false);
+const productskuErrorLengthLessthan2 = ref(false);
+
 
 function initialize() {
   if (onEdit) {
@@ -414,6 +416,7 @@ function validateProductCodeInVariant(item: any) {
     productVariantSkuValidationRequire.value = true;
     item[1].skuError = true;
   } else if (isLengthLessThan2(item[1].sku)) {
+    productskuErrorLengthLessthan2.value = true;
     productVariantSkuValidationRequire.value = true;
     item[1].skuErrorlengthLessThan2 = true;
     item[1].skuError = false;
@@ -423,6 +426,7 @@ function validateProductCodeInVariant(item: any) {
     item[1].skuErrorlengthLessThan2 = false;
   }
   else {
+    productskuErrorLengthLessthan2.value = false;
     item[1].skuErroridenticalProductCode = false;
     productVariantSkuValidationRequire.value = false;
     item[1].skuErrorlengthLessThan2 = false;
@@ -616,7 +620,10 @@ function validateProductOptionVariant() {
     if (someOptionVariantHaveValue && isSubVariantsEmpty) {
       // Validation failed
       return false;
-    }else if (productskuErroridenticalProductCode.value === true){
+    } else if (productskuErroridenticalProductCode.value === true) {
+      // Validation failed
+      return false;
+    } else if (productskuErrorLengthLessthan2.value === true) {
       // Validation failed
       return false;
     }
