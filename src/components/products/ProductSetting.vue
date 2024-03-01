@@ -902,7 +902,10 @@ function filterCustomerInputArr(rawData: any) {
         break;
       case "singleChoice":
       case "multiChoice":
-        if (element.label.length > 0 || element.choices.some((item: string) => item !== "")) filteredArr.push(element)
+        if (element.label.length > 0 || element.choices.some((item: string) => item !== "")) {
+          element.choices = element.choices.filter((item: string) => item !== "")
+          filteredArr.push(element)
+        }
         break;
     }
   }
