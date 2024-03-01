@@ -69,8 +69,8 @@
             <div class="mb-24" v-for="(c, i) in customerInputs " :key="i">
               <div class="flex-between">
                 <div class="custom-inputfield-container">
-                  <input class="text-input" type="text" v-model="customerInputs[i].input.value"
-                    placeholder="ชื่อของข้อมูล Input" />
+                  <input class="text-input" type="text" v-model="customerInputs[i].input.value" @input="onInputLabel(i)"
+                    @blur="onBlurLabel(i)" placeholder="ชื่อของข้อมูล Input" />
                   <ssk-text class="inputfield-error-msg" color="red" v-if="customerInputs[i].input.isErr" size="xs">
                     กรุณากรอกชื่อของข้อมูล Input</ssk-text>
                   <ssk-icon class="icon-clear-customer-input" name="outline-x-circle" color="#6B7280"
@@ -113,7 +113,7 @@
                   <div
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px 1fr; min-height: 40px; max-width: 445px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-max"
-                      v-model="customerInputs[i].text.isLimit" />
+                      v-model="customerInputs[i].text.isLimit" @click="setIsInteraction(i)" />
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                       fontWeight="thin">จำกัดตัวอักษร</ssk-text>
                     <div style="position: relative; height: 40px;">
@@ -128,7 +128,7 @@
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].text.isRequire" />
+                      v-model="customerInputs[i].text.isRequire" @click="setIsInteraction(i)" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -352,7 +352,7 @@ function getDefaultCustomInput() {
     date: { isDate: true, amount: null, isErr: false, isRequire: true },
     singleChoice: { choices: [{ text: "", isErr: false }], isRequire: true },
     multiChoice: { choices: [{ text: "", isErr: false }], isRequire: true },
-
+    status: { isNewItem: true, isInterAction: false }
   }
   return { ...defaultCustomInput }
 }
@@ -362,6 +362,20 @@ const settingArr = ref<any[]>([]);
 
 function addCustomerInput() {
   customerInputs.value.push(getDefaultCustomInput())
+}
+
+function setIsInteraction(index: number) {
+  const element = customerInputs.value[index]
+  element.status.isInterAction = true
+}
+
+
+function onInputLabel(index: number) {
+  setIsInteraction(index)
+}
+
+function onBlurLabel(index: number) {
+  setIsInteraction(index)
 }
 
 function hadleDeleteCustomerInput(index: number) {
@@ -496,6 +510,8 @@ function onInputSettingText(index: number) {
   const textElement = customerInputs.value[index].text
   const isErr = textElement.limitCharecter !== null && textElement.limitCharecter < 1
 
+  setIsInteraction(index)
+
   isErr ?
     textElement.isErr = true
     : textElement.isErr = false
@@ -507,9 +523,11 @@ function onBlurSettingText(index: number) {
   const isLowerThanOne = textElement.isLimit && textElement.limitCharecter !== null && textElement.limitCharecter < 1
   const isErr = isLimitAndNull || isLowerThanOne
 
+  setIsInteraction(index)
+
   isErr ?
     textElement.isErr = true
-    : customerInputs.value[index].text.isErr = false
+    : textElement.isErr = false
 }
 
 function convertToDecimal(text: string, isEditing: boolean) {
@@ -811,7 +829,10 @@ function setValueCustomerInputToStore() {
         label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.text.isRequire,
+        isLimit: updatedElement.text.isLimit,
         limit,
+        isNewItem: updatedElement.status.isNewItem,
+        isInterAction: updatedElement.status.isInterAction
       })
     }
 
@@ -820,6 +841,8 @@ function setValueCustomerInputToStore() {
         label: element.input.value,
         type: element.select,
         required: element.email.isRequire,
+        isNewItem: element.status.isNewItem,
+        isInterAction: element.status.isInterAction
       })
     }
 
@@ -828,6 +851,8 @@ function setValueCustomerInputToStore() {
         label: element.input.value,
         type: element.select,
         required: element.mobile.isRequire,
+        isNewItem: element.status.isNewItem,
+        isInterAction: element.status.isInterAction
       })
     }
 
@@ -838,8 +863,12 @@ function setValueCustomerInputToStore() {
         type: updatedElement.select,
         required: updatedElement.number.isRequire,
         isDecimal: updatedElement.number.isDecimal,
+        isMin: updatedElement.number.isMin,
+        isMax: updatedElement.number.isMax,
         min,
         max,
+        isNewItem: updatedElement.status.isNewItem,
+        isInterAction: updatedElement.status.isInterAction
       })
     }
 
@@ -849,7 +878,10 @@ function setValueCustomerInputToStore() {
         label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.date.isRequire,
-        amount: dateAmount
+        isDate: updatedElement.date.isDate,
+        amount: dateAmount,
+        isNewItem: updatedElement.status.isNewItem,
+        isInterAction: updatedElement.status.isInterAction
       })
     }
 
@@ -860,6 +892,8 @@ function setValueCustomerInputToStore() {
         type: updatedElement.select,
         required: updatedElement.singleChoice,
         choices,
+        isNewItem: updatedElement.status.isNewItem,
+        isInterAction: updatedElement.status.isInterAction
       })
     }
 
@@ -870,12 +904,16 @@ function setValueCustomerInputToStore() {
         type: updatedElement.select,
         required: updatedElement.multiChoice.isRequire,
         choices,
+        isNewItem: updatedElement.status.isNewItem,
+        isInterAction: updatedElement.status.isInterAction
       })
     }
   }
 
   settingArr.value = tempSettingArr;
   const filterSettingArr = filterCustomerInputArr(tempSettingArr)
+
+  console.log('filterSetting :>> ', filterSettingArr);
 
   onEdit ?
     storeProductOnEdit.SET_PRODUCT_SETTING(filterSettingArr)
@@ -885,28 +923,46 @@ function setValueCustomerInputToStore() {
 function filterCustomerInputArr(rawData: any) {
   const filteredArr: any[] = []
 
+  console.log('rawData :>> ', rawData);
+
   for (const element of rawData) {
-    switch (element.type) {
-      case "text":
-        if (element.label.length > 0 || (element.limit !== null && element.limit > 0)) filteredArr.push(element)
-        break;
-      case "email":
-      case "mobile":
-        if (element.label.length > 0) filteredArr.push(element)
-        break;
-      case "number":
-        if (element.label.length > 0 || element.min !== null || element.max !== null) filteredArr.push(element)
-        break;
-      case "date":
-        if (element.label.length > 0 || (element.amount !== null && element.amount !== 0)) filteredArr.push(element)
-        break;
-      case "singleChoice":
-      case "multiChoice":
-        if (element.label.length > 0 || element.choices.some((item: string) => item !== "")) {
-          element.choices = element.choices.filter((item: string) => item !== "")
+    if (element.type === "text") {
+      if (!onEdit) {
+        if (element.label.length > 0 || (element.isLimit && element.limit > 0) || element.isLimit !== true || element.required !== true) filteredArr.push(element)
+      } else {
+        if (element.isNewItem && element.isInterAction || !element.isNewItem) {
+          delete element.isNewItem
+          delete element.isInterAction
           filteredArr.push(element)
         }
-        break;
+      }
+    }
+
+    if (element.type === "email" || element.type === "mobile") {
+      if (element.label.length > 0 || element.required !== true) filteredArr.push(element)
+    }
+
+    if (element.type === "number") {
+      if (!onEdit) {
+        if (element.label.length > 0 || element.isMin !== false || element.isMax !== false || element.isDecimal !== false || element.required !== true) filteredArr.push(element)
+      } else {
+        // wait to confirm
+      }
+    }
+
+    if (element.type === "date") {
+      if (!onEdit) {
+        if (element.label.length > 0 || (element.isDate && element.amount > 0) || element.required !== true) filteredArr.push(element)
+      } else {
+        // wait to confirm
+      }
+    }
+
+    if (element.type === "singleChoice" || element.type === "multiChoice") {
+      if (element.label.length > 0 || element.choices.some((item: string) => item !== "") || element.required !== true) {
+        element.choices = element.choices.filter((item: string) => item !== "")
+        filteredArr.push(element)
+      }
     }
   }
 

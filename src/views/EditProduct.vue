@@ -215,7 +215,7 @@ async function initialize() {
 }
 
 function onCancelForm() {
-    cancelModelOnEdit.value.show = true
+  cancelModelOnEdit.value.show = true
 }
 
 function onConfirmCancelFormModel() {
@@ -492,15 +492,19 @@ function addDetailTypeSetting(data: any, type: string, item: { Key: string; Valu
 
     case 'limit':
       item.Value !== null ?
-        data[type] = { ...data[type], "limitCharecter": item.Value, isLimit: true, isErr: false }
-        : data[type] = { ...data[type], "limitCharecter": null, isLimit: true, isErr: false }
+        data[type] = { ...data[type], "limitCharecter": item.Value, isErr: false }
+        : data[type] = { ...data[type], "limitCharecter": null, isErr: false }
+      break;
+
+    case 'isLimit':
+      data[type] = { ...data[type], "isLimit": item.Value }
       break;
 
     case 'min':
       // Check have Value
       item.Value !== null ?
-        data[type] = { ...data[type], "minValue": String(item.Value), isMin: true }
-        : data[type] = { ...data[type], "minValue": null, isMin: false }
+        data[type] = { ...data[type], "minValue": String(item.Value) }
+        : data[type] = { ...data[type], "minValue": null }
 
       // Add necessary number detail 
       data[type] = { ...data[type], errMin: false, isEditing: false, errMinMsg: "" }
@@ -517,12 +521,23 @@ function addDetailTypeSetting(data: any, type: string, item: { Key: string; Valu
       break;
 
     case 'isDecimal':
-      console.log('data :>> ', data);
       data[type] = { ...data[type], "isDecimal": item.Value }
       break;
 
+    case 'isMin':
+      data[type] = { ...data[type], "isMin": item.Value }
+      break;
+
+    case 'isMax':
+      data[type] = { ...data[type], "isMax": item.Value }
+      break;
+
     case 'amount':
-      data[type] = { ...data[type], "amount": item.Value, isDate: true, isErr: false }
+      data[type] = { ...data[type], "amount": item.Value, isErr: false }
+      break;
+
+    case 'isDate':
+      data[type] = { ...data[type], "isDate": item.Value }
       break;
 
     case 'choices':
@@ -572,6 +587,7 @@ function addMissingKeySetting(responseArrSetting: Partial<SettingItems>[]): Sett
     date: { isDate: true, amount: null, isErr: false, isRequire: true },
     singleChoice: { choices: [{ text: '', isErr: false }], isRequire: true },
     multiChoice: { choices: [{ text: '', isErr: false }], isRequire: true },
+    status: { isNewItem: false, isInterAction: true }
   };
 
   const settingArr: SettingItems[] = responseArrSetting.map((setting) => {
