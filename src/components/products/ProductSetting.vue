@@ -146,7 +146,7 @@
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
                   <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].mobile.isRequire" />
+                      v-model="customerInputs[i].mobile.isRequire" @click="setIsInteraction(i)" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -155,12 +155,12 @@
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'number'" class="customer-input-number">
                   <div>
                     <input class="input-checkbox" type="checkbox" name="custom-number-2digits"
-                      v-model="customerInputs[i].number.isDecimal" />
+                      v-model="customerInputs[i].number.isDecimal" @click="setIsInteraction(i)" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">ทศนิยม 2 หลัก</ssk-text>
                   </div>
                   <div>
                     <input class="input-checkbox" type="checkbox" name="custom-number-min"
-                      v-model="customerInputs[i].number.isMin" />
+                      v-model="customerInputs[i].number.isMin" @click="setIsInteraction(i)" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Add Min Value</ssk-text>
                     <div style="width: 100%;">
                       <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
@@ -177,7 +177,7 @@
                   </div>
                   <div>
                     <input class=" input-checkbox" type="checkbox" name="custom-number-max"
-                      v-model="customerInputs[i].number.isMax" />
+                      v-model="customerInputs[i].number.isMax" @click="setIsInteraction(i)" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Add Max Value</ssk-text>
                     <div style="width: 100%;">
                       <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
@@ -194,7 +194,7 @@
                   </div>
                   <div>
                     <input class="input-checkbox-1" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].number.isRequire" />
+                      v-model="customerInputs[i].number.isRequire" @click="setIsInteraction(i)" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -645,6 +645,8 @@ function validateInputNumber(key: "minValue" | "maxValue", index: number) {
 function onInputSettingNumber(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean) {
   const elementNumber = customerInputs.value[index].number
   const inputValue = (e.target as HTMLInputElement).value;
+
+  setIsInteraction(index)
   elementNumber.isEditing = true
 
   validateInputNumber(key, index);
@@ -655,6 +657,8 @@ function onInputSettingNumber(e: Event, index: number, key: "minValue" | "maxVal
 function onBlurSettingNumber(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean) {
   const elementNumber = customerInputs.value[index].number
   const inputValue = (e.target as HTMLInputElement).value;
+
+  setIsInteraction(index)
   elementNumber.isEditing = false
 
   validateInputNumber(key, index)
@@ -954,7 +958,11 @@ function filterCustomerInputArr(rawData: any) {
       if (!onEdit) {
         if (element.label.length > 0 || element.isMin !== false || element.isMax !== false || element.isDecimal !== false || element.required !== true) filteredArr.push(element)
       } else {
-        // wait to confirm
+        if (element.isNewItem && element.isInterAction || !element.isNewItem) {
+          delete element.isNewItem
+          delete element.isInterAction
+          filteredArr.push(element)
+        }
       }
     }
 
