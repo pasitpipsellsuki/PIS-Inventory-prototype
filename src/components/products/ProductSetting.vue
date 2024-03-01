@@ -252,7 +252,7 @@
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].singleChoice.isRequire" />
+                      v-model="customerInputs[i].singleChoice.isRequire" @click="setIsInteraction(i)" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -283,7 +283,7 @@
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].multiChoice.isRequire" />
+                      v-model="customerInputs[i].multiChoice.isRequire" @click="setIsInteraction(i)" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -729,6 +729,8 @@ function handleInputSingleOrMulti(e: Event, customerIndex: number, choiceIndex: 
   const isEmptyInput = inputValue.trim().length === 0
   const item = customerInputs.value[customerIndex][type].choices
 
+  setIsInteraction(customerIndex)
+
   isEmptyInput ?
     item[choiceIndex].isErr = true
     : item[choiceIndex].isErr = false;
@@ -898,7 +900,7 @@ function setValueCustomerInputToStore() {
       tempSettingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
-        required: updatedElement.singleChoice,
+        required: updatedElement.singleChoice.isRequire,
         choices,
         isNewItem: updatedElement.status.isNewItem,
         isInterAction: updatedElement.status.isInterAction
@@ -921,8 +923,6 @@ function setValueCustomerInputToStore() {
   settingArr.value = tempSettingArr;
   const filterSettingArr = filterCustomerInputArr(tempSettingArr)
 
-  console.log('filterSetting :>> ', filterSettingArr);
-
   onEdit ?
     storeProductOnEdit.SET_PRODUCT_SETTING(filterSettingArr)
     : storeAddProduct.SET_PRODUCT_SETTING(filterSettingArr)
@@ -931,12 +931,14 @@ function setValueCustomerInputToStore() {
 function filterCustomerInputArr(rawData: any) {
   const filteredArr: any[] = []
 
-  console.log('rawData :>> ', rawData);
-
   for (const element of rawData) {
     if (element.type === "text") {
       if (!onEdit) {
-        if (element.label.length > 0 || (element.isLimit && element.limit > 0) || element.isLimit !== true || element.required !== true) filteredArr.push(element)
+        if (element.label.length > 0 || (element.isLimit && element.limit > 0) || element.isLimit !== true || element.required !== true) {
+          delete element.isNewItem
+          delete element.isInterAction
+          filteredArr.push(element)
+        }
       } else {
         if (element.isNewItem && element.isInterAction || !element.isNewItem) {
           delete element.isNewItem
@@ -948,7 +950,11 @@ function filterCustomerInputArr(rawData: any) {
 
     if (element.type === "email" || element.type === "mobile") {
       if (!onEdit) {
-        if (element.label.length > 0 || element.required !== true) filteredArr.push(element)
+        if (element.label.length > 0 || element.required !== true) {
+          delete element.isNewItem
+          delete element.isInterAction
+          filteredArr.push(element)
+        }
       } else {
         if (element.isNewItem && element.isInterAction || !element.isNewItem) {
           delete element.isNewItem
@@ -960,7 +966,11 @@ function filterCustomerInputArr(rawData: any) {
 
     if (element.type === "number") {
       if (!onEdit) {
-        if (element.label.length > 0 || element.isMin !== false || element.isMax !== false || element.isDecimal !== false || element.required !== true) filteredArr.push(element)
+        if (element.label.length > 0 || element.isMin !== false || element.isMax !== false || element.isDecimal !== false || element.required !== true) {
+          delete element.isNewItem
+          delete element.isInterAction
+          filteredArr.push(element)
+        }
       } else {
         if (element.isNewItem && element.isInterAction || !element.isNewItem) {
           delete element.isNewItem
@@ -972,7 +982,11 @@ function filterCustomerInputArr(rawData: any) {
 
     if (element.type === "date") {
       if (!onEdit) {
-        if (element.label.length > 0 || (element.isDate && element.amount > 0) || element.required !== true) filteredArr.push(element)
+        if (element.label.length > 0 || (element.isDate && element.amount > 0) || element.required !== true) {
+          delete element.isNewItem
+          delete element.isInterAction
+          filteredArr.push(element)
+        }
       } else {
         if (element.isNewItem && element.isInterAction || !element.isNewItem) {
           delete element.isNewItem
@@ -983,9 +997,19 @@ function filterCustomerInputArr(rawData: any) {
     }
 
     if (element.type === "singleChoice" || element.type === "multiChoice") {
-      if (element.label.length > 0 || element.choices.some((item: string) => item !== "") || element.required !== true) {
-        element.choices = element.choices.filter((item: string) => item !== "")
-        filteredArr.push(element)
+      if (!onEdit) {
+        if (element.label.length > 0 || element.choices.some((item: string) => item !== "") || element.required !== true) {
+          element.choices = element.choices.filter((item: string) => item !== "")
+          delete element.isNewItem
+          delete element.isInterAction
+          filteredArr.push(element)
+        }
+      } else {
+        if (element.isNewItem && element.isInterAction || !element.isNewItem) {
+          delete element.isNewItem
+          delete element.isInterAction
+          filteredArr.push(element)
+        }
       }
     }
   }
