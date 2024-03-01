@@ -449,7 +449,6 @@ function checkAvailableProductCode() {
       const result = await store.checkAvailableProductCode(productCode.value);
 
       if (onEdit && result.code) {
-        console.log(result.id, productId.value)
         if (result.id === productId.value && result.code === productCode.value) {
           isProductCodeAvailable.value = true;
         } else {
@@ -478,33 +477,24 @@ function checkAvailableProductCodeInDataTable(item: any) {
       if (onEdit && result.code) {
         if (result.id === productId.value) {
           const skus = result.variant.map((item: { sku: string }) => item.sku);
-
           if (skus.includes(item[1].sku)) {
             item[1].skuErroridenticalProductCode = false;
             productskuErroridenticalProductCode.value = false;
-            console.log(`${item[1].sku} is in the skus array.`);
           }
 
-          console.log(skus, 'result.id === productId.value')
-          console.log(result.variant, 'result.varaint')
-          console.log(item[1].sku, 'item[1].')
         } else if (result.id !== productId.value) {
-          console.log('ttttttttttttttttttt')
           item[1].skuErroridenticalProductCode = true;
           productskuErroridenticalProductCode.value = true;
         }
 
       }
 
-
       if (!onEdit && result.code) {
-        console.log('!onEdit && result.code')
 
         item[1].skuErroridenticalProductCode = true;
         productskuErroridenticalProductCode.value = true;
       }
     } catch (e: any) {
-      console.log('eeeeeeeeeeeeeeeeee')
       productskuErroridenticalProductCode.value = false;
       item[1].skuErroridenticalProductCode = false;
       throw new Error('Error: ' + e.message);
@@ -557,7 +547,6 @@ const subVariantItems = computed(() => {
   storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
   storeProductOnEdit.SET_PRODUCT_VARIANT(subVariantDetails.value)
 
-  // console.log(subVariantItems.value,'subVariantItems')
 
   return subVariantDetails.value
 })
