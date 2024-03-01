@@ -3,7 +3,7 @@
     <div :class="scrollPosition == 0 ? 'navbar-on-top-position' : 'nav-bar'">
       <div class="top-nav-section">
         <div class="header-section">
-          <p class="nav-header-text">
+          <p class="nav-header-text" style="text-transform: capitalize;">
             {{ productTypeTitle }}
           </p>
         </div>
@@ -49,8 +49,7 @@
         :product-code-prop="storeProductOnEdit.productItemById.productCode"
         :prodcut-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
         :prodcut-variant-details-prop="storeProductOnEdit.productItemById.productVariantDetails" ref="productVariantRef"
-        :product-id-prop="storeProductOnEdit.productItemById.id"
-        @openModal="onOpenModalDeleteVariant" />
+        :product-id-prop="storeProductOnEdit.productItemById.id" @openModal="onOpenModalDeleteVariant" />
     </div>
 
     <div ref="settingRef">
