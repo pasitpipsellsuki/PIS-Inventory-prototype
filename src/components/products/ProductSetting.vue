@@ -1009,6 +1009,8 @@ function filterCustomerInputArr(rawData: any) {
         }
       } else {
         if (element.isNewItem && element.isInterAction || !element.isNewItem) {
+          element.choices = element.choices.filter((item: string) => item !== "")
+          if (element.choices.length === 0) element.choice = ['']
           delete element.isNewItem
           delete element.isInterAction
           filteredArr.push(element)
