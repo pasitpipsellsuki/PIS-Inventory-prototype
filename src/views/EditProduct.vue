@@ -54,8 +54,8 @@
 
     <div ref="settingRef">
       <product-setting ref="productSettingRef" @openModal="onOpenModalDeleteSetting"
-        v-if="settingProp !== null && deliveryMethodProp !== ''" :onEdit="true" :productPhysical="isPhysicalProduct"
-        :product-name-prop="storeProductOnEdit.productItemById.productName"
+        v-if="settingProp !== null && deliveryMethodProp !== '' && isPhysicalProduct !== null" :onEdit="true"
+        :productPhysical="isPhysicalProduct" :product-name-prop="storeProductOnEdit.productItemById.productName"
         :productDeliveryMethodProp="deliveryMethodProp" :productSettingProp="settingProp" />
     </div>
 
@@ -501,20 +501,18 @@ function addDetailTypeSetting(data: any, type: string, item: { Key: string; Valu
       break;
 
     case 'min':
-      // Check have Value
       item.Value !== null ?
         data[type] = { ...data[type], "minValue": String(item.Value) }
-        : data[type] = { ...data[type], "minValue": null }
+        : data[type] = { ...data[type], "minValue": "" }
 
       // Add necessary number detail 
       data[type] = { ...data[type], errMin: false, isEditing: false, errMinMsg: "" }
       break;
 
     case 'max':
-      // Check have Value
       item.Value !== null ?
-        data[type] = { ...data[type], "maxValue": String(item.Value), isMax: true }
-        : data[type] = { ...data[type], "maxValue": null, isMax: false }
+        data[type] = { ...data[type], "maxValue": String(item.Value) }
+        : data[type] = { ...data[type], "maxValue": "" }
 
       // Add necessary number detail 
       data[type] = { ...data[type], errMax: false, isEditing: false, errMaxMsg: "" }
@@ -608,6 +606,7 @@ function formatPropSetting() {
   const responseArrSetting = createSettingArr()
   const formattedSetting = addMissingKeySetting(responseArrSetting)
 
+  console.log('formattedSetting :>> ', formattedSetting);
   settingProp.value = formattedSetting;
 
   const respDeliveryMethod = storeProductOnEdit.productItemById.deliveryMethod

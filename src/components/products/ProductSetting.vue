@@ -713,12 +713,14 @@ function onBlurSettingDate(index: number) {
 
 function addChoiceSingleOrMulti(customerIndex: number, type: "singleChoice" | "multiChoice") {
   const countChoice = customerInputs.value[customerIndex][type].choices.length
+  setIsInteraction(customerIndex)
   if (countChoice < 10) {
     customerInputs.value[customerIndex][type].choices.push({ text: "", isErr: false })
   }
 }
 
 function deleteChoiceSingleOrMulti(customerIndex: number, index: number, type: "singleChoice" | "multiChoice") {
+  setIsInteraction(customerIndex)
   if (index != 0) {
     customerInputs.value[customerIndex][type].choices.splice(index, 1)
   }
@@ -1000,6 +1002,7 @@ function filterCustomerInputArr(rawData: any) {
       if (!onEdit) {
         if (element.label.length > 0 || element.choices.some((item: string) => item !== "") || element.required !== true) {
           element.choices = element.choices.filter((item: string) => item !== "")
+          if (element.choices.length === 0) element.choice = ['']
           delete element.isNewItem
           delete element.isInterAction
           filteredArr.push(element)
@@ -1024,7 +1027,6 @@ watch(customerInputs.value, () => {
 onMounted(() => {
   resetSettingStore()
   if (onEdit) setValueCustomerInputToStore();
-  // console.log('store :>> ', storeProductOnEdit.productSetting);
 })
 
 function resetSettingStore() {
