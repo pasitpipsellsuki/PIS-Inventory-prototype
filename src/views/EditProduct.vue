@@ -59,7 +59,7 @@
         :productDeliveryMethodProp="deliveryMethodProp" :productSettingProp="settingProp" />
     </div>
 
-    <AddProductToast :isOpenToast="isOpenToastAddProduct" />
+    <EditProductToast :isOpenToast="isOpenToastEditProduct" />
 
   </div>
 
@@ -133,7 +133,7 @@ import ProductAssets from '@/components/products/ProductAssets.vue'
 import ProductBasicInfo from '@/components/products/BasicInfo.vue'
 import ProductSetting from '@/components/products/ProductSetting.vue'
 import ProductVariants from '@/components/products/ProductVariant.vue'
-import AddProductToast from '@/components/toast/AddProductToast.vue'
+import EditProductToast from '@/components/toast/editProductToast.vue'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
@@ -171,7 +171,7 @@ const productVariantRef = ref<InstanceType<typeof ProductVariants> | null>(null)
 const productSettingRef = ref<InstanceType<typeof ProductSetting> | null>(null)
 
 const scrollPosition = ref(window.scrollY)
-const isOpenToastAddProduct = ref(false)
+const isOpenToastEditProduct = ref(false)
 
 const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
   basicInfo: { name: "Basic Info.", ref: basicInfoRef },
@@ -399,11 +399,11 @@ const isButtonSubmitDisabled = computed(() => {
 });
 
 function onCloseToastAddProduct() {
-  isOpenToastAddProduct.value = false;
+  isOpenToastEditProduct.value = false;
 }
 
 async function onOpenToastAddProduct() {
-  isOpenToastAddProduct.value = true
+  isOpenToastEditProduct.value = true
 
   setTimeout(() => {
     onCloseToastAddProduct()
