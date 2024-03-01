@@ -137,7 +137,7 @@
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
                   <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].email.isRequire" />
+                      v-model="customerInputs[i].email.isRequire" @click="setIsInteraction(i)" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -939,7 +939,15 @@ function filterCustomerInputArr(rawData: any) {
     }
 
     if (element.type === "email" || element.type === "mobile") {
-      if (element.label.length > 0 || element.required !== true) filteredArr.push(element)
+      if (!onEdit) {
+        if (element.label.length > 0 || element.required !== true) filteredArr.push(element)
+      } else {
+        if (element.isNewItem && element.isInterAction || !element.isNewItem) {
+          delete element.isNewItem
+          delete element.isInterAction
+          filteredArr.push(element)
+        }
+      }
     }
 
     if (element.type === "number") {
