@@ -204,7 +204,7 @@
                   <div
                     style="display: grid; align-items: center; grid-template-columns: 25px 1fr 230px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-date"
-                      v-model="customerInputs[i].date.isDate" />
+                      v-model="customerInputs[i].date.isDate" @click="setIsInteraction(i)" />
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                       fontWeight="thin">กำหนดวันที่เร็วที่สุดที่สามารถเลือกได้</ssk-text>
                     <div v-if="customerInputs[i].date.isDate" style="display: flex; align-items: center;">
@@ -221,7 +221,7 @@
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].date.isRequire" />
+                      v-model="customerInputs[i].date.isRequire" @click="setIsInteraction(i)" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -687,6 +687,8 @@ function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItem
 function onInputSettingDate(index: number) {
   const dateElement = customerInputs.value[index].date
 
+  setIsInteraction(index)
+
   if (dateElement.isDate) {
     const isErr = dateElement.amount !== null && dateElement.amount <= 0
 
@@ -701,6 +703,8 @@ function onBlurSettingDate(index: number) {
   const isDateAndNull = dateElement.isDate && dateElement.amount === null
   const isLowerThanZero = dateElement.isDate && dateElement.amount !== null && dateElement.amount <= 0
   const isErr = isDateAndNull || isLowerThanZero
+
+  setIsInteraction(index)
 
   isErr ?
     dateElement.isErr = true
@@ -970,7 +974,11 @@ function filterCustomerInputArr(rawData: any) {
       if (!onEdit) {
         if (element.label.length > 0 || (element.isDate && element.amount > 0) || element.required !== true) filteredArr.push(element)
       } else {
-        // wait to confirm
+        if (element.isNewItem && element.isInterAction || !element.isNewItem) {
+          delete element.isNewItem
+          delete element.isInterAction
+          filteredArr.push(element)
+        }
       }
     }
 
