@@ -70,7 +70,8 @@
               <div class="flex-between">
                 <div class="custom-inputfield-container">
                   <input class="text-input" type="text" v-model="customerInputs[i].input.value" @input="onInputLabel(i)"
-                    @blur="onBlurLabel(i)" placeholder="ชื่อของข้อมูล Input" />
+                    @blur="onBlurLabel(i)" placeholder="ชื่อของข้อมูล Input"
+                    :style="styleErrInputSetting(customerInputs[i].input.isErr)" />
                   <ssk-text class="inputfield-error-msg" color="red" v-if="customerInputs[i].input.isErr" size="xs">
                     กรุณากรอกชื่อของข้อมูล Input</ssk-text>
                   <ssk-icon class="icon-clear-customer-input" name="outline-x-circle" color="#6B7280"
@@ -391,10 +392,24 @@ function setIsInteraction(index: number) {
 
 
 function onInputLabel(index: number) {
+  const inputElement = customerInputs.value[index].input;
+  const isEmpty = inputElement.value.length === 0;
+
+  isEmpty ?
+    inputElement.isErr = true
+    : inputElement.isErr = false
+
   setIsInteraction(index)
 }
 
 function onBlurLabel(index: number) {
+  const inputElement = customerInputs.value[index].input;
+  const isEmpty = inputElement.value.length === 0;
+
+  isEmpty ?
+    inputElement.isErr = true
+    : inputElement.isErr = false
+
   setIsInteraction(index)
 }
 
@@ -1062,10 +1077,10 @@ function validateProductSetting() {
   // Check if any condition fails
   if (settingArr.value.length > 0) {
 
-    // const isCustomerInputEmpty = store.map(item => item.label).includes('')
-    const isCustomerInputFieldEmpty = validateCustomerInputField(settingArr.value)
+    const isCustomerInputEmpty = settingArr.value.map(item => item.label).includes('')
+    const isCustomerInputErr = validateCustomerInputField(settingArr.value)
 
-    if (isCustomerInputFieldEmpty) {
+    if (isCustomerInputEmpty || isCustomerInputErr) {
       // Validation failed
       return false;
     }
@@ -1082,37 +1097,35 @@ function validateProductSetting() {
 
 }
 
-function validateCustomerInputField(datas: any) {
+function validateCustomerInputField(settingArr: any) {
 
-  for (let index = 0; index < datas.length; index++) {
-    if (datas[index].type === "text") {
-      if (datas[index].limit === 0 && datas[index].limit !== null) {
-        return true
-      }
+  for (const element of settingArr) {
+    if (element.type === "text") {
+      if (element.isLimit && (element.limit <= 0 || element.limit === null)) return true
     }
 
-    if (datas[index].type == "number") {
-      if (datas[index].min === 0 && datas[index].max === 0) return true
-      if (datas[index].min !== null && datas[index].max !== null) {
-        if (datas[index].min >= datas[index].max) {
+    if (element.type == "number") {
+      if (element.min === 0 && element.max === 0) return true
+      if (element.min !== null && element.max !== null) {
+        if (element.min >= element.max) {
           return true
         }
       }
     }
 
-    if (datas[index].type === "date") {
-      if (datas[index].amount === 0 && datas[index].amount !== null) {
+    if (element.type === "date") {
+      if (element.amount === 0 && element.amount !== null) {
         return true
       }
     }
 
-    // if (datas[index].type == "singleChoice") {
-    //   const isHaveEmpty = datas[index].choices.includes('')
+    // if (element.type == "singleChoice") {
+    //   const isHaveEmpty = element.choices.includes('')
     //   if (isHaveEmpty) return true
     // }
 
-    // if (datas[index].type == "multiChoice") {
-    //   const isHaveEmpty = datas[index].choices.includes('')
+    // if (element.type == "multiChoice") {
+    //   const isHaveEmpty = element.choices.includes('')
     //   if (isHaveEmpty) return true
     // }
 
