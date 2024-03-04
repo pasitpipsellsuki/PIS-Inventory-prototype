@@ -47,9 +47,7 @@
             <div class="left-variant-container">
               <div class="icon-input-container">
 
-                <ssk-icon class="icon-chevron"
-                  :name="showSuggestions === index ? 'outline-chevron-down' : 'outline-chevron-up'"
-                  color="#6B7280"></ssk-icon>
+                <ssk-icon class="icon-chevron" :name="'outline-chevron-down'" color="#6B7280"></ssk-icon>
 
                 <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
                   @focus="onInputFocus(index)" style="width: 360px;">
@@ -57,13 +55,14 @@
               </div>
               <!-- Suggestion bar -->
               <template v-if="showSuggestions === index">
-                <ul class="ul-search-variant">
+                <div class="itemss">
+                <ul class="ul-search-variant" >
                   <li class="li-search-variant" v-for="(obj, objIndex) in filteredItems(item.variant)" :key="objIndex"
                     @click="onClickSelectVariant(item, obj.name)">
                     {{ obj.name }}
                   </li>
                 </ul>
-
+              </div>
               </template>
             </div>
 
@@ -309,6 +308,16 @@ function initialize() {
     setProductVariant()
   }
   setProductCode()
+}
+
+function onSelectProductType() {
+  const items = document.querySelector('.itemss') as HTMLElement
+  console.log(items.style.display, 'items.style.display')
+  if (items.style.display === 'flex') {
+    items.style.display = 'none'
+  } else {
+    items.style.display = 'flex'
+  }
 }
 
 function togglehindenrow(index: number) {
@@ -707,6 +716,7 @@ function onInputFocus(index: number) {
 
 function onClickSelectVariant(item: any, variant: string) {
   item.variant = variant;
+  onSelectProductType()
   showSuggestions.value = null;
 }
 
@@ -1428,7 +1438,6 @@ defineExpose({
 
 .icon-input-container {
   position: relative;
-
 }
 
 .icon-chevron {
@@ -1436,6 +1445,10 @@ defineExpose({
   top: 50%;
   right: 16px;
   transform: translateY(-45%);
+}
+
+.icon-chevron:hover {
+  cursor: pointer;
 }
 
 /* Image Styles */

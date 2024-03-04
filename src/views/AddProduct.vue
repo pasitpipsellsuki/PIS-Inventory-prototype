@@ -39,7 +39,8 @@
     <div ref="variationsRef">
       <product-variants :product-code-prop="''" :prodcut-variant-option-prop="[] as VariantItems[]"
         :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
-        @openModal="onOpenModalDeleteVariant" />
+        @openModal="onOpenModalDeleteVariant" 
+   />
     </div>
 
     <div ref="settingRef">

@@ -61,6 +61,7 @@ const Search = () => {
 
 function onSelectProductType() {
   counter.resetCounter()
+  console.log('onSelectProductType')
   const items = document.querySelector('.items') as HTMLElement
   if (items.style.display === 'block') {
     items.style.display = 'none'
