@@ -168,7 +168,6 @@
                       <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
                         v-model="customerInputs[i].number.minValue"
                         :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
-                        @click="() => customerInputs[i].number.isEditing = true"
                         @input="onInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
                         @blur="onBlurSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
                         :style="styleErrInputSetting(customerInputs[i].number.errMin)">
@@ -185,7 +184,6 @@
                       <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
                         v-model="customerInputs[i].number.maxValue"
                         :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
-                        @click="() => customerInputs[i].number.isEditing = true"
                         @input="onInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
                         @blur="onBlurSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
                         :style="styleErrInputSetting(customerInputs[i].number.errMax)">
@@ -310,7 +308,7 @@ import { onMounted, ref, watch } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
-const { productPhysical, productSettingProp, productDeliveryMethodProp, productDigital, productService, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDeliveryMethodProp', 'productDigital', 'productService', 'onEdit']);
+const { productPhysical, productSettingProp, productDeliveryMethodProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDeliveryMethodProp', 'onEdit']);
 
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
@@ -476,11 +474,13 @@ function onClickSelectSetting(index: number, newSelect: typeSelect) {
   resetCustomerInput(index, oldTypeSelected)
   element.select = newSelect;
   element.showSettingSelect = false;
-  element.input.value = "";
 }
 
 function resetCustomerInput(index: number, oldTypeSelected: typeSelect) {
   const element = customerInputs.value[index]
+
+  element.input.value = "";
+  element.input.isErr = false;
 
   // reset require on old selected
   element[oldTypeSelected].isRequire = true
@@ -625,7 +625,6 @@ function validateInputNumber(key: "minValue" | "maxValue", index: number) {
   if (typeAtMin && minLength === 0 && elementnumber.isMin) {
     if (errMax) elementnumber.errMax = true
     elementnumber.errMin = true
-
     elementnumber.errMinMsg = "กรุณากรอกตัวเลข"
   }
 
@@ -633,7 +632,6 @@ function validateInputNumber(key: "minValue" | "maxValue", index: number) {
   if (typeAtMax && maxLength === 0 && elementnumber.isMax) {
     if (errMin) elementnumber.errMin = true
     elementnumber.errMax = true
-
     elementnumber.errMaxMsg = "กรุณากรอกตัวเลข"
   }
 
@@ -792,28 +790,20 @@ function handleSettingNumber(element: SettingItems) {
   const isDecimal = element.number.isDecimal;
 
   // Reset Input field when uncheck
-  if (element.number.isMin === false) element.number.minValue = "";
-  if (element.number.isMax === false) element.number.maxValue = "";
+  if (numberValue.isMin === false) numberValue.minValue = "";
+  if (numberValue.isMax === false) numberValue.maxValue = "";
 
   let min: number | null = null;
   let max: number | null = null;
 
-  if (!element.number.isMax) {
-    max = null;
-  } else {
-    if (numberValue.maxValue != "") {
-      numberValue.maxValue = formatSettingNumber(isDecimal, numberValue.maxValue, element, 'maxValue')
-      max = parseFloat(numberValue.maxValue)
-    }
+  if (numberValue.isMin && numberValue.minValue.length > 0) {
+    numberValue.minValue = formatSettingNumber(isDecimal, numberValue.minValue, element, 'minValue')
+    min = parseFloat(numberValue.minValue)
   }
 
-  if (!element.number.isMin) {
-    min = null;
-  } else {
-    if (numberValue.minValue != "") {
-      numberValue.minValue = formatSettingNumber(isDecimal, numberValue.minValue, element, 'minValue')
-      min = parseFloat(numberValue.minValue)
-    }
+  if (numberValue.isMax && numberValue.maxValue.length > 0) {
+    numberValue.maxValue = formatSettingNumber(isDecimal, numberValue.maxValue, element, 'maxValue')
+    max = parseFloat(numberValue.maxValue)
   }
 
   return { element, min, max }
@@ -953,6 +943,7 @@ function validateProductSetting() {
   const settingValue = onEdit ? storeProductOnEdit.productSetting : storeAddProduct.productSetting;
 
   if (settingValue.length > 0) {
+    // console.log('settingValue :>> ', settingValue);
     const isCustomerLabelEmpty = settingValue.map(item => item.label).includes('')
     const isCustomerInputErr = validateCustomerInputField(settingValue)
 
@@ -978,13 +969,10 @@ function validateCustomerInputField(settingArr: any) {
       if (element.isLimit && (element.limit <= 0 || element.limit === null)) return true
     }
 
-    if (element.type == "number") {
-      if (element.min === 0 && element.max === 0) return true
-      if (element.min !== null && element.max !== null) {
-        if (element.min >= element.max) {
-          return true
-        }
-      }
+    if (element.type === "number") {
+      if (element.isMin && element.min === null) return true
+      if (element.isMax && element.max === null) return true
+      if (element.isMin && element.isMax && element.max && element.min && (element.max <= element.min)) return true
     }
 
     if (element.type === "date") {
