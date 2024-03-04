@@ -29,10 +29,10 @@
 
     <div ref="basicInfoRef">
       <product-basic-info ref="basicInfoRefComponent" v-if="(
-        storeProductOnEdit.productItemById.productName &&
-        storeProductOnEdit.productItemById.productDescription
-      )
-        " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
+      storeProductOnEdit.productItemById.productName &&
+      storeProductOnEdit.productItemById.productDescription
+    )
+      " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
         :product-unit-prop="storeProductOnEdit.productItemById.productUnit"
         :product-description-prop="storeProductOnEdit.productItemById.productDescription"
         :product-tags-prop="storeProductOnEdit.productItemById.productTags" />
@@ -69,7 +69,7 @@
         <br> เพื่อกลับไปหน้า <span style="font-weight: 500;">My Product</span> รายการใช่หรือไม่
       </p>
       <p class="modal-text-body-content-bottom" style="padding-top: 24px; color:#E11D48 ;">
-        <span style="font-weight: 500;">*ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก</span>
+        *ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก
       </p>
     </template>
 
@@ -79,6 +79,7 @@
       </ssk-button>
 
     </template>
+
     <template #second-button>
       <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="OnCloseFormModel">
         ไม่ กลับไปแก้ไขต่อ
@@ -88,16 +89,20 @@
 
   <ConfirmModel :isOpenModal="modalOnDeleteVariant.show" @close="closeModalOnDeleteVariant"
     @confirm="confrimModalOnDeleteVariant">
+
     <template #modal-body-content-bottom>
       <div class="modal-text-body-content-bottom" style="display: flex; flex-direction: column; align-items: center;">
         <p><span style="font-weight: 500;">คุณต้องการลบ</span> Variant นี้ ใช่หรือไม่</p>
       </div>
     </template>
+
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteVariant">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
+        @click="closeModalOnDeleteVariant">
         ไม่ต้องการ
       </ssk-button>
     </template>
+
     <template #second-button>
       <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md"
         @click="confrimModalOnDeleteVariant">
@@ -108,16 +113,20 @@
 
   <ConfirmModel :isOpenModal="modalOnDeleteSetting.show" @close="closeModalOnDeleteSetting"
     @confirm="confrimModalOnDeleteSetting">
+
     <template #modal-body-content-bottom>
       <div class="modal-text-body-content-bottom" style="display: flex; flex-direction: column; align-items: center;">
         <p><span style="font-weight: 500;">คุณต้องการลบ</span> Setting นี้ ใช่หรือไม่</p>
       </div>
     </template>
+
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteSetting">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
+        @click="closeModalOnDeleteSetting">
         ไม่ต้องการ
       </ssk-button>
     </template>
+
     <template #second-button>
       <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md"
         @click="confrimModalOnDeleteSetting">
