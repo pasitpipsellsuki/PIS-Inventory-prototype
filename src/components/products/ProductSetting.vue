@@ -26,8 +26,8 @@
             <div class="mt-12">
               <ul class="no-bullets">
                 <li v-if="productPhysical == true ? true : false">
-                  <input class="mr-12" type="radio" name="deliveryMethod" value="รับส่งหน้าร้าน" v-model="deliveryMethod"
-                    checked />
+                  <input class="mr-12" type="radio" name="deliveryMethod" value="รับส่งหน้าร้าน"
+                    v-model="deliveryMethod" checked />
                   <ssk-text size="md" color="black.900" fontWeight="thin">รับส่งหน้าร้าน</ssk-text>
                 </li>
                 <li v-if="productPhysical == true ? true : false">
@@ -122,7 +122,8 @@
                         @input="onInputSettingText(i)" @blur="onBlurSettingText(i)"
                         :style="styleErrInputSetting(customerInputs[i].text.isErr)">
                       <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
-                        size="xs"> กรุณากรอกค่ามากกว่า 0</ssk-text>
+                        size="xs">
+                        กรุณากรอกค่ามากกว่า 0</ssk-text>
                     </div>
                   </div>
                   <div class="mt-8"
@@ -333,14 +334,19 @@ function getDefaultCustomInput() {
     select: "text" as typeSelect,
     input: { value: "", isErr: false },
     showSettingSelect: false,
-    text: { isLimit: true, limitCharecter: null, isErr: false, isRequire: true },
-    email: { isRequire: true },
-    mobile: { isRequire: true },
+    text: {
+      isLimit: false,
+      limitCharecter: null,
+      isErr: false,
+      isRequire: false
+    },
+    email: { isRequire: false },
+    mobile: { isRequire: false },
     number: {
       isDecimal: false,
       isMin: false,
       isMax: false,
-      isRequire: true,
+      isRequire: false,
       errMin: false,
       errMax: false,
       isEditing: false,
@@ -349,10 +355,24 @@ function getDefaultCustomInput() {
       errMinMsg: "",
       errMaxMsg: ""
     },
-    date: { isDate: true, amount: null, isErr: false, isRequire: true },
-    singleChoice: { choices: [{ text: "", isErr: false }], isRequire: true },
-    multiChoice: { choices: [{ text: "", isErr: false }], isRequire: true },
-    status: { isNewItem: true, isInterAction: false }
+    date: {
+      isDate: false,
+      amount: null,
+      isErr: false,
+      isRequire: false
+    },
+    singleChoice: {
+      choices: [{ text: "", isErr: false }],
+      isRequire: false
+    },
+    multiChoice: {
+      choices: [{ text: "", isErr: false }],
+      isRequire: false
+    },
+    status: {
+      isNewItem: true,
+      isInterAction: false
+    }
   }
   return { ...defaultCustomInput }
 }
