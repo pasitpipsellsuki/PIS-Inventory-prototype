@@ -680,26 +680,21 @@ function onBlurSettingNumber(index: number, key: "minValue" | "maxValue") {
 
 // onInput, onBlur customerinput DATE
 function onInputSettingDate(index: number) {
-  const dateElement = customerInputs.value[index].date
+  const dateElement = customerInputs.value[index].date;
+  const isErr = dateElement.isDate && dateElement.amount !== null && dateElement.amount <= 0;
+  setIsInteraction(index);
 
-  setIsInteraction(index)
-
-  if (dateElement.isDate) {
-    const isErr = dateElement.amount !== null && dateElement.amount <= 0
-
-    isErr ?
-      dateElement.isErr = true
-      : dateElement.isErr = false
-  }
+  isErr ?
+    dateElement.isErr = true
+    : dateElement.isErr = false
 }
 
 function onBlurSettingDate(index: number) {
-  const dateElement = customerInputs.value[index].date
-  const isDateAndNull = dateElement.isDate && dateElement.amount === null
-  const isLowerThanZero = dateElement.isDate && dateElement.amount !== null && dateElement.amount <= 0
-  const isErr = isDateAndNull || isLowerThanZero
-
-  setIsInteraction(index)
+  const dateElement = customerInputs.value[index].date;
+  const isDateAndNull = dateElement.isDate && dateElement.amount === null;
+  const isLowerThanZero = dateElement.isDate && dateElement.amount !== null && dateElement.amount <= 0;
+  const isErr = isDateAndNull || isLowerThanZero;
+  setIsInteraction(index);
 
   isErr ?
     dateElement.isErr = true
@@ -817,13 +812,13 @@ function handleSettingDate(element: SettingItems) {
 
   if (isDate && amount !== null) {
     if (amount > 0) {
-      dateAmount = amount
+      dateAmount = amount;
       dateValue.isErr = false;
     }
 
     // if amount empty set "date" zero. On validate is not accept 0
     if (String(amount).length === 0 || amount <= 0) {
-      dateAmount = 0
+      dateAmount = 0;
       dateValue.isErr = true;
     }
   }
