@@ -168,8 +168,8 @@
                       <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
                         v-model="customerInputs[i].number.minValue"
                         :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
-                        @input="onInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
-                        @blur="onBlurSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
+                        @click="() => customerInputs[i].number.isEditing = true"
+                        @input="onInputSettingNumber(i, 'minValue')" @blur="onBlurSettingNumber(i, 'minValue')"
                         :style="styleErrInputSetting(customerInputs[i].number.errMin)">
                       <ssk-text color="red" v-if="customerInputs[i].number.errMin && customerInputs[i].number.isMin"
                         size="xs">
@@ -184,8 +184,8 @@
                       <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
                         v-model="customerInputs[i].number.maxValue"
                         :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
-                        @input="onInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
-                        @blur="onBlurSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
+                        @click="() => customerInputs[i].number.isEditing = true"
+                        @input="onInputSettingNumber(i, 'maxValue')" @blur="onBlurSettingNumber(i, 'maxValue')"
                         :style="styleErrInputSetting(customerInputs[i].number.errMax)">
                       <ssk-text color="red" v-if="customerInputs[i].number.errMax && customerInputs[i].number.isMax"
                         size="xs">
@@ -657,31 +657,25 @@ function validateInputNumber(key: "minValue" | "maxValue", index: number) {
     elementnumber.errMax = false
     elementnumber.errMaxMsg = ""
   }
-
 }
 
-function onInputSettingNumber(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean) {
-  const elementNumber = customerInputs.value[index].number
-  const inputValue = (e.target as HTMLInputElement).value;
+function onInputSettingNumber(index: number, key: "minValue" | "maxValue") {
+  const elementNumber = customerInputs.value[index].number;
+  const inputValue = elementNumber[key];
+  const isDecimal = elementNumber.isDecimal;
 
-  setIsInteraction(index)
-  elementNumber.isEditing = true
-
+  setIsInteraction(index);
   validateInputNumber(key, index);
+
   const formattedValue = isDecimal ? convertToDecimal(inputValue, elementNumber.isEditing) : convertToInteger(inputValue);
   customerInputs.value[index].number[key] = formattedValue;
 }
 
-function onBlurSettingNumber(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean) {
-  const elementNumber = customerInputs.value[index].number
-  const inputValue = (e.target as HTMLInputElement).value;
-
-  setIsInteraction(index)
-  elementNumber.isEditing = false
-
-  validateInputNumber(key, index)
-  const formattedValue = isDecimal ? convertToDecimal(inputValue, elementNumber.isEditing) : convertToInteger(inputValue);
-  customerInputs.value[index].number[key] = formattedValue;
+function onBlurSettingNumber(index: number, key: "minValue" | "maxValue") {
+  const elementNumber = customerInputs.value[index].number;
+  elementNumber.isEditing = false;
+  setIsInteraction(index);
+  validateInputNumber(key, index);
 }
 
 // onInput, onBlur customerinput DATE
