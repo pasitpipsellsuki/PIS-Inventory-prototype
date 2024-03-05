@@ -26,8 +26,8 @@
             <div class="mt-12">
               <ul class="no-bullets">
                 <li v-if="productPhysical == true ? true : false">
-                  <input class="mr-12" type="radio" name="deliveryMethod" value="รับส่งหน้าร้าน"
-                    v-model="deliveryMethod" checked />
+                  <input class="mr-12" type="radio" name="deliveryMethod" value="รับส่งหน้าร้าน" v-model="deliveryMethod"
+                    checked />
                   <ssk-text size="md" color="black.900" fontWeight="thin">รับส่งหน้าร้าน</ssk-text>
                 </li>
                 <li v-if="productPhysical == true ? true : false">
@@ -235,8 +235,8 @@
                     <div style="width: 100%;">
                       <input type="text" class="text-input " v-model="choice.text"
                         :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
-                        @input="handleInputSingleOrMulti($event, i, choiceIndex, 'singleChoice')"
-                        @blur="handleInputSingleOrMulti($event, i, choiceIndex, 'singleChoice')">
+                        @input="handleInputSingleOrMulti(i, choiceIndex, 'singleChoice')"
+                        @blur="handleInputSingleOrMulti(i, choiceIndex, 'singleChoice')">
                       <ssk-text color="red" v-if="choice.isErr" size="xs">
                         กรุณากรอกตัวเลือกที่ {{ choiceIndex + 1 }}</ssk-text>
                     </div>
@@ -266,8 +266,8 @@
                     <div style="width: 100%;">
                       <input type="text" class="text-input " v-model="choice.text"
                         :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
-                        @input="handleInputSingleOrMulti($event, i, choiceIndex, 'multiChoice')"
-                        @blur="handleInputSingleOrMulti($event, i, choiceIndex, 'multiChoice')">
+                        @input="handleInputSingleOrMulti(i, choiceIndex, 'multiChoice')"
+                        @blur="handleInputSingleOrMulti(i, choiceIndex, 'multiChoice')">
                       <ssk-text color="red" v-if="choice.isErr" size="xs">
                         กรุณากรอกตัวเลือกที่ {{ choiceIndex + 1 }}</ssk-text>
                     </div>
@@ -384,10 +384,9 @@ function addCustomerInput() {
 
 function hadleDeleteCustomerInput(index: number) {
   const isHaveValue = hasValueInField(customerInputs.value[index])
-  const openModal = emit('openModal', index,);
 
   isHaveValue ?
-    openModal()
+    emit('openModal', index,)
     : confirmDeleteCustomerInput(index)
 
   onDeleteCustomerInput()
@@ -717,16 +716,16 @@ function deleteChoiceSingleOrMulti(customerIndex: number, index: number, type: "
   }
 }
 
-function handleInputSingleOrMulti(e: Event, customerIndex: number, choiceIndex: number, type: "singleChoice" | "multiChoice") {
-  const inputValue = (e.target as HTMLInputElement).value;
-  const item = customerInputs.value[customerIndex][type].choices
-  const isSomeEmptyInput = inputValue.trim().length === 0
+function handleInputSingleOrMulti(customerIndex: number, choiceIndex: number, type: "singleChoice" | "multiChoice") {
+  const choices = customerInputs.value[customerIndex][type].choices;
+  const currentChoice = choices[choiceIndex];
+  const isCurrentEmpty = currentChoice.text.trim().length === 0;
 
   setIsInteraction(customerIndex)
 
-  isSomeEmptyInput ?
-    item[choiceIndex].isErr = true
-    : item[choiceIndex].isErr = false;
+  isCurrentEmpty ?
+    currentChoice.isErr = true
+    : currentChoice.isErr = false;
 }
 
 // Function Format value customerInput for store
@@ -964,15 +963,10 @@ function validateCustomerInputField(settingArr: any) {
 
     }
 
-    // if (element.type == "singleChoice") {
-    //   const isHaveEmpty = element.choices.includes('')
-    //   if (isHaveEmpty) return true
-    // }
-
-    // if (element.type == "multiChoice") {
-    //   const isHaveEmpty = element.choices.includes('')
-    //   if (isHaveEmpty) return true
-    // }
+    if (element.type == "singleChoice" || element.type == "multiChoice") {
+      const isHaveEmpty = element.choices.includes('')
+      if (isHaveEmpty) return true
+    }
 
   }
 
