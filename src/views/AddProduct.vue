@@ -37,25 +37,26 @@
     </div>
 
     <div ref="variationsRef">
-      <product-variants 
-        :product-code-prop="''"
-        :prodcut-variant-option-prop="[] as VariantItems[]"
+      <product-variants :product-code-prop="''" :prodcut-variant-option-prop="[] as VariantItems[]"
         :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
         @openModal="onOpenModalDeleteVariant" />
     </div>
 
     <div ref="settingRef">
       <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef"
-        @openModal="onOpenModalDeleteSetting" />
+        @openModal="onOpenModalDeleteSetting" :onEdit="false" :productSettingProp="[]"
+        :productDeliveryMethodProp="''" />
     </div>
 
     <AddProductToast :isOpenToast="isOpenToastAddProduct" />
 
   </div>
 
-  <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel" @confirm="onConfirmCancelFormModel">
+  <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel"
+    @confirm="onConfirmCancelFormModel">
     <template #modal-body-content-bottom>
-      <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไปหน้า
+      <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span>
+        เพื่อกลับไปหน้า
         <br><span style="font-weight: 500;">เลือกประเภทสินค้า/บริการ</span> ใหม่ใช่หรือไม่
       </p>
       <p class="modal-text-body-content-bottom" style="padding-top: 24px; color:#E11D48 ;">
@@ -69,6 +70,7 @@
       </ssk-button>
 
     </template>
+
     <template #second-button>
       <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="OnCloseFormModel">
         ไม่ อยู่หน้านี้ต่อ
@@ -76,7 +78,9 @@
     </template>
   </ConfirmModel>
 
-  <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel" @confirm="OnConfirmGoToProductList">
+  <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel"
+    @confirm="OnConfirmGoToProductList">
+
     <template #modal-body-content-bottom>
       <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไป
         <br>หน้า <span style="font-weight: 500;">My Product</span> หรือไม่
@@ -89,6 +93,7 @@
       </ssk-button>
 
     </template>
+
     <template #second-button>
       <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="OnCloseFormModel">
         ไม่ อยู่หน้านี้ต่อ
@@ -98,16 +103,20 @@
 
   <ConfirmModel :isOpenModal="modalOnDeleteVariant.show" @close="closeModalOnDeleteVariant"
     @confirm="confrimModalOnDeleteVariant">
+
     <template #modal-body-content-bottom>
       <div class="modal-text-body-content-bottom" style="display: flex; flex-direction: column; align-items: center;">
         <p><span style="font-weight: 500;">คุณต้องการลบ</span> Variant นี้ ใช่หรือไม่</p>
       </div>
     </template>
+
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteVariant">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
+        @click="closeModalOnDeleteVariant">
         ไม่ต้องการ
       </ssk-button>
     </template>
+
     <template #second-button>
       <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md"
         @click="confrimModalOnDeleteVariant">
@@ -118,16 +127,20 @@
 
   <ConfirmModel :isOpenModal="modalOnDeleteSetting.show" @close="closeModalOnDeleteSetting"
     @confirm="confrimModalOnDeleteSetting">
+
     <template #modal-body-content-bottom>
       <div class="modal-text-body-content-bottom" style="display: flex; flex-direction: column; align-items: center;">
         <p><span style="font-weight: 500;">คุณต้องการลบ</span> Setting นี้ ใช่หรือไม่</p>
       </div>
     </template>
+
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteSetting">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
+        @click="closeModalOnDeleteSetting">
         ไม่ต้องการ
       </ssk-button>
     </template>
+
     <template #second-button>
       <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md"
         @click="confrimModalOnDeleteSetting">

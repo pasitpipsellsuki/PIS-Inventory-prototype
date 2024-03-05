@@ -69,12 +69,15 @@
             <div class="mb-24" v-for="(c, i) in customerInputs " :key="i">
               <div class="flex-between">
                 <div class="custom-inputfield-container">
-                  <input class="text-input" type="text" v-model="customerInputs[i].input.value" @input="onInputLabel(i)"
-                    @blur="onBlurLabel(i)" placeholder="ชื่อของข้อมูล Input" />
+                  <input class="text-input customer-input-label" type="text" v-model="customerInputs[i].input.value"
+                    @input="onInputLabel(i)" @blur="onBlurLabel(i)" placeholder="ชื่อของข้อมูล Input"
+                    :style="styleErrInputSetting(customerInputs[i].input.isErr)" />
                   <ssk-text class="inputfield-error-msg" color="red" v-if="customerInputs[i].input.isErr" size="xs">
                     กรุณากรอกชื่อของข้อมูล Input</ssk-text>
                   <ssk-icon class="icon-clear-customer-input" name="outline-x-circle" color="#6B7280"
                     v-if="customerInputs[i].input.value.length > 0" @click="clearCustomerInputField(i)"></ssk-icon>
+                  <p class="inputfield-count">
+                    ({{ customerInputs[i].input.value.length }}/{{ limitCustomerInput.input }})</p>
                 </div>
                 <div class="ml-16 flex-between" style="width: 500px;">
                   <div style="position: relative;">
@@ -113,22 +116,23 @@
                   <div
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px 1fr; min-height: 40px; max-width: 445px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-max"
-                      v-model="customerInputs[i].text.isLimit" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].text.isLimit" />
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                       fontWeight="thin">จำกัดตัวอักษร</ssk-text>
                     <div style="position: relative; height: 40px;">
                       <input type="number" class="text-input-custom" v-model="customerInputs[i].text.limitCharecter"
                         placeholder="0" style="width: 100%;" v-if="customerInputs[i].text.isLimit"
-                        @input="onInputSettingText(i)" @blur="onBlurSettingText(i)"
+                        @input="onInputSettingText(i)" @blur="onInputSettingText(i)"
                         :style="styleErrInputSetting(customerInputs[i].text.isErr)">
                       <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
-                        size="xs"> กรุณากรอกค่ามากกว่า 0</ssk-text>
+                        size="xs">
+                        กรุณากรอกค่ามากกว่า 0</ssk-text>
                     </div>
                   </div>
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].text.isRequire" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].text.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -137,7 +141,7 @@
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
                   <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].email.isRequire" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].email.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -146,7 +150,7 @@
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
                   <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].mobile.isRequire" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].mobile.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -155,20 +159,19 @@
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'number'" class="customer-input-number">
                   <div>
                     <input class="input-checkbox" type="checkbox" name="custom-number-2digits"
-                      v-model="customerInputs[i].number.isDecimal" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].number.isDecimal" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">ทศนิยม 2 หลัก</ssk-text>
                   </div>
                   <div>
                     <input class="input-checkbox" type="checkbox" name="custom-number-min"
-                      v-model="customerInputs[i].number.isMin" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].number.isMin" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Add Min Value</ssk-text>
                     <div style="width: 100%;">
                       <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
                         v-model="customerInputs[i].number.minValue"
                         :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
                         @click="() => customerInputs[i].number.isEditing = true"
-                        @input="onInputSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
-                        @blur="onBlurSettingNumber($event, i, 'minValue', customerInputs[i].number.isDecimal)"
+                        @input="onInputSettingNumber(i, 'minValue')" @blur="onBlurSettingNumber(i, 'minValue')"
                         :style="styleErrInputSetting(customerInputs[i].number.errMin)">
                       <ssk-text color="red" v-if="customerInputs[i].number.errMin && customerInputs[i].number.isMin"
                         size="xs">
@@ -177,15 +180,14 @@
                   </div>
                   <div>
                     <input class=" input-checkbox" type="checkbox" name="custom-number-max"
-                      v-model="customerInputs[i].number.isMax" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].number.isMax" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Add Max Value</ssk-text>
                     <div style="width: 100%;">
                       <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
                         v-model="customerInputs[i].number.maxValue"
                         :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
                         @click="() => customerInputs[i].number.isEditing = true"
-                        @input="onInputSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
-                        @blur="onBlurSettingNumber($event, i, 'maxValue', customerInputs[i].number.isDecimal)"
+                        @input="onInputSettingNumber(i, 'maxValue')" @blur="onBlurSettingNumber(i, 'maxValue')"
                         :style="styleErrInputSetting(customerInputs[i].number.errMax)">
                       <ssk-text color="red" v-if="customerInputs[i].number.errMax && customerInputs[i].number.isMax"
                         size="xs">
@@ -194,7 +196,7 @@
                   </div>
                   <div>
                     <input class="input-checkbox-1" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].number.isRequire" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].number.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -204,7 +206,7 @@
                   <div
                     style="display: grid; align-items: center; grid-template-columns: 25px 1fr 230px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-date"
-                      v-model="customerInputs[i].date.isDate" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].date.isDate" />
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                       fontWeight="thin">กำหนดวันที่เร็วที่สุดที่สามารถเลือกได้</ssk-text>
                     <div v-if="customerInputs[i].date.isDate" style="display: flex; align-items: center;">
@@ -221,7 +223,7 @@
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].date.isRequire" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].date.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -235,8 +237,8 @@
                     <div style="width: 100%;">
                       <input type="text" class="text-input " v-model="choice.text"
                         :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
-                        @input="handleInputSingleOrMulti($event, i, choiceIndex, 'singleChoice')"
-                        @blur="handleInputSingleOrMulti($event, i, choiceIndex, 'singleChoice')">
+                        @input="handleInputSingleOrMulti(i, choiceIndex, 'singleChoice')"
+                        @blur="handleInputSingleOrMulti(i, choiceIndex, 'singleChoice')">
                       <ssk-text color="red" v-if="choice.isErr" size="xs">
                         กรุณากรอกตัวเลือกที่ {{ choiceIndex + 1 }}</ssk-text>
                     </div>
@@ -252,7 +254,7 @@
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].singleChoice.isRequire" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].singleChoice.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -266,8 +268,8 @@
                     <div style="width: 100%;">
                       <input type="text" class="text-input " v-model="choice.text"
                         :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
-                        @input="handleInputSingleOrMulti($event, i, choiceIndex, 'multiChoice')"
-                        @blur="handleInputSingleOrMulti($event, i, choiceIndex, 'multiChoice')">
+                        @input="handleInputSingleOrMulti(i, choiceIndex, 'multiChoice')"
+                        @blur="handleInputSingleOrMulti(i, choiceIndex, 'multiChoice')">
                       <ssk-text color="red" v-if="choice.isErr" size="xs">
                         กรุณากรอกตัวเลือกที่ {{ choiceIndex + 1 }}</ssk-text>
                     </div>
@@ -283,7 +285,7 @@
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].multiChoice.isRequire" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].multiChoice.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -308,7 +310,7 @@ import { onMounted, ref, watch } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
-const { productPhysical, productSettingProp, productDeliveryMethodProp, productDigital, productService, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDeliveryMethodProp', 'productDigital', 'productService', 'onEdit']);
+const { productPhysical, productSettingProp, productDeliveryMethodProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDeliveryMethodProp', 'onEdit']);
 
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
@@ -317,6 +319,9 @@ const emit = defineEmits(['openModal']);
 let deliveryMethod = ref(onEdit ? productDeliveryMethodProp : productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS")
 let expandDeliveryMethod = ref(true)
 let expandCustomerInput = ref(true)
+const limitCustomerInput = ref({
+  input: 150
+})
 
 const defaultOptionSelect = [
   { select: "text", text: 'ข้อความ' },
@@ -333,14 +338,19 @@ function getDefaultCustomInput() {
     select: "text" as typeSelect,
     input: { value: "", isErr: false },
     showSettingSelect: false,
-    text: { isLimit: true, limitCharecter: null, isErr: false, isRequire: true },
-    email: { isRequire: true },
-    mobile: { isRequire: true },
+    text: {
+      isLimit: false,
+      limitCharecter: null,
+      isErr: false,
+      isRequire: false
+    },
+    email: { isRequire: false },
+    mobile: { isRequire: false },
     number: {
       isDecimal: false,
       isMin: false,
       isMax: false,
-      isRequire: true,
+      isRequire: false,
       errMin: false,
       errMax: false,
       isEditing: false,
@@ -349,42 +359,36 @@ function getDefaultCustomInput() {
       errMinMsg: "",
       errMaxMsg: ""
     },
-    date: { isDate: true, amount: null, isErr: false, isRequire: true },
-    singleChoice: { choices: [{ text: "", isErr: false }], isRequire: true },
-    multiChoice: { choices: [{ text: "", isErr: false }], isRequire: true },
-    status: { isNewItem: true, isInterAction: false }
+    date: {
+      isDate: false,
+      amount: null,
+      isErr: false,
+      isRequire: false
+    },
+    singleChoice: {
+      choices: [{ text: "", isErr: false }],
+      isRequire: false
+    },
+    multiChoice: {
+      choices: [{ text: "", isErr: false }],
+      isRequire: false
+    }
   }
   return { ...defaultCustomInput }
 }
 
 const customerInputs = ref<SettingItems[]>(onEdit ? productSettingProp : []);
-const settingArr = ref<any[]>([]);
 
 function addCustomerInput() {
   customerInputs.value.push(getDefaultCustomInput())
 }
 
-function setIsInteraction(index: number) {
-  const element = customerInputs.value[index]
-  element.status.isInterAction = true
-}
-
-
-function onInputLabel(index: number) {
-  setIsInteraction(index)
-}
-
-function onBlurLabel(index: number) {
-  setIsInteraction(index)
-}
-
 function hadleDeleteCustomerInput(index: number) {
   const isHaveValue = hasValueInField(customerInputs.value[index])
-  if (isHaveValue) {
+
+  isHaveValue ?
     emit('openModal', index,)
-  } else {
-    confirmDeleteCustomerInput(index)
-  }
+    : confirmDeleteCustomerInput(index)
 
   onDeleteCustomerInput()
 }
@@ -441,16 +445,17 @@ watch(deliveryMethod, (newdeliveryMethod) => {
     : storeAddProduct.SET_PRODUCT_DELIVERY_METHOD(newdeliveryMethod)
 })
 
+function styleErrInputSetting(isErr: boolean) {
+  return { borderColor: isErr ? '#E11D48' : "" }
+}
+
+// Select Type customer Input
 function getTextSelect(selectField: string) {
   return defaultOptionSelect.filter((ele) => ele.select === selectField)[0].text
 }
 
 function highlightTextSelcted(customIndex: number, obj: settingSelectOption) {
   return { color: customerInputs.value[customIndex].select === obj.select ? '#32A9FF' : '' }
-}
-
-function styleErrInputSetting(isErr: boolean) {
-  return { borderColor: isErr ? '#E11D48' : "" }
 }
 
 function onFocusSelectSetting(customIndex: number) {
@@ -464,11 +469,13 @@ function onClickSelectSetting(index: number, newSelect: typeSelect) {
   resetCustomerInput(index, oldTypeSelected)
   element.select = newSelect;
   element.showSettingSelect = false;
-  element.input.value = "";
 }
 
 function resetCustomerInput(index: number, oldTypeSelected: typeSelect) {
   const element = customerInputs.value[index]
+
+  element.input.value = "";
+  element.input.isErr = false;
 
   // reset require on old selected
   element[oldTypeSelected].isRequire = true
@@ -506,30 +513,44 @@ function clearCustomerInputField(index: number) {
   customerInputs.value[index].input.value = ""
 }
 
+
+// Label input tag
+function onInputLabel(index: number) {
+  const inputElement = customerInputs.value[index].input;
+  const limitLabelInput = limitCustomerInput.value.input
+
+  if (inputElement.value.length >= limitLabelInput) {
+    inputElement.value = inputElement.value.slice(0, limitLabelInput)
+  }
+
+  const isEmpty = inputElement.value.length === 0;
+
+  isEmpty ?
+    inputElement.isErr = true
+    : inputElement.isErr = false
+}
+
+function onBlurLabel(index: number) {
+  const inputElement = customerInputs.value[index].input;
+  const isEmpty = inputElement.value.length === 0;
+
+  isEmpty ?
+    inputElement.isErr = true
+    : inputElement.isErr = false
+}
+
+// onInput, onBlur customerinput TEXT
 function onInputSettingText(index: number) {
-  const textElement = customerInputs.value[index].text
-  const isErr = textElement.limitCharecter !== null && textElement.limitCharecter < 1
+  const elementText = customerInputs.value[index].text;
+  const isLimit = elementText.isLimit;
+  const limitCharecter = elementText.limitCharecter;
 
-  setIsInteraction(index)
-
-  isErr ?
-    textElement.isErr = true
-    : textElement.isErr = false
+  if (isLimit && limitCharecter !== null && limitCharecter > 0) elementText.isErr = false;
+  if (isLimit && limitCharecter === null) elementText.isErr = true;
+  if (isLimit && limitCharecter !== null && limitCharecter <= 0) elementText.isErr = true;
 }
 
-function onBlurSettingText(index: number) {
-  const textElement = customerInputs.value[index].text
-  const isLimitAndNull = textElement.isLimit && textElement.limitCharecter === null
-  const isLowerThanOne = textElement.isLimit && textElement.limitCharecter !== null && textElement.limitCharecter < 1
-  const isErr = isLimitAndNull || isLowerThanOne
-
-  setIsInteraction(index)
-
-  isErr ?
-    textElement.isErr = true
-    : textElement.isErr = false
-}
-
+// onInput, onBlur customerinput NUMBER
 function convertToDecimal(text: string, isEditing: boolean) {
   const filteredText = text.replace(/[^0-9.]/g, '');
   const textArr = filteredText.split('.');
@@ -579,91 +600,163 @@ function convertToInteger(text: string) {
 }
 
 function validateInputNumber(key: "minValue" | "maxValue", index: number) {
-  const elementnumber = customerInputs.value[index].number;
-  const minLength = elementnumber.minValue.length
-  const maxLength = elementnumber.maxValue.length
-  const errMin = elementnumber.errMin
-  const errMax = elementnumber.errMax
-  const minValue = elementnumber.minValue ? parseFloat(elementnumber.minValue) : 0;
-  const maxValue = elementnumber.maxValue ? parseFloat(elementnumber.maxValue) : 0;
+  const elementNumber = customerInputs.value[index].number;
+  const inputValue = elementNumber[key]
+  const minLength = elementNumber.minValue.length
+  const maxLength = elementNumber.maxValue.length
+  const errMin = elementNumber.errMin
+  const errMax = elementNumber.errMax
+  const minValue = elementNumber.minValue ? parseFloat(elementNumber.minValue) : 0;
+  const maxValue = elementNumber.maxValue ? parseFloat(elementNumber.maxValue) : 0;
   const bothValue = minLength > 0 && maxLength > 0;
   const typeAtMin = key === "minValue";
   const typeAtMax = key === "maxValue";
+  const isTypingText = /[^0-9.]/.test(inputValue)
 
   // Reset Err
-  if (typeAtMin && minLength > 0 && elementnumber.isMin) {
-    elementnumber.errMin = false
-    elementnumber.errMinMsg = ""
+  if (typeAtMin && minLength > 0 && elementNumber.isMin) {
+    elementNumber.errMin = false
+    elementNumber.errMinMsg = ""
   }
 
-  if (typeAtMax && maxLength > 0 && elementnumber.isMax) {
-    elementnumber.errMax = false
-    elementnumber.errMaxMsg = ""
+  if (typeAtMax && maxLength > 0 && elementNumber.isMax) {
+    elementNumber.errMax = false
+    elementNumber.errMaxMsg = ""
+  }
+
+  if (isTypingText && typeAtMin) {
+    elementNumber.errMin = true
+    elementNumber.errMinMsg = "กรุณากรอกตัวเลข"
+  } else {
+    elementNumber.errMin = false
+    elementNumber.errMinMsg = ""
+  }
+
+  if (isTypingText && typeAtMax) {
+    elementNumber.errMax = true
+    elementNumber.errMaxMsg = "กรุณากรอกตัวเลข"
+  } else {
+    elementNumber.errMax = false
+    elementNumber.errMaxMsg = ""
   }
 
   // Not fill Input MIN
-  if (typeAtMin && minLength === 0 && elementnumber.isMin) {
-    if (errMax) elementnumber.errMax = true
-    elementnumber.errMin = true
-
-    elementnumber.errMinMsg = "กรุณากรอกตัวเลข"
+  if (typeAtMin && minLength === 0 && elementNumber.isMin) {
+    if (errMax) elementNumber.errMax = true
+    elementNumber.errMin = true
+    elementNumber.errMinMsg = "กรุณากรอกตัวเลข"
   }
 
   // Not fill Input MIN
-  if (typeAtMax && maxLength === 0 && elementnumber.isMax) {
-    if (errMin) elementnumber.errMin = true
-    elementnumber.errMax = true
-
-    elementnumber.errMaxMsg = "กรุณากรอกตัวเลข"
+  if (typeAtMax && maxLength === 0 && elementNumber.isMax) {
+    if (errMin) elementNumber.errMin = true
+    elementNumber.errMax = true
+    elementNumber.errMaxMsg = "กรุณากรอกตัวเลข"
   }
 
   // Input MIN equal or more than MAX
   if (typeAtMin && bothValue && minLength > 0 && minValue >= maxValue) {
     customerInputs.value[index].number.errMin = true
-    elementnumber.errMinMsg = "กรุณากรอกค่าน้อยกว่า max"
+    elementNumber.errMinMsg = "กรุณากรอกค่าน้อยกว่า max"
   }
 
   // Input MAX less than MAX
   if (typeAtMax && bothValue && maxLength > 0 && maxValue <= minValue) {
     customerInputs.value[index].number.errMax = true
-    elementnumber.errMaxMsg = "กรุณากรอกค่ามากกว่า min"
+    elementNumber.errMaxMsg = "กรุณากรอกค่ามากกว่า min"
   }
 
   // Happy case
   if (minValue !== 0 && minValue < maxValue) {
-    elementnumber.errMin = false
-    elementnumber.errMinMsg = ""
+    elementNumber.errMin = false
+    elementNumber.errMinMsg = ""
   }
 
   if (maxValue !== 0 && minValue < maxValue) {
-    elementnumber.errMax = false
-    elementnumber.errMaxMsg = ""
+    elementNumber.errMax = false
+    elementNumber.errMaxMsg = ""
   }
-
 }
 
-function onInputSettingNumber(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean) {
-  const elementNumber = customerInputs.value[index].number
-  const inputValue = (e.target as HTMLInputElement).value;
 
-  setIsInteraction(index)
-  elementNumber.isEditing = true
+function onInputSettingNumber(index: number, key: "minValue" | "maxValue") {
+  const elementNumber = customerInputs.value[index].number;
+  const inputValue = elementNumber[key];
+  const isDecimal = elementNumber.isDecimal;
 
   validateInputNumber(key, index);
+
   const formattedValue = isDecimal ? convertToDecimal(inputValue, elementNumber.isEditing) : convertToInteger(inputValue);
   customerInputs.value[index].number[key] = formattedValue;
 }
 
-function onBlurSettingNumber(e: Event, index: number, key: "minValue" | "maxValue", isDecimal: boolean) {
-  const elementNumber = customerInputs.value[index].number
-  const inputValue = (e.target as HTMLInputElement).value;
+function onBlurSettingNumber(index: number, key: "minValue" | "maxValue") {
+  const elementNumber = customerInputs.value[index].number;
+  elementNumber.isEditing = false;
+  validateInputNumber(key, index);
+}
 
-  setIsInteraction(index)
-  elementNumber.isEditing = false
+// onInput, onBlur customerinput DATE
+function onInputSettingDate(index: number) {
+  const dateElement = customerInputs.value[index].date;
+  const isErr = dateElement.isDate && dateElement.amount !== null && dateElement.amount <= 0;
 
-  validateInputNumber(key, index)
-  const formattedValue = isDecimal ? convertToDecimal(inputValue, elementNumber.isEditing) : convertToInteger(inputValue);
-  customerInputs.value[index].number[key] = formattedValue;
+  isErr ?
+    dateElement.isErr = true
+    : dateElement.isErr = false
+}
+
+function onBlurSettingDate(index: number) {
+  const dateElement = customerInputs.value[index].date;
+  const isDateAndNull = dateElement.isDate && dateElement.amount === null;
+  const isLowerThanZero = dateElement.isDate && dateElement.amount !== null && dateElement.amount <= 0;
+  const isErr = isDateAndNull || isLowerThanZero;
+
+  isErr ?
+    dateElement.isErr = true
+    : dateElement.isErr = false
+}
+
+// onInput, onBlur customerinput Single or Multi
+function addChoiceSingleOrMulti(customerIndex: number, type: "singleChoice" | "multiChoice") {
+  const countChoice = customerInputs.value[customerIndex][type].choices.length
+  if (countChoice < 10) {
+    customerInputs.value[customerIndex][type].choices.push({ text: "", isErr: false })
+  }
+}
+
+function deleteChoiceSingleOrMulti(customerIndex: number, index: number, type: "singleChoice" | "multiChoice") {
+  if (index != 0) {
+    customerInputs.value[customerIndex][type].choices.splice(index, 1)
+  }
+}
+
+function handleInputSingleOrMulti(customerIndex: number, choiceIndex: number, type: "singleChoice" | "multiChoice") {
+  const choices = customerInputs.value[customerIndex][type].choices;
+  const currentChoice = choices[choiceIndex];
+  const isCurrentEmpty = currentChoice.text.trim().length === 0;
+
+  isCurrentEmpty ?
+    currentChoice.isErr = true
+    : currentChoice.isErr = false;
+}
+
+// Function Format value customerInput for store
+function handleSettingText(element: SettingItems) {
+  const textValue = element.text;
+  let limit: number | null = null;
+
+  // Reset limit and err when uncheck 
+  if (!textValue.isLimit) {
+    textValue.limitCharecter = null;
+    textValue.isErr = false;
+  }
+
+  if (textValue.isLimit && textValue.limitCharecter !== null) {
+    limit = textValue.limitCharecter;
+  }
+
+  return { element, limit }
 }
 
 function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItems, type: 'minValue' | 'maxValue') {
@@ -684,114 +777,33 @@ function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItem
   return isDecimal ? text : text.split('.')[0];
 }
 
-function onInputSettingDate(index: number) {
-  const dateElement = customerInputs.value[index].date
-
-  setIsInteraction(index)
-
-  if (dateElement.isDate) {
-    const isErr = dateElement.amount !== null && dateElement.amount <= 0
-
-    isErr ?
-      dateElement.isErr = true
-      : dateElement.isErr = false
-  }
-}
-
-function onBlurSettingDate(index: number) {
-  const dateElement = customerInputs.value[index].date
-  const isDateAndNull = dateElement.isDate && dateElement.amount === null
-  const isLowerThanZero = dateElement.isDate && dateElement.amount !== null && dateElement.amount <= 0
-  const isErr = isDateAndNull || isLowerThanZero
-
-  setIsInteraction(index)
-
-  isErr ?
-    dateElement.isErr = true
-    : dateElement.isErr = false
-}
-
-function addChoiceSingleOrMulti(customerIndex: number, type: "singleChoice" | "multiChoice") {
-  const countChoice = customerInputs.value[customerIndex][type].choices.length
-  setIsInteraction(customerIndex)
-  if (countChoice < 10) {
-    customerInputs.value[customerIndex][type].choices.push({ text: "", isErr: false })
-  }
-}
-
-function deleteChoiceSingleOrMulti(customerIndex: number, index: number, type: "singleChoice" | "multiChoice") {
-  setIsInteraction(customerIndex)
-  if (index != 0) {
-    customerInputs.value[customerIndex][type].choices.splice(index, 1)
-  }
-}
-
-function handleInputSingleOrMulti(e: Event, customerIndex: number, choiceIndex: number, type: "singleChoice" | "multiChoice") {
-  const inputValue = (e.target as HTMLInputElement).value;
-  const isEmptyInput = inputValue.trim().length === 0
-  const item = customerInputs.value[customerIndex][type].choices
-
-  setIsInteraction(customerIndex)
-
-  isEmptyInput ?
-    item[choiceIndex].isErr = true
-    : item[choiceIndex].isErr = false;
-}
-
-function handleSettingText(element: SettingItems) {
-  const textValue = element.text
-  let limit: number | null = null;
-
-  // Reset limit and err when uncheck 
-  if (!textValue.isLimit) {
-    textValue.limitCharecter = null
-    textValue.isErr = false
-  }
-
-  if (textValue.isLimit && textValue.limitCharecter !== null) {
-    if (textValue.limitCharecter > 0) {
-      limit = textValue.limitCharecter
-      textValue.isErr = false
-    }
-
-    // if limit empty set "limit" zero. On validate is not accept 0
-    if (String(textValue.limitCharecter).length === 0 || textValue.limitCharecter <= 0) {
-      limit = 0
-      textValue.isErr = true
-    }
-
-  }
-
-  return { element, limit }
-}
-
 function handleSettingNumber(element: SettingItems) {
   const numberValue = element.number;
   const isDecimal = element.number.isDecimal;
 
   // Reset Input field when uncheck
-  if (element.number.isMin === false) element.number.minValue = "";
-  if (element.number.isMax === false) element.number.maxValue = "";
+  if (!numberValue.isMin) {
+    numberValue.minValue = "";
+    numberValue.errMin = false
+    numberValue.errMinMsg = "";
+  }
+  if (numberValue.isMax === false) {
+    numberValue.maxValue = "";
+    numberValue.errMax = false;
+    numberValue.errMaxMsg = "";
+  }
 
   let min: number | null = null;
   let max: number | null = null;
 
-  if (!element.number.isMax) {
-    max = null;
-  } else {
-    if (numberValue.maxValue != "") {
-      numberValue.maxValue = formatSettingNumber(isDecimal, numberValue.maxValue, element, 'maxValue')
-      max = parseFloat(numberValue.maxValue)
-    }
+  if (numberValue.isMin && numberValue.minValue.length > 0) {
+    numberValue.minValue = formatSettingNumber(isDecimal, numberValue.minValue, element, 'minValue')
+    min = parseFloat(numberValue.minValue)
   }
 
-  if (!element.number.isMin) {
-    min = null;
-  } else {
-    if (numberValue.minValue != "") {
-      numberValue.minValue = formatSettingNumber(isDecimal, numberValue.minValue, element, 'minValue')
-      min = parseFloat(numberValue.minValue)
-    }
+  if (numberValue.isMax && numberValue.maxValue.length > 0) {
+    numberValue.maxValue = formatSettingNumber(isDecimal, numberValue.maxValue, element, 'maxValue')
+    max = parseFloat(numberValue.maxValue)
   }
 
   return { element, min, max }
@@ -810,21 +822,14 @@ function handleSettingDate(element: SettingItems) {
   }
 
   if (isDate && amount !== null) {
-    if (amount > 0) {
-      dateAmount = amount
-      dateValue.isErr = false;
-    }
+    if (amount > 0) dateAmount = amount;
 
     // if amount empty set "date" zero. On validate is not accept 0
-    if (String(amount).length === 0 || amount <= 0) {
-      dateAmount = 0
-      dateValue.isErr = true;
-    }
+    if (String(amount).length === 0) dateAmount = 0;
   }
 
   return { element, dateAmount }
 }
-
 
 function handleSettingSingleOrMulti(element: SettingItems, type: "singleChoice" | "multiChoice") {
   const choicesArr = element[type].choices.map(choice => choice.text)
@@ -832,45 +837,39 @@ function handleSettingSingleOrMulti(element: SettingItems, type: "singleChoice" 
 }
 
 function setValueCustomerInputToStore() {
-  const tempSettingArr = []
+  const settingArr = []
 
   for (const element of customerInputs.value) {
     if (element.select === 'text') {
       const { element: updatedElement, limit } = handleSettingText(element)
-      tempSettingArr.push({
+      settingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.text.isRequire,
         isLimit: updatedElement.text.isLimit,
         limit,
-        isNewItem: updatedElement.status.isNewItem,
-        isInterAction: updatedElement.status.isInterAction
       })
     }
 
     if (element.select === 'email') {
-      tempSettingArr.push({
+      settingArr.push({
         label: element.input.value,
         type: element.select,
         required: element.email.isRequire,
-        isNewItem: element.status.isNewItem,
-        isInterAction: element.status.isInterAction
       })
     }
 
     if (element.select === 'mobile') {
-      tempSettingArr.push({
+      settingArr.push({
         label: element.input.value,
         type: element.select,
         required: element.mobile.isRequire,
-        isNewItem: element.status.isNewItem,
-        isInterAction: element.status.isInterAction
       })
     }
 
     if (element.select === 'number') {
       const { element: updatedElement, min, max } = handleSettingNumber(element)
-      tempSettingArr.push({
+      settingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.number.isRequire,
@@ -879,148 +878,44 @@ function setValueCustomerInputToStore() {
         isMax: updatedElement.number.isMax,
         min,
         max,
-        isNewItem: updatedElement.status.isNewItem,
-        isInterAction: updatedElement.status.isInterAction
       })
     }
 
     if (element.select === 'date') {
       const { element: updatedElement, dateAmount } = handleSettingDate(element)
-      tempSettingArr.push({
+      settingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.date.isRequire,
         isDate: updatedElement.date.isDate,
         amount: dateAmount,
-        isNewItem: updatedElement.status.isNewItem,
-        isInterAction: updatedElement.status.isInterAction
       })
     }
 
     if (element.select === 'singleChoice') {
       const { element: updatedElement, choices } = handleSettingSingleOrMulti(element, 'singleChoice')
-      tempSettingArr.push({
+      settingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.singleChoice.isRequire,
         choices,
-        isNewItem: updatedElement.status.isNewItem,
-        isInterAction: updatedElement.status.isInterAction
       })
     }
 
     if (element.select === 'multiChoice') {
       const { element: updatedElement, choices } = handleSettingSingleOrMulti(element, 'multiChoice')
-      tempSettingArr.push({
+      settingArr.push({
         label: updatedElement.input.value,
         type: updatedElement.select,
         required: updatedElement.multiChoice.isRequire,
         choices,
-        isNewItem: updatedElement.status.isNewItem,
-        isInterAction: updatedElement.status.isInterAction
       })
     }
   }
 
-  settingArr.value = tempSettingArr;
-  const filterSettingArr = filterCustomerInputArr(tempSettingArr)
-
   onEdit ?
-    storeProductOnEdit.SET_PRODUCT_SETTING(filterSettingArr)
-    : storeAddProduct.SET_PRODUCT_SETTING(filterSettingArr)
-}
-
-function filterCustomerInputArr(rawData: any) {
-  const filteredArr: any[] = []
-
-  for (const element of rawData) {
-    if (element.type === "text") {
-      if (!onEdit) {
-        if (element.label.length > 0 || (element.isLimit && element.limit > 0) || element.isLimit !== true || element.required !== true) {
-          delete element.isNewItem
-          delete element.isInterAction
-          filteredArr.push(element)
-        }
-      } else {
-        if (element.isNewItem && element.isInterAction || !element.isNewItem) {
-          delete element.isNewItem
-          delete element.isInterAction
-          filteredArr.push(element)
-        }
-      }
-    }
-
-    if (element.type === "email" || element.type === "mobile") {
-      if (!onEdit) {
-        if (element.label.length > 0 || element.required !== true) {
-          delete element.isNewItem
-          delete element.isInterAction
-          filteredArr.push(element)
-        }
-      } else {
-        if (element.isNewItem && element.isInterAction || !element.isNewItem) {
-          delete element.isNewItem
-          delete element.isInterAction
-          filteredArr.push(element)
-        }
-      }
-    }
-
-    if (element.type === "number") {
-      if (!onEdit) {
-        if (element.label.length > 0 || element.isMin !== false || element.isMax !== false || element.isDecimal !== false || element.required !== true) {
-          delete element.isNewItem
-          delete element.isInterAction
-          filteredArr.push(element)
-        }
-      } else {
-        if (element.isNewItem && element.isInterAction || !element.isNewItem) {
-          delete element.isNewItem
-          delete element.isInterAction
-          filteredArr.push(element)
-        }
-      }
-    }
-
-    if (element.type === "date") {
-      if (!onEdit) {
-        if (element.label.length > 0 || (element.isDate && element.amount > 0) || element.required !== true) {
-          delete element.isNewItem
-          delete element.isInterAction
-          filteredArr.push(element)
-        }
-      } else {
-        if (element.isNewItem && element.isInterAction || !element.isNewItem) {
-          delete element.isNewItem
-          delete element.isInterAction
-          filteredArr.push(element)
-        }
-      }
-    }
-
-    if (element.type === "singleChoice" || element.type === "multiChoice") {
-      if (!onEdit) {
-        if (element.label.length > 0 || element.choices.some((item: string) => item !== "") || element.required !== true) {
-          element.choices = element.choices.filter((item: string) => item !== "")
-          if (element.choices.length === 0) element.choices = ['']
-          delete element.isNewItem
-          delete element.isInterAction
-          filteredArr.push(element)
-        }
-      } else {
-        if (element.isNewItem && element.isInterAction || !element.isNewItem) {
-          element.choices = element.choices.filter((item: string) => item !== "")
-          console.log('element.choices :>> ', element.choices);
-          if (element.choices.length === 0) element.choices = ['']
-          delete element.isNewItem
-          delete element.isInterAction
-          filteredArr.push(element)
-        }
-      }
-    }
-  }
-
-  return filteredArr;
+    storeProductOnEdit.SET_PRODUCT_SETTING(settingArr)
+    : storeAddProduct.SET_PRODUCT_SETTING(settingArr)
 }
 
 watch(customerInputs.value, () => {
@@ -1033,19 +928,19 @@ onMounted(() => {
 })
 
 function resetSettingStore() {
-  settingArr.value = [];
   storeAddProduct.SET_PRODUCT_SETTING([])
   storeProductOnEdit.SET_PRODUCT_SETTING([])
 }
 
 function validateProductSetting() {
   // Check if any condition fails
-  if (settingArr.value.length > 0) {
+  const settingValue = onEdit ? storeProductOnEdit.productSetting : storeAddProduct.productSetting;
 
-    // const isCustomerInputEmpty = store.map(item => item.label).includes('')
-    const isCustomerInputFieldEmpty = validateCustomerInputField(settingArr.value)
+  if (settingValue.length > 0) {
+    const isCustomerLabelEmpty = settingValue.map(item => item.label).includes('')
+    const isCustomerInputErr = validateCustomerInputField(settingValue)
 
-    if (isCustomerInputFieldEmpty) {
+    if (isCustomerLabelEmpty || isCustomerInputErr) {
       // Validation failed
       return false;
     }
@@ -1058,43 +953,31 @@ function validateProductSetting() {
     // Validation successful
     return true;
   }
-
-
 }
 
-function validateCustomerInputField(datas: any) {
+function validateCustomerInputField(settingArr: any) {
 
-  for (let index = 0; index < datas.length; index++) {
-    if (datas[index].type === "text") {
-      if (datas[index].limit === 0 && datas[index].limit !== null) {
-        return true
-      }
+  for (const element of settingArr) {
+    if (element.type === "text") {
+      if (element.isLimit && (element.limit <= 0 || element.limit === null)) return true
     }
 
-    if (datas[index].type == "number") {
-      if (datas[index].min === 0 && datas[index].max === 0) return true
-      if (datas[index].min !== null && datas[index].max !== null) {
-        if (datas[index].min >= datas[index].max) {
-          return true
-        }
-      }
+    if (element.type === "number") {
+      if (element.isMin && element.min === null) return true
+      if (element.isMax && element.max === null) return true
+      if (element.isMin && element.isMax && element.max && element.min && (element.max <= element.min)) return true
     }
 
-    if (datas[index].type === "date") {
-      if (datas[index].amount === 0 && datas[index].amount !== null) {
-        return true
-      }
+    if (element.type === "date") {
+      if (element.isDate && element.amount === null) return true
+      if (element.isDate && element.amount <= 0) return true
+
     }
 
-    // if (datas[index].type == "singleChoice") {
-    //   const isHaveEmpty = datas[index].choices.includes('')
-    //   if (isHaveEmpty) return true
-    // }
-
-    // if (datas[index].type == "multiChoice") {
-    //   const isHaveEmpty = datas[index].choices.includes('')
-    //   if (isHaveEmpty) return true
-    // }
+    if (element.type == "singleChoice" || element.type == "multiChoice") {
+      const isHaveEmpty = element.choices.includes('')
+      if (isHaveEmpty) return true
+    }
 
   }
 
@@ -1324,5 +1207,17 @@ li {
   top: 8px;
   right: 8px;
   cursor: pointer;
+}
+
+.customer-input-label {
+  padding-right: 36px;
+}
+
+.inputfield-count {
+  position: absolute;
+  top: 40px;
+  right: 8px;
+  color: #6B7280;
+  font-size: 18px;
 }
 </style>

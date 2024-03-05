@@ -9,7 +9,6 @@ export type SettingItems = {
   date: SettingDate
   singleChoice: SettingSingleChoice
   multiChoice: SettingMultiChoice
-  status: SettingStatus
 }
 
 export type typeSelect =
@@ -68,9 +67,4 @@ export type SettingSingleChoice = {
 export type SettingMultiChoice = {
   choices: { text: string; isErr: boolean }[]
   isRequire: boolean
-}
-
-export type SettingStatus = {
-  isNewItem: boolean
-  isInterAction: boolean
 }
