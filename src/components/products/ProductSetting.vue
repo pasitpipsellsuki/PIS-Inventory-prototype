@@ -791,8 +791,16 @@ function handleSettingNumber(element: SettingItems) {
   const isDecimal = element.number.isDecimal;
 
   // Reset Input field when uncheck
-  if (numberValue.isMin === false) numberValue.minValue = "";
-  if (numberValue.isMax === false) numberValue.maxValue = "";
+  if (!numberValue.isMin) {
+    numberValue.minValue = "";
+    numberValue.errMin = false
+    numberValue.errMinMsg = "";
+  }
+  if (numberValue.isMax === false) {
+    numberValue.maxValue = "";
+    numberValue.errMax = false;
+    numberValue.errMaxMsg = "";
+  }
 
   let min: number | null = null;
   let max: number | null = null;
