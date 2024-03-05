@@ -598,65 +598,84 @@ function convertToInteger(text: string) {
 }
 
 function validateInputNumber(key: "minValue" | "maxValue", index: number) {
-  const elementnumber = customerInputs.value[index].number;
-  const minLength = elementnumber.minValue.length
-  const maxLength = elementnumber.maxValue.length
-  const errMin = elementnumber.errMin
-  const errMax = elementnumber.errMax
-  const minValue = elementnumber.minValue ? parseFloat(elementnumber.minValue) : 0;
-  const maxValue = elementnumber.maxValue ? parseFloat(elementnumber.maxValue) : 0;
+  const elementNumber = customerInputs.value[index].number;
+  const inputValue = elementNumber[key]
+  const minLength = elementNumber.minValue.length
+  const maxLength = elementNumber.maxValue.length
+  const errMin = elementNumber.errMin
+  const errMax = elementNumber.errMax
+  const minValue = elementNumber.minValue ? parseFloat(elementNumber.minValue) : 0;
+  const maxValue = elementNumber.maxValue ? parseFloat(elementNumber.maxValue) : 0;
   const bothValue = minLength > 0 && maxLength > 0;
   const typeAtMin = key === "minValue";
   const typeAtMax = key === "maxValue";
+  const isTypingText = /[^0-9.]/.test(inputValue)
 
   // Reset Err
-  if (typeAtMin && minLength > 0 && elementnumber.isMin) {
-    elementnumber.errMin = false
-    elementnumber.errMinMsg = ""
+  if (typeAtMin && minLength > 0 && elementNumber.isMin) {
+    elementNumber.errMin = false
+    elementNumber.errMinMsg = ""
   }
 
-  if (typeAtMax && maxLength > 0 && elementnumber.isMax) {
-    elementnumber.errMax = false
-    elementnumber.errMaxMsg = ""
+  if (typeAtMax && maxLength > 0 && elementNumber.isMax) {
+    elementNumber.errMax = false
+    elementNumber.errMaxMsg = ""
+  }
+
+  if (isTypingText && typeAtMin) {
+    elementNumber.errMin = true
+    elementNumber.errMinMsg = "กรุณากรอกค่าที่เป็นตัวเลข"
+  } else {
+    elementNumber.errMin = false
+    elementNumber.errMinMsg = ""
+  }
+
+  if (isTypingText && typeAtMax) {
+    elementNumber.errMax = true
+    elementNumber.errMaxMsg = "กรุณากรอกค่าที่เป็นตัวเลข"
+  } else {
+    elementNumber.errMax = false
+    elementNumber.errMaxMsg = ""
   }
 
   // Not fill Input MIN
-  if (typeAtMin && minLength === 0 && elementnumber.isMin) {
-    if (errMax) elementnumber.errMax = true
-    elementnumber.errMin = true
-    elementnumber.errMinMsg = "กรุณากรอกตัวเลข"
+  if (typeAtMin && minLength === 0 && elementNumber.isMin) {
+    if (errMax) elementNumber.errMax = true
+    elementNumber.errMin = true
+    elementNumber.errMinMsg = "กรุณากรอกตัวเลข"
   }
 
   // Not fill Input MIN
-  if (typeAtMax && maxLength === 0 && elementnumber.isMax) {
-    if (errMin) elementnumber.errMin = true
-    elementnumber.errMax = true
-    elementnumber.errMaxMsg = "กรุณากรอกตัวเลข"
+  if (typeAtMax && maxLength === 0 && elementNumber.isMax) {
+    if (errMin) elementNumber.errMin = true
+    elementNumber.errMax = true
+    elementNumber.errMaxMsg = "กรุณากรอกตัวเลข"
   }
 
   // Input MIN equal or more than MAX
   if (typeAtMin && bothValue && minLength > 0 && minValue >= maxValue) {
     customerInputs.value[index].number.errMin = true
-    elementnumber.errMinMsg = "กรุณากรอกค่าน้อยกว่า max"
+    elementNumber.errMinMsg = "กรุณากรอกค่าน้อยกว่า max"
   }
 
   // Input MAX less than MAX
   if (typeAtMax && bothValue && maxLength > 0 && maxValue <= minValue) {
     customerInputs.value[index].number.errMax = true
-    elementnumber.errMaxMsg = "กรุณากรอกค่ามากกว่า min"
+    elementNumber.errMaxMsg = "กรุณากรอกค่ามากกว่า min"
   }
 
   // Happy case
   if (minValue !== 0 && minValue < maxValue) {
-    elementnumber.errMin = false
-    elementnumber.errMinMsg = ""
+    elementNumber.errMin = false
+    elementNumber.errMinMsg = ""
   }
 
   if (maxValue !== 0 && minValue < maxValue) {
-    elementnumber.errMax = false
-    elementnumber.errMaxMsg = ""
+    elementNumber.errMax = false
+    elementNumber.errMaxMsg = ""
   }
 }
+
 
 function onInputSettingNumber(index: number, key: "minValue" | "maxValue") {
   const elementNumber = customerInputs.value[index].number;
