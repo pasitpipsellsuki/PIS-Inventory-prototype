@@ -946,7 +946,6 @@ function validateProductSetting() {
   const settingValue = onEdit ? storeProductOnEdit.productSetting : storeAddProduct.productSetting;
 
   if (settingValue.length > 0) {
-    // console.log('settingValue :>> ', settingValue);
     const isCustomerLabelEmpty = settingValue.map(item => item.label).includes('')
     const isCustomerInputErr = validateCustomerInputField(settingValue)
 
