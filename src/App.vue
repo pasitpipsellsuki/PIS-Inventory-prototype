@@ -14,14 +14,7 @@ const closeDropdown = () => {
   if (items) items.style.display = 'none'
 }
 
-const closeDropdownAddVaraint = () => {
-  const items = document.querySelector('.items') as HTMLElement
-  console.log('closeDropdownAddVaraint',items)
-  if (items) items.style.display = 'none'
-}
-
 function handlerPage() {
-  closeDropdownAddVaraint()
   if (counter.count > 0) {
     closeDropdown()
   }

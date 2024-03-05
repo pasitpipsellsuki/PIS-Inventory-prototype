@@ -1,5 +1,5 @@
 <template>
-  <div class="product-variants-container">
+  <div class="product-variants-container" ref="traget">
     <!-- Variants -->
     <div>
       <ssk-text size="lg" color="black.900" fontWeight="bold">Variations</ssk-text>
@@ -45,25 +45,36 @@
           <div v-for="(item, index) in variantOptions" :key="item._id" class="input-variant-container">
 
             <div class="left-variant-container">
-              <div class="icon-input-container">
 
-                <ssk-icon class="icon-chevron" :name="'outline-chevron-down'" color="#6B7280"></ssk-icon>
+              <OnClickOutside @trigger="closeSuggestionBar(index)" :key="'outsideClick_' + index">
+                <div class="icon-input-container">
+                  <ssk-icon class="icon-chevron"
+                    :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'" color="#6B7280"
+                    @click="onInputClick(index)"></ssk-icon>
+                  <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
+                    @focus="onInputFocus(index)" style="width: 360px;" @click="onInputClick(index)"
+                    @input="validateVariantAttribute(item.variant, index)"
+                    :class="{ 'text-input-variant-on-error': productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index }">
+                </div>
+              </OnClickOutside>
 
-                <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
-                  @focus="onInputFocus(index)" style="width: 360px;">
-
-              </div>
               <!-- Suggestion bar -->
-              <template v-if="showSuggestions === index">
-                <div class="itemss">
-                <ul class="ul-search-variant" >
+
+              <div v-if="showSuggestions === index">
+                <ul class="ul-search-variant">
                   <li class="li-search-variant" v-for="(obj, objIndex) in filteredItems(item.variant)" :key="objIndex"
-                    @click="onClickSelectVariant(item, obj.name)">
+                    @click="onClickSelectVariant(item, obj.name, index)">
                     {{ obj.name }}
                   </li>
                 </ul>
               </div>
-              </template>
+              <div class="helper-text-input-variant" style="padding-top: 4px;"
+                v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index">
+                <div class="validation-text" style="z-index: 1;">
+                  <p>ชื่อตัวเลือกสินค้านี้มีอยู่แล้ว</p>
+                </div>
+              </div>
+
             </div>
 
             <div class="middle-variant-container">
@@ -77,9 +88,10 @@
             </div>
 
           </div>
+
           <div>
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
-                themeColor="scondary"></ssk-icon>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
+                name="solid-plus-small" themeColor="scondary"></ssk-icon>
               เพิ่ม Attribute</button>
           </div>
         </div>
@@ -130,6 +142,7 @@
                 </tr>
               </thead>
               <tbody class="variant-table-body" id="table-row-data">
+
                 <template v-for="(item, index) in Object.entries(subVariantItems)" :key="index">
 
                   <tr class="table-data-row" :class="{ 'table-data-row-no-border': openedhindenrow.includes(index) }"
@@ -192,13 +205,13 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(index, item[1].images[0].image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${storeAddProduct.productVariant[index].images[0].image_url !== '' ? storeAddProduct.productVariant[index].images[0].image_url : '/UploadImage.png'})`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '100.5px',
-                          'height': '100.5px',
-                          'position': 'relative',
-                        }">
+        'background-image': `url(${storeAddProduct.productVariant[index].images[0].image_url !== '' ? storeAddProduct.productVariant[index].images[0].image_url : '/UploadImage.png'})`,
+        'background-repeat': 'no-repeat',
+        'background-size': '100% 100%',
+        'width': '100.5px',
+        'height': '100.5px',
+        'position': 'relative',
+      }">
                         </div>
                       </div>
                       <div v-if="onEdit" style="height: 140px; width: 155px; margin-left: 57.96px;"
@@ -206,13 +219,13 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(index, storeProductOnEdit.productItemById.productVariantDetails[index]?.images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${(storeProductOnEdit.productVariant[index]?.images[0]?.image_url || '/UploadImage.png')})`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '100.5px',
-                          'height': '100.5px',
-                          'position': 'relative',
-                        }">
+        'background-image': `url(${(storeProductOnEdit.productVariant[index]?.images[0]?.image_url || '/UploadImage.png')})`,
+        'background-repeat': 'no-repeat',
+        'background-size': '100% 100%',
+        'width': '100.5px',
+        'height': '100.5px',
+        'position': 'relative',
+      }">
                         </div>
                       </div>
                     </td>
@@ -247,6 +260,8 @@ import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
 import BaseSelectionImageModel from '@/components/basecomponents/BaseSelectionImageModel.vue'
+import { OnClickOutside } from '@vueuse/components'
+
 
 
 const store = useAddProduct();
@@ -300,24 +315,15 @@ const productVariantPriceValidationRequire = ref(false);
 const productVariantSkuValidationRequire = ref(false);
 const productskuErroridenticalProductCode = ref(false);
 const productskuErrorLengthLessthan2 = ref(false);
-
+const productVariantAttributeErrorIdentical = ref(false);
+const VariantAttributeErrorIndex = ref(null);
+let isFirstClickOnSuggestionBar = true;
 
 function initialize() {
   if (onEdit) {
-
     setProductVariant()
   }
   setProductCode()
-}
-
-function onSelectProductType() {
-  const items = document.querySelector('.itemss') as HTMLElement
-  console.log(items.style.display, 'items.style.display')
-  if (items.style.display === 'flex') {
-    items.style.display = 'none'
-  } else {
-    items.style.display = 'flex'
-  }
 }
 
 function togglehindenrow(index: number) {
@@ -357,6 +363,13 @@ function confrimModal(imageUrl: string, imageId: string) {
 
 function closeModal() {
   imageSelectionModel.value.show = false
+}
+
+function closeSuggestionBar(index: number) {
+  if (showSuggestions.value === index) {
+    isFirstClickOnSuggestionBar = true;
+    showSuggestions.value = null;
+  }
 }
 
 function findIndexByImageUrl(targetImageUrl: string) {
@@ -447,8 +460,21 @@ function validateProductBarcode(item: any) {
   item[1].barcode = filteredProductBarCode(item[1].barcode);
 }
 
+function validateVariantAttribute(item: any, index: number) {
+  const variants = variantOptions.value.map((item: { variant: any }) => item.variant);
+  const filteredOptions = variants.filter((item, i) => i !== index);
+  console.log(item.variant, 'item.variantitem.variant')
+  if (item.variant == filteredOptions[0]) {
+    VariantAttributeErrorIndex.value = index
+    productVariantAttributeErrorIdentical.value = true;
+  } else {
+    VariantAttributeErrorIndex.value = null
+    productVariantAttributeErrorIdentical.value = false;
+  }
+}
+
 const updateProductCode = () => {
-  store.SET_PRODUCT_CODE(productCode.value)
+  storeProductOnEdit.SET_PRODUCT_CODE(productCode.value)
   productCodeCount.value = productCode.value.length
 }
 
@@ -711,15 +737,30 @@ function filteredItems(item: any) {
 };
 
 function onInputFocus(index: number) {
-  showSuggestions.value = index;
+  if (showSuggestions.value === null) {
+    showSuggestions.value = index;
+  } else if (showSuggestions.value === index) {
+    showSuggestions.value === null
+  }
 };
 
-function onClickSelectVariant(item: any, variant: string) {
+function onInputClick(index: number) {
+  if (isFirstClickOnSuggestionBar) {
+    showSuggestions.value = index
+    isFirstClickOnSuggestionBar = false;
+    return;
+  }
+  if (showSuggestions.value === index) {
+    isFirstClickOnSuggestionBar = true;
+    showSuggestions.value = null
+  }
+};
+
+function onClickSelectVariant(item: any, variant: string, index: number) {
   item.variant = variant;
-  onSelectProductType()
+  validateVariantAttribute(item, index)
   showSuggestions.value = null;
 }
-
 
 function setProductVariant() {
   if (onEdit) {
@@ -893,7 +934,7 @@ defineExpose({
 
 .right-variant-container {
   display: flex;
-  align-items: self-end;
+  align-items: self-start;
 }
 
 .price-variant-input {
@@ -1340,6 +1381,25 @@ defineExpose({
 
 .text-input-variant::placeholder {
   font-size: 24px;
+}
+
+.text-input-variant-on-error {
+  border-radius: var(--radius-rounded-8-px, 8px);
+  border: 1px #E11D48 solid;
+  background: white;
+  width: 300px;
+  height: 40px;
+
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+
+  font-size: 24px;
+  font-family: DB HeaventRounded;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
 }
 
 .text-input-sub-variant {

@@ -16,8 +16,8 @@
   },
   "dependencies": {
     "@headlessui/vue": "^1.7.16",
-    "@vueuse/components": "^10.6.1",
-    "@vueuse/core": "^10.6.1",
+    "@vueuse/components": "^10.9.0",
+    "@vueuse/core": "^10.9.0",
     "axios": "^1.6.0",
     "luxon": "^3.4.4",
     "moment": "^2.29.4",

@@ -166,6 +166,7 @@ import { ref, onMounted, type Ref, computed, onUnmounted } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 import ConfirmModel from '@/components/modals/ConfirmCancelModel.vue'
 import { useRouter, useRoute } from 'vue-router';
+import { onClickOutside } from '@vueuse/core'
 
 defineOptions({
   inheritAttrs: false
@@ -199,6 +200,10 @@ const productSettingRef = ref<InstanceType<typeof ProductSetting> | null>(null)
 
 const scrollPosition = ref(window.scrollY)
 const isOpenToastAddProduct = ref(false)
+
+const target = ref(null)
+onClickOutside(target, event => console.log(event))
+
 
 const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
   basicInfo: { name: "Basic Info.", ref: basicInfoRef },

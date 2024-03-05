@@ -1,5 +1,5 @@
 <template>
-  <div class="main-container">
+  <div class="main-container" @click="closeDropdownAddVaraint">
     <div :class="scrollPosition == 0 ? 'navbar-on-top-position' : 'nav-bar'">
       <div class="top-nav-section">
         <div class="header-section">
@@ -29,10 +29,10 @@
 
     <div ref="basicInfoRef">
       <product-basic-info ref="basicInfoRefComponent" v-if="(
-        storeProductOnEdit.productItemById.productName &&
-        storeProductOnEdit.productItemById.productDescription
-      )
-        " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
+    storeProductOnEdit.productItemById.productName &&
+    storeProductOnEdit.productItemById.productDescription
+  )
+    " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
         :product-unit-prop="storeProductOnEdit.productItemById.productUnit"
         :product-description-prop="storeProductOnEdit.productItemById.productDescription"
         :product-tags-prop="storeProductOnEdit.productItemById.productTags" />
@@ -97,7 +97,8 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteVariant">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
+        @click="closeModalOnDeleteVariant">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -120,7 +121,8 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteSetting">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
+        @click="closeModalOnDeleteSetting">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -258,6 +260,14 @@ function OnConfirmGoToProductList() {
   storeAddProduct.productSetting = [] as any
 
   router.push('/product-list');
+}
+
+const closeDropdownAddVaraint = () => {
+  const items = productVariantRef.value?.itemssElement
+  // console.log(items, 'itemssElement.style.display')
+  if (items?.style.display === 'flex') {
+    items.style.display = 'none'
+  }
 }
 
 const scrollToSection = (sectionName: string) => {
