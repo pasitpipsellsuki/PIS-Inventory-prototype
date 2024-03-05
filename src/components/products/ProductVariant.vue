@@ -463,7 +463,7 @@ function validateProductBarcode(item: any) {
 function validateVariantAttribute(item: any, index: number) {
   const variants = variantOptions.value.map((item: { variant: any }) => item.variant);
   const filteredOptions = variants.filter((_, i) => i !== index); // Changed the parameter name to avoid confusion
-  const duplicatesExist = new Set(filteredOptions).size !== filteredOptions.length;ฃ
+  const duplicatesExist = new Set(filteredOptions).size !== filteredOptions.length;
   const isInFilteredOptions = filteredOptions.some(filteredItem => filteredItem === item.variant);
 
   if (isInFilteredOptions && item.variant !== '' ) {
