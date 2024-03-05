@@ -69,13 +69,15 @@
             <div class="mb-24" v-for="(c, i) in customerInputs " :key="i">
               <div class="flex-between">
                 <div class="custom-inputfield-container">
-                  <input class="text-input" type="text" v-model="customerInputs[i].input.value" @input="onInputLabel(i)"
-                    @blur="onBlurLabel(i)" placeholder="ชื่อของข้อมูล Input"
+                  <input class="text-input customer-input-label" type="text" v-model="customerInputs[i].input.value"
+                    @input="onInputLabel(i)" @blur="onBlurLabel(i)" placeholder="ชื่อของข้อมูล Input"
                     :style="styleErrInputSetting(customerInputs[i].input.isErr)" />
                   <ssk-text class="inputfield-error-msg" color="red" v-if="customerInputs[i].input.isErr" size="xs">
                     กรุณากรอกชื่อของข้อมูล Input</ssk-text>
                   <ssk-icon class="icon-clear-customer-input" name="outline-x-circle" color="#6B7280"
                     v-if="customerInputs[i].input.value.length > 0" @click="clearCustomerInputField(i)"></ssk-icon>
+                  <p class="inputfield-count">
+                    ({{ customerInputs[i].input.value.length }}/{{ limitCustomerInput.input }})</p>
                 </div>
                 <div class="ml-16 flex-between" style="width: 500px;">
                   <div style="position: relative;">
@@ -317,6 +319,9 @@ const emit = defineEmits(['openModal']);
 let deliveryMethod = ref(onEdit ? productDeliveryMethodProp : productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS")
 let expandDeliveryMethod = ref(true)
 let expandCustomerInput = ref(true)
+const limitCustomerInput = ref({
+  input: 150
+})
 
 const defaultOptionSelect = [
   { select: "text", text: 'ข้อความ' },
@@ -508,8 +513,16 @@ function clearCustomerInputField(index: number) {
   customerInputs.value[index].input.value = ""
 }
 
+
+// Label input tag
 function onInputLabel(index: number) {
   const inputElement = customerInputs.value[index].input;
+  const limitLabelInput = limitCustomerInput.value.input
+
+  if (inputElement.value.length >= limitLabelInput) {
+    inputElement.value = inputElement.value.slice(0, limitLabelInput)
+  }
+
   const isEmpty = inputElement.value.length === 0;
 
   isEmpty ?
@@ -1194,5 +1207,17 @@ li {
   top: 8px;
   right: 8px;
   cursor: pointer;
+}
+
+.customer-input-label {
+  padding-right: 36px;
+}
+
+.inputfield-count {
+  position: absolute;
+  top: 40px;
+  right: 8px;
+  color: #6B7280;
+  font-size: 18px;
 }
 </style>
