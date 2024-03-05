@@ -53,7 +53,7 @@
                     @click="onInputClick(index)"></ssk-icon>
                   <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
                     @focus="onInputFocus(index)" style="width: 360px;" @click="onInputClick(index)"
-                    @input="validateVariantAttribute(item.variant, index)"
+                    @input="validateVariantAttribute(item, index)"
                     :class="{ 'text-input-variant-on-error': productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index }">
                 </div>
               </OnClickOutside>
@@ -90,8 +90,8 @@
           </div>
 
           <div>
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
-                name="solid-plus-small" themeColor="scondary"></ssk-icon>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
+                themeColor="scondary"></ssk-icon>
               เพิ่ม Attribute</button>
           </div>
         </div>
@@ -205,13 +205,13 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(index, item[1].images[0].image_url)">
                         <div class="img-table-data" :style="{
-        'background-image': `url(${storeAddProduct.productVariant[index].images[0].image_url !== '' ? storeAddProduct.productVariant[index].images[0].image_url : '/UploadImage.png'})`,
-        'background-repeat': 'no-repeat',
-        'background-size': '100% 100%',
-        'width': '100.5px',
-        'height': '100.5px',
-        'position': 'relative',
-      }">
+                          'background-image': `url(${storeAddProduct.productVariant[index].images[0].image_url !== '' ? storeAddProduct.productVariant[index].images[0].image_url : '/UploadImage.png'})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '100.5px',
+                          'height': '100.5px',
+                          'position': 'relative',
+                        }">
                         </div>
                       </div>
                       <div v-if="onEdit" style="height: 140px; width: 155px; margin-left: 57.96px;"
@@ -219,13 +219,13 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(index, storeProductOnEdit.productItemById.productVariantDetails[index]?.images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-        'background-image': `url(${(storeProductOnEdit.productVariant[index]?.images[0]?.image_url || '/UploadImage.png')})`,
-        'background-repeat': 'no-repeat',
-        'background-size': '100% 100%',
-        'width': '100.5px',
-        'height': '100.5px',
-        'position': 'relative',
-      }">
+                          'background-image': `url(${(storeProductOnEdit.productVariant[index]?.images[0]?.image_url || '/UploadImage.png')})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '100.5px',
+                          'height': '100.5px',
+                          'position': 'relative',
+                        }">
                         </div>
                       </div>
                     </td>
@@ -255,7 +255,7 @@ import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/
 import { filteredProductBarCode } from '@/utils/ValidationRules/Product/BarCodeValidation'
 import { filteredProductStock } from '@/utils/ValidationRules/Product/StockValidation'
 
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, Ref } from 'vue'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
@@ -316,7 +316,7 @@ const productVariantSkuValidationRequire = ref(false);
 const productskuErroridenticalProductCode = ref(false);
 const productskuErrorLengthLessthan2 = ref(false);
 const productVariantAttributeErrorIdentical = ref(false);
-const VariantAttributeErrorIndex = ref(null);
+const VariantAttributeErrorIndex: Ref<number | null> = ref(null);
 let isFirstClickOnSuggestionBar = true;
 
 function initialize() {
@@ -462,14 +462,22 @@ function validateProductBarcode(item: any) {
 
 function validateVariantAttribute(item: any, index: number) {
   const variants = variantOptions.value.map((item: { variant: any }) => item.variant);
-  const filteredOptions = variants.filter((item, i) => i !== index);
-  console.log(item.variant, 'item.variantitem.variant')
-  if (item.variant == filteredOptions[0]) {
-    VariantAttributeErrorIndex.value = index
+  const filteredOptions = variants.filter((_, i) => i !== index); // Changed the parameter name to avoid confusion
+  const duplicatesExist = new Set(filteredOptions).size !== filteredOptions.length;ฃ
+  const isInFilteredOptions = filteredOptions.some(filteredItem => filteredItem === item.variant);
+
+  if (isInFilteredOptions && item.variant !== '' ) {
+    if(duplicatesExist){
+      return
+    }
+    VariantAttributeErrorIndex.value = index;
     productVariantAttributeErrorIdentical.value = true;
   } else {
-    VariantAttributeErrorIndex.value = null
-    productVariantAttributeErrorIdentical.value = false;
+    if(duplicatesExist){
+      return
+    }
+      VariantAttributeErrorIndex.value = null;
+      productVariantAttributeErrorIdentical.value = false;
   }
 }
 
@@ -661,6 +669,9 @@ function validateProductOptionVariant() {
     } else if (productskuErrorLengthLessthan2.value === true) {
       // Validation failed
       return false;
+    } else if (productVariantAttributeErrorIdentical.value === true) {
+      // Validation failed
+      return false;
     }
     else {
       // Validation successful
@@ -783,7 +794,8 @@ defineExpose({
   validateProductCode,
   productVariantSkuValidationRequire,
   productCodeValidation,
-  confirmDeleteProductVariant
+  confirmDeleteProductVariant,
+  productVariantAttributeErrorIdentical
 })
 
 
@@ -1400,6 +1412,11 @@ defineExpose({
   font-style: normal;
   font-weight: 400;
   line-height: 100%;
+}
+
+.text-input-variant-on-error:focus {
+  border: 1px #E11D48 solid;
+
 }
 
 .text-input-sub-variant {
