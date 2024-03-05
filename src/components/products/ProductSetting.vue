@@ -624,7 +624,7 @@ function validateInputNumber(key: "minValue" | "maxValue", index: number) {
 
   if (isTypingText && typeAtMin) {
     elementNumber.errMin = true
-    elementNumber.errMinMsg = "กรุณากรอกค่าที่เป็นตัวเลข"
+    elementNumber.errMinMsg = "กรุณากรอกตัวเลข"
   } else {
     elementNumber.errMin = false
     elementNumber.errMinMsg = ""
@@ -632,7 +632,7 @@ function validateInputNumber(key: "minValue" | "maxValue", index: number) {
 
   if (isTypingText && typeAtMax) {
     elementNumber.errMax = true
-    elementNumber.errMaxMsg = "กรุณากรอกค่าที่เป็นตัวเลข"
+    elementNumber.errMaxMsg = "กรุณากรอกตัวเลข"
   } else {
     elementNumber.errMax = false
     elementNumber.errMaxMsg = ""
