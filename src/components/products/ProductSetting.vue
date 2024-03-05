@@ -120,7 +120,7 @@
                     <div style="position: relative; height: 40px;">
                       <input type="number" class="text-input-custom" v-model="customerInputs[i].text.limitCharecter"
                         placeholder="0" style="width: 100%;" v-if="customerInputs[i].text.isLimit"
-                        @input="onInputSettingText(i)" @blur="onBlurSettingText(i)"
+                        @input="onInputSettingText(i)" @blur="onInputSettingText(i)"
                         :style="styleErrInputSetting(customerInputs[i].text.isErr)">
                       <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
                         size="xs">
@@ -542,10 +542,13 @@ function onBlurLabel(index: number) {
 // onInput, onBlur customerinput TEXT
 function onInputSettingText(index: number) {
   setIsInteraction(index)
-}
+  const elementText = customerInputs.value[index].text;
+  const isLimit = elementText.isLimit;
+  const limitCharecter = elementText.limitCharecter;
 
-function onBlurSettingText(index: number) {
-  setIsInteraction(index)
+  if (isLimit && limitCharecter !== null && limitCharecter > 0) elementText.isErr = false;
+  if (isLimit && limitCharecter === null) elementText.isErr = true;
+  if (isLimit && limitCharecter !== null && limitCharecter <= 0) elementText.isErr = true;
 }
 
 // onInput, onBlur customerinput NUMBER
@@ -760,15 +763,6 @@ function handleSettingText(element: SettingItems) {
 
   if (textValue.isLimit && textValue.limitCharecter !== null) {
     limit = textValue.limitCharecter;
-
-    if (textValue.limitCharecter > 0) {
-      textValue.isErr = false
-    }
-
-    // if limit empty set "limit" zero. On validate is not accept 0
-    if (String(textValue.limitCharecter).length === 0 || textValue.limitCharecter <= 0) {
-      textValue.isErr = true
-    }
   }
 
   return { element, limit }
