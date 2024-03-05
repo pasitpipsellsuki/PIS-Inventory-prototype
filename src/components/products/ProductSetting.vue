@@ -719,12 +719,12 @@ function deleteChoiceSingleOrMulti(customerIndex: number, index: number, type: "
 
 function handleInputSingleOrMulti(e: Event, customerIndex: number, choiceIndex: number, type: "singleChoice" | "multiChoice") {
   const inputValue = (e.target as HTMLInputElement).value;
-  const isEmptyInput = inputValue.trim().length === 0
   const item = customerInputs.value[customerIndex][type].choices
+  const isSomeEmptyInput = inputValue.trim().length === 0
 
   setIsInteraction(customerIndex)
 
-  isEmptyInput ?
+  isSomeEmptyInput ?
     item[choiceIndex].isErr = true
     : item[choiceIndex].isErr = false;
 }
@@ -811,16 +811,10 @@ function handleSettingDate(element: SettingItems) {
   }
 
   if (isDate && amount !== null) {
-    if (amount > 0) {
-      dateAmount = amount;
-      dateValue.isErr = false;
-    }
+    if (amount > 0) dateAmount = amount;
 
     // if amount empty set "date" zero. On validate is not accept 0
-    if (String(amount).length === 0 || amount <= 0) {
-      dateAmount = 0;
-      dateValue.isErr = true;
-    }
+    if (String(amount).length === 0) dateAmount = 0;
   }
 
   return { element, dateAmount }
@@ -965,9 +959,9 @@ function validateCustomerInputField(settingArr: any) {
     }
 
     if (element.type === "date") {
-      if (element.amount === 0 && element.amount !== null) {
-        return true
-      }
+      if (element.isDate && element.amount === null) return true
+      if (element.isDate && element.amount <= 0) return true
+
     }
 
     // if (element.type == "singleChoice") {
