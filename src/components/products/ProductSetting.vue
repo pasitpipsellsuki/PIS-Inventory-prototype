@@ -114,7 +114,7 @@
                   <div
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px 1fr; min-height: 40px; max-width: 445px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-max"
-                      v-model="customerInputs[i].text.isLimit" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].text.isLimit" />
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                       fontWeight="thin">จำกัดตัวอักษร</ssk-text>
                     <div style="position: relative; height: 40px;">
@@ -130,7 +130,7 @@
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].text.isRequire" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].text.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -139,7 +139,7 @@
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
                   <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].email.isRequire" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].email.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -148,7 +148,7 @@
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
                   <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].mobile.isRequire" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].mobile.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -157,12 +157,12 @@
                 <div style="width: 500px;" v-if="customerInputs[i].select === 'number'" class="customer-input-number">
                   <div>
                     <input class="input-checkbox" type="checkbox" name="custom-number-2digits"
-                      v-model="customerInputs[i].number.isDecimal" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].number.isDecimal" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">ทศนิยม 2 หลัก</ssk-text>
                   </div>
                   <div>
                     <input class="input-checkbox" type="checkbox" name="custom-number-min"
-                      v-model="customerInputs[i].number.isMin" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].number.isMin" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Add Min Value</ssk-text>
                     <div style="width: 100%;">
                       <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
@@ -178,7 +178,7 @@
                   </div>
                   <div>
                     <input class=" input-checkbox" type="checkbox" name="custom-number-max"
-                      v-model="customerInputs[i].number.isMax" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].number.isMax" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Add Max Value</ssk-text>
                     <div style="width: 100%;">
                       <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
@@ -194,7 +194,7 @@
                   </div>
                   <div>
                     <input class="input-checkbox-1" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].number.isRequire" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].number.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -204,7 +204,7 @@
                   <div
                     style="display: grid; align-items: center; grid-template-columns: 25px 1fr 230px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-date"
-                      v-model="customerInputs[i].date.isDate" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].date.isDate" />
                     <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                       fontWeight="thin">กำหนดวันที่เร็วที่สุดที่สามารถเลือกได้</ssk-text>
                     <div v-if="customerInputs[i].date.isDate" style="display: flex; align-items: center;">
@@ -221,7 +221,7 @@
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].date.isRequire" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].date.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -252,7 +252,7 @@
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].singleChoice.isRequire" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].singleChoice.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -283,7 +283,7 @@
                   <div class="mt-8"
                     style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                     <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].multiChoice.isRequire" @click="setIsInteraction(i)" />
+                      v-model="customerInputs[i].multiChoice.isRequire" />
                     <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                   </div>
                 </div>
@@ -367,10 +367,6 @@ function getDefaultCustomInput() {
     multiChoice: {
       choices: [{ text: "", isErr: false }],
       isRequire: false
-    },
-    status: {
-      isNewItem: true,
-      isInterAction: false
     }
   }
   return { ...defaultCustomInput }
@@ -448,11 +444,6 @@ function styleErrInputSetting(isErr: boolean) {
   return { borderColor: isErr ? '#E11D48' : "" }
 }
 
-function setIsInteraction(index: number) {
-  const element = customerInputs.value[index]
-  element.status.isInterAction = true
-}
-
 // Select Type customer Input
 function getTextSelect(selectField: string) {
   return defaultOptionSelect.filter((ele) => ele.select === selectField)[0].text
@@ -524,8 +515,6 @@ function onInputLabel(index: number) {
   isEmpty ?
     inputElement.isErr = true
     : inputElement.isErr = false
-
-  setIsInteraction(index)
 }
 
 function onBlurLabel(index: number) {
@@ -535,13 +524,10 @@ function onBlurLabel(index: number) {
   isEmpty ?
     inputElement.isErr = true
     : inputElement.isErr = false
-
-  setIsInteraction(index)
 }
 
 // onInput, onBlur customerinput TEXT
 function onInputSettingText(index: number) {
-  setIsInteraction(index)
   const elementText = customerInputs.value[index].text;
   const isLimit = elementText.isLimit;
   const limitCharecter = elementText.limitCharecter;
@@ -685,7 +671,6 @@ function onInputSettingNumber(index: number, key: "minValue" | "maxValue") {
   const inputValue = elementNumber[key];
   const isDecimal = elementNumber.isDecimal;
 
-  setIsInteraction(index);
   validateInputNumber(key, index);
 
   const formattedValue = isDecimal ? convertToDecimal(inputValue, elementNumber.isEditing) : convertToInteger(inputValue);
@@ -695,7 +680,6 @@ function onInputSettingNumber(index: number, key: "minValue" | "maxValue") {
 function onBlurSettingNumber(index: number, key: "minValue" | "maxValue") {
   const elementNumber = customerInputs.value[index].number;
   elementNumber.isEditing = false;
-  setIsInteraction(index);
   validateInputNumber(key, index);
 }
 
@@ -703,7 +687,6 @@ function onBlurSettingNumber(index: number, key: "minValue" | "maxValue") {
 function onInputSettingDate(index: number) {
   const dateElement = customerInputs.value[index].date;
   const isErr = dateElement.isDate && dateElement.amount !== null && dateElement.amount <= 0;
-  setIsInteraction(index);
 
   isErr ?
     dateElement.isErr = true
@@ -715,7 +698,6 @@ function onBlurSettingDate(index: number) {
   const isDateAndNull = dateElement.isDate && dateElement.amount === null;
   const isLowerThanZero = dateElement.isDate && dateElement.amount !== null && dateElement.amount <= 0;
   const isErr = isDateAndNull || isLowerThanZero;
-  setIsInteraction(index);
 
   isErr ?
     dateElement.isErr = true
@@ -725,14 +707,12 @@ function onBlurSettingDate(index: number) {
 // onInput, onBlur customerinput Single or Multi
 function addChoiceSingleOrMulti(customerIndex: number, type: "singleChoice" | "multiChoice") {
   const countChoice = customerInputs.value[customerIndex][type].choices.length
-  setIsInteraction(customerIndex)
   if (countChoice < 10) {
     customerInputs.value[customerIndex][type].choices.push({ text: "", isErr: false })
   }
 }
 
 function deleteChoiceSingleOrMulti(customerIndex: number, index: number, type: "singleChoice" | "multiChoice") {
-  setIsInteraction(customerIndex)
   if (index != 0) {
     customerInputs.value[customerIndex][type].choices.splice(index, 1)
   }
@@ -742,8 +722,6 @@ function handleInputSingleOrMulti(customerIndex: number, choiceIndex: number, ty
   const choices = customerInputs.value[customerIndex][type].choices;
   const currentChoice = choices[choiceIndex];
   const isCurrentEmpty = currentChoice.text.trim().length === 0;
-
-  setIsInteraction(customerIndex)
 
   isCurrentEmpty ?
     currentChoice.isErr = true
