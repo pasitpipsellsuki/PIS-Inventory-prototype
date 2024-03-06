@@ -255,7 +255,7 @@ import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/
 import { filteredProductBarCode } from '@/utils/ValidationRules/Product/BarCodeValidation'
 import { filteredProductStock } from '@/utils/ValidationRules/Product/StockValidation'
 
-import { ref, onMounted, computed, type Ref } from 'vue'
+import { ref, onMounted, computed, Ref } from 'vue'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
@@ -466,18 +466,18 @@ function validateVariantAttribute(item: any, index: number) {
   const duplicatesExist = new Set(filteredOptions).size !== filteredOptions.length;
   const isInFilteredOptions = filteredOptions.some(filteredItem => filteredItem === item.variant);
 
-  if (isInFilteredOptions && item.variant !== '') {
-    if (duplicatesExist) {
+  if (isInFilteredOptions && item.variant !== '' ) {
+    if(duplicatesExist){
       return
     }
     VariantAttributeErrorIndex.value = index;
     productVariantAttributeErrorIdentical.value = true;
   } else {
-    if (duplicatesExist) {
+    if(duplicatesExist){
       return
     }
-    VariantAttributeErrorIndex.value = null;
-    productVariantAttributeErrorIdentical.value = false;
+      VariantAttributeErrorIndex.value = null;
+      productVariantAttributeErrorIdentical.value = false;
   }
 }
 
@@ -1454,6 +1454,8 @@ defineExpose({
 .left-variant-container {
   width: 360px;
 }
+
+.search-variant {}
 
 .li-search-variant {
   display: flex;

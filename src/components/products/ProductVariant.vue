@@ -35,61 +35,66 @@
       <div>
         <p class="product-attribute-topic-text">
           มีตัวเลือกสินค้าอื่น ๆ ดังนี้
+          <span style="color: #32A9FF; padding-left: 8px;" v-if="variantOptions.length > 0">
+            {{ variantOptionsCount }}
+          </span>
         </p>
       </div>
       <div>
         <div class="inner-container" ref="innerContainerRef">
-          <div class="topic-text-container">
-            <p class="topic-add-variant">ตัวเลือกสินค้าที่ 1</p>
-          </div>
           <div v-for="(item, index) in variantOptions" :key="item._id" class="input-variant-container">
-
-            <div class="left-variant-container">
-
-              <OnClickOutside @trigger="closeSuggestionBar(index)" :key="'outsideClick_' + index">
-                <div class="icon-input-container">
-                  <ssk-icon class="icon-chevron"
-                    :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'" color="#6B7280"
-                    @click="onInputClick(index)"></ssk-icon>
-                  <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
-                    @focus="onInputFocus(index)" style="width: 360px;" @click="onInputClick(index)"
-                    @input="validateVariantAttribute(item, index)"
-                    :class="{ 'text-input-variant-on-error': productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index }">
-                </div>
-              </OnClickOutside>
-
-              <!-- Suggestion bar -->
-
-              <div v-if="showSuggestions === index">
-                <ul class="ul-search-variant">
-                  <li class="li-search-variant" v-for="(obj, objIndex) in filteredItems(item.variant)" :key="objIndex"
-                    @click="onClickSelectVariant(item, obj.name, index)">
-                    {{ obj.name }}
-                  </li>
-                </ul>
-              </div>
-              <div class="helper-text-input-variant" style="padding-top: 4px;"
-                v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index">
-                <div class="validation-text" style="z-index: 1;">
-                  <p>ชื่อตัวเลือกสินค้านี้มีอยู่แล้ว</p>
-                </div>
-              </div>
-
+            <div class="topic-text-container">
+              <p class="topic-add-variant">ตัวเลือกสินค้าที่ {{ index + 1 }}</p>
             </div>
 
-            <div class="middle-variant-container">
-              <Inputtag v-model="item.subVariant" :prodcut-variant-details-prop="prodcutVariantDetailsProp"
-                input-width="552" input-place-holder="กรอกตัวเลือกย่อย" :single-delete-tag="true" />
-            </div>
+            <div class="variant-detail-container">
+              <div class="left-variant-container">
 
-            <div class="right-variant-container">
-              <button @click="deleteProductVariant(item)" class="button-delete-variant"><ssk-icon name="solid-trash"
-                  size="lg" style="padding: 8px;"></ssk-icon></button>
+                <OnClickOutside @trigger="closeSuggestionBar(index)" :key="'outsideClick_' + index">
+                  <div class="icon-input-container">
+                    <ssk-icon class="icon-chevron"
+                      :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'" color="#6B7280"
+                      @click="onInputClick(index)"></ssk-icon>
+                    <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
+                      @focus="onInputFocus(index)" style="width: 360px;" @click="onInputClick(index)"
+                      @input="validateVariantAttribute(item, index)"
+                      :class="{ 'text-input-variant-on-error': productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index }">
+                  </div>
+                </OnClickOutside>
+
+                <!-- Suggestion bar -->
+
+                <div v-if="showSuggestions === index">
+                  <ul class="ul-search-variant">
+                    <li class="li-search-variant" v-for="(obj, objIndex) in filteredItems(item.variant)" :key="objIndex"
+                      @click="onClickSelectVariant(item, obj.name, index)">
+                      {{ obj.name }}
+                    </li>
+                  </ul>
+                </div>
+                <div class="helper-text-input-variant" style="padding-top: 4px;"
+                  v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index">
+                  <div class="validation-text" style="z-index: 1;">
+                    <p>ชื่อตัวเลือกสินค้านี้มีอยู่แล้ว</p>
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="middle-variant-container">
+                <Inputtag v-model="item.subVariant" :prodcut-variant-details-prop="prodcutVariantDetailsProp"
+                  input-width="552" input-place-holder="กรอกตัวเลือกย่อย" :single-delete-tag="true" />
+              </div>
+
+              <div class="right-variant-container">
+                <button @click="deleteProductVariant(item)" class="button-delete-variant"><ssk-icon name="solid-trash"
+                    size="lg" style="padding: 8px;"></ssk-icon></button>
+              </div>
             </div>
 
           </div>
 
-          <div>
+          <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
             <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
                 themeColor="scondary"></ssk-icon>
               เพิ่ม Attribute</button>
@@ -255,7 +260,7 @@ import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/
 import { filteredProductBarCode } from '@/utils/ValidationRules/Product/BarCodeValidation'
 import { filteredProductStock } from '@/utils/ValidationRules/Product/StockValidation'
 
-import { ref, onMounted, computed, Ref } from 'vue'
+import { ref, onMounted, computed, type Ref } from 'vue'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
@@ -318,6 +323,8 @@ const productskuErrorLengthLessthan2 = ref(false);
 const productVariantAttributeErrorIdentical = ref(false);
 const VariantAttributeErrorIndex: Ref<number | null> = ref(null);
 let isFirstClickOnSuggestionBar = true;
+const limitVariant = { multipleVariantOption: 2, tableVariantItem: 10 }
+const variantOptionsCount = computed(() => `(${variantOptions.value.length}/${limitVariant.multipleVariantOption})`)
 
 function initialize() {
   if (onEdit) {
@@ -466,18 +473,18 @@ function validateVariantAttribute(item: any, index: number) {
   const duplicatesExist = new Set(filteredOptions).size !== filteredOptions.length;
   const isInFilteredOptions = filteredOptions.some(filteredItem => filteredItem === item.variant);
 
-  if (isInFilteredOptions && item.variant !== '' ) {
-    if(duplicatesExist){
+  if (isInFilteredOptions && item.variant !== '') {
+    if (duplicatesExist) {
       return
     }
     VariantAttributeErrorIndex.value = index;
     productVariantAttributeErrorIdentical.value = true;
   } else {
-    if(duplicatesExist){
+    if (duplicatesExist) {
       return
     }
-      VariantAttributeErrorIndex.value = null;
-      productVariantAttributeErrorIdentical.value = false;
+    VariantAttributeErrorIndex.value = null;
+    productVariantAttributeErrorIdentical.value = false;
   }
 }
 
@@ -895,7 +902,7 @@ defineExpose({
 }
 
 .product-attribute {
-  width: auto;
+  width: 100%;
 }
 
 .product-attribute-topic-text {
@@ -938,10 +945,13 @@ defineExpose({
 .input-variant-container {
   position: relative;
   width: 100%;
-  display: flex;
-  flex-direction: row;
   gap: 16px;
   margin-bottom: 16px;
+}
+
+.variant-detail-container {
+  display: flex;
+  justify-content: space-between;
 }
 
 .right-variant-container {
@@ -1454,8 +1464,6 @@ defineExpose({
 .left-variant-container {
   width: 360px;
 }
-
-.search-variant {}
 
 .li-search-variant {
   display: flex;
