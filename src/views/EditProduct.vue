@@ -29,10 +29,10 @@
 
     <div ref="basicInfoRef">
       <product-basic-info ref="basicInfoRefComponent" v-if="(
-    storeProductOnEdit.productItemById.productName &&
-    storeProductOnEdit.productItemById.productDescription
-  )
-    " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
+        storeProductOnEdit.productItemById.productName &&
+        storeProductOnEdit.productItemById.productDescription
+      )
+        " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
         :product-unit-prop="storeProductOnEdit.productItemById.productUnit"
         :product-description-prop="storeProductOnEdit.productItemById.productDescription"
         :product-tags-prop="storeProductOnEdit.productItemById.productTags" />
@@ -97,8 +97,7 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
-        @click="closeModalOnDeleteVariant">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteVariant">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -121,8 +120,7 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
-        @click="closeModalOnDeleteSetting">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteSetting">
         ไม่ต้องการ
       </ssk-button>
     </template>
