@@ -255,7 +255,7 @@ import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/
 import { filteredProductBarCode } from '@/utils/ValidationRules/Product/BarCodeValidation'
 import { filteredProductStock } from '@/utils/ValidationRules/Product/StockValidation'
 
-import { ref, onMounted, computed, Ref } from 'vue'
+import { ref, onMounted, computed, type Ref } from 'vue'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
@@ -1454,8 +1454,6 @@ defineExpose({
 .left-variant-container {
   width: 360px;
 }
-
-.search-variant {}
 
 .li-search-variant {
   display: flex;
