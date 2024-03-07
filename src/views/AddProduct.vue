@@ -233,6 +233,7 @@ function initialize() {
 
 function onCancelForm() {
   const { app_name } = route.query
+  console.log('app_name', app_name)
   if (app_name) {
     const data = {
       topic: 'pis.product.cancel',
