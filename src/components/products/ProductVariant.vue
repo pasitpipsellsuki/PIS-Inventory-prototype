@@ -654,7 +654,7 @@ function deleteProductVariant(item: any) {
 window.addEventListener('message', (event) => {
   const data = JSON.parse(event.data)
   if (data.topic === "sellercenter.product.variant.reply") {
-    confirmDeleteProductVariant(data.id + 1)
+    confirmDeleteProductVariant(data.id - 1)
   }
 });
 
