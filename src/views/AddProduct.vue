@@ -347,14 +347,19 @@ async function onSubmitForm() {
     const requestBody = createRequestBody();
     await storeAddProduct.addProduct(requestBody)
     storeAddProduct.productImages = []
-    onOpenToastAddProduct()
-    onSaveProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ")
+    const { app_name, page_my_product } = route.query
+    console.log('app_name', app_name)
+    if (app_name) {
+      onSaveProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ")
+      onRedirect(page_my_product as string)
+    } else {
+      onOpenToastAddProduct()
+    }
   }
   catch (error) {
     onSaveProduct("บันทึกข้อมูลสินค้า / บริการใหม่ไม่สำเร็จ", false)
     return error
   }
-
 }
 
 function createRequestBody() {
@@ -501,6 +506,16 @@ function onSaveProduct(msg: string, isSuccess: boolean = true) {
       }
     }
   }), "*");
+}
+
+function onRedirect(page_add_product: string) {
+  const url = new URL(page_add_product as string)
+  const data = {
+    topic: 'pis.product.redirect',
+    sender: 'pis.product',
+    payload: { origin: url.origin, path: url.pathname }
+  }
+  window.parent.postMessage(JSON.stringify(data), '*');
 }
 
 function onCancelCreateProduct() {
