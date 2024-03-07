@@ -432,7 +432,9 @@ function openModalOther(index: number) {
 
 window.addEventListener('message', (event) => {
   const data = JSON.parse(event.data)
-  console.log('data recive :>> ', data);
+  if (data.topic === "sellercenter.product.setting.reply") {
+    confirmDeleteCustomerInput(data.id)
+  }
 });
 
 function confirmDeleteCustomerInput(index: number) {
