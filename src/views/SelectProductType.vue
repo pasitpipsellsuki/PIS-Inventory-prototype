@@ -70,7 +70,6 @@ if (page_add_product) storeIframe.setPageAddProduct(page_add_product as string)
 if (page_my_product) storeIframe.setPageMyProduct(page_my_product as string)
 
 
-console.log('storeIframe', storeIframe.appName)
 
 function backToProductList() {
   const { app_name, page_my_product } = route.query

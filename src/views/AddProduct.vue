@@ -232,7 +232,6 @@ onUnmounted(() => {
 function initialize() {
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
   const appName = storeIframe.appName
-  console.log('appName', appName)
 }
 
 function onCancelForm() {
@@ -243,7 +242,7 @@ function onCancelForm() {
       sender: 'pis.product',
       payload: {
         "modal": {
-          "message": "คุณต้องการ ยกเลิก เพื่อกลับไปหน้า My Product หรือไม่",
+          "message": "คุณต้องการ ยกเลิก \nเพื่อกลับไปหน้า My Product หรือไม่",
           "icon": {
             "name": "warning",
             "color": "ssk-color-red"
@@ -301,7 +300,6 @@ function OnConfirmGoToProductList() {
 const scrollToSection = (sectionName: string) => {
   const sectionRef = getSectionRef(sectionName);
   const offSetNavBar = 160;
-  console.log(sectionRef.value, 'sectionRef')
 
   if (sectionRef && sectionRef.value) {
     const topOffset = sectionRef.value.getBoundingClientRect().top + window.scrollY - offSetNavBar;
@@ -527,7 +525,7 @@ function onCancelCreateProduct() {
     sender: "pis.product",
     payload: {
       "modal": {
-        "message": "คุณต้องการ ยกเลิก เพื่อกลับไปหน้า My Product หรือไม่",
+        "message": "คุณต้องการ ยกเลิก \nเพื่อกลับไปหน้า My Product หรือไม่",
         "icon": {
           "style": "round",
           "icon": "solid-exclamation-circle"

@@ -620,7 +620,6 @@ function deleteProductVariant(item: any) {
   const index = variantOptions.value.indexOf(item);
   const isFieldEmpty = item.variant.length === 0 && item.subVariant.length === 0
   const appName = storeIframe.appName
-  console.log(appName,'appName')
   if (isFieldEmpty) {
     confirmDeleteProductVariant(index)
   }
@@ -643,7 +642,6 @@ function deleteProductVariant(item: any) {
         }
       }
       window.parent.postMessage(JSON.stringify(data), '*');
-      console.log(app_name, 'app_name')
 
     } else {
       emit('openModal', index)
@@ -671,8 +669,8 @@ function onDeleteVaraint() {
 
 window.addEventListener('message', (event) => {
   const data = JSON.parse(event.data)
-    if(data.topic === "sellercenter.product.variant.reply"){
-      confirmDeleteProductVariant(data.id + 1)
+  if (data.topic === "sellercenter.product.variant.reply") {
+    confirmDeleteProductVariant(data.id + 1)
   }
 });
 
