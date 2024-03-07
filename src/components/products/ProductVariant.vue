@@ -667,6 +667,13 @@ function onDeleteVaraint() {
   }), "*");
 }
 
+window.addEventListener('message', (event) => {
+  const data = JSON.parse(event.data)
+    if(data.topic === "pis.product.variant.reply"){
+      confirmDeleteProductVariant(data.id + 1)
+  }
+});
+
 function confirmDeleteProductVariant(index: any) {
   if (index !== -1) {
     variantOptions.value.splice(index, 1);
