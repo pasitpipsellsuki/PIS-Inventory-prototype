@@ -156,6 +156,7 @@ import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
+import { useIframe } from "@/stores/Iframe/Iframe"
 import { ref, onMounted, type Ref, computed, onUnmounted } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 import ConfirmModel from '@/components/modals/ConfirmCancelModel.vue'
@@ -170,6 +171,7 @@ const router = useRouter();
 const route = useRoute()
 
 const storeAddProduct = useAddProduct();
+const storeIframe = useIframe();
 
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
 const hoveredItem = ref<string | null>('basicInfo');
@@ -229,12 +231,18 @@ onUnmounted(() => {
 
 function initialize() {
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
+  const { app_name, companyId, storeId, page_add_product, page_my_product } = route.query
+  storeIframe.setAppName(app_name as string)
+  storeIframe.setCompanyId(companyId as string)
+  storeIframe.setStoreId(storeId as string)
+  storeIframe.setPageAddProduct(page_add_product as string)
+  storeIframe.setPageMyProduct(page_my_product as string)
 }
 
 function onCancelForm() {
-  const { app_name } = route.query
-  console.log('app_name', app_name)
-  if (app_name) {
+  const appName = storeIframe.appName
+  console.log('appName', appName)
+  if (appName) {
     const data = {
       topic: 'pis.product.cancel',
       sender: 'pis.product',

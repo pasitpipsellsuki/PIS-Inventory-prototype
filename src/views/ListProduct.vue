@@ -12,9 +12,22 @@
 </template>
 
 <script setup lang="ts">
+import { useRoute } from 'vue-router';
+
 import CenterContainer from '../components/basecomponents/CenterContainer.vue';
 import ProductTableHeader from '@/components/products/ProductList/ProductTableHeader.vue';
 import ProductTableFilter from '@/components/products/ProductList/ProductTableFilter.vue';
 import ProductTableContant from '@/components/products/ProductList/ProductTableContent.vue';
 import ProductTablePagination from '@/components/products/ProductList/ProductTablePagination.vue';
+import { useIframe } from "@/stores/Iframe/Iframe"
+
+const route = useRoute()
+const storeIframe = useIframe();
+
+const { app_name, companyId, storeId, page_add_product, page_my_product } = route.query
+storeIframe.setAppName(app_name as string)
+storeIframe.setCompanyId(companyId as string)
+storeIframe.setStoreId(storeId as string)
+storeIframe.setPageAddProduct(page_add_product as string)
+storeIframe.setPageMyProduct(page_my_product as string)
 </script>
