@@ -45,7 +45,6 @@ function navigateToAddProduct() {
   productStore.productItemById.productVariantOption = [{ _id: '', variant: '', subVariant: [] }]
   productStore.productItemById.productVariantDetails = ['']
 
-  // Condition check app_name? = patona
   const { app_name, page_add_product } = route.query
   if (app_name) {
     const url = new URL(page_add_product as string)
