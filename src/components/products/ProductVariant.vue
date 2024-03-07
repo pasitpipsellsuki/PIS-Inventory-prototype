@@ -266,12 +266,14 @@ import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
 import BaseSelectionImageModel from '@/components/basecomponents/BaseSelectionImageModel.vue'
 import { OnClickOutside } from '@vueuse/components'
-import { chownSync } from "fs"
+import { useIframe } from "@/stores/Iframe/Iframe"
 
 
 
 const store = useAddProduct();
 const storeAddProduct = useAddProduct();
+const storeIframe = useIframe();
+
 const storeProductOnEdit = useEditProduct();
 const storeProductVariants = useProductVaraints();
 const emit = defineEmits(['openModal']);
@@ -617,11 +619,13 @@ function addProductVariantOption(mainVariant: any, subVariant: any) {
 function deleteProductVariant(item: any) {
   const index = variantOptions.value.indexOf(item);
   const isFieldEmpty = item.variant.length === 0 && item.subVariant.length === 0
+  const appName = storeIframe.appName
+  console.log(appName,'appName')
   if (isFieldEmpty) {
     confirmDeleteProductVariant(index)
   }
   else {
-    if (app_name) {
+    if (appName) {
       const data = {
         topic: 'pis.product.variant',
         sender: 'pis.product',
@@ -642,8 +646,6 @@ function deleteProductVariant(item: any) {
       console.log(app_name, 'app_name')
 
     } else {
-      console.log(item._id, 'item._id')
-      console.log(index, 'index')
       emit('openModal', index)
     }
   }
