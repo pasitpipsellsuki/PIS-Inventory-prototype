@@ -307,11 +307,13 @@
 
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router';
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
 const { productPhysical, productSettingProp, productDeliveryMethodProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDeliveryMethodProp', 'onEdit']);
 
+const route = useRoute();
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 
@@ -386,11 +388,52 @@ function addCustomerInput() {
 function hadleDeleteCustomerInput(index: number) {
   const isHaveValue = hasValueInField(customerInputs.value[index])
 
-  isHaveValue ?
-    emit('openModal', index,)
-    : confirmDeleteCustomerInput(index)
+  if (isHaveValue) {
+    const { app_name } = route.query
+    if (app_name) {
+      openModalDeleteSettingOther(app_name as string, index)
+    } else {
+      openModalDeleteSettingPIS(index)
+    }
 
-  onDeleteCustomerInput()
+  } else {
+    confirmDeleteCustomerInput(index)
+  }
+}
+
+function openModalDeleteSettingPIS(index: number) {
+  emit('openModal', index,)
+}
+
+function openModalDeleteSettingOther(platform: string, index: number) {
+  let data: any = {}
+
+  if (platform === "patona") {
+    data = {
+      topic: 'pis.product.setting',
+      sender: 'pis.product',
+      payload: {
+        "modal": {
+          "message": "คุณต้องการลบ Setting นี้ ใช่หรือไม่",
+          "icon": {
+            "name": "warning",
+            "color": "ssk-color-red"
+          },
+          "data": {
+            "id": index
+          }
+        }
+      }
+    }
+  }
+
+  if (Object.keys(data).length) {
+    window.parent.postMessage(JSON.stringify(data), '*');
+  }
+}
+
+function confirmDeleteCustomerInput(index: number) {
+  customerInputs.value.splice(index, 1)
 }
 
 function onDeleteCustomerInput() {
@@ -432,10 +475,6 @@ function hasValueInField(element: SettingItems): boolean {
       break
   }
   return false
-}
-
-function confirmDeleteCustomerInput(index: number) {
-  customerInputs.value.splice(index, 1)
 }
 
 watch(deliveryMethod, (newdeliveryMethod) => {
