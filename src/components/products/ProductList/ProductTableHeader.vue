@@ -20,13 +20,14 @@
 </template>
 
 <script setup lang="ts">
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { computed } from 'vue'
 import BadgeBaseComponent from "../../basecomponents/BadgeBaseComponent.vue"
 import { useProductList } from '@/stores/ProductList/ProductListModule';
 import { generateRandomProductCodeString } from "@/utils/generateRandomProductCode"
 
 const router = useRouter();
+const route = useRoute();
 
 const productStore = useProductList()
 const numberOfItems = computed(() => {
@@ -43,7 +44,20 @@ function navigateToAddProduct() {
   productStore.productItemById.productPrice = ''
   productStore.productItemById.productVariantOption = [{ _id: '', variant: '', subVariant: [] }]
   productStore.productItemById.productVariantDetails = ['']
-  router.push('/select-product-type');
+
+  // Condition check app_name? = patona
+  const { app_name, page_add_product } = route.query
+  if (app_name) {
+    const url = new URL(page_add_product as string)
+    const data = {
+      topic: 'pis.product.redirect',
+      sender: 'pis.product',
+      payload: { origin: url.origin, path: url.pathname }
+    }
+    window.parent.postMessage(JSON.stringify(data), '*');
+  } else {
+    router.push('/select-product-type');
+  }
 }
 
 
