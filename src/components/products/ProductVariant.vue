@@ -623,8 +623,8 @@ function deleteProductVariant(item: any) {
   if (isFieldEmpty) {
     confirmDeleteProductVariant(index)
   }
-  else {
-    if (appName) {
+  else{
+    if (appName ) {
       const data = {
         topic: 'pis.product.variant',
         sender: 'pis.product',
@@ -648,24 +648,8 @@ function deleteProductVariant(item: any) {
     }
   }
 
-  onDeleteVaraint()
 }
 
-function onDeleteVaraint() {
-  window.parent.postMessage(JSON.stringify({
-    topic: "pis.product.varaint",
-    sender: "pis.product",
-    payload: {
-      "modal": {
-        "message": "คุณต้องการลบ Variant นี้ ใช่หรือไม่",
-        "icon": {
-          "style": "round",
-          "icon": "solid-exclamation-circle"
-        }
-      }
-    }
-  }), "*");
-}
 
 window.addEventListener('message', (event) => {
   const data = JSON.parse(event.data)
