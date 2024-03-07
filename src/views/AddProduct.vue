@@ -232,11 +232,12 @@ onUnmounted(() => {
 function initialize() {
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
   const { app_name, companyId, storeId, page_add_product, page_my_product } = route.query
-  storeIframe.setAppName(app_name as string)
+  storeIframe.SET_APP_NAME(app_name as string)
   storeIframe.setCompanyId(companyId as string)
   storeIframe.setStoreId(storeId as string)
   storeIframe.setPageAddProduct(page_add_product as string)
   storeIframe.setPageMyProduct(page_my_product as string)
+  console.log(app_name, companyId, storeId, page_add_product, page_my_product)
 }
 
 function onCancelForm() {

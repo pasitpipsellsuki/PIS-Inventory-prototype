@@ -11,7 +11,7 @@ export const useIframe = defineStore('iframe', {
     }
   },
   actions: {
-    setAppName(name: string) {
+    SET_APP_NAME(name: string) {
       this.appName = name
     },
     setCompanyId(id: string) {

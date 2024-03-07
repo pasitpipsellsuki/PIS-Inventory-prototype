@@ -25,7 +25,7 @@ const route = useRoute()
 const storeIframe = useIframe();
 
 const { app_name, companyId, storeId, page_add_product, page_my_product } = route.query
-storeIframe.setAppName(app_name as string)
+storeIframe.SET_APP_NAME(app_name as string)
 storeIframe.setCompanyId(companyId as string)
 storeIframe.setStoreId(storeId as string)
 storeIframe.setPageAddProduct(page_add_product as string)
