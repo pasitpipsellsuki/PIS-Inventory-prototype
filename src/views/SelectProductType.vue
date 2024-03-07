@@ -61,12 +61,14 @@ const router = useRouter();
 const route = useRoute();
 const storeIframe = useIframe();
 
+
 const { app_name, companyId, storeId, page_add_product, page_my_product } = route.query
-storeIframe.SET_APP_NAME(app_name as string)
-storeIframe.setCompanyId(companyId as string)
-storeIframe.setStoreId(storeId as string)
-storeIframe.setPageAddProduct(page_add_product as string)
-storeIframe.setPageMyProduct(page_my_product as string)
+if (app_name) storeIframe.SET_APP_NAME(app_name as string)
+if (companyId) storeIframe.setCompanyId(companyId as string)
+if (storeId) storeIframe.setStoreId(storeId as string)
+if (page_add_product) storeIframe.setPageAddProduct(page_add_product as string)
+if (page_my_product) storeIframe.setPageMyProduct(page_my_product as string)
+
 
 console.log('storeIframe', storeIframe.appName)
 
