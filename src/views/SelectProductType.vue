@@ -1,7 +1,8 @@
 <template>
   <div class="main-container">
     <div class="top-section">
-      <ssk-icon class="back-arrow-icon" name="solid-chevron-left" size="lg" @click="backToProductList" color="#6B7280"></ssk-icon>
+      <ssk-icon class="back-arrow-icon" name="solid-chevron-left" size="lg" @click="backToProductList"
+        color="#6B7280"></ssk-icon>
       <p class="text-back-arrow-icon">Product List</p>
     </div>
 
@@ -14,7 +15,8 @@
           <div class="text-and-cards">
 
             <div v-for="(card, index) in cards" :key="index" class="card-selection-product-type-1"
-              @mouseenter="setHovered(true, index)" @mouseleave="setHovered(false, index)" @click="goToAddProduct(card.productType)">
+              @mouseenter="setHovered(true, index)" @mouseleave="setHovered(false, index)"
+              @click="goToAddProduct(card.productType)">
               <div class="card-selection-left-container">
                 <div class="topic-product-type-text"><ssk-icon :name="card.icon" size="lg"></ssk-icon> {{ card.title }}
                 </div>
@@ -52,13 +54,25 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 
 
 const router = useRouter();
+const route = useRoute();
 
 function backToProductList() {
-  router.push('/product-list');
+  const { app_name, page_my_product } = route.query
+  if (app_name) {
+    const url = new URL(page_my_product as string)
+    const data = {
+      topic: 'pis.product.redirect',
+      sender: 'pis.product',
+      payload: { origin: url.origin, path: url.pathname }
+    }
+    window.parent.postMessage(JSON.stringify(data), '*');
+  } else {
+    router.push('/product-list');
+  }
 }
 
 function goToAddProduct(ProductType: string) {
@@ -266,4 +280,5 @@ const cards = [
   font-style: normal;
   font-weight: 400;
   line-height: 100%;
-}</style>
+}
+</style>
