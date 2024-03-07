@@ -231,18 +231,12 @@ onUnmounted(() => {
 
 function initialize() {
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
-  const { app_name, companyId, storeId, page_add_product, page_my_product } = route.query
-  storeIframe.SET_APP_NAME(app_name as string)
-  storeIframe.setCompanyId(companyId as string)
-  storeIframe.setStoreId(storeId as string)
-  storeIframe.setPageAddProduct(page_add_product as string)
-  storeIframe.setPageMyProduct(page_my_product as string)
-  console.log(app_name, companyId, storeId, page_add_product, page_my_product)
+  const appName = storeIframe.appName
+  console.log('appName', appName)
 }
 
 function onCancelForm() {
   const appName = storeIframe.appName
-  console.log('appName', appName)
   if (appName) {
     const data = {
       topic: 'pis.product.cancel',
@@ -356,9 +350,9 @@ async function onSubmitForm() {
     const requestBody = createRequestBody();
     await storeAddProduct.addProduct(requestBody)
     storeAddProduct.productImages = []
-    const { app_name, page_my_product } = route.query
-    console.log('app_name', app_name)
-    if (app_name) {
+    const appName = storeIframe.appName
+    const page_my_product = storeIframe.page_my_product
+    if (appName) {
       onSaveProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ")
       onRedirect(page_my_product as string)
     } else {
