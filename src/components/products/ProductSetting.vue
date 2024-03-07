@@ -307,15 +307,15 @@
 
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router';
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
+import { useIframe } from "@/stores/Iframe/Iframe"
 import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
 const { productPhysical, productSettingProp, productDeliveryMethodProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDeliveryMethodProp', 'onEdit']);
 
-const route = useRoute();
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
+const storeIframe = useIframe()
 
 const emit = defineEmits(['openModal']);
 let deliveryMethod = ref(onEdit ? productDeliveryMethodProp : productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS")
@@ -389,11 +389,11 @@ function hadleDeleteCustomerInput(index: number) {
   const isHaveValue = hasValueInField(customerInputs.value[index])
 
   if (isHaveValue) {
-    const { app_name } = route.query
-    if (app_name) {
-      openModalDeleteSettingOther(app_name as string, index)
+    const { appName } = storeIframe
+    if (appName) {
+      openModalOther(index)
     } else {
-      openModalDeleteSettingPIS(index)
+      openModalPIS(index)
     }
 
   } else {
@@ -401,27 +401,25 @@ function hadleDeleteCustomerInput(index: number) {
   }
 }
 
-function openModalDeleteSettingPIS(index: number) {
+function openModalPIS(index: number) {
   emit('openModal', index,)
 }
 
-function openModalDeleteSettingOther(platform: string, index: number) {
+function openModalOther(index: number) {
   let data: any = {}
 
-  if (platform === "patona") {
-    data = {
-      topic: 'pis.product.setting',
-      sender: 'pis.product',
-      payload: {
-        "modal": {
-          "message": "คุณต้องการลบ Setting นี้ ใช่หรือไม่",
-          "icon": {
-            "name": "warning",
-            "color": "ssk-color-red"
-          },
-          "data": {
-            "id": index
-          }
+  data = {
+    topic: 'pis.product.setting',
+    sender: 'pis.product',
+    payload: {
+      "modal": {
+        "message": "คุณต้องการลบ Setting นี้ ใช่หรือไม่",
+        "icon": {
+          "name": "warning",
+          "color": "ssk-color-red"
+        },
+        "data": {
+          "id": index
         }
       }
     }
@@ -434,22 +432,6 @@ function openModalDeleteSettingOther(platform: string, index: number) {
 
 function confirmDeleteCustomerInput(index: number) {
   customerInputs.value.splice(index, 1)
-}
-
-function onDeleteCustomerInput() {
-  window.parent.postMessage(JSON.stringify({
-    topic: "pis.product.customer-input",
-    sender: "pis.product",
-    payload: {
-      "modal": {
-        "message": "คุณต้องการลบ Setting นี้ ใช่หรือไม่",
-        "icon": {
-          "style": "round",
-          "icon": "solid-exclamation-circle"
-        }
-      }
-    }
-  }), "*");
 }
 
 function hasValueInField(element: SettingItems): boolean {
