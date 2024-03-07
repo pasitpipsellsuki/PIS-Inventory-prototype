@@ -30,4 +30,6 @@ storeIframe.setCompanyId(companyId as string)
 storeIframe.setStoreId(storeId as string)
 storeIframe.setPageAddProduct(page_add_product as string)
 storeIframe.setPageMyProduct(page_my_product as string)
+
+console.log('storeIframe', storeIframe.appName)
 </script>
