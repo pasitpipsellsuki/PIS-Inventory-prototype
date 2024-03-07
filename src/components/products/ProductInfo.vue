@@ -350,4 +350,6 @@ defineExpose({
 #product-description-id {
   width: 920px;
 }
+
+
 </style>

@@ -39,22 +39,19 @@
     <div ref="variationsRef">
       <product-variants :product-code-prop="''" :prodcut-variant-option-prop="[] as VariantItems[]"
         :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
-        @openModal="onOpenModalDeleteVariant" 
-   />
+        @openModal="onOpenModalDeleteVariant" />
     </div>
 
     <div ref="settingRef">
-      <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef"
-        @openModal="onOpenModalDeleteSetting" :onEdit="false" :productSettingProp="[]"
-        :productDeliveryMethodProp="''" />
+      <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef" @openModal="onOpenModalDeleteSetting"
+        :onEdit="false" :productSettingProp="[]" :productDeliveryMethodProp="''" />
     </div>
 
     <AddProductToast :isOpenToast="isOpenToastAddProduct" />
 
   </div>
 
-  <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel"
-    @confirm="onConfirmCancelFormModel">
+  <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel" @confirm="onConfirmCancelFormModel">
     <template #modal-body-content-bottom>
       <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span>
         เพื่อกลับไปหน้า
@@ -79,8 +76,7 @@
     </template>
   </ConfirmModel>
 
-  <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel"
-    @confirm="OnConfirmGoToProductList">
+  <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel" @confirm="OnConfirmGoToProductList">
 
     <template #modal-body-content-bottom>
       <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไป
@@ -112,8 +108,7 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
-        @click="closeModalOnDeleteVariant">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteVariant">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -136,8 +131,7 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
-        @click="closeModalOnDeleteSetting">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteSetting">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -288,6 +282,8 @@ function OnConfirmGoToProductList() {
 const scrollToSection = (sectionName: string) => {
   const sectionRef = getSectionRef(sectionName);
   const offSetNavBar = 160;
+  console.log(sectionRef.value, 'sectionRef')
+
   if (sectionRef && sectionRef.value) {
     const topOffset = sectionRef.value.getBoundingClientRect().top + window.scrollY - offSetNavBar;
     window.scrollTo({ top: topOffset, behavior: 'smooth' });
@@ -312,7 +308,7 @@ const getSectionRef = (sectionName: string): Ref<HTMLElement | null> => {
 const handleScroll = () => {
 
   scrollPosition.value = window.scrollY;
-  const offSetNavBar = 160;
+  const offSetNavBar = 400;
 
   for (const [sectionName, { ref }] of Object.entries(sectionRefs)) {
     const sectionRef = ref as Ref<HTMLElement | null>;

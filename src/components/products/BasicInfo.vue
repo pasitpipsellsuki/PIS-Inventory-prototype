@@ -287,4 +287,8 @@ defineExpose({
 .input-tag-component {
   position: absolute;
 }
+
+textarea {
+  resize: none;
+}
 </style>

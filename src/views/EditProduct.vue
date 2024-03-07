@@ -261,8 +261,7 @@ function OnConfirmGoToProductList() {
 }
 
 const closeDropdownAddVaraint = () => {
-  const items = productVariantRef.value?.itemssElement
-  // console.log(items, 'itemssElement.style.display')
+
   if (items?.style.display === 'flex') {
     items.style.display = 'none'
   }
