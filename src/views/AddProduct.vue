@@ -308,7 +308,7 @@ const getSectionRef = (sectionName: string): Ref<HTMLElement | null> => {
 const handleScroll = () => {
 
   scrollPosition.value = window.scrollY;
-  const offSetNavBar = 400;
+  const offSetNavBar = 500;
 
   for (const [sectionName, { ref }] of Object.entries(sectionRefs)) {
     const sectionRef = ref as Ref<HTMLElement | null>;

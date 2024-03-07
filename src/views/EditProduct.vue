@@ -1,5 +1,5 @@
 <template>
-  <div class="main-container" @click="closeDropdownAddVaraint">
+  <div class="main-container">
     <div :class="scrollPosition == 0 ? 'navbar-on-top-position' : 'nav-bar'">
       <div class="top-nav-section">
         <div class="header-section">
@@ -260,13 +260,6 @@ function OnConfirmGoToProductList() {
   router.push('/product-list');
 }
 
-const closeDropdownAddVaraint = () => {
-
-  if (items?.style.display === 'flex') {
-    items.style.display = 'none'
-  }
-}
-
 const scrollToSection = (sectionName: string) => {
   const sectionRef = getSectionRef(sectionName);
   const offSetNavBar = 160;
@@ -294,7 +287,7 @@ const getSectionRef = (sectionName: string): Ref<HTMLElement | null> => {
 const handleScroll = () => {
 
   scrollPosition.value = window.scrollY;
-  const offSetNavBar = 160;
+  const offSetNavBar = 500;
 
   for (const [sectionName, { ref }] of Object.entries(sectionRefs)) {
     const sectionRef = ref as Ref<HTMLElement | null>;
