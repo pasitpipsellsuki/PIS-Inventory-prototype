@@ -259,13 +259,14 @@ import { filteredProductPrice } from '@/utils/ValidationRules/Product/PriceValid
 import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/ProductSubVariantPriceValidation'
 import { filteredProductBarCode } from '@/utils/ValidationRules/Product/BarCodeValidation'
 import { filteredProductStock } from '@/utils/ValidationRules/Product/StockValidation'
-
+import { useRoute } from 'vue-router';
 import { ref, onMounted, computed, type Ref } from 'vue'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
 import BaseSelectionImageModel from '@/components/basecomponents/BaseSelectionImageModel.vue'
 import { OnClickOutside } from '@vueuse/components'
+import { chownSync } from "fs"
 
 
 
@@ -274,6 +275,7 @@ const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 const storeProductVariants = useProductVaraints();
 const emit = defineEmits(['openModal']);
+const route = useRoute();
 
 const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp, productIdProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'productIdProp']);
 const columnCount = 6;
@@ -325,6 +327,7 @@ const VariantAttributeErrorIndex: Ref<number | null> = ref(null);
 let isFirstClickOnSuggestionBar = true;
 const limitVariant = { multipleVariantOption: 2, tableVariantItem: 10 }
 const variantOptionsCount = computed(() => `(${variantOptions.value.length}/${limitVariant.multipleVariantOption})`)
+const { app_name } = route.query
 
 function initialize() {
   if (onEdit) {
@@ -614,11 +617,35 @@ function addProductVariantOption(mainVariant: any, subVariant: any) {
 function deleteProductVariant(item: any) {
   const index = variantOptions.value.indexOf(item);
   const isFieldEmpty = item.variant.length === 0 && item.subVariant.length === 0
-
   if (isFieldEmpty) {
     confirmDeleteProductVariant(index)
-  } else {
-    emit('openModal', index)
+  }
+  else {
+    if (app_name) {
+      const data = {
+        topic: 'pis.product.variant',
+        sender: 'pis.product',
+        payload: {
+          "modal": {
+            "message": "คุณต้องการลบ Variant นี้ ใช่หรือไม่",
+            "icon": {
+              "name": "warning",
+              "color": "ssk-color-red"
+            },
+            "data": {
+              "id": item._id
+            }
+          }
+        }
+      }
+      window.parent.postMessage(JSON.stringify(data), '*');
+      console.log(app_name, 'app_name')
+
+    } else {
+      console.log(item._id, 'item._id')
+      console.log(index, 'index')
+      emit('openModal', index)
+    }
   }
 
   onDeleteVaraint()
