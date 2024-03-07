@@ -232,16 +232,31 @@ function initialize() {
 }
 
 function onCancelForm() {
-
-  const isFormFilled = isFormNotFilled.value
-
-  if (isFormFilled) {
-    cancelModelOnEmptyForm.value.show = true;
+  const { app_name } = route.query
+  if (app_name) {
+    const data = {
+      topic: 'pis.product.cancel',
+      sender: 'pis.product',
+      payload: {
+        "modal": {
+          "message": "คุณต้องการ ยกเลิก เพื่อกลับไปหน้า My Product หรือไม่",
+          "icon": {
+            "name": "warning",
+            "color": "ssk-color-red"
+          }
+        }
+      }
+    }
+    window.parent.postMessage(JSON.stringify(data), '*');
   } else {
-    cancelModelOnFilledForm.value.show = true
+    const isFormFilled = isFormNotFilled.value
+    if (isFormFilled) {
+      cancelModelOnEmptyForm.value.show = true;
+    } else {
+      cancelModelOnFilledForm.value.show = true
+    }
+    onCancelCreateProduct()
   }
-
-  onCancelCreateProduct()
 }
 
 function onConfirmCancelFormModel() {
