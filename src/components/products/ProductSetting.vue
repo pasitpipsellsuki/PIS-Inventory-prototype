@@ -430,6 +430,11 @@ function openModalOther(index: number) {
   }
 }
 
+window.addEventListener('message', (event) => {
+  const data = JSON.parse(event.data)
+  console.log('data recive :>> ', data);
+});
+
 function confirmDeleteCustomerInput(index: number) {
   customerInputs.value.splice(index, 1)
 }
