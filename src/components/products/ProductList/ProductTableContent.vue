@@ -79,7 +79,7 @@
     </div>
 
     <BaseDialogConfirm :isOpenDialog="deleteModel.show" :dialogTitle="deleteModel.title" :dialogText="deleteModel.text"
-      @close="confrimModalDelete" @confirm="closeModalDelete" />
+      @close="confrimModalDelete(productIdOnDelete)" @confirm="closeModalDelete" />
   </div>
 </template>
 
@@ -87,6 +87,7 @@
 import { ref, nextTick, computed } from 'vue'
 import { useRouter } from 'vue-router';
 import { useProductList } from '@/stores/ProductList/ProductListModule'
+import { useIframe } from "@/stores/Iframe/Iframe"
 import { isoToDate2, isoToTime2 } from '@/plugins/filters/date';
 import { truncateText } from '@/plugins/filters/text';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
@@ -95,6 +96,7 @@ import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemPa
 
 
 const productItemStore = useProductList()
+const storeIframe = useIframe();
 const router = useRouter();
 
 const sort_dir = ref("");
@@ -199,12 +201,48 @@ function onEditProduct(name: string, productID: string) {
   }
 
   if (name === 'ลบสินค้า') {
-    deleteModel.value.show = true;
+    const appName = storeIframe.appName
+    if (appName) {
+      openModalOther(productID)
+    } else {
+      openModalPIS()
+    }
   }
 }
 
-async function confrimModalDelete() {
-  await productItemStore.deleteProductById(productIdOnDelete.value)
+function openModalOther(id: string) {
+  window.parent.postMessage(JSON.stringify({
+    topic: 'pis.product.list.remove',
+    sender: 'pis.product',
+    payload: {
+      "modal": {
+        "message": "คุณต้องการลบสินค้าหรือไม่",
+        "icon": {
+          "name": "warning",
+          "color": "ssk-color-red"
+        },
+        "data": {
+          "id": id
+        }
+      }
+    }
+  }), '*');
+}
+
+window.addEventListener('message', (event) => {
+  const data = JSON.parse(event.data)
+
+  if (data.topic === "sellercenter.product.list.remove.reply") {
+    confrimModalDelete(data.payload.data.id)
+  }
+});
+
+function openModalPIS() {
+  deleteModel.value.show = true;
+}
+
+async function confrimModalDelete(id: string) {
+  await productItemStore.deleteProductById(id)
   refreshRemoteProductItemData()
   deleteModel.value.show = false
 }
