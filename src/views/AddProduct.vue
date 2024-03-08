@@ -237,7 +237,7 @@ function onCancelForm() {
   const appName = storeIframe.appName
   if (appName) {
     const data = {
-      topic: 'pis.product.cancel',
+      topic: 'pis.product.cancel.add',
       sender: 'pis.product',
       payload: {
         "modal": {
@@ -257,7 +257,6 @@ function onCancelForm() {
     } else {
       cancelModelOnFilledForm.value.show = true
     }
-    onCancelCreateProduct()
   }
 }  
 
@@ -517,23 +516,6 @@ function onRedirect(page_add_product: string) {
   }
   window.parent.postMessage(JSON.stringify(data), '*');
 }
-
-function onCancelCreateProduct() {
-  window.parent.postMessage(JSON.stringify({
-    topic: "pis.product.cancel.add",
-    sender: "pis.product",
-    payload: {
-      "modal": {
-        "message": "คุณต้องการ ยกเลิก \nเพื่อกลับไปหน้า My Product หรือไม่",
-        "icon": {
-          "style": "round",
-          "icon": "solid-exclamation-circle"
-        }
-      }
-    }
-  }), "*");
-}
-
 </script>
 
 <style scoped>

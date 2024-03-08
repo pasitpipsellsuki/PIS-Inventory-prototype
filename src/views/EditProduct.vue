@@ -248,6 +248,7 @@ function onCancelForm() {
 
 window.addEventListener('message', (event) => {
   const data = JSON.parse(event.data)
+  console.log(data)
   const url = data.payload.origin + data.payload.path
   if (data.topic === "sellercenter.product.redirect") {
     onRedirect(url as string)
