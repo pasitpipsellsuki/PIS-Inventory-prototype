@@ -346,6 +346,7 @@ async function onSubmitForm() {
     const appName = storeIframe.appName
     if (appName) {
       onSaveEditProduct("บันทึกการเปลี่ยนแปลงสำเร็จ ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย")
+      onRedirect("/product-list")
     } else {
       onOpenToastAddProduct()
     }
