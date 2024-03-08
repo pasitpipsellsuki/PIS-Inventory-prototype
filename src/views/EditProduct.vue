@@ -228,7 +228,7 @@ function onCancelForm() {
   const appName = storeIframe.appName
   if (appName) {
     const data = {
-      topic: 'pis.product.cancel.edit',
+      topic: 'pis.product.cancel',
       sender: 'pis.product',
       payload: {
         "modal": {
@@ -243,23 +243,6 @@ function onCancelForm() {
     window.parent.postMessage(JSON.stringify(data), '*');
   } else {
     cancelModelOnEdit.value.show = true
-  }
-}
-
-window.addEventListener('message', (event) => {
-  const data = JSON.parse(event.data)
-  console.log(data)
-  if (data.topic === "sellercenter.product.redirect") {
-    const redirectUrl = data.payload.origin + data.payload.path
-    console.log(redirectUrl, 'redirectUrl')
-    onRedirect(redirectUrl as string)
-  }
-});
-
-function onRedirect(page_add_product: string) {
-  const appName = storeIframe.appName
-  if (appName) {
-    router.push(page_add_product);
   }
 }
 
@@ -348,9 +331,9 @@ async function onSubmitForm() {
     const requestBody = createRequestBody();
     await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
     const appName = storeIframe.appName
-    if (appName) {
+    if(appName){
       onSaveEditProduct("บันทึกการเปลี่ยนแปลงสำเร็จ ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย")
-    } else {
+    }else{
       onOpenToastAddProduct()
     }
   }

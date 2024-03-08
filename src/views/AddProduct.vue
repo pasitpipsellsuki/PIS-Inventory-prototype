@@ -237,7 +237,7 @@ function onCancelForm() {
   const appName = storeIframe.appName
   if (appName) {
     const data = {
-      topic: 'pis.product.cancel.add',
+      topic: 'pis.product.cancel',
       sender: 'pis.product',
       payload: {
         "modal": {
@@ -348,10 +348,8 @@ async function onSubmitForm() {
     await storeAddProduct.addProduct(requestBody)
     storeAddProduct.productImages = []
     const appName = storeIframe.appName
-    const page_my_product = storeIframe.page_my_product
     if (appName) {
       onSaveProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ")
-      onRedirect(page_my_product as string)
     } else {
       onOpenToastAddProduct()
     }
