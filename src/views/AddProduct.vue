@@ -348,8 +348,10 @@ async function onSubmitForm() {
     await storeAddProduct.addProduct(requestBody)
     storeAddProduct.productImages = []
     const appName = storeIframe.appName
+    const page_my_product = storeIframe.page_my_product
     if (appName) {
       onSaveProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ")
+      onRedirect(page_my_product as string)
     } else {
       onOpenToastAddProduct()
     }
@@ -518,7 +520,7 @@ function onRedirect(page_add_product: string) {
 
 function onCancelCreateProduct() {
   window.parent.postMessage(JSON.stringify({
-    topic: "pis.product.cancel",
+    topic: "pis.product.cancel.add",
     sender: "pis.product",
     payload: {
       "modal": {

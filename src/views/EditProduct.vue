@@ -228,7 +228,7 @@ function onCancelForm() {
   const appName = storeIframe.appName
   if (appName) {
     const data = {
-      topic: 'pis.product.cancel',
+      topic: 'pis.product.cancel.edit',
       sender: 'pis.product',
       payload: {
         "modal": {
@@ -244,6 +244,18 @@ function onCancelForm() {
   } else {
     cancelModelOnEdit.value.show = true
   }
+}
+
+window.addEventListener('message', (event) => {
+  const data = JSON.parse(event.data)
+  const url = data.payload.origin + data.payload.path
+  if (data.topic === "sellercenter.product.redirect") {
+    onRedirect(url as string)
+  }
+});
+
+function onRedirect(page_add_product: string) {
+ router.replace(page_add_product);
 }
 
 function onConfirmCancelFormModel() {
