@@ -248,15 +248,15 @@ function onCancelForm() {
 
 window.addEventListener('message', (event) => {
   const data = JSON.parse(event.data)
-  console.log(data)
-  const url = data.payload.origin + data.payload.path
+  const url = data.payload.path
+
   if (data.topic === "sellercenter.product.redirect") {
     onRedirect(url as string)
   }
 });
 
 function onRedirect(page_add_product: string) {
- router.replace(page_add_product);
+  router.push(page_add_product);
 }
 
 function onConfirmCancelFormModel() {
@@ -344,9 +344,9 @@ async function onSubmitForm() {
     const requestBody = createRequestBody();
     await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
     const appName = storeIframe.appName
-    if(appName){
+    if (appName) {
       onSaveEditProduct("บันทึกการเปลี่ยนแปลงสำเร็จ ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย")
-    }else{
+    } else {
       onOpenToastAddProduct()
     }
   }
