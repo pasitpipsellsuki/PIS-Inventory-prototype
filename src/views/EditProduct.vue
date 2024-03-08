@@ -145,6 +145,8 @@ import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
+import { useIframe } from "@/stores/Iframe/Iframe"
+
 import { ref, onMounted, type Ref, computed, onUnmounted } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
 import ConfirmModel from '@/components/modals/ConfirmCancelModel.vue'
@@ -160,6 +162,7 @@ const route = useRoute()
 
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
+const storeIframe = useIframe();
 
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
 const hoveredItem = ref<string | null>('basicInfo');
@@ -222,7 +225,25 @@ async function initialize() {
 }
 
 function onCancelForm() {
-  cancelModelOnEdit.value.show = true
+  const appName = storeIframe.appName
+  if (appName) {
+    const data = {
+      topic: 'pis.product.cancel',
+      sender: 'pis.product',
+      payload: {
+        "modal": {
+          "message": "คุณต้องการ ยกเลิก \nเพื่อกลับไปหน้า My Product หรือไม่",
+          "icon": {
+            "name": "warning",
+            "color": "ssk-color-red"
+          }
+        }
+      }
+    }
+    window.parent.postMessage(JSON.stringify(data), '*');
+  } else {
+    cancelModelOnEdit.value.show = true
+  }
 }
 
 function onConfirmCancelFormModel() {
@@ -309,11 +330,14 @@ async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
     await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
-    onOpenToastAddProduct()
-    onSaveEditProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ")
+    const appName = storeIframe.appName
+    if(appName){
+      onSaveEditProduct("บันทึกการเปลี่ยนแปลงสำเร็จ ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย")
+    }else{
+      onOpenToastAddProduct()
+    }
   }
   catch (error) {
-    onSaveEditProduct("บันทึกข้อมูลสินค้า / บริการใหม่ไม่สำเร็จ", false)
     return error
   }
 
@@ -326,9 +350,10 @@ function onSaveEditProduct(msg: string, isSuccess: boolean = true) {
     payload: {
       "toast": {
         "message": msg,
+        "type": isSuccess ? "success" : "error", // warning, error, info,                 
         "icon": {
           "style": "round",
-          "color": isSuccess ? "success" : "danger",
+          "color": isSuccess ? "success" : "denger",
           "icon": "solid-exclamation-circle"
         }
       }

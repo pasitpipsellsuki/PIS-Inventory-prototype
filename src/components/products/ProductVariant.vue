@@ -95,8 +95,8 @@
           </div>
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
-                themeColor="scondary"></ssk-icon>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
+                name="solid-plus-small" themeColor="scondary"></ssk-icon>
               เพิ่ม Attribute</button>
           </div>
         </div>
@@ -210,13 +210,13 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(index, item[1].images[0].image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${storeAddProduct.productVariant[index].images[0].image_url !== '' ? storeAddProduct.productVariant[index].images[0].image_url : '/UploadImage.png'})`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '100.5px',
-                          'height': '100.5px',
-                          'position': 'relative',
-                        }">
+        'background-image': `url(${storeAddProduct.productVariant[index].images[0].image_url !== '' ? storeAddProduct.productVariant[index].images[0].image_url : '/UploadImage.png'})`,
+        'background-repeat': 'no-repeat',
+        'background-size': '100% 100%',
+        'width': '100.5px',
+        'height': '100.5px',
+        'position': 'relative',
+      }">
                         </div>
                       </div>
                       <div v-if="onEdit" style="height: 140px; width: 155px; margin-left: 57.96px;"
@@ -224,13 +224,13 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(index, storeProductOnEdit.productItemById.productVariantDetails[index]?.images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${(storeProductOnEdit.productVariant[index]?.images[0]?.image_url || '/UploadImage.png')})`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '100.5px',
-                          'height': '100.5px',
-                          'position': 'relative',
-                        }">
+        'background-image': `url(${(storeProductOnEdit.productVariant[index]?.images[0]?.image_url || '/UploadImage.png')})`,
+        'background-repeat': 'no-repeat',
+        'background-size': '100% 100%',
+        'width': '100.5px',
+        'height': '100.5px',
+        'position': 'relative',
+      }">
                         </div>
                       </div>
                     </td>
@@ -623,8 +623,8 @@ function deleteProductVariant(item: any) {
   if (isFieldEmpty) {
     confirmDeleteProductVariant(index)
   }
-  else{
-    if (appName ) {
+  else {
+    if (appName) {
       const data = {
         topic: 'pis.product.variant',
         sender: 'pis.product',
@@ -653,8 +653,9 @@ function deleteProductVariant(item: any) {
 
 window.addEventListener('message', (event) => {
   const data = JSON.parse(event.data)
+
   if (data.topic === "sellercenter.product.variant.reply") {
-    confirmDeleteProductVariant(data.id - 1)
+    confirmDeleteProductVariant(data.payload.data.id - 1)
   }
 });
 

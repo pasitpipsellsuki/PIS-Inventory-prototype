@@ -231,7 +231,6 @@ onUnmounted(() => {
 
 function initialize() {
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
-  const appName = storeIframe.appName
 }
 
 function onCancelForm() {
@@ -260,7 +259,7 @@ function onCancelForm() {
     }
     onCancelCreateProduct()
   }
-}
+}  
 
 function onConfirmCancelFormModel() {
   cancelModelOnFilledForm.value.show = false;
@@ -349,10 +348,8 @@ async function onSubmitForm() {
     await storeAddProduct.addProduct(requestBody)
     storeAddProduct.productImages = []
     const appName = storeIframe.appName
-    const page_my_product = storeIframe.page_my_product
     if (appName) {
       onSaveProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ")
-      onRedirect(page_my_product as string)
     } else {
       onOpenToastAddProduct()
     }
