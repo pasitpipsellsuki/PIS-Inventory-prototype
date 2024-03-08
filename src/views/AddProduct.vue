@@ -497,6 +497,7 @@ function onSaveProduct(msg: string, isSuccess: boolean = true) {
     payload: {
       "toast": {
         "message": msg,
+        "type": isSuccess ? "success" : "error", // warning, error, info,                 
         "icon": {
           "style": "round",
           "color": isSuccess ? "success" : "danger",
