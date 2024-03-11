@@ -304,7 +304,9 @@
           </div>
 
           <!-- Is showmore button -->
-          <div class="show-more-button-container" @click="isShowAllTableMultiVariant = !isShowAllTableMultiVariant">
+          <div class="show-more-button-container"
+            v-if="isShowTableMultiVariant && Object.keys(subVariantItems).length > limitVariant.tableVariantItem"
+            @click="isShowAllTableMultiVariant = !isShowAllTableMultiVariant">
             <button>
               <ssk-text size="md" color="black.900">{{ textButtonShowmore }}</ssk-text>
               <ssk-icon :size="'xs'" :name="isShowAllTableMultiVariant ? 'outline-chevron-up' : 'outline-chevron-down'"
