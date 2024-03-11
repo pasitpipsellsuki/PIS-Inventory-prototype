@@ -101,9 +101,77 @@
           </div>
         </div>
 
-        <div class="inner-container-table-variant"
-          v-if="!(subVariantItems[0].name === '') && !(variantOptions[0].variant === '')">
-          <div class="topic-text-apply-all">
+        <!-- Single variant table -->
+        <div class="inner-container-table-multi-variant" v-if="(variantOptions.length === 0)">
+          <!-- Table Section -->
+          <div class="variant-table-container">
+            <table class="table-variant table-variant-single">
+              <thead class="variant-table-header">
+                <tr class="table-header-row-single">
+                  <th id="table-header-sku">SKU<span style="color: red;"> *</span></th>
+                  <th id="table-header-barcode">บาร์โค้ด</th>
+                  <th id="table-header-price">ราคา<span style="color: red;"> *</span></th>
+                  <th id="table-header-stock">Stock ตั้งต้น</th>
+                </tr>
+              </thead>
+              <tbody class="variant-table-body" id="table-row-data">
+
+                <template v-for="(item, index) in Object.entries(subVariantItems)" :key="index">
+                  <tr class="table-data-row table-data-row-single"
+                    :class="{ 'table-data-row-no-border': openedhindenrow.includes(index) }"
+                    :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }">
+                    <td id="table-data-sku">
+                      <input class="table-data-sku-input"
+                        :class="{ 'table-data-sku-input-on-error': item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthMoreThan30 || item[1].skuErroridenticalProductCode }"
+                        placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)"
+                        @blur="validateProductCodeInVariant(item)" style="width: 100%;">
+                      <div class="helper-text" id="product-code-id"
+                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
+                        <div class="validation-text">
+                          <p v-if="item[1].skuError">กรุณากรอกรหัส SKU</p>
+                          <p v-else-if="item[1].skuErrorlengthLessThan2">กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร</p>
+                          <p v-else-if="item[1].skuErrorlengthMoreThan30">รหัสสินค้ารองรับสูงสุด 30 ตัวอักษร</p>
+                          <p v-else-if="item[1].skuErroridenticalProductCode">รหัส SKU ซ้ำ</p>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td id="table-data-barcode">
+                      <input class="table-data-barcode-input" placeholder="1234567890123" v-model="item[1].barcode"
+                        @input="validateProductBarcode(item)" style="width: 100%;">
+                      <div class="helper-text" id="product-code-id"
+                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
+                      </div>
+                    </td>
+
+                    <td id="table-data-price">
+                      <input class="table-data-price-input"
+                        :class="{ 'table-data-price-input-on-error': item[1].priceError }" placeholder="0"
+                        v-model="item[1].price" @input="validateProductPriceSubVariant(item)"
+                        @blur="validateProductPriceSubVariant(item)" style="width: 100%;">
+                      <div class="helper-text" id="product-code-id"
+                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
+                      </div>
+                    </td>
+
+                    <td id="table-data-stock">
+                      <input class="table-data-stock-input" placeholder="0" v-model="item[1].stock"
+                        @input="validateProductStockSubVariant(item)" @blur="validateProductStockSubVariant(item)"
+                        style="width: 100%;">
+                      <div class="helper-text" id="product-code-id"
+                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Multi variant table -->
+        <div class="inner-container-table-single-variant" v-else>
+          <div class="topic-text-apply-all" v-if="false">
 
             <div class="variant-apply-all-container">
 
@@ -137,30 +205,55 @@
             v-if="!(subVariantItems[0].name === '') && !(variantOptions[0].variant === '')">
             <table class="table-variant">
               <thead class="variant-table-header">
-                <tr>
+                <tr class="table-header-row-multi">
                   <th id="table-header-order"></th>
-                  <th id="table-header-variant-name">ประเภทตัวเลือกสินค้า</th>
+                  <th id="table-header-variant-name">ตัวเลือกสินค้า</th>
                   <th id="table-header-sku">SKU<span style="color: red;"> *</span></th>
-                  <th id="table-header-barcode">BARCODE</th>
-                  <th id="table-header-price">PRICE<span style="color: red;"> *</span></th>
+                  <th id="table-header-barcode">บาร์โค้ด</th>
+                  <th id="table-header-price">ราคา<span style="color: red;"> *</span></th>
                   <th id="table-header-stock">Stock ตั้งต้น</th>
+                  <th id="table-header-status">มีสินค้า</th>
                 </tr>
               </thead>
               <tbody class="variant-table-body" id="table-row-data">
 
                 <template v-for="(item, index) in Object.entries(subVariantItems)" :key="index">
-
-                  <tr class="table-data-row" :class="{ 'table-data-row-no-border': openedhindenrow.includes(index) }"
+                  <tr class="table-data-row table-data-row-multi"
+                    :class="{ 'table-data-row-no-border': openedhindenrow.includes(index) }"
                     :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }">
-                    <td id="table-data-order">
-                      <ssk-icon v-if="!openedhindenrow.includes(index)" class="icon-outline-chevron-down"
-                        name="outline-chevron-down" size="lg" @click="togglehindenrow(index)"></ssk-icon>
-                      <ssk-icon v-if="openedhindenrow.includes(index)" class="icon-outline-chevron-up"
-                        name="outline-chevron-up" size="lg" @click="togglehindenrow(index)"></ssk-icon>
+                    <td id="table-data-img" :colspan="columnCount">
+                      <div v-if="!onEdit" class="img-container-table-data"
+                        :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
+                        @click="openSelectImageModel(index, item[1].images[0].image_url)">
+                        <div class="img-table-data" :style="{
+                          'background-image': `url(${storeAddProduct.productVariant[index].images[0].image_url !== '' ? storeAddProduct.productVariant[index].images[0].image_url : '/UploadImage.png'})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '50px',
+                          'height': '50px',
+                          'position': 'relative',
+                        }">
+                        </div>
+                      </div>
+                      <div v-if="onEdit" style="height: 50px; width: 50px; " class="img-container-table-data"
+                        :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
+                        @click="openSelectImageModel(index, storeProductOnEdit.productItemById.productVariantDetails[index]?.images[0]?.image_url)">
+                        <div class="img-table-data" :style="{
+                          'background-image': `url(${(storeProductOnEdit.productVariant[index]?.images[0]?.image_url || '/UploadImage.png')})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '50px',
+                          'height': '50px',
+                          'position': 'relative',
+                        }">
+                        </div>
+                      </div>
                     </td>
+
                     <td id="table-data-variant-name">
-                      <div style="max-width: 123px;">{{ item[1].name }}</div>
+                      <div id="variant-item-name">{{ item[1].name }}</div>
                     </td>
+
                     <td id="table-data-sku">
                       <input class="table-data-sku-input"
                         :class="{ 'table-data-sku-input-on-error': item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthMoreThan30 || item[1].skuErroridenticalProductCode }"
@@ -176,6 +269,7 @@
                         </div>
                       </div>
                     </td>
+
                     <td id="table-data-barcode">
                       <input class="table-data-barcode-input" placeholder="1234567890123" v-model="item[1].barcode"
                         @input="validateProductBarcode(item)">
@@ -183,6 +277,7 @@
                         v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
                       </div>
                     </td>
+
                     <td id="table-data-price">
                       <input class="table-data-price-input"
                         :class="{ 'table-data-price-input-on-error': item[1].priceError }" placeholder="0"
@@ -192,6 +287,7 @@
                         v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
                       </div>
                     </td>
+
                     <td id="table-data-stock">
                       <input class="table-data-stock-input" placeholder="0" v-model="item[1].stock"
                         @input="validateProductStockSubVariant(item)" @blur="validateProductStockSubVariant(item)">
@@ -882,13 +978,11 @@ defineExpose({
 }
 
 .img-container-table-data {
+  height: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
 
-
-  width: 100.5px;
-  height: 100.5px;
   position: relative;
   padding: 16px;
 }
@@ -950,7 +1044,7 @@ defineExpose({
   width: 100%;
 }
 
-.inner-container-table-variant {
+.inner-container-table-multi-variant {
   border-radius: 8px;
   margin-top: 40px;
 }
@@ -1068,7 +1162,10 @@ defineExpose({
 
 .table-variant {
   border-collapse: collapse;
+}
 
+.table-variant-single {
+  width: 100%;
 }
 
 .variant-table-header {
@@ -1101,45 +1198,22 @@ defineExpose({
 
 }
 
-#table-header-order {
-  width: 56px;
-  max-width: 56px;
-}
-
-#table-header-image {
-  width: 96px;
-  height: 48px;
-}
-
-#table-header-variant-name {
-  width: 153.5px;
-  max-width: 153.5px;
-}
-
-#table-header-price {
-  text-align: end;
-  padding-right: 16px;
-  width: 193px;
-}
-
-#table-header-sku {
-  width: 193px;
-}
-
-#table-header-barcode {
-  width: 193px;
-}
-
-#table-header-stock {
-  text-align: end;
-  padding-right: 24px;
-  width: 193px;
-}
-
 .table-data-row {
-
   border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
 }
+
+.table-header-row-single,
+.table-data-row-single {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.table-header-row-multi,
+.table-data-row-multi {
+  display: grid;
+  grid-template-columns: 82px repeat(5, 165px) minmax(72px, 1fr);
+}
+
 
 #table-data-order,
 #table-data-image,
@@ -1171,20 +1245,37 @@ defineExpose({
 }
 
 #table-data-variant-name {
-  width: 155px;
-  min-width: 155px;
+  /* width: 100%; */
   padding: 16px;
+  display: flex;
+  align-items: center;
+}
+
+#variant-item-name {
+  width: 100%;
+  word-wrap: break-word;
 }
 
 #table-data-price,
 #table-data-barcode {
   padding: 14px;
-  width: 153px;
 }
 
 #table-data-sku,
-#table-data-stock {
-  padding: 14px;
+#table-data-stock,
+#table-header-status {
+  padding: 16px;
+}
+
+#table-data-price,
+#table-data-barcode,
+#table-data-sku,
+#table-data-stock,
+#table-header-status,
+#table-data-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .table-data-price-input,
@@ -1231,20 +1322,19 @@ defineExpose({
 }
 
 .table-data-price-input {
-  width: 162px;
+  width: 100%;
 }
 
 .table-data-barcode-input {
-  width: 162px;
-
+  width: 100%;
 }
 
 .table-data-sku-input {
-  width: 162px;
+  width: 100%;
 }
 
 .table-data-stock-input {
-  width: 162px;
+  width: 100%;
   text-align: end;
 }
 
