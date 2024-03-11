@@ -427,22 +427,11 @@ const variantOptionsCount = computed(() => `(${variantOptions.value.length}/${li
 const { app_name } = route.query
 
 const showTableMultiVariant = computed(() => {
-  const arrSubVariantName = Object.values(subVariantItems.value).map(subItem => subItem.name)
-  const isSubVariantsHaveValue = arrSubVariantName.some(variantName => variantName !== "" || variantName !== "/")
+  const hasValueVariantOption = Object.values(variantOptions.value)
+    .some(subItem => subItem.variant !== "" && subItem.subVariant.length > 0);
 
-  const arrVariantOption = variantOptions.value.map(subItem => subItem.variant)
-  const isVariantsOptionHaveValue = arrVariantOption.some(option => option !== "")
-
-  console.log('arrVariantOption :>> ', variantOptions.value);
-  console.log('arrSubVariantName :>> ', subVariantItems.value);
-
-  if (isSubVariantsHaveValue || isVariantsOptionHaveValue) {
-    return true
-  } else {
-    return true
-  }
-})
-
+  return hasValueVariantOption;
+});
 function initialize() {
   if (onEdit) {
     setProductVariant()
