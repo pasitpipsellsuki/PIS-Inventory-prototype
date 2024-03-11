@@ -102,7 +102,7 @@
         </div>
 
         <!-- Single variant table -->
-        <div class="inner-container-table-multi-variant" v-if="(variantOptions.length === 0)">
+        <div class="inner-container-table-single-variant" v-if="(variantOptions.length === 0)">
           <!-- Table Section -->
           <div class="variant-table-container">
             <table class="table-variant table-variant-single">
@@ -170,7 +170,7 @@
         </div>
 
         <!-- Multi variant table -->
-        <div class="inner-container-table-single-variant" v-else>
+        <div class="inner-container-table-multi-variant" v-else>
           <!-- Apply all -->
           <div class="topic-text-apply-all" v-if="false">
             <div class="variant-apply-all-container">
@@ -201,7 +201,7 @@
           </div>
 
           <!-- Table Section -->
-          <div class="variant-table-container" v-if="showTableMultiVariant">
+          <div class="variant-table-container" v-if="isShowTableMultiVariant">
             <table class="table-variant">
               <thead class="variant-table-header">
                 <tr class="table-header-row-multi">
@@ -217,7 +217,7 @@
               <tbody class="variant-table-body" id="table-row-data">
 
                 <template v-for="(item, index) in Object.entries(subVariantItems)" :key="index">
-                  <tr class="table-data-row table-data-row-multi"
+                  <tr class="table-data-row table-data-row-multi" v-if="isShowVariant(index)"
                     :class="{ 'table-data-row-no-border': openedhindenrow.includes(index) }"
                     :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }">
                     <td id="table-data-img" :colspan="columnCount">
@@ -294,45 +294,22 @@
                         v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
                       </div>
                     </td>
-                  </tr>
-
-                  <!-- Hinden Table Section -->
-                  <tr v-show="openedhindenrow.includes(index)" class="collapsableDiv"
-                    :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }">
-                    <td :colspan="columnCount">
-                      <div v-if="!onEdit" style="height: 140px; width: 155px; margin-left: 57.96px;"
-                        class="img-container-table-data"
-                        :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
-                        @click="openSelectImageModel(index, item[1].images[0].image_url)">
-                        <div class="img-table-data" :style="{
-                          'background-image': `url(${storeAddProduct.productVariant[index].images[0].image_url !== '' ? storeAddProduct.productVariant[index].images[0].image_url : '/UploadImage.png'})`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '100.5px',
-                          'height': '100.5px',
-                          'position': 'relative',
-                        }">
-                        </div>
-                      </div>
-                      <div v-if="onEdit" style="height: 140px; width: 155px; margin-left: 57.96px;"
-                        class="img-container-table-data"
-                        :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
-                        @click="openSelectImageModel(index, storeProductOnEdit.productItemById.productVariantDetails[index]?.images[0]?.image_url)">
-                        <div class="img-table-data" :style="{
-                          'background-image': `url(${(storeProductOnEdit.productVariant[index]?.images[0]?.image_url || '/UploadImage.png')})`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '100.5px',
-                          'height': '100.5px',
-                          'position': 'relative',
-                        }">
-                        </div>
-                      </div>
+                    <td id="table-data-status">
+                      <ssk-toggle size="md"></ssk-toggle>
                     </td>
                   </tr>
                 </template>
               </tbody>
             </table>
+          </div>
+
+          <!-- Is showmore button -->
+          <div class="show-more-button-container" @click="isShowAllTableMultiVariant = !isShowAllTableMultiVariant">
+            <button>
+              <ssk-text size="md" color="black.900">{{ textButtonShowmore }}</ssk-text>
+              <ssk-icon :size="'xs'" :name="isShowAllTableMultiVariant ? 'outline-chevron-up' : 'outline-chevron-down'"
+                color="#6B7280"></ssk-icon>
+            </button>
           </div>
         </div>
       </div>
@@ -363,17 +340,14 @@ import BaseSelectionImageModel from '@/components/basecomponents/BaseSelectionIm
 import { OnClickOutside } from '@vueuse/components'
 import { useIframe } from "@/stores/Iframe/Iframe"
 
-
-
 const store = useAddProduct();
 const storeAddProduct = useAddProduct();
 const storeIframe = useIframe();
-
 const storeProductOnEdit = useEditProduct();
 const storeProductVariants = useProductVaraints();
-const emit = defineEmits(['openModal']);
 const route = useRoute();
 
+const emit = defineEmits(['openModal']);
 const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp, productIdProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'productIdProp']);
 const columnCount = 6;
 
@@ -423,20 +397,28 @@ const productVariantAttributeErrorIdentical = ref(false);
 const VariantAttributeErrorIndex: Ref<number | null> = ref(null);
 let isFirstClickOnSuggestionBar = true;
 const limitVariant = { multipleVariantOption: 2, tableVariantItem: 10 }
+const isShowAllTableMultiVariant = ref(false)
 const variantOptionsCount = computed(() => `(${variantOptions.value.length}/${limitVariant.multipleVariantOption})`)
-const { app_name } = route.query
+const isShowTableMultiVariant = computed(() => Object.values(variantOptions.value).some(subItem => subItem.variant !== "" && subItem.subVariant.length > 0));
+const textButtonShowmore = computed(() => isShowAllTableMultiVariant.value ? "แสดงน้อยลง" : "แสดงทั้งหมด")
 
-const showTableMultiVariant = computed(() => {
-  const hasValueVariantOption = Object.values(variantOptions.value)
-    .some(subItem => subItem.variant !== "" && subItem.subVariant.length > 0);
-
-  return hasValueVariantOption;
-});
 function initialize() {
   if (onEdit) {
     setProductVariant()
   }
   setProductCode()
+}
+
+function isShowVariant(index: number) {
+  if (isShowAllTableMultiVariant.value) {
+    return true
+  }
+
+  if (index < limitVariant.tableVariantItem) {
+    return true
+  } else {
+    return false
+  }
 }
 
 function togglehindenrow(index: number) {
@@ -1677,10 +1659,33 @@ input[type=number] {
   /* Firefox */
 }
 
-
-
 #product-code-id {
   max-width: 162px;
   min-height: 32px;
+}
+
+.show-more-button-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 16px;
+  padding: 8px 0;
+
+  cursor: pointer;
+}
+
+.show-more-button-container button {
+  display: flex;
+  gap: 16px;
+
+  background: none;
+  border: none;
+
+  color: var(--color-text-default, #1F2937);
+  font-family: "DB HeaventRounded";
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
 }
 </style>
