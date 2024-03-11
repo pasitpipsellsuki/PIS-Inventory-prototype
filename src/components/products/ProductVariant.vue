@@ -201,8 +201,7 @@
           </div>
 
           <!-- Table Section -->
-          <div class="variant-table-container"
-            v-if="!(subVariantItems[0].name === '') && !(variantOptions[0].variant === '')">
+          <div class="variant-table-container" v-if="showTableMultiVariant">
             <table class="table-variant">
               <thead class="variant-table-header">
                 <tr class="table-header-row-multi">
@@ -426,6 +425,23 @@ let isFirstClickOnSuggestionBar = true;
 const limitVariant = { multipleVariantOption: 2, tableVariantItem: 10 }
 const variantOptionsCount = computed(() => `(${variantOptions.value.length}/${limitVariant.multipleVariantOption})`)
 const { app_name } = route.query
+
+const showTableMultiVariant = computed(() => {
+  const arrSubVariantName = Object.values(subVariantItems.value).map(subItem => subItem.name)
+  const isSubVariantsHaveValue = arrSubVariantName.some(variantName => variantName !== "" || variantName !== "/")
+
+  const arrVariantOption = variantOptions.value.map(subItem => subItem.variant)
+  const isVariantsOptionHaveValue = arrVariantOption.some(option => option !== "")
+
+  console.log('arrVariantOption :>> ', variantOptions.value);
+  console.log('arrSubVariantName :>> ', subVariantItems.value);
+
+  if (isSubVariantsHaveValue || isVariantsOptionHaveValue) {
+    return true
+  } else {
+    return true
+  }
+})
 
 function initialize() {
   if (onEdit) {
@@ -1161,6 +1177,7 @@ defineExpose({
 }
 
 .table-variant {
+  width: 100%;
   border-collapse: collapse;
 }
 
@@ -1261,15 +1278,6 @@ defineExpose({
   border-radius: var(--radius-rounded-8px, 8px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
   background: var(--color-bg-default-darker, #F9FAFB);
-}
-
-.variant-name-item {
-  height: 24px;
-
-
-  max-width: calc(165px - 16px);
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 #table-data-price,
