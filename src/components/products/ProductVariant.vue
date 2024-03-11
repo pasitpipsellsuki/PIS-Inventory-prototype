@@ -171,8 +171,8 @@
 
         <!-- Multi variant table -->
         <div class="inner-container-table-single-variant" v-else>
+          <!-- Apply all -->
           <div class="topic-text-apply-all" v-if="false">
-
             <div class="variant-apply-all-container">
 
               <div>
@@ -1245,8 +1245,7 @@ defineExpose({
 }
 
 #table-data-variant-name {
-  /* width: 100%; */
-  padding: 16px;
+  padding: 16px 8px;
   display: flex;
   align-items: center;
 }
@@ -1254,6 +1253,23 @@ defineExpose({
 #variant-item-name {
   width: 100%;
   word-wrap: break-word;
+  min-width: 24px;
+  padding: 0px 8px;
+  gap: 4px;
+  flex-shrink: 0;
+
+  border-radius: var(--radius-rounded-8px, 8px);
+  border: 1px solid var(--color-stroke-default, #E5E7EB);
+  background: var(--color-bg-default-darker, #F9FAFB);
+}
+
+.variant-name-item {
+  height: 24px;
+
+
+  max-width: calc(165px - 16px);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 #table-data-price,
