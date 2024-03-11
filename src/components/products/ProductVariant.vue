@@ -87,8 +87,8 @@
               </div>
 
               <div class="right-variant-container">
-                <button @click="deleteProductVariant(item, index)" class="button-delete-variant"><ssk-icon
-                    name="solid-trash" size="lg" style="padding: 8px;"></ssk-icon></button>
+                <button @click="deleteProductVariant(item)" class="button-delete-variant"><ssk-icon name="solid-trash"
+                    size="lg" style="padding: 8px;"></ssk-icon></button>
               </div>
             </div>
 
