@@ -87,7 +87,7 @@
 
 <script setup lang="ts">
 import { ref, nextTick, computed } from 'vue'
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { useIframe } from "@/stores/Iframe/Iframe"
 import { isoToDate2, isoToTime2 } from '@/plugins/filters/date';
@@ -95,11 +95,12 @@ import { truncateText } from '@/plugins/filters/text';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
 import BaseDialogConfirm from '@/components/basecomponents/BaseDialogConfirm.vue'
 import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams';
-
+import { generateRandomProductCodeString } from "@/utils/generateRandomProductCode"
 
 const productItemStore = useProductList()
 const storeIframe = useIframe();
 const router = useRouter();
+const route = useRoute();
 
 const sort_dir = ref("");
 const sort_by = ref("")
@@ -188,7 +189,27 @@ async function onClickCopyProductCode(productCode: string) {
 }
 
 function navigateToAddProduct() {
-  router.push('/select-product-type');
+  //@TODO reset the state edit value make independent component 
+  productItemStore.productItemById.productName = ''
+  productItemStore.productItemById.productDescription = ''
+  productItemStore.productItemById.productCode = generateRandomProductCodeString(16)
+  productItemStore.productItemById.productImage = [{ id_index: 0, id: 1, content: 'add-image-template', image_url: '' }]
+  productItemStore.productItemById.productPrice = ''
+  productItemStore.productItemById.productVariantOption = [{ _id: '', variant: '', subVariant: [] }]
+  productItemStore.productItemById.productVariantDetails = ['']
+
+  const { app_name, page_add_product } = route.query
+  if (app_name) {
+    const url = new URL(page_add_product as string)
+    const data = {
+      topic: 'pis.product.redirect',
+      sender: 'pis.product',
+      payload: { origin: url.origin, path: url.pathname }
+    }
+    window.parent.postMessage(JSON.stringify(data), '*');
+  } else {
+    router.push('/select-product-type');
+  }
 }
 
 function onEditProduct(name: string, productID: string) {
