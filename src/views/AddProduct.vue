@@ -368,7 +368,6 @@ function submitForm() {
 async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
-    console.log(requestBody, 'requestBody')
     await storeAddProduct.addProduct(requestBody)
     storeAddProduct.productImages = []
     const appName = storeIframe.appName
@@ -422,7 +421,7 @@ function createRequestBody() {
     metaData: {},
     type: productType.value as string,
     company_id: storeIframe.companyId,
-    store_id: storeIframe.companyId
+    store_id: storeIframe.storeId,
   }
   if (
     requestBody.variant &&

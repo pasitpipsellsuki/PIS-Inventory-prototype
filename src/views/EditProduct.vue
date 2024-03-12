@@ -409,7 +409,9 @@ function createRequestBody() {
     delivery_method: storeProductOnEdit.productDeliveryMethod,
     customer_inputs: storeProductOnEdit.productSetting,
     metaData: {},
-    type: storeProductOnEdit.productItemById.productType
+    type: storeProductOnEdit.productItemById.productType,
+    company_id: storeIframe.companyId,
+    store_id: storeIframe.storeId,
   }
   if (
     requestBody.variant &&

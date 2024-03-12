@@ -181,7 +181,6 @@ async function getProductItem() {
   }
   productListStore.SET_PRODUCT_FILTER(params)
   try {
-    console.log(productListStore.productFilter, 'productListStore.productFilter')
     await productListStore.getProductItem(productListStore.productFilter)
   } catch (e: any) {
     if (e.message !== 'canceled') {
