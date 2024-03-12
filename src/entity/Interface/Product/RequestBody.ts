@@ -34,5 +34,7 @@ export interface ProductRequestBody {
   delivery_method: string
   customer_inputs: any[]
   metaData: {}
-  type: string
+  type: string,
+  company_id: string,
+  store_id: string,
 }

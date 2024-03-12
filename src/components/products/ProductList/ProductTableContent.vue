@@ -40,17 +40,19 @@
             <div class="productType" v-if="columnIndex === 'productType'">
               <ssk-icon v-if="data === 'ผลิตภัณฑ์'" style="margin-bottom: -12px;" name="solid-shopping-bag"
                 Size="md"></ssk-icon>
-              <ssk-icon v-if="data === 'ดิจิทัล'" style="margin-bottom: -12px;" name="solid-qr-code" Size="md"></ssk-icon>
-              <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px;" name="solid-users" Size="md"></ssk-icon>{{
-                data }}
+              <ssk-icon v-if="data === 'ดิจิทัล'" style="margin-bottom: -12px;" name="solid-qr-code"
+                Size="md"></ssk-icon>
+              <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px;" name="solid-users"
+                Size="md"></ssk-icon>{{
+            data }}
             </div>
             <span v-if="columnIndex !== 'productImage'
-              && columnIndex !== 'productCode'
-              && columnIndex !== 'productDate'
-              && columnIndex !== 'id'
-              && columnIndex !== 'productName'
-              && columnIndex !== 'productPrice'
-              && columnIndex !== 'productType'">{{ data }}</span>
+            && columnIndex !== 'productCode'
+            && columnIndex !== 'productDate'
+            && columnIndex !== 'id'
+            && columnIndex !== 'productName'
+            && columnIndex !== 'productPrice'
+            && columnIndex !== 'productType'">{{ data }}</span>
             <div class="column-action" id="table-data-action" v-if="columnIndex === 'productAction'">
               <Menu>
                 <MenuButton class="icon-action"><ssk-icon name="solid-ellipsis-vertical"></ssk-icon></MenuButton>
@@ -272,7 +274,9 @@ async function getProductItem() {
       sortBy: productItemStore.productFilter.sortBy,
       keyword: productItemStore.productFilter.keyword,
       type: productItemStore.productFilter.type,
-      updated_at: productItemStore.productFilter.updated_at
+      updated_at: productItemStore.productFilter.updated_at,
+      company_id: storeIframe.companyId,
+      store_id: storeIframe.storeId,
     };
     if (productItemStore.currentPage > 0) {
       productItemStore.currentPage -= 1
@@ -281,6 +285,7 @@ async function getProductItem() {
       }
     }
     productItemStore.SET_PRODUCT_FILTER(params);
+    
   }
 
   const params = productItemStore.productFilter

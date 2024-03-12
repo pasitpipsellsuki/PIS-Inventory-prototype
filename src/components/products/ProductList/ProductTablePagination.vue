@@ -40,7 +40,8 @@
     <div class="go-to-page">
       <p id="go-to-page-text">ไปที่หน้า:</p>
 
-      <input type="text" id="go-to-page-input" v-model="goToPageInput" @keydown.enter.exact.prevent="goToPageFromInput" />
+      <input type="text" id="go-to-page-input" v-model="goToPageInput"
+        @keydown.enter.exact.prevent="goToPageFromInput" />
       <button class="go-to-page-button" @click="goToPageFromInput">
         <ssk-icon name="solid-arrow-right" id="arrow-icon"></ssk-icon>
       </button>
@@ -180,6 +181,7 @@ async function getProductItem() {
   }
   productListStore.SET_PRODUCT_FILTER(params)
   try {
+    console.log(productListStore.productFilter, 'productListStore.productFilter')
     await productListStore.getProductItem(productListStore.productFilter)
   } catch (e: any) {
     if (e.message !== 'canceled') {
