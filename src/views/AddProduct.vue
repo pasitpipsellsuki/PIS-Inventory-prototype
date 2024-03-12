@@ -234,31 +234,50 @@ function initialize() {
 }
 
 function onCancelForm() {
+  const isFormFilled = isFormNotFilled.value
   const appName = storeIframe.appName
   if (appName) {
-    const data = {
-      topic: 'pis.product.cancel.add',
-      sender: 'pis.product',
-      payload: {
-        "modal": {
-          "message": "คุณต้องการ ยกเลิก \nเพื่อกลับไปหน้า My Product หรือไม่",
-          "icon": {
-            "name": "warning",
-            "color": "ssk-color-red"
+    let data = {}
+    if (isFormFilled) {
+      data = {
+        topic: 'pis.product.cancel.add',
+        sender: 'pis.product',
+        payload: {
+          "modal": {
+            "message": "คุณต้องการ ยกเลิก \nเพื่อกลับไปหน้า My Product หรือไม่",
+            "icon": {
+              "name": "warning",
+              "color": "ssk-color-red"
+            },
+          }
+        }
+      }
+    } else {
+      data = {
+        topic: 'pis.product.cancel.add',
+        sender: 'pis.product',
+        payload: {
+          "modal": {
+            "message": "คุณต้องการ ยกเลิก เพื่อกลับไปหน้า\nเลือกประเภทสินค้า/บริการ ใหม่ใช่หรือไม่",
+            "icon": {
+              "name": "warning",
+              "color": "ssk-color-red"
+            },
+            warningText: "*ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก"
           }
         }
       }
     }
+
     window.parent.postMessage(JSON.stringify(data), '*');
   } else {
-    const isFormFilled = isFormNotFilled.value
     if (isFormFilled) {
       cancelModelOnEmptyForm.value.show = true;
     } else {
       cancelModelOnFilledForm.value.show = true
     }
   }
-}  
+}
 
 function onConfirmCancelFormModel() {
   cancelModelOnFilledForm.value.show = false;
