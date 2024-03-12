@@ -163,7 +163,9 @@ const toggleIcon = (index: number) => {
     sortBy: sort_by.value,
     keyword: productItemStore.productFilter.keyword,
     type: productItemStore.productFilter.type,
-    updated_at: ''
+    updated_at: '',
+    company_id: storeIframe.companyId,
+    store_id: storeIframe.storeId,
   }
   productItemStore.SET_PRODUCT_FILTER(query)
   productItemStore.SET_CURRENT_PAGE(1)
