@@ -65,232 +65,239 @@
       <Transition name="fade" mode="out-in">
         <div v-show="expandCustomerInput">
           <div class="setting-divider"></div>
-          <div class="custom-Input-container" style="width: 100%;">
+          <div class="customer-Input-container" style="width: 100%;">
             <div class="mb-24" v-for="(c, i) in customerInputs " :key="i">
-              <div class="flex-between">
-                <div class="custom-inputfield-container">
-                  <input class="text-input customer-input-label" type="text" v-model="customerInputs[i].input.value"
-                    @input="onInputLabel(i)" @blur="onBlurLabel(i)" placeholder="ชื่อของข้อมูล Input"
-                    :style="styleErrInputSetting(customerInputs[i].input.isErr)" />
-                  <ssk-text class="inputfield-error-msg" color="red" v-if="customerInputs[i].input.isErr" size="xs">
-                    กรุณากรอกชื่อของข้อมูล Input</ssk-text>
-                  <ssk-icon class="icon-clear-customer-input" name="outline-x-circle" color="#6B7280"
-                    v-if="customerInputs[i].input.value.length > 0" @click="clearCustomerInputField(i)"></ssk-icon>
-                  <p class="inputfield-count">
-                    ({{ customerInputs[i].input.value.length }}/{{ limitCustomerInput.inputLabel }})</p>
-                </div>
-                <div class="ml-16 flex-between" style="width: 500px;">
-                  <div style="position: relative;">
-                    <div @click="onFocusSelectSetting(i)" class="custom-input-select">
-                      <span :style="{ color: customerInputs[i].showSettingSelect ? '#9CA3AF' : '#1F2937' }">
-                        {{ getTextSelect(customerInputs[i].select) }}</span>
-                      <ssk-icon
-                        :name="customerInputs[i].showSettingSelect ? 'outline-chevron-down' : 'outline-chevron-up'"
-                        color="#6B7280"></ssk-icon>
-                    </div>
-
-                    <!-- List Select -->
-                    <template v-if="customerInputs[i].showSettingSelect">
-                      <ul class="ul-input-setlect">
-                        <li class="li-input-setlect" v-for="(obj, objIndex) in defaultOptionSelect" :key="objIndex"
-                          @click="onClickSelectSetting(i, obj.select as typeSelect)"
-                          :style="highlightTextSelcted(i, obj)">
-                          {{ obj.text }}
-                        </li>
-                      </ul>
-                    </template>
-                  </div>
-
-                  <div>
-                    <button class="button-delete" @click="hadleDeleteCustomerInput(i)"><ssk-icon name="solid-trash"
-                        size="lg" style="padding: 8px;"></ssk-icon></button>
-                  </div>
-                </div>
+              <div class="label-customer-input">
+                <span>คำถาม / หัวข้อที่ {{ i + 1 }} </span>
+                <span style="color: #E11D48;">*</span>
               </div>
-              <div class="mt-16 flex-between">
-                <div style="width: 400px;">
-                </div>
-
-                <!-- Customer Input Text -->
-                <div style="width: 500px;" v-if="customerInputs[i].select === 'text'">
-                  <div
-                    style="display: grid; align-items: center; grid-template-columns: 25px 200px 1fr; min-height: 40px; max-width: 445px;">
-                    <input class="input-checkbox" type="checkbox" name="custom-text-max"
-                      v-model="customerInputs[i].text.isLimit" />
-                    <ssk-text style="margin-top: 4px;" size="md" color="black.900"
-                      fontWeight="thin">จำกัดตัวอักษร</ssk-text>
-                    <div style="position: relative; height: 40px;">
-                      <input type="number" class="text-input-custom" v-model="customerInputs[i].text.limitCharecter"
-                        placeholder="1" style="width: 100%;" v-if="customerInputs[i].text.isLimit"
-                        @input="onInputSettingText(i)" @blur="onInputSettingText(i)"
-                        :style="styleErrInputSetting(customerInputs[i].text.isErr)">
-                      <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
-                        size="xs">{{ customerInputs[i].text.errMsg }}</ssk-text>
-                    </div>
+              <div class="customer-input-content">
+                <div class="flex-between label-customer-input">
+                  <div class="custom-inputfield-container">
+                    <input class="text-input customer-input-label" type="text" v-model="customerInputs[i].input.value"
+                      @input="onInputLabel(i)" @blur="onBlurLabel(i)" placeholder="ชื่อของข้อมูล Input"
+                      :style="styleErrInputSetting(customerInputs[i].input.isErr)" />
+                    <ssk-text class="inputfield-error-msg" color="red" v-if="customerInputs[i].input.isErr" size="xs">
+                      กรุณากรอกชื่อของข้อมูล Input</ssk-text>
+                    <ssk-icon class="icon-clear-customer-input" name="outline-x-circle" color="#6B7280"
+                      v-if="customerInputs[i].input.value.length > 0" @click="clearCustomerInputField(i)"></ssk-icon>
+                    <p class="inputfield-count">
+                      ({{ customerInputs[i].input.value.length }}/{{ limitCustomerInput.inputLabel }})</p>
                   </div>
-                  <div class="mt-8"
-                    style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
-                    <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].text.isRequire" />
-                    <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
-                  </div>
-                </div>
-
-                <!-- Customer Input Email -->
-                <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
-                  <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
-                    <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].email.isRequire" />
-                    <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
-                  </div>
-                </div>
-
-                <!-- Customer Input Mobile -->
-                <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
-                  <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
-                    <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].mobile.isRequire" />
-                    <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
-                  </div>
-                </div>
-
-                <!-- Customer Input Number -->
-                <div style="width: 500px;" v-if="customerInputs[i].select === 'number'" class="customer-input-number">
-                  <div>
-                    <input class="input-checkbox" type="checkbox" name="custom-number-2digits"
-                      v-model="customerInputs[i].number.isDecimal" />
-                    <ssk-text size="md" color="black.900" fontWeight="thin">ทศนิยม 2 หลัก</ssk-text>
-                  </div>
-                  <div>
-                    <input class="input-checkbox" type="checkbox" name="custom-number-min"
-                      v-model="customerInputs[i].number.isMin" />
-                    <ssk-text size="md" color="black.900" fontWeight="thin">Add Min Value</ssk-text>
-                    <div style="width: 100%;">
-                      <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
-                        v-model="customerInputs[i].number.minValue"
-                        :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
-                        @click="() => customerInputs[i].number.isEditing = true"
-                        @input="onInputSettingNumber(i, 'minValue')" @blur="onBlurSettingNumber(i, 'minValue')"
-                        :style="styleErrInputSetting(customerInputs[i].number.errMin)">
-                      <ssk-text color="red" v-if="customerInputs[i].number.errMin && customerInputs[i].number.isMin"
-                        size="xs">
-                        {{ customerInputs[i].number.errMinMsg }}</ssk-text>
-                    </div>
-                  </div>
-                  <div>
-                    <input class=" input-checkbox" type="checkbox" name="custom-number-max"
-                      v-model="customerInputs[i].number.isMax" />
-                    <ssk-text size="md" color="black.900" fontWeight="thin">Add Max Value</ssk-text>
-                    <div style="width: 100%;">
-                      <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
-                        v-model="customerInputs[i].number.maxValue"
-                        :placeholder="customerInputs[i].number.isDecimal ? '0.00' : '0'"
-                        @click="() => customerInputs[i].number.isEditing = true"
-                        @input="onInputSettingNumber(i, 'maxValue')" @blur="onBlurSettingNumber(i, 'maxValue')"
-                        :style="styleErrInputSetting(customerInputs[i].number.errMax)">
-                      <ssk-text color="red" v-if="customerInputs[i].number.errMax && customerInputs[i].number.isMax"
-                        size="xs">
-                        {{ customerInputs[i].number.errMaxMsg }}</ssk-text>
-                    </div>
-                  </div>
-                  <div>
-                    <input class="input-checkbox-1" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].number.isRequire" />
-                    <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
-                  </div>
-                </div>
-
-                <!-- Customer Input Date -->
-                <div style="width: 500px;" v-if="customerInputs[i].select === 'date'">
-                  <div
-                    style="display: grid; align-items: center; grid-template-columns: 25px 1fr 230px; min-height: 40px;">
-                    <input class="input-checkbox" type="checkbox" name="custom-date"
-                      v-model="customerInputs[i].date.isDate" />
-                    <ssk-text style="margin-top: 4px;" size="md" color="black.900"
-                      fontWeight="thin">กำหนดวันที่เร็วที่สุดที่สามารถเลือกได้</ssk-text>
-                    <div v-if="customerInputs[i].date.isDate" style="display: flex; align-items: center;">
-                      <div style="position: relative; margin-left: 20px; margin-right: 10px;">
-                        <input type="number" class="text-input-custom-date" v-model="customerInputs[i].date.amount"
-                          placeholder="1" :style="styleErrInputSetting(customerInputs[i].date.isErr)"
-                          @input="onInputSettingDate(i)" @blur="onBlurSettingDate(i)">
-                        <ssk-text color="red" v-if="customerInputs[i].date.isErr && customerInputs[i].date.isDate"
-                          size="xs" style="position: absolute; top: 40px; left: 0;">{{ customerInputs[i].date.errMsg
-                          }}</ssk-text>
+                  <div class="ml-16 flex-between" style="width: 500px;">
+                    <div style="position: relative;">
+                      <div @click="onFocusSelectSetting(i)" class="custom-input-select">
+                        <span :style="{ color: customerInputs[i].showSettingSelect ? '#9CA3AF' : '#1F2937' }">
+                          {{ getTextSelect(customerInputs[i].select) }}</span>
+                        <ssk-icon
+                          :name="customerInputs[i].showSettingSelect ? 'outline-chevron-down' : 'outline-chevron-up'"
+                          color="#6B7280"></ssk-icon>
                       </div>
-                      <ssk-text style="margin-top: 4px;" size="md" color="black.900" fontWeight="thin">วัน</ssk-text>
+
+                      <!-- List Select -->
+                      <template v-if="customerInputs[i].showSettingSelect">
+                        <ul class="ul-input-setlect">
+                          <li class="li-input-setlect" v-for="(obj, objIndex) in defaultOptionSelect" :key="objIndex"
+                            @click="onClickSelectSetting(i, obj.select as typeSelect)"
+                            :style="highlightTextSelcted(i, obj)">
+                            {{ obj.text }}
+                          </li>
+                        </ul>
+                      </template>
+                    </div>
+
+                    <div>
+                      <button class="button-delete" @click="hadleDeleteCustomerInput(i)"><ssk-icon name="solid-trash"
+                          size="lg" style="padding: 8px;"></ssk-icon></button>
                     </div>
                   </div>
-                  <div class="mt-8"
-                    style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
-                    <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].date.isRequire" />
-                    <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
-                  </div>
                 </div>
+                <div class="mt-16 flex-between customer-input-Setting">
+                  <div style="width: 400px;">
+                  </div>
 
-                <!-- Customer Single Choice -->
-                <div style="width: 500px;" v-if="customerInputs[i].select === 'singleChoice'"
-                  class="customer-input-single-choice">
-                  <div class="single-choice-container"
-                    v-for="(choice, choiceIndex) in customerInputs[i].singleChoice.choices" :key="choiceIndex"
-                    style="margin-bottom: 8px;">
-                    <div style="width: 100%;">
-                      <input type="text" class="text-input " v-model="choice.text"
-                        :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
-                        @input="handleInputSingleOrMulti(i, choiceIndex, 'singleChoice')"
-                        @blur="handleInputSingleOrMulti(i, choiceIndex, 'singleChoice')">
-                      <ssk-text color="red" v-if="choice.isErr" size="xs">
-                        กรุณากรอกตัวเลือกที่ {{ choiceIndex + 1 }}</ssk-text>
+                  <!-- Customer Input Text -->
+                  <div style="width: 500px;" v-if="customerInputs[i].select === 'text'">
+                    <div
+                      style="display: grid; align-items: center; grid-template-columns: 25px 200px 1fr; min-height: 40px; max-width: 445px;">
+                      <input class="input-checkbox" type="checkbox" name="custom-text-max"
+                        v-model="customerInputs[i].text.isLimit" />
+                      <ssk-text style="margin-top: 4px;" size="md" color="black.900"
+                        fontWeight="thin">จำกัดตัวอักษร</ssk-text>
+                      <div style="position: relative; height: 40px;">
+                        <input type="number" class="text-input-custom" v-model="customerInputs[i].text.limitCharecter"
+                          placeholder="ค่า1-250" style="width: 100%;" v-if="customerInputs[i].text.isLimit"
+                          @input="onInputSettingText(i)" @blur="onInputSettingText(i)"
+                          :style="styleErrInputSetting(customerInputs[i].text.isErr)">
+                        <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
+                          size="xs">{{ customerInputs[i].text.errMsg }}</ssk-text>
+                      </div>
                     </div>
-                    <ssk-icon name="solid-x-circle" v-if="choiceIndex > 0" size="sx" color="black"
-                      @click="deleteChoiceSingleOrMulti(i, choiceIndex, 'singleChoice')"
-                      style="padding-top: 12px;"></ssk-icon>
-                  </div>
-                  <button class="button-add-choice" @click="addChoiceSingleOrMulti(i, 'singleChoice')"
-                    v-if="customerInputs[i].singleChoice.choices.length < 10">
-                    <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon>
-                    เพิ่มตัวเลือก {{ customerInputs[i].singleChoice.choices.length }}/10
-                  </button>
-                  <div class="mt-8"
-                    style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
-                    <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].singleChoice.isRequire" />
-                    <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
-                  </div>
-                </div>
-
-                <!-- Customer multi Choice  -->
-                <div style="width: 500px;" v-if="customerInputs[i].select === 'multiChoice'"
-                  class="customer-input-multi-choice">
-                  <div class="multi-choice-container"
-                    v-for="(choice, choiceIndex) in customerInputs[i].multiChoice.choices" :key="choiceIndex"
-                    style="margin-bottom: 8px;">
-                    <div style="width: 100%;">
-                      <input type="text" class="text-input " v-model="choice.text"
-                        :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
-                        @input="handleInputSingleOrMulti(i, choiceIndex, 'multiChoice')"
-                        @blur="handleInputSingleOrMulti(i, choiceIndex, 'multiChoice')">
-                      <ssk-text color="red" v-if="choice.isErr" size="xs">
-                        กรุณากรอกตัวเลือกที่ {{ choiceIndex + 1 }}</ssk-text>
+                    <div class="mt-8"
+                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                      <input class="input-checkbox" type="checkbox" name="custom-text-required"
+                        v-model="customerInputs[i].text.isRequire" />
+                      <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
                     </div>
-                    <ssk-icon name="solid-x-circle" v-if="choiceIndex > 0" size="sx" color="black"
-                      @click="deleteChoiceSingleOrMulti(i, choiceIndex, 'multiChoice')"
-                      style="padding-top: 12px;"></ssk-icon>
                   </div>
-                  <button class="button-add-choice" @click="addChoiceSingleOrMulti(i, 'multiChoice')"
-                    v-if="customerInputs[i].multiChoice.choices.length < 10">
-                    <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon>
-                    เพิ่มตัวเลือก {{ customerInputs[i].multiChoice.choices.length }}/10
-                  </button>
-                  <div class="mt-8"
-                    style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
-                    <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                      v-model="customerInputs[i].multiChoice.isRequire" />
-                    <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
-                  </div>
-                </div>
 
+                  <!-- Customer Input Email -->
+                  <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
+                    <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                      <input class="input-checkbox" type="checkbox" name="custom-text-required"
+                        v-model="customerInputs[i].email.isRequire" />
+                      <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+                    </div>
+                  </div>
+
+                  <!-- Customer Input Mobile -->
+                  <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
+                    <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                      <input class="input-checkbox" type="checkbox" name="custom-text-required"
+                        v-model="customerInputs[i].mobile.isRequire" />
+                      <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+                    </div>
+                  </div>
+
+                  <!-- Customer Input Number -->
+                  <div style="width: 500px;" v-if="customerInputs[i].select === 'number'" class="customer-input-number">
+                    <div>
+                      <input class="input-checkbox" type="checkbox" name="custom-number-2digits"
+                        v-model="customerInputs[i].number.isDecimal" />
+                      <ssk-text size="md" color="black.900" fontWeight="thin">ทศนิยม 2 หลัก</ssk-text>
+                    </div>
+                    <div>
+                      <input class="input-checkbox" type="checkbox" name="custom-number-min"
+                        v-model="customerInputs[i].number.isMin" />
+                      <ssk-text size="md" color="black.900" fontWeight="thin">Add Min Value</ssk-text>
+                      <div style="width: 100%;">
+                        <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
+                          v-model="customerInputs[i].number.minValue"
+                          :placeholder="customerInputs[i].number.isDecimal ? 'ค่า 0.00-999,999,999.99' : 'ค่า 0-999,999,999'"
+                          @click="() => customerInputs[i].number.isEditing = true"
+                          @input="onInputSettingNumber(i, 'minValue')" @blur="onBlurSettingNumber(i, 'minValue')"
+                          :style="styleErrInputSetting(customerInputs[i].number.errMin)">
+                        <ssk-text color="red" v-if="customerInputs[i].number.errMin && customerInputs[i].number.isMin"
+                          size="xs">
+                          {{ customerInputs[i].number.errMinMsg }}</ssk-text>
+                      </div>
+                    </div>
+                    <div>
+                      <input class=" input-checkbox" type="checkbox" name="custom-number-max"
+                        v-model="customerInputs[i].number.isMax" />
+                      <ssk-text size="md" color="black.900" fontWeight="thin">Add Max Value</ssk-text>
+                      <div style="width: 100%;">
+                        <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
+                          v-model="customerInputs[i].number.maxValue"
+                          :placeholder="customerInputs[i].number.isDecimal ? 'ค่า 0.00-999,999,999.99' : 'ค่า 0-999,999,999'"
+                          @click="() => customerInputs[i].number.isEditing = true"
+                          @input="onInputSettingNumber(i, 'maxValue')" @blur="onBlurSettingNumber(i, 'maxValue')"
+                          :style="styleErrInputSetting(customerInputs[i].number.errMax)">
+                        <ssk-text color="red" v-if="customerInputs[i].number.errMax && customerInputs[i].number.isMax"
+                          size="xs">
+                          {{ customerInputs[i].number.errMaxMsg }}</ssk-text>
+                      </div>
+                    </div>
+                    <div>
+                      <input class="input-checkbox-1" type="checkbox" name="custom-text-required"
+                        v-model="customerInputs[i].number.isRequire" />
+                      <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+                    </div>
+                  </div>
+
+                  <!-- Customer Input Date -->
+                  <div style="width: 500px;" v-if="customerInputs[i].select === 'date'">
+                    <div
+                      style="display: grid; align-items: center; grid-template-columns: 25px 1fr 230px; min-height: 40px;">
+                      <input class="input-checkbox" type="checkbox" name="custom-date"
+                        v-model="customerInputs[i].date.isDate" />
+                      <ssk-text style="margin-top: 4px;" size="md" color="black.900"
+                        fontWeight="thin">กำหนดวันที่เร็วที่สุดที่สามารถเลือกได้</ssk-text>
+                      <div v-if="customerInputs[i].date.isDate" style="display: flex; align-items: center;">
+                        <div style="position: relative; margin-left: 20px; margin-right: 10px;">
+                          <input type="number" class="text-input-custom-date" v-model="customerInputs[i].date.amount"
+                            placeholder="ค่า 1-3650" :style="styleErrInputSetting(customerInputs[i].date.isErr)"
+                            @input="onInputSettingDate(i)" @blur="onBlurSettingDate(i)">
+                          <ssk-text color="red" v-if="customerInputs[i].date.isErr && customerInputs[i].date.isDate"
+                            size="xs" style="position: absolute; top: 40px; left: 0;">{{ customerInputs[i].date.errMsg
+                            }}</ssk-text>
+                        </div>
+                        <ssk-text style="margin-top: 4px;" size="md" color="black.900" fontWeight="thin">วัน</ssk-text>
+                      </div>
+                    </div>
+                    <div class="mt-8"
+                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                      <input class="input-checkbox" type="checkbox" name="custom-text-required"
+                        v-model="customerInputs[i].date.isRequire" />
+                      <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+                    </div>
+                  </div>
+
+                  <!-- Customer Single Choice -->
+                  <div style="width: 500px;" v-if="customerInputs[i].select === 'singleChoice'"
+                    class="customer-input-single-choice">
+                    <div class="single-choice-container"
+                      v-for="(choice, choiceIndex) in customerInputs[i].singleChoice.choices" :key="choiceIndex"
+                      style="margin-bottom: 8px;">
+                      <div style="width: 100%;">
+                        <input type="text" class="text-input " v-model="choice.text"
+                          :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
+                          @input="handleInputSingleOrMulti(i, choiceIndex, 'singleChoice')"
+                          @blur="handleInputSingleOrMulti(i, choiceIndex, 'singleChoice')">
+                        <ssk-text color="red" v-if="choice.isErr" size="xs">
+                          กรุณากรอกตัวเลือกที่ {{ choiceIndex + 1 }}</ssk-text>
+                      </div>
+                      <ssk-icon name="solid-x-circle" v-if="choiceIndex > 0" size="sx" color="black"
+                        @click="deleteChoiceSingleOrMulti(i, choiceIndex, 'singleChoice')"
+                        style="padding-top: 12px;"></ssk-icon>
+                    </div>
+                    <button class="button-add-choice" @click="addChoiceSingleOrMulti(i, 'singleChoice')"
+                      v-if="customerInputs[i].singleChoice.choices.length < 10">
+                      <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon>
+                      เพิ่มตัวเลือก {{ customerInputs[i].singleChoice.choices.length }}/10
+                    </button>
+                    <div class="mt-8"
+                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                      <input class="input-checkbox" type="checkbox" name="custom-text-required"
+                        v-model="customerInputs[i].singleChoice.isRequire" />
+                      <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+                    </div>
+                  </div>
+
+                  <!-- Customer multi Choice  -->
+                  <div style="width: 500px;" v-if="customerInputs[i].select === 'multiChoice'"
+                    class="customer-input-multi-choice">
+                    <div class="multi-choice-container"
+                      v-for="(choice, choiceIndex) in customerInputs[i].multiChoice.choices" :key="choiceIndex"
+                      style="margin-bottom: 8px;">
+                      <div style="width: 100%;">
+                        <input type="text" class="text-input " v-model="choice.text"
+                          :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
+                          @input="handleInputSingleOrMulti(i, choiceIndex, 'multiChoice')"
+                          @blur="handleInputSingleOrMulti(i, choiceIndex, 'multiChoice')">
+                        <ssk-text color="red" v-if="choice.isErr" size="xs">
+                          กรุณากรอกตัวเลือกที่ {{ choiceIndex + 1 }}</ssk-text>
+                      </div>
+                      <ssk-icon name="solid-x-circle" v-if="choiceIndex > 0" size="sx" color="black"
+                        @click="deleteChoiceSingleOrMulti(i, choiceIndex, 'multiChoice')"
+                        style="padding-top: 12px;"></ssk-icon>
+                    </div>
+                    <button class="button-add-choice" @click="addChoiceSingleOrMulti(i, 'multiChoice')"
+                      v-if="customerInputs[i].multiChoice.choices.length < 10">
+                      <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon>
+                      เพิ่มตัวเลือก {{ customerInputs[i].multiChoice.choices.length }}/10
+                    </button>
+                    <div class="mt-8"
+                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                      <input class="input-checkbox" type="checkbox" name="custom-text-required"
+                        v-model="customerInputs[i].multiChoice.isRequire" />
+                      <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+                    </div>
+                  </div>
+
+                </div>
               </div>
+
             </div>
             <div class="width-100">
               <button class="button-add" @click="addCustomerInput">
@@ -614,8 +621,6 @@ function convertToDecimal(text: string, isEditing: boolean) {
   let intNum = textArr[0]
   let decimalNum = textArr[1]
 
-  if (intNum.length > 9) return "999999999.99"
-
   if (intNum[0] === '0') {
     const textAfterFirst = intNum.slice(1)
     if (textAfterFirst[0] === "0") intNum = '0'
@@ -650,7 +655,6 @@ function convertToDecimal(text: string, isEditing: boolean) {
 
 function convertToInteger(text: string) {
   const filteredText = text.replace(/[^0-9]/g, '');
-  if (filteredText.length > 9) return "999999999"
   if (filteredText.length > 0) {
     return parseInt(filteredText).toString()
   } else {
@@ -688,14 +692,22 @@ function validateInputNumber(key: "minValue" | "maxValue", index: number) {
   if (minValue < maxValue) {
     elementNumber.errMin = false
     elementNumber.errMinMsg = ""
-  }
-
-  if (minValue < maxValue) {
     elementNumber.errMax = false
     elementNumber.errMaxMsg = ""
+
+    if (minValue > limitNumber) {
+      elementNumber.errMin = true
+      elementNumber.errMinMsg = `กรุณากรอกค่าไม่เกิน ${isDecimal ? "999,999,999.99" : "999,999,999"} `
+    }
+    if (maxValue > limitNumber) {
+      elementNumber.errMax = true
+      elementNumber.errMaxMsg = `กรุณากรอกค่าไม่เกิน ${isDecimal ? "999,999,999.99" : "999,999,999"} `
+    }
   }
 
+
   // ERROR CASE
+
   // typing text
   if (typeAtMin && isTypingText) {
     if (errMax) elementNumber.errMax = true
@@ -726,13 +738,13 @@ function validateInputNumber(key: "minValue" | "maxValue", index: number) {
   if (typeAtMin && minValue > limitNumber) {
     if (errMax) elementNumber.errMax = true
     elementNumber.errMin = true
-    elementNumber.errMinMsg = `กรุณากรอกค่าไม่เกิน ${limitNumber} `
+    elementNumber.errMinMsg = `กรุณากรอกค่าไม่เกิน ${isDecimal ? "999,999,999.99" : "999,999,999"} `
   }
 
   if (typeAtMax && maxValue > limitNumber) {
     if (errMin) elementNumber.errMin = true
     elementNumber.errMax = true
-    elementNumber.errMaxMsg = `กรุณากรอกค่าไม่เกิน ${limitNumber} `
+    elementNumber.errMaxMsg = `กรุณากรอกค่าไม่เกิน ${isDecimal ? "999,999,999.99" : "999,999,999"} `
   }
 
   // Not fill Input MIN
@@ -875,12 +887,16 @@ function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItem
   if (text.length === 0) return ""
 
   if (isDecimal) {
+    if (item.number.errMin && parseFloat(item.number.minValue) > limitCustomerInput.numberIntgerMaximum) item.number.errMinMsg = "กรุณากรอกค่าไม่เกิน 999,999,999.99"
+    if (item.number.errMax && parseFloat(item.number.maxValue) > limitCustomerInput.numberIntgerMaximum) item.number.errMaxMsg = "กรุณากรอกค่าไม่เกิน 999,999,999.99"
     const isAlredyDecimal = item.number[type].split("").includes('.');
     if (!isAlredyDecimal && !item.number.isEditing) item.number[type] += ".00"
     return item.number[type]
   }
 
   if (!isDecimal) {
+    if (item.number.errMin && parseFloat(item.number.minValue) > limitCustomerInput.numberDecimalMaximum) item.number.errMinMsg = "กรุณากรอกค่าไม่เกิน 999,999,999"
+    if (item.number.errMax && parseFloat(item.number.maxValue) > limitCustomerInput.numberDecimalMaximum) item.number.errMaxMsg = "กรุณากรอกค่าไม่เกิน 999,999,999"
     const isAlredyDecimal = item.number[type].split("").includes('.');
     if (isAlredyDecimal) item.number[type] = item.number[type].split('.')[0];
     return item.number[type]
@@ -1361,5 +1377,15 @@ li {
   right: 8px;
   color: #6B7280;
   font-size: 18px;
+}
+
+.label-customer-input {
+  color: var(--color-text-default, #1F2937);
+
+  font-family: "DB HeaventRounded";
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 100%;
 }
 </style>
