@@ -57,6 +57,7 @@ export type SettingDate = {
   isDate: boolean
   amount: number | null
   isErr: boolean
+  errMsg: string
   isRequire: boolean
 }
 

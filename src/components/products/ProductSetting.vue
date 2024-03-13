@@ -214,7 +214,8 @@
                           placeholder="1" :style="styleErrInputSetting(customerInputs[i].date.isErr)"
                           @input="onInputSettingDate(i)" @blur="onBlurSettingDate(i)">
                         <ssk-text color="red" v-if="customerInputs[i].date.isErr && customerInputs[i].date.isDate"
-                          size="xs" style="position: absolute; top: 40px; left: 0;"> กรุณากรอกค่ามากกว่า 0</ssk-text>
+                          size="xs" style="position: absolute; top: 40px; left: 0;">{{ customerInputs[i].date.errMsg
+                          }}</ssk-text>
                       </div>
                       <ssk-text style="margin-top: 4px;" size="md" color="black.900" fontWeight="thin">วัน</ssk-text>
                     </div>
@@ -327,6 +328,8 @@ const limitCustomerInput = {
   numberMinimum: 0,
   numberIntgerMaximum: 999999999,
   numberDecimalMaximum: 999999999.99,
+  dateMinimum: 1,
+  dateMaximum: 3650,
 }
 
 const defaultOptionSelect = [
@@ -340,7 +343,7 @@ const defaultOptionSelect = [
 ]
 
 const defaultCustomInput = {
-  select: "number" as typeSelect,
+  select: "date" as typeSelect,
   input: { value: "", isErr: false },
   showSettingSelect: false,
   text: {
@@ -369,6 +372,7 @@ const defaultCustomInput = {
     isDate: false,
     amount: null,
     isErr: false,
+    errMsg: "",
     isRequire: false
   },
   singleChoice: {
@@ -778,29 +782,48 @@ function onBlurSettingNumber(index: number, key: "minValue" | "maxValue") {
 
 // onInput, onBlur customerinput DATE
 function onInputSettingDate(index: number) {
-  const dateElement = customerInputs.value[index].date;
-  const MaxLimitAmount = 3650;
-  const MinLimitAmount = 0;
+  const elementDate = customerInputs.value[index].date;
+  const { isDate, amount } = elementDate
+  const isNull = amount === null;
+  const isLowerThanLimit = !isNull && amount < limitCustomerInput.dateMinimum
+  const isOverThanLimit = !isNull && amount > limitCustomerInput.dateMaximum
+  const isAmountEmpty = amount?.toString().length === 0
 
-  if (dateElement.isDate && dateElement.amount !== null) {
-    dateElement.amount = Math.max(MinLimitAmount, Math.min(dateElement.amount, MaxLimitAmount));
+  if (isDate && (!isNull || !isLowerThanLimit || !isOverThanLimit || !isAmountEmpty)) {
+    elementDate.isErr = false
+    elementDate.errMsg = ""
   }
 
-  const isErr = dateElement.isDate && dateElement.amount !== null && dateElement.amount <= 0;
-  isErr ?
-    dateElement.isErr = true
-    : dateElement.isErr = false
+  if (isDate && isLowerThanLimit) {
+    elementDate.isErr = true
+    elementDate.errMsg = "กรุณากรอกค่ามากกว่า 0"
+  }
+
+  if (isDate && isOverThanLimit) {
+    elementDate.isErr = true
+    elementDate.errMsg = "กรุณากรอกค่าไม่เกิน 3,650"
+  }
+
+  if (isDate && isAmountEmpty) {
+    elementDate.isErr = true
+    elementDate.errMsg = "กรุณากรอกค่าวันที่"
+  }
 }
 
 function onBlurSettingDate(index: number) {
-  const dateElement = customerInputs.value[index].date;
-  const isDateAndNull = dateElement.isDate && dateElement.amount === null;
-  const isLowerThanZero = dateElement.isDate && dateElement.amount !== null && dateElement.amount <= 0;
-  const isErr = isDateAndNull || isLowerThanZero;
+  const elementDate = customerInputs.value[index].date;
+  const { isDate, amount } = elementDate
+  const isNull = amount === null;
+  const isAmountEmpty = amount?.toString().length === 0
+  const isErr = isDate && (isNull || isAmountEmpty)
 
-  isErr ?
-    dateElement.isErr = true
-    : dateElement.isErr = false
+  if (isErr) {
+    elementDate.isErr = true
+    elementDate.errMsg = "กรุณากรอกค่าวันที่"
+  } else {
+    elementDate.isErr = false
+    elementDate.errMsg = ""
+  }
 }
 
 // onInput, onBlur customerinput Single or Multi
@@ -1082,9 +1105,13 @@ function validateCustomerInputField(settingArr: any) {
     }
 
     if (element.type === "date") {
-      if (element.isDate && element.amount === null) return true
-      if (element.isDate && element.amount <= 0) return true
+      const { isDate, amount } = element;
+      const isNull = isDate && amount === null;
+      const isLowerThanLimit = isDate && amount < limitCustomerInput.dateMinimum;
+      const isOverThanLimit = isDate && amount > limitCustomerInput.dateMaximum;
 
+      const errDate = isNull || isLowerThanLimit || isOverThanLimit;
+      if (errDate) return true
     }
 
     if (element.type == "singleChoice" || element.type == "multiChoice") {
