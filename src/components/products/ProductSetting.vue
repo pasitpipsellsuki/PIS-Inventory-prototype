@@ -514,8 +514,6 @@ function resetCustomerInput(index: number, oldTypeSelected: typeSelect) {
   const element = customerInputs.value[index]
   const defaultValue = getDefaultCustomInput()
 
-  console.log('defaultValue :>> ', defaultValue);
-
   element.input.value = "";
   element.input.isErr = false;
 
