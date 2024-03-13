@@ -77,7 +77,7 @@
                   <ssk-icon class="icon-clear-customer-input" name="outline-x-circle" color="#6B7280"
                     v-if="customerInputs[i].input.value.length > 0" @click="clearCustomerInputField(i)"></ssk-icon>
                   <p class="inputfield-count">
-                    ({{ customerInputs[i].input.value.length }}/{{ limitCustomerInput.input }})</p>
+                    ({{ customerInputs[i].input.value.length }}/{{ limitCustomerInput.inputLabel }})</p>
                 </div>
                 <div class="ml-16 flex-between" style="width: 500px;">
                   <div style="position: relative;">
@@ -123,10 +123,9 @@
                       <input type="number" class="text-input-custom" v-model="customerInputs[i].text.limitCharecter"
                         placeholder="1" style="width: 100%;" v-if="customerInputs[i].text.isLimit"
                         @input="onInputSettingText(i)" @blur="onInputSettingText(i)"
-                        :style="styleErrInputSetting(customerInputs[i].text.isErr)" min="1" max="250">
+                        :style="styleErrInputSetting(customerInputs[i].text.isErr)">
                       <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
-                        size="xs">
-                        กรุณากรอกค่ามากกว่า 0</ssk-text>
+                        size="xs">{{ customerInputs[i].text.errMsg }}</ssk-text>
                     </div>
                   </div>
                   <div class="mt-8"
@@ -213,7 +212,7 @@
                       <div style="position: relative; margin-left: 20px; margin-right: 10px;">
                         <input type="number" class="text-input-custom-date" v-model="customerInputs[i].date.amount"
                           placeholder="1" :style="styleErrInputSetting(customerInputs[i].date.isErr)"
-                          @input="onInputSettingDate(i)" @blur="onBlurSettingDate(i)" min="1" max="3650">
+                          @input="onInputSettingDate(i)" @blur="onBlurSettingDate(i)">
                         <ssk-text color="red" v-if="customerInputs[i].date.isErr && customerInputs[i].date.isDate"
                           size="xs" style="position: absolute; top: 40px; left: 0;"> กรุณากรอกค่ามากกว่า 0</ssk-text>
                       </div>
@@ -321,9 +320,13 @@ const emit = defineEmits(['openModal']);
 let deliveryMethod = ref(onEdit ? productDeliveryMethodProp : productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS")
 let expandDeliveryMethod = ref(true)
 let expandCustomerInput = ref(true)
-const limitCustomerInput = ref({
-  input: 150
-})
+const limitCustomerInput = {
+  inputLabel: 150,
+  textMinimum: 1,
+  textMaximum: 250,
+
+}
+
 
 const defaultOptionSelect = [
   { select: "text", text: 'ข้อความ' },
@@ -343,6 +346,7 @@ const defaultCustomInput = {
     isLimit: false,
     limitCharecter: null,
     isErr: false,
+    errMsg: "",
     isRequire: false
   },
   email: { isRequire: false },
@@ -548,7 +552,7 @@ function clearCustomerInputField(index: number) {
 // Label input tag
 function onInputLabel(index: number) {
   const inputElement = customerInputs.value[index].input;
-  const limitLabelInput = limitCustomerInput.value.input
+  const limitLabelInput = limitCustomerInput.inputLabel
 
   if (inputElement.value.length >= limitLabelInput) {
     inputElement.value = inputElement.value.slice(0, limitLabelInput)
@@ -576,16 +580,31 @@ function onInputSettingText(index: number) {
   const isLimit = elementText.isLimit;
   const limitCharecter = elementText.limitCharecter;
 
-  const MaxLimitCharText = 250
-  const MinLimitCharText = 0
+  const errMsgLowerThanZero = "กรุณากรอกค่ามากกว่า 0"
+  const errMsgOverLimitText = `กรุณากรอกค่าไม่เกิน ${limitCustomerInput.textMaximum}`
 
-  if (elementText.isLimit && elementText.limitCharecter !== null) {
-    elementText.limitCharecter = Math.max(MinLimitCharText, Math.min(elementText.limitCharecter, MaxLimitCharText));
+  if (isLimit) {
+    if (limitCharecter !== null) {
+      if (limitCharecter >= limitCustomerInput.textMinimum) {
+        elementText.isErr = false;
+        elementText.errMsg = ""
+      }
+
+      if (limitCharecter <= 0) {
+        elementText.isErr = true;
+        elementText.errMsg = errMsgLowerThanZero
+      }
+
+      if (limitCharecter > limitCustomerInput.textMaximum) {
+        elementText.isErr = true;
+        elementText.errMsg = errMsgOverLimitText
+      }
+    }
+    else {
+      elementText.isErr = true;
+      elementText.errMsg = errMsgLowerThanZero
+    }
   }
-
-  if (isLimit && limitCharecter !== null && limitCharecter > 0) elementText.isErr = false;
-  if (isLimit && limitCharecter === null) elementText.isErr = true;
-  if (isLimit && limitCharecter !== null && limitCharecter <= 0) elementText.isErr = true;
 }
 
 // onInput, onBlur customerinput NUMBER
@@ -1008,7 +1027,11 @@ function validateCustomerInputField(settingArr: any) {
 
   for (const element of settingArr) {
     if (element.type === "text") {
-      if (element.isLimit && (element.limit <= 0 || element.limit === null)) return true
+      const isNull = element.limit === null;
+      const isLowerThanLimit = element.limit < limitCustomerInput.textMinimum;
+      const isOverThanLimit = element.limit > limitCustomerInput.textMaximum;
+      const errText = isNull || isLowerThanLimit || isOverThanLimit;
+      if (element.isLimit && errText) return true
     }
 
     if (element.type === "number") {

@@ -31,6 +31,7 @@ export type SettingText = {
   isLimit: boolean
   limitCharecter: number | null
   isErr: boolean
+  errMsg: string
   isRequire: boolean
 }
 
