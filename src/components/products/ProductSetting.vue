@@ -1076,9 +1076,10 @@ function validateCustomerInputField(settingArr: any) {
 
   for (const element of settingArr) {
     if (element.type === "text") {
-      const isLimitNull = element.limit === null;
-      const isLowerThanLimit = element.limit < limitCustomerInput.textMinimum;
-      const isOverThanLimit = element.limit > limitCustomerInput.textMaximum;
+      const { isLimit, limit } = element;
+      const isLimitNull = isLimit && limit === null;
+      const isLowerThanLimit = isLimit && limit < limitCustomerInput.textMinimum;
+      const isOverThanLimit = isLimit && limit > limitCustomerInput.textMaximum;
 
       const errText = isLimitNull || isLowerThanLimit || isOverThanLimit;
       if (element.isLimit && errText) return true
