@@ -335,48 +335,49 @@ const defaultOptionSelect = [
   { select: "multiChoice", text: 'หลายตัวเลือก', }
 ]
 
-function getDefaultCustomInput() {
-  const defaultCustomInput = {
-    select: "text" as typeSelect,
-    input: { value: "", isErr: false },
-    showSettingSelect: false,
-    text: {
-      isLimit: false,
-      limitCharecter: null,
-      isErr: false,
-      isRequire: false
-    },
-    email: { isRequire: false },
-    mobile: { isRequire: false },
-    number: {
-      isDecimal: false,
-      isMin: false,
-      isMax: false,
-      isRequire: false,
-      errMin: false,
-      errMax: false,
-      isEditing: false,
-      minValue: "",
-      maxValue: "",
-      errMinMsg: "",
-      errMaxMsg: ""
-    },
-    date: {
-      isDate: false,
-      amount: null,
-      isErr: false,
-      isRequire: false
-    },
-    singleChoice: {
-      choices: [{ text: "", isErr: false }],
-      isRequire: false
-    },
-    multiChoice: {
-      choices: [{ text: "", isErr: false }],
-      isRequire: false
-    }
+const defaultCustomInput = {
+  select: "text" as typeSelect,
+  input: { value: "", isErr: false },
+  showSettingSelect: false,
+  text: {
+    isLimit: false,
+    limitCharecter: null,
+    isErr: false,
+    isRequire: false
+  },
+  email: { isRequire: false },
+  mobile: { isRequire: false },
+  number: {
+    isDecimal: false,
+    isMin: false,
+    isMax: false,
+    isRequire: false,
+    errMin: false,
+    errMax: false,
+    isEditing: false,
+    minValue: "",
+    maxValue: "",
+    errMinMsg: "",
+    errMaxMsg: ""
+  },
+  date: {
+    isDate: false,
+    amount: null,
+    isErr: false,
+    isRequire: false
+  },
+  singleChoice: {
+    choices: [{ text: "", isErr: false }],
+    isRequire: false
+  },
+  multiChoice: {
+    choices: [{ text: "", isErr: false }],
+    isRequire: false
   }
-  return { ...defaultCustomInput }
+}
+
+function getDefaultCustomInput() {
+  return JSON.parse(JSON.stringify(defaultCustomInput))
 }
 
 const customerInputs = ref<SettingItems[]>(onEdit ? productSettingProp : []);
@@ -501,38 +502,40 @@ function onClickSelectSetting(index: number, newSelect: typeSelect) {
 
 function resetCustomerInput(index: number, oldTypeSelected: typeSelect) {
   const element = customerInputs.value[index]
+  const defaultValue = JSON.parse(JSON.stringify(defaultCustomInput))
 
   element.input.value = "";
   element.input.isErr = false;
 
   // reset require on old selected
-  element[oldTypeSelected].isRequire = true
+  element[oldTypeSelected].isRequire = false;
 
   // reset setting on old selected
   switch (element.select) {
     case "text":
-      element.text.limitCharecter = null
-      element.text.isErr = false
+      element.text.limitCharecter = defaultValue.text.limitCharecter;
+      element.text.isErr = defaultValue.text.isErr;
       break
     case "number":
-      element.number.isMin = false
-      element.number.isMax = false
-      element.number.errMin = false
-      element.number.errMax = false
-      element.number.minValue = ""
-      element.number.maxValue = ""
-      element.number.errMinMsg = ""
-      element.number.errMaxMsg = ""
+      element.number.isMin = defaultValue.number.isMin;
+      element.number.isMax = defaultValue.number.isMax;
+      element.number.errMin = defaultValue.number.errMin;
+      element.number.errMax = defaultValue.number.errMax;
+      element.number.minValue = defaultValue.number.minValue;
+      element.number.maxValue = defaultValue.number.maxValue;
+      element.number.errMinMsg = defaultValue.number.errMinMsg;
+      element.number.errMaxMsg = defaultValue.number.errMaxMsg;
       break
     case "date":
-      element.date.isDate = true
-      element.date.isErr = false
-      element.date.amount = null
+      element.date.isDate = defaultValue.date.isDate;
+      element.date.isErr = defaultValue.date.isErr;
+      element.date.amount = defaultValue.date.amount;
       break
     case "singleChoice":
+      element.singleChoice.choices = defaultValue.singleChoice.choices;
+      break
     case "multiChoice":
-      element.singleChoice.choices = [{ text: "", isErr: false }]
-      element.multiChoice.choices = [{ text: "", isErr: false }]
+      element.multiChoice.choices = defaultValue.multiChoice.choices;
       break
   }
 }
