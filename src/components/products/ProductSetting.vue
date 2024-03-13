@@ -330,6 +330,7 @@ const limitCustomerInput = {
   numberDecimalMaximum: 999999999.99,
   dateMinimum: 1,
   dateMaximum: 3650,
+  choiceMaximum: 50,
 }
 
 const defaultOptionSelect = [
@@ -343,7 +344,7 @@ const defaultOptionSelect = [
 ]
 
 const defaultCustomInput = {
-  select: "date" as typeSelect,
+  select: "text" as typeSelect,
   input: { value: "", isErr: false },
   showSettingSelect: false,
   text: {
@@ -843,8 +844,8 @@ function deleteChoiceSingleOrMulti(customerIndex: number, index: number, type: "
 function handleInputSingleOrMulti(customerIndex: number, choiceIndex: number, type: "singleChoice" | "multiChoice") {
   const choices = customerInputs.value[customerIndex][type].choices;
   const currentChoice = choices[choiceIndex];
-  const limitCharChoice = 50
-  choices[choiceIndex].text = currentChoice.text.length < limitCharChoice ? currentChoice.text : currentChoice.text.slice(0, limitCharChoice);
+  const isOverThanLimit = currentChoice.text.length > limitCustomerInput.choiceMaximum;
+  choices[choiceIndex].text = isOverThanLimit ? currentChoice.text.slice(0, limitCustomerInput.choiceMaximum) : currentChoice.text;
 
   const isCurrentEmpty = currentChoice.text.trim().length === 0;
   isCurrentEmpty ?
