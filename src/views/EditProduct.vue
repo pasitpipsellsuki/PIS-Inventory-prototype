@@ -614,7 +614,7 @@ function addMissingKeySetting(responseArrSetting: Partial<SettingItems>[]): Sett
     select: 'text',
     input: { value: '', isErr: false },
     showSettingSelect: false,
-    text: { isLimit: true, limitCharecter: null, isErr: false, isRequire: true },
+    text: { isLimit: true, limitCharecter: null, isErr: false, isRequire: true, errMsg: '' },
     email: { isRequire: true },
     mobile: { isRequire: true },
     number: {
@@ -630,7 +630,7 @@ function addMissingKeySetting(responseArrSetting: Partial<SettingItems>[]): Sett
       errMinMsg: '',
       errMaxMsg: ''
     },
-    date: { isDate: true, amount: null, isErr: false, isRequire: true },
+    date: { isDate: true, amount: null, isErr: false, isRequire: true, errMsg: '' },
     singleChoice: { choices: [{ text: '', isErr: false }], isRequire: true },
     multiChoice: { choices: [{ text: '', isErr: false }], isRequire: true },
   };
