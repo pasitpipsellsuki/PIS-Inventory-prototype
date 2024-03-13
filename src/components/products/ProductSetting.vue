@@ -123,7 +123,7 @@
                       <input type="number" class="text-input-custom" v-model="customerInputs[i].text.limitCharecter"
                         placeholder="1" style="width: 100%;" v-if="customerInputs[i].text.isLimit"
                         @input="onInputSettingText(i)" @blur="onInputSettingText(i)"
-                        :style="styleErrInputSetting(customerInputs[i].text.isErr)">
+                        :style="styleErrInputSetting(customerInputs[i].text.isErr)" min="1" max="250">
                       <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
                         size="xs">
                         กรุณากรอกค่ามากกว่า 0</ssk-text>
@@ -213,7 +213,7 @@
                       <div style="position: relative; margin-left: 20px; margin-right: 10px;">
                         <input type="number" class="text-input-custom-date" v-model="customerInputs[i].date.amount"
                           placeholder="1" :style="styleErrInputSetting(customerInputs[i].date.isErr)"
-                          @input="onInputSettingDate(i)" @blur="onBlurSettingDate(i)">
+                          @input="onInputSettingDate(i)" @blur="onBlurSettingDate(i)" min="1" max="3650">
                         <ssk-text color="red" v-if="customerInputs[i].date.isErr && customerInputs[i].date.isDate"
                           size="xs" style="position: absolute; top: 40px; left: 0;"> กรุณากรอกค่ามากกว่า 0</ssk-text>
                       </div>
@@ -573,6 +573,13 @@ function onInputSettingText(index: number) {
   const isLimit = elementText.isLimit;
   const limitCharecter = elementText.limitCharecter;
 
+  const MaxLimitCharText = 250
+  const MinLimitCharText = 0
+
+  if (elementText.isLimit && elementText.limitCharecter !== null) {
+    elementText.limitCharecter = Math.max(MinLimitCharText, Math.min(elementText.limitCharecter, MaxLimitCharText));
+  }
+
   if (isLimit && limitCharecter !== null && limitCharecter > 0) elementText.isErr = false;
   if (isLimit && limitCharecter === null) elementText.isErr = true;
   if (isLimit && limitCharecter !== null && limitCharecter <= 0) elementText.isErr = true;
@@ -585,6 +592,8 @@ function convertToDecimal(text: string, isEditing: boolean) {
   const isDecimal = textArr.length > 1;
   let intNum = textArr[0]
   let decimalNum = textArr[1]
+
+  if (intNum.length > 9) return "999999999.99"
 
   if (intNum[0] === '0') {
     const textAfterFirst = intNum.slice(1)
@@ -620,6 +629,7 @@ function convertToDecimal(text: string, isEditing: boolean) {
 
 function convertToInteger(text: string) {
   const filteredText = text.replace(/[^0-9]/g, '');
+  if (filteredText.length > 9) return "999999999"
   if (filteredText.length > 0) {
     return parseInt(filteredText).toString()
   } else {
@@ -727,8 +737,14 @@ function onBlurSettingNumber(index: number, key: "minValue" | "maxValue") {
 // onInput, onBlur customerinput DATE
 function onInputSettingDate(index: number) {
   const dateElement = customerInputs.value[index].date;
-  const isErr = dateElement.isDate && dateElement.amount !== null && dateElement.amount <= 0;
+  const MaxLimitAmount = 3650;
+  const MinLimitAmount = 0;
 
+  if (dateElement.isDate && dateElement.amount !== null) {
+    dateElement.amount = Math.max(MinLimitAmount, Math.min(dateElement.amount, MaxLimitAmount));
+  }
+
+  const isErr = dateElement.isDate && dateElement.amount !== null && dateElement.amount <= 0;
   isErr ?
     dateElement.isErr = true
     : dateElement.isErr = false
@@ -762,8 +778,10 @@ function deleteChoiceSingleOrMulti(customerIndex: number, index: number, type: "
 function handleInputSingleOrMulti(customerIndex: number, choiceIndex: number, type: "singleChoice" | "multiChoice") {
   const choices = customerInputs.value[customerIndex][type].choices;
   const currentChoice = choices[choiceIndex];
-  const isCurrentEmpty = currentChoice.text.trim().length === 0;
+  const limitCharChoice = 50
+  choices[choiceIndex].text = currentChoice.text.length < limitCharChoice ? currentChoice.text : currentChoice.text.slice(0, limitCharChoice);
 
+  const isCurrentEmpty = currentChoice.text.trim().length === 0;
   isCurrentEmpty ?
     currentChoice.isErr = true
     : currentChoice.isErr = false;
