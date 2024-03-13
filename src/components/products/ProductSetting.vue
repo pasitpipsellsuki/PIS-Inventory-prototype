@@ -324,9 +324,10 @@ const limitCustomerInput = {
   inputLabel: 150,
   textMinimum: 1,
   textMaximum: 250,
-
+  numberMinimum: 0,
+  numberIntgerMaximum: 999999999,
+  numberDecimalMaximum: 999999999.99,
 }
-
 
 const defaultOptionSelect = [
   { select: "text", text: 'ข้อความ' },
@@ -339,7 +340,7 @@ const defaultOptionSelect = [
 ]
 
 const defaultCustomInput = {
-  select: "text" as typeSelect,
+  select: "number" as typeSelect,
   input: { value: "", isErr: false },
   showSettingSelect: false,
   text: {
@@ -471,12 +472,6 @@ function hasValueInField(element: SettingItems): boolean {
   return false
 }
 
-watch(deliveryMethod, (newdeliveryMethod) => {
-
-  onEdit ?
-    storeProductOnEdit.SET_PRODUCT_DELIVERY_METHOD(newdeliveryMethod)
-    : storeAddProduct.SET_PRODUCT_DELIVERY_METHOD(newdeliveryMethod)
-})
 
 function styleErrInputSetting(isErr: boolean) {
   return { borderColor: isErr ? '#E11D48' : "" }
@@ -548,8 +543,7 @@ function clearCustomerInputField(index: number) {
   customerInputs.value[index].input.value = ""
 }
 
-
-// Label input tag
+// Input Label
 function onInputLabel(index: number) {
   const inputElement = customerInputs.value[index].input;
   const limitLabelInput = limitCustomerInput.inputLabel
@@ -661,43 +655,79 @@ function convertToInteger(text: string) {
 
 function validateInputNumber(key: "minValue" | "maxValue", index: number) {
   const elementNumber = customerInputs.value[index].number;
-  const inputValue = elementNumber[key]
-  const minLength = elementNumber.minValue.length
-  const maxLength = elementNumber.maxValue.length
-  const errMin = elementNumber.errMin
-  const errMax = elementNumber.errMax
+  const inputValue = elementNumber[key];
+  const minLength = elementNumber.minValue.length;
+  const maxLength = elementNumber.maxValue.length;
+  const errMin = elementNumber.errMin;
+  const errMax = elementNumber.errMax;
   const minValue = elementNumber.minValue ? parseFloat(elementNumber.minValue) : 0;
   const maxValue = elementNumber.maxValue ? parseFloat(elementNumber.maxValue) : 0;
+  const isDecimal = elementNumber.isDecimal;
   const bothValue = minLength > 0 && maxLength > 0;
   const typeAtMin = key === "minValue";
   const typeAtMax = key === "maxValue";
-  const isTypingText = /[^0-9.]/.test(inputValue)
+  const isTypingText = /[^0-9.]/.test(inputValue);
+  const limitNumber = isDecimal ? limitCustomerInput.numberDecimalMaximum : limitCustomerInput.numberIntgerMaximum
 
   // Reset Err
-  if (typeAtMin && minLength > 0 && elementNumber.isMin) {
+  if (typeAtMin && (minValue > limitCustomerInput.numberMinimum || !isTypingText)) {
     elementNumber.errMin = false
     elementNumber.errMinMsg = ""
   }
 
-  if (typeAtMax && maxLength > 0 && elementNumber.isMax) {
+  if (typeAtMax && (maxValue > limitCustomerInput.numberMinimum || !isTypingText)) {
     elementNumber.errMax = false
     elementNumber.errMaxMsg = ""
   }
 
-  if (isTypingText && typeAtMin) {
+  if (minValue < maxValue) {
+    elementNumber.errMin = false
+    elementNumber.errMinMsg = ""
+  }
+
+  if (minValue < maxValue) {
+    elementNumber.errMax = false
+    elementNumber.errMaxMsg = ""
+  }
+
+  // ERROR CASE
+  // typing text
+  if (typeAtMin && isTypingText) {
+    if (errMax) elementNumber.errMax = true
     elementNumber.errMin = true
     elementNumber.errMinMsg = "กรุณากรอกตัวเลข"
-  } else {
-    elementNumber.errMin = false
-    elementNumber.errMinMsg = ""
   }
 
-  if (isTypingText && typeAtMax) {
+  if (typeAtMax && isTypingText) {
+    if (errMin) elementNumber.errMin = true
     elementNumber.errMax = true
     elementNumber.errMaxMsg = "กรุณากรอกตัวเลข"
-  } else {
-    elementNumber.errMax = false
-    elementNumber.errMaxMsg = ""
+  }
+
+  // Lower Than limit
+  if (typeAtMin && minValue <= limitCustomerInput.numberMinimum) {
+    if (errMax) elementNumber.errMax = true
+    elementNumber.errMin = true
+    elementNumber.errMinMsg = `กรุณากรอกค่ามากกว่า ${isDecimal ? "0.00" : "0"}`
+  }
+
+  if (typeAtMax && maxValue <= limitCustomerInput.numberMinimum) {
+    if (errMin) elementNumber.errMin = true
+    elementNumber.errMax = true
+    elementNumber.errMaxMsg = `กรุณากรอกค่ามากกว่า ${isDecimal ? "0.00" : "0"}`
+  }
+
+  // Over Than Limit
+  if (typeAtMin && minValue > limitNumber) {
+    if (errMax) elementNumber.errMax = true
+    elementNumber.errMin = true
+    elementNumber.errMinMsg = `กรุณากรอกค่าไม่เกิน ${limitNumber} `
+  }
+
+  if (typeAtMax && maxValue > limitNumber) {
+    if (errMin) elementNumber.errMin = true
+    elementNumber.errMax = true
+    elementNumber.errMaxMsg = `กรุณากรอกค่าไม่เกิน ${limitNumber} `
   }
 
   // Not fill Input MIN
@@ -716,28 +746,18 @@ function validateInputNumber(key: "minValue" | "maxValue", index: number) {
 
   // Input MIN equal or more than MAX
   if (typeAtMin && bothValue && minLength > 0 && minValue >= maxValue) {
+    if (errMax) elementNumber.errMax = true
     customerInputs.value[index].number.errMin = true
     elementNumber.errMinMsg = "กรุณากรอกค่าน้อยกว่า max"
   }
 
   // Input MAX less than MAX
   if (typeAtMax && bothValue && maxLength > 0 && maxValue <= minValue) {
+    if (errMin) elementNumber.errMin = true
     customerInputs.value[index].number.errMax = true
     elementNumber.errMaxMsg = "กรุณากรอกค่ามากกว่า min"
   }
-
-  // Happy case
-  if (minValue !== 0 && minValue < maxValue) {
-    elementNumber.errMin = false
-    elementNumber.errMinMsg = ""
-  }
-
-  if (maxValue !== 0 && minValue < maxValue) {
-    elementNumber.errMax = false
-    elementNumber.errMaxMsg = ""
-  }
 }
-
 
 function onInputSettingNumber(index: number, key: "minValue" | "maxValue") {
   const elementNumber = customerInputs.value[index].number;
@@ -986,6 +1006,12 @@ function setValueCustomerInputToStore() {
     : storeAddProduct.SET_PRODUCT_SETTING(settingArr)
 }
 
+watch(deliveryMethod, (newdeliveryMethod) => {
+  onEdit ?
+    storeProductOnEdit.SET_PRODUCT_DELIVERY_METHOD(newdeliveryMethod)
+    : storeAddProduct.SET_PRODUCT_DELIVERY_METHOD(newdeliveryMethod)
+})
+
 watch(customerInputs.value, () => {
   setValueCustomerInputToStore()
 })
@@ -1027,17 +1053,32 @@ function validateCustomerInputField(settingArr: any) {
 
   for (const element of settingArr) {
     if (element.type === "text") {
-      const isNull = element.limit === null;
+      const isLimitNull = element.limit === null;
       const isLowerThanLimit = element.limit < limitCustomerInput.textMinimum;
       const isOverThanLimit = element.limit > limitCustomerInput.textMaximum;
-      const errText = isNull || isLowerThanLimit || isOverThanLimit;
+
+      const errText = isLimitNull || isLowerThanLimit || isOverThanLimit;
       if (element.isLimit && errText) return true
     }
 
     if (element.type === "number") {
-      if (element.isMin && element.min === null) return true
-      if (element.isMax && element.max === null) return true
-      if (element.isMin && element.isMax && element.max && element.min && (element.max <= element.min)) return true
+      const isMin = element.isMin;
+      const isMax = element.isMax;
+      const minValue = element.min
+      const maxValue = element.max
+      const limitNumber = element.isDecimal ? limitCustomerInput.numberDecimalMaximum : limitCustomerInput.numberIntgerMaximum;
+
+      // Error case
+      const minIsNULL = isMin && minValue === null
+      const maxIsNULL = isMax && maxValue === null
+      const isMinLowerThanLimit = isMin && minValue <= limitCustomerInput.numberMinimum
+      const isMaxLowerThanLimit = isMax && maxValue <= limitCustomerInput.numberMinimum
+      const isMinOverLimit = isMin && minValue > limitNumber
+      const isMaxOverLimit = isMax && maxValue > limitNumber
+      const isMaxLowerThanMin = isMin && isMax && (maxValue <= minValue);
+
+      const errNumber = minIsNULL || maxIsNULL || isMinLowerThanLimit || isMaxLowerThanLimit || isMinOverLimit || isMaxOverLimit || isMaxLowerThanMin
+      if (errNumber) return true
     }
 
     if (element.type === "date") {
