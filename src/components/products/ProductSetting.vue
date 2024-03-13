@@ -350,50 +350,49 @@ const defaultOptionSelect = [
   { select: "multiChoice", text: 'หลายตัวเลือก', }
 ]
 
-const defaultCustomInput = {
-  select: "text" as typeSelect,
-  input: { value: "", isErr: false },
-  showSettingSelect: false,
-  text: {
-    isLimit: false,
-    limitCharecter: null,
-    isErr: false,
-    errMsg: "",
-    isRequire: false
-  },
-  email: { isRequire: false },
-  mobile: { isRequire: false },
-  number: {
-    isDecimal: false,
-    isMin: false,
-    isMax: false,
-    isRequire: false,
-    errMin: false,
-    errMax: false,
-    isEditing: false,
-    minValue: "",
-    maxValue: "",
-    errMinMsg: "",
-    errMaxMsg: ""
-  },
-  date: {
-    isDate: false,
-    amount: null,
-    isErr: false,
-    errMsg: "",
-    isRequire: false
-  },
-  singleChoice: {
-    choices: [{ text: "", isErr: false }],
-    isRequire: false
-  },
-  multiChoice: {
-    choices: [{ text: "", isErr: false }],
-    isRequire: false
-  }
-}
-
 function getDefaultCustomInput() {
+  const defaultCustomInput = {
+    select: "text" as typeSelect,
+    input: { value: "", isErr: false },
+    showSettingSelect: false,
+    text: {
+      isLimit: false,
+      limitCharecter: null,
+      isErr: false,
+      errMsg: "",
+      isRequire: false
+    },
+    email: { isRequire: false },
+    mobile: { isRequire: false },
+    number: {
+      isDecimal: false,
+      isMin: false,
+      isMax: false,
+      isRequire: false,
+      errMin: false,
+      errMax: false,
+      isEditing: false,
+      minValue: "",
+      maxValue: "",
+      errMinMsg: "",
+      errMaxMsg: ""
+    },
+    date: {
+      isDate: false,
+      amount: null,
+      isErr: false,
+      errMsg: "",
+      isRequire: false
+    },
+    singleChoice: {
+      choices: [{ text: "", isErr: false }],
+      isRequire: false
+    },
+    multiChoice: {
+      choices: [{ text: "", isErr: false }],
+      isRequire: false
+    }
+  }
   return JSON.parse(JSON.stringify(defaultCustomInput))
 }
 
@@ -513,7 +512,9 @@ function onClickSelectSetting(index: number, newSelect: typeSelect) {
 
 function resetCustomerInput(index: number, oldTypeSelected: typeSelect) {
   const element = customerInputs.value[index]
-  const defaultValue = JSON.parse(JSON.stringify(defaultCustomInput))
+  const defaultValue = getDefaultCustomInput()
+
+  console.log('defaultValue :>> ', defaultValue);
 
   element.input.value = "";
   element.input.isErr = false;

@@ -43,17 +43,15 @@
     </div>
 
     <div ref="settingRef">
-      <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef"
-        @openModal="onOpenModalDeleteSetting" :onEdit="false" :productSettingProp="[]"
-        :productDeliveryMethodProp="''" />
+      <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef" @openModal="onOpenModalDeleteSetting"
+        :onEdit="false" :productSettingProp="[]" :productDeliveryMethodProp="''" />
     </div>
 
     <AddProductToast :isOpenToast="isOpenToastAddProduct" />
 
   </div>
 
-  <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel"
-    @confirm="onConfirmCancelFormModel">
+  <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel" @confirm="onConfirmCancelFormModel">
     <template #modal-body-content-bottom>
       <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span>
         เพื่อกลับไปหน้า
@@ -78,8 +76,7 @@
     </template>
   </ConfirmModel>
 
-  <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel"
-    @confirm="OnConfirmGoToProductList">
+  <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel" @confirm="OnConfirmGoToProductList">
 
     <template #modal-body-content-bottom>
       <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไป
@@ -111,8 +108,7 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
-        @click="closeModalOnDeleteVariant">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteVariant">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -135,8 +131,7 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
-        @click="closeModalOnDeleteSetting">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteSetting">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -613,8 +608,6 @@ function onRedirect(page_add_product: string) {
   flex-direction: row;
   justify-content: space-between;
 }
-
-.header-section {}
 
 .nav-header-text {
   color: var(--Black, var(--Base-Color-Gray-1000, #000));
