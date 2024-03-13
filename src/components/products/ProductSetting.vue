@@ -121,7 +121,7 @@
                       fontWeight="thin">จำกัดตัวอักษร</ssk-text>
                     <div style="position: relative; height: 40px;">
                       <input type="number" class="text-input-custom" v-model="customerInputs[i].text.limitCharecter"
-                        placeholder="0" style="width: 100%;" v-if="customerInputs[i].text.isLimit"
+                        placeholder="1" style="width: 100%;" v-if="customerInputs[i].text.isLimit"
                         @input="onInputSettingText(i)" @blur="onInputSettingText(i)"
                         :style="styleErrInputSetting(customerInputs[i].text.isErr)">
                       <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
@@ -212,7 +212,7 @@
                     <div v-if="customerInputs[i].date.isDate" style="display: flex; align-items: center;">
                       <div style="position: relative; margin-left: 20px; margin-right: 10px;">
                         <input type="number" class="text-input-custom-date" v-model="customerInputs[i].date.amount"
-                          placeholder="0" :style="styleErrInputSetting(customerInputs[i].date.isErr)"
+                          placeholder="1" :style="styleErrInputSetting(customerInputs[i].date.isErr)"
                           @input="onInputSettingDate(i)" @blur="onBlurSettingDate(i)">
                         <ssk-text color="red" v-if="customerInputs[i].date.isErr && customerInputs[i].date.isDate"
                           size="xs" style="position: absolute; top: 40px; left: 0;"> กรุณากรอกค่ามากกว่า 0</ssk-text>
