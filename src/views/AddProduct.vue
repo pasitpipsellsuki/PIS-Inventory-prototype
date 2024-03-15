@@ -39,7 +39,7 @@
     <div ref="variationsRef">
       <product-variants :product-code-prop="''" :prodcut-variant-option-prop="[] as VariantItems[]"
         :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
-        @openModal="onOpenModalDeleteVariant" />
+        @openModal="onOpenModalDeleteVariant" :product-physical="isPhysicalProduct" />
     </div>
 
     <div ref="settingRef">
@@ -198,7 +198,6 @@ const scrollPosition = ref(window.scrollY)
 const isOpenToastAddProduct = ref(false)
 
 const target = ref(null)
-onClickOutside(target, event => console.log(event))
 
 
 const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
@@ -402,7 +401,6 @@ function createRequestBody() {
       barcode: variant.barcode,
       sku: variant.sku,
       stock: variant.stock,
-      description: variant.description,
       price: parseFloat(variant.price),
       images: variant.images,
     })),
@@ -441,12 +439,13 @@ const isButtonSubmitDisabled = computed(() => {
   const isVariantInfoComplete = !!(
     productVariantRef.value?.validateProductOptionVariant()
   )
-
   const isProductCodeIsValid = productVariantRef.value?.validateProductCode()
 
   const isSettingComplete = productSettingRef.value?.validateProductSetting()
 
   return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
+  // return (!isImagesComplete || !isBasicInfoComplete || !isSettingComplete || !isProductCodeIsValid);
+
 });
 
 function onCloseToastAddProduct() {

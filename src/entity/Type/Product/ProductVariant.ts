@@ -2,11 +2,17 @@ export type ProductVariantItem = {
   name: string
   sku: string
   barcode: string
-  description: string
   price: any
   stock: string
   images: {
     id: string
     image_url: string
   }[]
+  status: string
+  skuError: boolean
+  skuErrorlengthLessThan2: boolean
+  skuErrorlengthMoreThan30: boolean
+  skuErroridenticalProductCode: boolean
+  skuErroridenticalProductCodeInTable: boolean
+  priceError: boolean
 }

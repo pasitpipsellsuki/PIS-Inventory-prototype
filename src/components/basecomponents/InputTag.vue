@@ -9,7 +9,8 @@
     <ssk-icon v-if="singleDeleteTag" size="md" name="outline-x-circle" class="outline-x-circle" @click="removeTagIcon"
       themeColor="gray"></ssk-icon>
     <ul class="tags" ref="tagsUl">
-      <li v-for="(tag, index) in tagsOnEdit" :key="tag" class="tag" :class="{ duplicate: tag === duplicate }">
+      <li ref="tagsLI" v-for="(tag, index) in tagsOnEdit" :key="tag" class="tag"
+        :class="{ duplicate: tag === duplicate }">
         <div v-if="!tag.isEdit">
           {{ tag.subVarinatName }}
         </div>
@@ -38,7 +39,7 @@ interface Props {
 }
 
 // Props
-const emit = defineEmits(['modelValue'])
+const emit = defineEmits(['modelValue', 'addTag', 'removeTag', 'removeTagIcon'])
 const { name, modelValue, options, allowCustom, showCount, onEdit, prodcutVariantDetailsProp, inputWidth, inputPlaceHolder, singleDeleteTag } = defineProps(['name', 'modelValue', 'options', 'allowCustom', 'showCount', 'onEdit', 'prodcutVariantDetailsProp', 'inputWidth', 'inputPlaceHolder', 'singleDeleteTag']);
 
 // Tags
@@ -48,7 +49,7 @@ const newTag = ref("");
 const id = Math.random().toString(36).substring(7);
 const paddingLeft = ref(10);
 const tagCount = ref(0);
-const tagLength = ref(50);
+const tagLength = ref(20);
 
 const setTagCount = () => {
   if (newTag.value.length <= tagLength.value) {
@@ -67,20 +68,22 @@ const addTag = (tag: string) => {
     tags.value.push(tag);
     tagsOnEdit.value.push({ subVarinatName: tag, isEdit: false });
     newTag.value = ""; // reset newTag
+    emit('addTag');
   }
   newTag.value = "";
   tagCount.value = 0;
 };
 
-
 const removeTag = (index: number) => {
   tags.value.splice(index, 1);
   tagsOnEdit.value.splice(index, 1);
+  emit("removeTag");
 };
 
 const removeTagIcon = () => {
   tags.value.length = 0;
   tagsOnEdit.value.length = 0;
+  emit("removeTagIcon");
 };
 
 const EditTag = (tag: string, index: number) => {
@@ -123,6 +126,22 @@ const availableOptions = computed(() => {
   if (!options) return false;
   return options.filter((option: string) => !tags.value.includes(option));
 });
+
+// Input Tag Expnad Functions and Variables// 
+function onAddTagExpnad() {
+  getWidthTagLI()
+}
+
+const tagsLI = ref<Array<HTMLLIElement | null>>([]);
+
+// get single tag width that has been addded
+const getWidthTagLI = (index: number) => {
+  const liElement = tagsLI.value[index];
+  nextTick()
+  return liElement?.offsetWidth
+};
+
+
 </script>
 <style scoped>
 .text-input-sub-variant {

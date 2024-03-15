@@ -49,7 +49,8 @@
         :product-code-prop="storeProductOnEdit.productItemById.productCode"
         :prodcut-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
         :prodcut-variant-details-prop="storeProductOnEdit.productItemById.productVariantDetails" ref="productVariantRef"
-        :product-id-prop="storeProductOnEdit.productItemById.id" @openModal="onOpenModalDeleteVariant" />
+        :product-id-prop="storeProductOnEdit.productItemById.id" @openModal="onOpenModalDeleteVariant"
+        :product-physical="isPhysicalProduct" />
     </div>
 
     <div ref="settingRef">
@@ -397,7 +398,6 @@ function createRequestBody() {
       barcode: variant.barcode,
       sku: variant.sku,
       stock: variant.stock,
-      description: variant.description,
       price: parseFloat(variant.price),
       images: variant.images,
     })),
@@ -433,15 +433,15 @@ const isButtonSubmitDisabled = computed(() => {
 
   const isBasicInfoComplete = basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
 
-  const isVariantInfoComplete = !!(
-    productVariantRef.value?.validateProductOptionVariant()
-  )
+  // const isVariantInfoComplete = !!(
+  //   productVariantRef.value?.validateProductOptionVariant()
+  // )
 
   const isProductCodeIsValid = productVariantRef.value?.validateProductCode()
 
   const isSettingComplete = productSettingRef.value?.validateProductSetting()
 
-  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
+  return (!isImagesComplete || !isBasicInfoComplete || !isSettingComplete || !isProductCodeIsValid);
 
   // return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete);
 });

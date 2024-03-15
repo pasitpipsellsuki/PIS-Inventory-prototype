@@ -19,6 +19,7 @@ export default defineConfig({
               'ssk-icon',
               'ssk-text',
               'ssk-toast',
+              'ssk-toggle'
             ].includes(tag)
         }
       }

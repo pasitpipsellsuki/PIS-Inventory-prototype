@@ -9,14 +9,13 @@
     <!-- Productcode section -->
     <div class="product-code">
       <div class="topic-input-text">
-        <p>ProductCode<span style="color: red;"> *</span></p>
+        <p>Product Code<span style="color: red;"> *</span></p>
       </div>
       <input class="text-input" :class="{
         'on-error-validation-border':
           productCodeValidation.require ||
           productCodeValidation.identicalProductCode ||
-          productCodeValidation.lengthLessThan2 ||
-          productCodeValidation.lengthMoreThan30,
+          productCodeValidation.lengthLessThan2
 
       }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode" @blur="validateProductCode"
         style="width: 980px">
@@ -24,7 +23,6 @@
         <div class="validation-text">
           <p v-if="productCodeValidation.require">กรุณากรอกรหัสสินค้า</p>
           <p v-else-if="productCodeValidation.lengthLessThan2">กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร</p>
-          <p v-else-if="productCodeValidation.lengthMoreThan30">รหัสสินค้ารองรับสูงสุด 30 ตัวอักษร</p>
           <p v-else-if="productCodeValidation.identicalProductCode">รหัสสินค้าซ้ำ</p>
         </div>
       </div>
@@ -54,11 +52,12 @@
                   <div class="icon-input-container">
                     <ssk-icon class="icon-chevron"
                       :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'" color="#6B7280"
-                      @click="onInputClick(index)"></ssk-icon>
+                      @click="onInputSuggestionBarClick(index)"></ssk-icon>
                     <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
-                      @focus="onInputFocus(index)" style="width: 360px;" @click="onInputClick(index)"
-                      @input="validateVariantAttribute(item, index)"
-                      :class="{ 'text-input-variant-on-error': productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index }">
+                      @focus="onInputSuggestionBarFocus(index)" style="width: 360px;"
+                      @click="onInputSuggestionBarClick(index)" @input="validateVariantAttribute(item, index)"
+                      :class="{ 'text-input-variant-on-error': productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index }"
+                      :maxlength="20">
                   </div>
                 </OnClickOutside>
 
@@ -66,8 +65,8 @@
 
                 <div v-if="showSuggestions === index">
                   <ul class="ul-search-variant">
-                    <li class="li-search-variant" v-for="(obj, objIndex) in filteredItems(item.variant)" :key="objIndex"
-                      @click="onClickSelectVariant(item, obj.name, index)">
+                    <li class="li-search-variant" v-for="(obj, objIndex) in filteredItemsInSuggestionBar(item.variant)"
+                      :key="objIndex" @click="onClickSelectVariant(item, obj.name, index)">
                       {{ obj.name }}
                     </li>
                   </ul>
@@ -83,7 +82,9 @@
 
               <div class="middle-variant-container">
                 <Inputtag v-model="item.subVariant" :prodcut-variant-details-prop="prodcutVariantDetailsProp"
-                  input-width="552" input-place-holder="กรอกตัวเลือกย่อย" :single-delete-tag="true" />
+                  input-width="552" input-place-holder="กรอกตัวเลือกย่อย" :single-delete-tag="true"
+                  @addTag="addSubVariantsDetails" @removeTag="deleteSingleTagInVariantOptions"
+                  @removeTagIcon="deleteSingleTagInVariantOptions" />
               </div>
 
               <div class="right-variant-container">
@@ -102,31 +103,30 @@
         </div>
 
         <!-- Single variant table -->
-        <div class="inner-container-table-single-variant" v-if="(variantOptions.length === 0)">
+        <div class="inner-container-table-single-variant" v-if="variantOptions.length === 0">
           <!-- Table Section -->
           <div class="variant-table-container">
             <table class="table-variant table-variant-single">
               <thead class="variant-table-header">
-                <tr class="table-header-row-single">
+                <tr class="table-header-row-single"
+                  :style="{ gridTemplateColumns: productPhysical ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)' }">
                   <th id="table-header-sku">SKU<span style="color: red;"> *</span></th>
                   <th id="table-header-barcode">บาร์โค้ด</th>
                   <th id="table-header-price">ราคา<span style="color: red;"> *</span></th>
-                  <th id="table-header-stock">Stock ตั้งต้น</th>
+                  <th id="table-header-stock" v-if="productPhysical">Stock ตั้งต้น</th>
                 </tr>
               </thead>
               <tbody class="variant-table-body" id="table-row-data">
-
-                <template v-for="(item, index) in Object.entries(subVariantItems)" :key="index">
-                  <tr class="table-data-row table-data-row-single"
-                    :class="{ 'table-data-row-no-border': openedhindenrow.includes(index) }"
-                    :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }">
+                <template v-for="(item, index) in Object.entries(singleSubVariantDetails)" :key="index">
+                  <tr class="table-data-row table-data-row-single" :class="'table-data-row-no-border'"
+                    :style="{ gridTemplateColumns: productPhysical ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)' }">
                     <td id="table-data-sku">
                       <input class="table-data-sku-input"
                         :class="{ 'table-data-sku-input-on-error': item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthMoreThan30 || item[1].skuErroridenticalProductCode }"
                         placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)"
                         @blur="validateProductCodeInVariant(item)" style="width: 100%;">
                       <div class="helper-text" id="product-code-id"
-                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
+                        v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
                         <div class="validation-text">
                           <p v-if="item[1].skuError">กรุณากรอกรหัส SKU</p>
                           <p v-else-if="item[1].skuErrorlengthLessThan2">กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร</p>
@@ -140,7 +140,7 @@
                       <input class="table-data-barcode-input" placeholder="1234567890123" v-model="item[1].barcode"
                         @input="validateProductBarcode(item)" style="width: 100%;">
                       <div class="helper-text" id="product-code-id"
-                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
+                        v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
                       </div>
                     </td>
 
@@ -149,17 +149,22 @@
                         :class="{ 'table-data-price-input-on-error': item[1].priceError }" placeholder="0"
                         v-model="item[1].price" @input="validateProductPriceSubVariant(item)"
                         @blur="validateProductPriceSubVariant(item)" style="width: 100%;">
+
                       <div class="helper-text" id="product-code-id"
-                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
+                        v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
+                        <div class="validation-text">
+                          <p v-if="item[1].priceError">กรุณากรอก ราคาสินค้า</p>
+                        </div>
                       </div>
+
                     </td>
 
-                    <td id="table-data-stock">
+                    <td id="table-data-stock" v-if="productPhysical">
                       <input class="table-data-stock-input" placeholder="0" v-model="item[1].stock"
                         @input="validateProductStockSubVariant(item)" @blur="validateProductStockSubVariant(item)"
                         style="width: 100%;">
                       <div class="helper-text" id="product-code-id"
-                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
+                        v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
                       </div>
                     </td>
                   </tr>
@@ -179,7 +184,7 @@
                 <p class="topic-input-text">ตั้งราคาเดียวกันทั้งหมด</p>
                 <div class="variant-apply-all-inner-container">
                   <input class="price-variant-input" placeholder="กรอกราคาสินค้า" v-model="applyProductprice"
-                    @input="validateProductVariantPrice" />
+                    @input="validateProductVariantPriceApplyAll" />
                   <button class="price-variant-button" @click="applyPriceToAllProducts">
                     ตกลง
                   </button>
@@ -190,7 +195,7 @@
                 <p class="topic-input-text">ตั้ง Stock ตั้งต้นเท่ากันทั้งหมด</p>
                 <div class="variant-apply-all-inner-container">
                   <input class="price-variant-input" placeholder="กรอกจำนวนสินค้า" v-model="applyProductstock"
-                    @input="validateProductVariantStock" />
+                    @input="validateProductVariantStockApplyAll" />
                   <button class="product-number-variant-button" @click="applyStockToAllProducts">
                     ตกลง
                   </button>
@@ -216,16 +221,17 @@
               </thead>
               <tbody class="variant-table-body" id="table-row-data">
 
-                <template v-for="(item, index) in Object.entries(subVariantItems)" :key="index">
+                <template v-for="(item, index) in Object.entries(multiSubVariantDetails)" :key="index">
+                  {{ item[1].images[0]?.image_url }}
                   <tr class="table-data-row table-data-row-multi" v-if="isShowVariant(index)"
                     :class="{ 'table-data-row-no-border': openedhindenrow.includes(index) }"
                     :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }">
                     <td id="table-data-img" :colspan="columnCount">
                       <div v-if="!onEdit" class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
-                        @click="openSelectImageModel(index, item[1].images[0].image_url)">
+                        @click="openSelectImageModel(index, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${storeAddProduct.productVariant[index].images[0].image_url !== '' ? storeAddProduct.productVariant[index].images[0].image_url : '/UploadImage.png'})`,
+                          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
                           'background-repeat': 'no-repeat',
                           'background-size': '100% 100%',
                           'width': '50px',
@@ -236,9 +242,9 @@
                       </div>
                       <div v-if="onEdit" style="height: 50px; width: 50px; " class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
-                        @click="openSelectImageModel(index, storeProductOnEdit.productItemById.productVariantDetails[index]?.images[0]?.image_url)">
+                        @click="openSelectImageModel(index, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${(storeProductOnEdit.productVariant[index]?.images[0]?.image_url || '/UploadImage.png')})`,
+                          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
                           'background-repeat': 'no-repeat',
                           'background-size': '100% 100%',
                           'width': '50px',
@@ -254,17 +260,23 @@
                     </td>
 
                     <td id="table-data-sku">
-                      <input class="table-data-sku-input"
-                        :class="{ 'table-data-sku-input-on-error': item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthMoreThan30 || item[1].skuErroridenticalProductCode }"
-                        placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)"
-                        @blur="validateProductCodeInVariant(item)">
+                      <div id="variant-item-sku">
+                        <input class="table-data-sku-input"
+                          :class="{ 'table-data-sku-input-on-error': item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthMoreThan30 || item[1].skuErroridenticalProductCode || item[1].skuErroridenticalProductCodeInTable }"
+                          placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)"
+                          @blur="validateProductCodeInVariant(item)">
+                      </div>
+
+                      <!-- <p v-if="item[1].skuError" style="font-size: 18px; align-self: self-start;">กรุณากรอกรหัส SKU</p> -->
                       <div class="helper-text" id="product-code-id"
-                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
+                        v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode || item[1].skuErroridenticalProductCodeInTable">
                         <div class="validation-text">
                           <p v-if="item[1].skuError">กรุณากรอกรหัส SKU</p>
                           <p v-else-if="item[1].skuErrorlengthLessThan2">กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร</p>
                           <p v-else-if="item[1].skuErrorlengthMoreThan30">รหัสสินค้ารองรับสูงสุด 30 ตัวอักษร</p>
-                          <p v-else-if="item[1].skuErroridenticalProductCode">รหัส SKU ซ้ำ</p>
+                          <p
+                            v-else-if="item[1].skuErroridenticalProductCode || item[1].skuErroridenticalProductCodeInTable">
+                            รหัส SKU ซ้ำ</p>
                         </div>
                       </div>
                     </td>
@@ -272,9 +284,7 @@
                     <td id="table-data-barcode">
                       <input class="table-data-barcode-input" placeholder="1234567890123" v-model="item[1].barcode"
                         @input="validateProductBarcode(item)">
-                      <div class="helper-text" id="product-code-id"
-                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
-                      </div>
+
                     </td>
 
                     <td id="table-data-price">
@@ -282,20 +292,24 @@
                         :class="{ 'table-data-price-input-on-error': item[1].priceError }" placeholder="0"
                         v-model="item[1].price" @input="validateProductPriceSubVariant(item)"
                         @blur="validateProductPriceSubVariant(item)">
+
                       <div class="helper-text" id="product-code-id"
-                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
+                        v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode || item[1].skuErroridenticalProductCodeInTable">
+                        <div class="validation-text">
+                          <p v-if="item[1].priceError">กรุณากรอก ราคาสินค้า</p>
+                        </div>
                       </div>
                     </td>
 
                     <td id="table-data-stock">
                       <input class="table-data-stock-input" placeholder="0" v-model="item[1].stock"
                         @input="validateProductStockSubVariant(item)" @blur="validateProductStockSubVariant(item)">
-                      <div class="helper-text" id="product-code-id"
-                        v-if="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
-                      </div>
+
                     </td>
+
                     <td id="table-data-status">
-                      <ssk-toggle size="md"></ssk-toggle>
+                      <ssk-toggle size="md" :checked="item[1].status == 'active'"
+                        @click="toggleStatusSubVariantsDetails(item[1])"></ssk-toggle>
                     </td>
                   </tr>
                 </template>
@@ -305,7 +319,7 @@
 
           <!-- Is showmore button -->
           <div class="show-more-button-container"
-            v-if="isShowTableMultiVariant && Object.keys(subVariantItems).length > limitVariant.tableVariantItem"
+            v-if="isShowTableMultiVariant && Object.keys(multiSubVariantDetails).length > limitVariant.tableVariantItem"
             @click="isShowAllTableMultiVariant = !isShowAllTableMultiVariant">
             <button>
               <ssk-text size="md" color="black.900">{{ textButtonShowmore }}</ssk-text>
@@ -317,8 +331,8 @@
       </div>
     </div>
     <BaseSelectionImageModel :isOpenDialog="imageSelectionModel.show" :dialogTitle="imageSelectionModel.title"
-      :dialogText="imageSelectionModel.text" :img-url="imgUrlOnSelected" @close="closeModal" @confirm="confrimModal"
-      :on-edit="onEdit" />
+      :dialogText="imageSelectionModel.text" :img-url="imgUrlOnSelected" @close="closeModal"
+      @confirm="confrimModalSelectImageModel" :on-edit="onEdit" />
   </div>
 </template>
 
@@ -330,53 +344,45 @@ import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import { useProductVaraints } from "@/stores/ProductVariants/ProductVariantsModule"
 import { filteredProductPrice } from '@/utils/ValidationRules/Product/PriceValidation'
+import { filteredProductPriceLimit } from '@/utils/ValidationRules/Product/PriceLimitValidation'
 import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/ProductSubVariantPriceValidation'
 import { filteredProductBarCode } from '@/utils/ValidationRules/Product/BarCodeValidation'
 import { filteredProductStock } from '@/utils/ValidationRules/Product/StockValidation'
 import { useRoute } from 'vue-router';
-import { ref, onMounted, computed, type Ref } from 'vue'
+import { ref, onMounted, computed, type Ref, watch } from 'vue'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
 import BaseSelectionImageModel from '@/components/basecomponents/BaseSelectionImageModel.vue'
 import { OnClickOutside } from '@vueuse/components'
 import { useIframe } from "@/stores/Iframe/Iframe"
+import type { ProductVariantItem } from "@/entity/Type/Product/ProductVariant"
 
 const store = useAddProduct();
 const storeAddProduct = useAddProduct();
 const storeIframe = useIframe();
 const storeProductOnEdit = useEditProduct();
 const storeProductVariants = useProductVaraints();
-const route = useRoute();
 
 const emit = defineEmits(['openModal']);
-const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp, productIdProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'productIdProp']);
+const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp, productIdProp, productPhysical } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'productIdProp', 'productPhysical']);
 const columnCount = 6;
 
-onMounted(() => {
-  initialize();
-});
-
+// Image 
 let indexOfSelectedImageVariant = ref(0)
 let imgUrlOnSelected = ref('/UploadImage.png');
-
 const imageSelectionModel = ref({
   show: false,
   title: "เลือกรูปภาพจากคลัง Assets",
   text: "คุณต้องการลบสินค้าหรือไม่",
 })
-const openedhindenrow: any = ref([]);
+
+// Product Code variables
 const productCode = ref(productCodeProp != '' ? productCodeProp : generateRandomProductCodeString(16));
 const productId = ref(productIdProp)
 const productCodeCount = ref(0);
-const isProductCodeAvailable = ref(true);
-const productCodeValidation = ref({
-  require: false,
-  lengthLessThan2: false,
-  lengthMoreThan30: false,
-  identicalProductCode: false,
-});
 
+// Suggestions bar variables
 const nameTimer = ref<number | any>(null);
 const nameTimer2 = ref<number | any>(null);
 const showSuggestions = ref<number | null>(null);
@@ -386,30 +392,272 @@ const defaultSuggestions = [
   { id: 3, name: 'ขนาด' },
   { id: 4, name: 'รุ่น' }
 ]
+let isFirstClickOnSuggestionBar = true;
 
+// Apply All variables 
 const applyProductprice = ref('')
 const applyProductstock = ref('')
-const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp == '' ? [] : prodcutVariantOptionProp)
-const subVariantDetails = ref<Record<string, any>>({});
+
+// Validation variables
 const productVariantPriceValidationRequire = ref(false);
 const productVariantSkuValidationRequire = ref(false);
+const productVariantAttributeErrorIdentical = ref(false);
 const productskuErroridenticalProductCode = ref(false);
 const productskuErrorLengthLessthan2 = ref(false);
-const productVariantAttributeErrorIdentical = ref(false);
 const VariantAttributeErrorIndex: Ref<number | null> = ref(null);
-let isFirstClickOnSuggestionBar = true;
+
+const isProductCodeAvailable = ref(true);
+const productCodeValidation = ref({
+  require: false,
+  lengthLessThan2: false,
+  identicalProductCode: false,
+});
+
+let validationVariantsState = ref({
+  isProductCodeValid: false,
+});
+
+// Variants variables 
+const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp.length == 0 ? [] : prodcutVariantOptionProp)
+const subVariantDetails = ref<Record<string, any>>({});
 const limitVariant = { multipleVariantOption: 2, tableVariantItem: 10 }
-const isShowAllTableMultiVariant = ref(false)
+const isShowAllTableMultiVariant = ref(false);
 const variantOptionsCount = computed(() => `(${variantOptions.value.length}/${limitVariant.multipleVariantOption})`)
 const isShowTableMultiVariant = computed(() => Object.values(variantOptions.value).some(subItem => subItem.variant !== "" && subItem.subVariant.length > 0));
 const textButtonShowmore = computed(() => isShowAllTableMultiVariant.value ? "แสดงน้อยลง" : "แสดงทั้งหมด")
+const openedhindenrow: any = ref([]);
+
+const singleSubVariantDetails = ref<Record<string, ProductVariantItem>>({
+  "0": {
+    "name": '',
+    "sku": productCode.value,
+    "barcode": "",
+    "price": "",
+    "stock": "",
+    "images": [
+      {
+        "id": "",
+        "image_url": ""
+      }
+    ],
+    "skuError": false,
+    "skuErrorlengthLessThan2": false,
+    "skuErrorlengthMoreThan30": false,
+    "skuErroridenticalProductCode": false,
+    "skuErroridenticalProductCodeInTable": false,
+    "priceError": false,
+    "status": 'active'
+  }
+});
+
+const multiSubVariantDetails = ref<Record<string, ProductVariantItem>>({});
+
+
+const newSubVariantDetailsObject = ref({
+  "name": '',
+  "sku": productCode.value,
+  "barcode": "",
+  "price": "",
+  "stock": "",
+  "images": [
+    {
+      "id": "",
+      "image_url": ""
+    }
+  ],
+  "skuError": false,
+  "skuErrorlengthLessThan2": false,
+  "skuErrorlengthMoreThan30": false,
+  "skuErroridenticalProductCode": false,
+  "skuErroridenticalProductCodeInTable": false,
+  "priceError": false,
+  "status": 'active'
+})
+
+watch(variantOptions.value, (newVariantOptions) => {
+  if (newVariantOptions.length > 0) {
+    resetSingleSubVariant()
+  }
+})
+
+function resetSingleSubVariant() {
+  const defaultSubVariantDetail = JSON.parse(JSON.stringify(newSubVariantDetailsObject.value))
+  singleSubVariantDetails.value[0] = defaultSubVariantDetail
+  singleSubVariantDetails.value[0].sku = productCode.value
+}
+
+// Initialize DATA
+
+onMounted(() => {
+  initialize();
+});
 
 function initialize() {
   if (onEdit) {
     setProductVariant()
   }
+  setProductVariant()
   setProductCode()
 }
+
+// Function for set up product code
+
+function setProductCode() {
+
+  store.SET_PRODUCT_CODE(productCode.value)
+  productCodeCount.value = productCode.value.length
+  if (!onEdit) {
+    validateProductCode()
+  }
+}
+
+// Function ADD and DELETE SubVariantsDetails
+
+function setProductVariant() {
+  if (onEdit) {
+    storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+    storeProductOnEdit.SET_PRODUCT_VARIANT(subVariantDetails.value)
+  } else {
+    storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+    storeAddProduct.SET_PRODUCT_VARIANT(subVariantDetails.value)
+  }
+
+  validateProductOptionVariant()
+}
+
+function addSubVariantsDetails() {
+  const subVariants = createSubVariantsFromVariantOptions(variantOptions.value)
+  const combinedVariantsArray: string[] = generateCombinations(subVariants);
+
+  // Filter in case of infront or after "/" have no charecter will remove it. 
+  const combinationADD = combinedVariantsArray.map(str => str.replace(/^\/|\/$/g, '')).map(item => ' ' + item);
+  const newObj = ref({}) as Record<string, any>;
+
+  // ADD SubVariantsDetails
+  for (let key of combinationADD) {
+
+    // if object exist replace it with the same value 
+    if (multiSubVariantDetails.value[key]) {
+      newObj.value[key] = multiSubVariantDetails.value[key]
+    }
+    // push new object sub variant details
+    else {
+      newObj.value[key] = { ...newSubVariantDetailsObject.value }
+      newObj.value[key].name = key;
+      newObj.value[key].sku = `${productCode.value}`
+    }
+
+  }
+
+  multiSubVariantDetails.value = newObj.value
+
+  storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+  storeAddProduct.SET_PRODUCT_VARIANT(multiSubVariantDetails.value)
+
+  storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+  storeProductOnEdit.SET_PRODUCT_VARIANT(multiSubVariantDetails.value)
+
+}
+
+function deleteSingleTagInVariantOptions() {
+
+  const subVariants = createSubVariantsFromVariantOptions(variantOptions.value)
+  const combinedVariantsArray: string[] = generateCombinations(subVariants);
+
+  const combinationDelete = combinedVariantsArray.map(str => str.replace(/^\/|\/$/g, '')).map(item => ' ' + item);
+  const newObj = ref({}) as Record<string, any>;
+
+
+  for (let key of combinationDelete)
+    if (multiSubVariantDetails.value[key]) {
+      newObj.value[key] = multiSubVariantDetails.value[key]
+    } else {
+      newObj.value[key] = { ...newSubVariantDetailsObject.value }
+      newObj.value[key].name = key;
+    }
+
+  multiSubVariantDetails.value = newObj.value
+
+  storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+  storeAddProduct.SET_PRODUCT_VARIANT(multiSubVariantDetails.value)
+
+  storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+  storeProductOnEdit.SET_PRODUCT_VARIANT(multiSubVariantDetails.value)
+}
+
+function createSubVariantsFromVariantOptions(variantOptions: any) {
+  return variantOptions.map((variant: any) => variant.subVariant);
+}
+
+function addProductVariantOption(mainVariant: any, subVariant: any) {
+  const id = variantOptions.value.length > 0 ? variantOptions.value[variantOptions.value.length - 1]._id + 1 : 1;
+  let newVariantOption = { _id: id, variant: mainVariant, subVariant: subVariant };
+  variantOptions.value.push(newVariantOption);
+
+  storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+  storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+}
+
+function deleteProductVariant(item: any) {
+  const index = variantOptions.value.indexOf(item);
+  const isFieldEmpty = item.variant.length === 0 && item.subVariant.length === 0
+  const appName = storeIframe.appName
+  if (isFieldEmpty) {
+    confirmDeleteProductVariant(index)
+  }
+  else {
+    if (appName) {
+      const data = {
+        topic: 'pis.product.variant',
+        sender: 'pis.product',
+        payload: {
+          "modal": {
+            "message": "คุณต้องการลบ Variant นี้ ใช่หรือไม่",
+            "icon": {
+              "name": "warning",
+              "color": "ssk-color-red"
+            },
+            "data": {
+              "id": index
+            }
+          }
+        }
+      }
+      window.parent.postMessage(JSON.stringify(data), '*');
+
+    } else {
+      emit('openModal', index)
+    }
+  }
+
+}
+
+window.addEventListener('message', (event) => {
+  if (typeof event.data === 'object') {
+    // If event.data is already an object, use it directly
+    const data = event.data;
+    if (data.topic === "sellercenter.product.variant.reply") {
+      confirmDeleteProductVariant(data.payload.data.id);
+    }
+  } else {
+    try {
+      const data = JSON.parse(event.data);
+      if (data.topic === "sellercenter.product.variant.reply") {
+        confirmDeleteProductVariant(data.payload.data.id);
+      }
+    } catch (error) {
+      console.error("Error parsing JSON:", error);
+    }
+  }
+});
+
+function confirmDeleteProductVariant(index: any) {
+  if (index !== -1) {
+    variantOptions.value.splice(index, 1);
+    productVariantAttributeErrorIdentical.value = false;
+    deleteSingleTagInVariantOptions()
+  }
+};
 
 function isShowVariant(index: number) {
   if (isShowAllTableMultiVariant.value) {
@@ -423,15 +671,16 @@ function isShowVariant(index: number) {
   }
 }
 
-function togglehindenrow(index: number) {
-  const indexOfIndex = openedhindenrow.value.indexOf(index);
-
-  if (indexOfIndex !== -1) {
-    openedhindenrow.value.splice(indexOfIndex, 1);
-  } else {
-    openedhindenrow.value.push(index);
+function toggleStatusSubVariantsDetails(data: any) {
+  if (data.status == 'active') {
+    data.status = 'inactive'
+  } else if (data.status == 'inactive') {
+    data.status = 'active'
   }
 }
+
+
+// Function for Model  
 
 function openSelectImageModel(index: number, data: string) {
   if (data) {
@@ -444,16 +693,16 @@ function openSelectImageModel(index: number, data: string) {
   imageSelectionModel.value.show = true
 }
 
-function confrimModal(imageUrl: string, imageId: string) {
+function confrimModalSelectImageModel(imageUrl: string, imageId: string) {
 
   // storeProductOnEdit.productItemById.productVariantDetails.images.image_url = imageUrl;
   if (onEdit) {
-    subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
-    subVariantItems.value[indexOfSelectedImageVariant.value].images[0].id = imageId;
+    multiSubVariantDetails.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
+    multiSubVariantDetails.value[indexOfSelectedImageVariant.value].images[0].id = imageId;
 
   } else {
-    subVariantItems.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
-    subVariantItems.value[indexOfSelectedImageVariant.value].images[0].id = imageId;
+    multiSubVariantDetails.value[indexOfSelectedImageVariant.value].images[0].image_url = imageUrl;
+    multiSubVariantDetails.value[indexOfSelectedImageVariant.value].images[0].id = imageId;
   }
   imageSelectionModel.value.show = false
 }
@@ -480,81 +729,102 @@ function findIndexByImageUrl(targetImageUrl: string) {
   }
 }
 
-function setProductCode() {
 
-  store.SET_PRODUCT_CODE(productCode.value)
+// Validation Function
+
+const updateProductCode = () => {
+  storeProductOnEdit.SET_PRODUCT_CODE(productCode.value)
   productCodeCount.value = productCode.value.length
-  if (!onEdit) {
-    validateProductCode()
-  }
 }
 
-let validationVariantsState = ref({
-  isProductCodeValid: false,
-});
+// - Vallidation Product Code 
+
+function isStringEmpty(ProductData: string) {
+  return ProductData === '';
+}
+
+function isStringLengthLessThan2(ProductData: string) {
+  return ProductData.length < 2;
+}
+
+function setValidationProductCodeState(require: boolean, lengthLessThan2: boolean, identicalProductCode: boolean, isProductCodeValid: boolean) {
+  productCodeValidation.value.require = require;
+  productCodeValidation.value.lengthLessThan2 = lengthLessThan2;
+  productCodeValidation.value.identicalProductCode = identicalProductCode;
+  validationVariantsState.value.isProductCodeValid = isProductCodeValid;
+}
 
 function validateProductCode() {
   productCode.value = filteredProductCode(productCode.value);
   updateProductCode();
+  checkAvailableProductCode();
 
-  const trimmedName = productCode.value.trim();
-  checkAvailableProductCode()
+  const trimmedProductCode = productCode.value.trim();
 
-  if (trimmedName === '') {
-    productCodeValidation.value.require = true;
-    validationVariantsState.value.isProductCodeValid = false;
-  } else if (isLengthLessThan2(productCode.value)) {
-    productCodeValidation.value.lengthLessThan2 = true;
-    productCodeValidation.value.require = false;
-    validationVariantsState.value.isProductCodeValid = false;
-  } else if (isProductCodeAvailable.value === false) {
-    productCodeValidation.value.identicalProductCode = true;
-    productCodeValidation.value.lengthMoreThan30 = false;
-    productCodeValidation.value.lengthLessThan2 = false;
-    productCodeValidation.value.require = false;
-    validationVariantsState.value.isProductCodeValid = false;
+  if (isStringEmpty(trimmedProductCode)) {
+    setValidationProductCodeState(true, false, false, false);
+    return false;
   }
-  else {
-    productCodeValidation.value.lengthMoreThan30 = false;
-    productCodeValidation.value.lengthLessThan2 = false;
-    productCodeValidation.value.require = false;
-    productCodeValidation.value.identicalProductCode = false;
-    validationVariantsState.value.isProductCodeValid = true;
-    return true
+
+  if (isStringLengthLessThan2(productCode.value)) {
+    setValidationProductCodeState(false, true, false, false);
+    return false;
   }
-  validationVariantsState.value.isProductCodeValid = false;
-  return false
+
+  if (!isProductCodeAvailable.value) {
+    setValidationProductCodeState(false, false, true, false);
+    return false;
+  }
+
+  setValidationProductCodeState(false, false, false, false);
+  return true;
 }
 
 function validateProductCodeInVariant(item: any) {
-
   item[1].sku = filteredProductCode(item[1].sku);
   checkAvailableProductCodeInDataTable(item)
+  const isSkuExistInTable = checkIdenticalSkuInTable(item[1])
 
-  if (item[1].sku === '') {
+  if (isStringEmpty(item[1].sku)) {
     productVariantSkuValidationRequire.value = true;
     item[1].skuError = true;
-  } else if (isLengthLessThan2(item[1].sku)) {
+  } else if (isStringLengthLessThan2(item[1].sku)) {
     productskuErrorLengthLessthan2.value = true;
-    productVariantSkuValidationRequire.value = true;
+    productVariantSkuValidationRequire.value = false;
     item[1].skuErrorlengthLessThan2 = true;
     item[1].skuError = false;
   } else if (item[1].skuErroridenticalProductCode) {
     productVariantSkuValidationRequire.value = true;
     item[1].skuError = false;
     item[1].skuErrorlengthLessThan2 = false;
+  } else if (isSkuExistInTable) {
+    item[1].skuError = false;
+    item[1].skuErrorlengthLessThan2 = false;
   }
   else {
     productskuErrorLengthLessthan2.value = false;
-    item[1].skuErroridenticalProductCode = false;
     productVariantSkuValidationRequire.value = false;
+    item[1].skuErroridenticalProductCode = false;
     item[1].skuErrorlengthLessThan2 = false;
     item[1].skuError = false;
+    item[1].skuErroridenticalProductCodeInTable = false;
   }
 }
 
-function validateProductBarcode(item: any) {
-  item[1].barcode = filteredProductBarCode(item[1].barcode);
+function checkIdenticalSkuInTable(itemData: any) {
+  for (const item of Object.values(multiSubVariantDetails.value)) {
+    if (!(item.name == itemData.name)) {
+      if (item.sku == itemData.sku) {
+        itemData.skuErroridenticalProductCodeInTable = true;
+
+        return true
+      }
+
+    } else {
+      itemData.skuErroridenticalProductCodeInTable = false;
+      return false
+    }
+  }
 }
 
 function validateVariantAttribute(item: any, index: number) {
@@ -578,10 +848,108 @@ function validateVariantAttribute(item: any, index: number) {
   }
 }
 
-const updateProductCode = () => {
-  storeProductOnEdit.SET_PRODUCT_CODE(productCode.value)
-  productCodeCount.value = productCode.value.length
+function validateProductPriceSubVariant(item: any) {
+  item[1].price = filteredProductPriceLimit(item[1]?.price)
+  item[1].price = filteredProductSubVariantPrice(item[1]?.price);
+
+  if (item[1].price === '') {
+    productVariantPriceValidationRequire.value = true;
+    item[1].priceError = true
+  } else {
+    productVariantPriceValidationRequire.value = false;
+    item[1].priceError = false
+    return true;
+  }
+  return true
 }
+
+// Validate with filter on input  
+
+function validateProductBarcode(item: any) {
+  item[1].barcode = filteredProductBarCode(item[1].barcode);
+}
+
+function validateProductStockSubVariant(item?: any) {
+  item[1].stock = filteredProductStock(item[1]?.stock);
+}
+
+
+
+const validateProductVariantPriceApplyAll = () => {
+  applyProductprice.value = filteredProductPrice(applyProductprice.value);
+};
+
+const validateProductVariantStockApplyAll = () => {
+  applyProductstock.value = filteredProductStock(applyProductstock.value);
+};
+
+// main validation
+
+function validateProductOptionVariant() {
+
+
+  // Check if any option variant is empty
+  // const isOptionVariantsEmpty = variantOptions.value.some((option: any) => {
+  //   return option.variant === "" || option.subVariant.length === 0;
+  // });
+
+  // MultiVarian variant
+  if (variantOptions.value.length != 0) {
+
+    if (productVariantSkuValidationRequire.value) {
+      return false
+    } else if (productskuErrorLengthLessthan2.value) {
+      return false
+    } else if (productskuErroridenticalProductCode.value) {
+      return false
+    } else if (productVariantAttributeErrorIdentical.value) {
+      return false
+    }
+    for (const item of Object.values(multiSubVariantDetails.value)) {
+      if (item.price === "" && isShowTableMultiVariant.value) {
+        return false
+      }
+    }
+    return true
+  }
+  // Single variant
+  else if (variantOptions.value.length == 0) {
+
+    if (singleSubVariantDetails.value[0].skuError) {
+      return false
+    } else if (singleSubVariantDetails.value[0].skuErrorlengthLessThan2) {
+      return false
+    } else if (singleSubVariantDetails.value[0].skuErroridenticalProductCode) {
+      return false
+    } else if (singleSubVariantDetails.value[0].price.length <= 0) {
+      return false
+    }
+
+    return true
+  }
+
+  // Check if all Option varient isEmpty
+  // const someOptionVariantHaveValue = variantOptions.value.some((option: any) => {
+  //   return option.variant !== "" && option.subVariant.length !== 0;
+  // })
+
+  // Check if any option variant is empty
+  // const isOptionVariantsEmpty = variantOptions.value.some((option: any) => {
+  //   return option.variant === "" || option.subVariant.length === 0;
+  // });
+
+  // Check if any sub-variant item is empty
+  // const isSubVariantsEmpty = Object.values(subVariantItems).some(item => {
+  //   return item.name === "" || item.price === "" || item.sku === "";
+  // });
+
+  // Check if there are any variant options
+  // const hasVariantOptions = variantOptions.value.length > 0;
+  // && isSubVariantsEmpty
+
+}
+
+// validation with checking API 
 
 function checkAvailableProductCode() {
   if (nameTimer.value !== null) {
@@ -647,204 +1015,9 @@ function checkAvailableProductCodeInDataTable(item: any) {
 
 }
 
-function createSubVariantsFromVariantOptions(variantOptions: any) {
-  return variantOptions.map((variant: any) => variant.subVariant);
-}
+//  SuggestionBar Input
 
-const subVariantItems = computed(() => {
-
-  const subVariants = createSubVariantsFromVariantOptions(variantOptions.value)
-  const combinedVariantsArray: string[] = generateCombinations(subVariants);
-
-  const subVariantDetails = ref<Record<string, any>>({});
-  combinedVariantsArray.forEach((item: any, index: any) => {
-    const variantDetails = prodcutVariantDetailsProp[index];
-    const sku = variantDetails ? variantDetails.sku || '' : storeProductOnEdit.productItemById.productCode + `-${index + 1}`;
-    const barcode = variantDetails ? variantDetails.barcode : '';
-    const price = variantDetails ? variantDetails.price ?? 0 : '';
-    const stock = variantDetails ? variantDetails.stock ?? 0 : '';
-    const image_url = variantDetails ? variantDetails.images[0].image_url : '';
-    subVariantDetails.value[index] = {
-      name: item,
-      sku: onEdit && prodcutVariantDetailsProp.length != 0 ? sku : storeAddProduct.productCode + `-${index + 1}`,
-      barcode: onEdit && prodcutVariantDetailsProp.length != 0 ? barcode : '',
-      description: '',
-      price: onEdit && prodcutVariantDetailsProp.length != 0 ? price : '',
-      stock: onEdit && prodcutVariantDetailsProp.length != 0 ? stock : '',
-      images: [
-        {
-          id: '',
-          image_url: onEdit && prodcutVariantDetailsProp.length != 0 ? image_url : '',
-        }
-      ],
-      skuError: false,
-      skuErrorlengthLessThan2: false,
-      skuErrorlengthMoreThan30: false,
-      skuErroridenticalProductCode: false,
-      priceError: false
-    }
-  })
-
-  storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
-  storeAddProduct.SET_PRODUCT_VARIANT(subVariantDetails.value)
-
-  storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
-  storeProductOnEdit.SET_PRODUCT_VARIANT(subVariantDetails.value)
-
-
-  return subVariantDetails.value
-})
-
-function addProductVariantOption(mainVariant: any, subVariant: any) {
-  const id = variantOptions.value.length > 0 ? variantOptions.value[variantOptions.value.length - 1]._id + 1 : 1;
-  let newVariantOption = { _id: id, variant: mainVariant, subVariant: subVariant };
-  variantOptions.value.push(newVariantOption);
-}
-
-function deleteProductVariant(item: any) {
-  const index = variantOptions.value.indexOf(item);
-  const isFieldEmpty = item.variant.length === 0 && item.subVariant.length === 0
-  const appName = storeIframe.appName
-  if (isFieldEmpty) {
-    confirmDeleteProductVariant(index)
-  }
-  else {
-    if (appName) {
-      const data = {
-        topic: 'pis.product.variant',
-        sender: 'pis.product',
-        payload: {
-          "modal": {
-            "message": "คุณต้องการลบ Variant นี้ ใช่หรือไม่",
-            "icon": {
-              "name": "warning",
-              "color": "ssk-color-red"
-            },
-            "data": {
-              "id": index
-            }
-          }
-        }
-      }
-      window.parent.postMessage(JSON.stringify(data), '*');
-
-    } else {
-      emit('openModal', index)
-    }
-  }
-
-}
-
-
-window.addEventListener('message', (event) => {
-  const data = JSON.parse(event.data)
-  if (data.topic === "sellercenter.product.variant.reply") {
-    confirmDeleteProductVariant(data.payload.data.id)
-  }
-});
-
-function confirmDeleteProductVariant(index: any) {
-  if (index !== -1) {
-    variantOptions.value.splice(index, 1);
-  }
-};
-
-function validateProductOptionVariant() {
-  // Check if all Option varient isEmpty
-  const someOptionVariantHaveValue = variantOptions.value.some((option: any) => {
-    return option.variant !== "" && option.subVariant.length !== 0;
-  })
-
-  // Check if any option variant is empty
-  const isOptionVariantsEmpty = variantOptions.value.some((option: any) => {
-    return option.variant === "" || option.subVariant.length === 0;
-  });
-
-  // Check if any sub-variant item is empty
-  const isSubVariantsEmpty = Object.values(subVariantItems.value).some(item => {
-    return item.name === "" || item.price === "" || item.sku === "";
-  });
-
-  // Check if there are any variant options
-  const hasVariantOptions = variantOptions.value.length > 0;
-
-  // Check if any condition fails
-  if (hasVariantOptions) {
-    if (someOptionVariantHaveValue && isSubVariantsEmpty) {
-      // Validation failed
-      return false;
-    } else if (productskuErroridenticalProductCode.value === true) {
-      // Validation failed
-      return false;
-    } else if (productskuErrorLengthLessthan2.value === true) {
-      // Validation failed
-      return false;
-    } else if (productVariantAttributeErrorIdentical.value === true) {
-      // Validation failed
-      return false;
-    }
-    else {
-      // Validation successful
-      return true
-    }
-  }
-  else {
-    // Validation successful
-    return true;
-  }
-}
-
-const validateProductVariantPrice = () => {
-  applyProductprice.value = filteredProductPrice(applyProductprice.value);
-};
-
-const validateProductVariantStock = () => {
-  applyProductstock.value = filteredProductStock(applyProductstock.value);
-};
-
-const applyPriceToAllProducts = () => {
-  const inputPrice = applyProductprice.value;
-  const formattedPrice = parseFloat(inputPrice).toFixed(2);
-  const numericPrice = parseFloat(formattedPrice);
-
-  if (!isNaN(numericPrice)) {
-    Object.values(subVariantItems.value).forEach(variant => {
-      variant.price = numericPrice;
-      variant.priceError = false
-    });
-  }
-};
-
-const applyStockToAllProducts = () => {
-  const inputPrice = applyProductstock.value;
-
-
-  if (inputPrice) {
-    Object.values(subVariantItems.value).forEach(variant => {
-      variant.stock = inputPrice;
-    });
-  }
-};
-
-
-function validateProductPriceSubVariant(item?: any) {
-  item[1].price = filteredProductSubVariantPrice(item[1]?.price);
-  if (item[1].price === '') {
-    productVariantPriceValidationRequire.value = true;
-    item[1].priceError = true
-  } else {
-    productVariantPriceValidationRequire.value = false;
-    item[1].priceError = false
-    return true;
-  }
-  return true
-}
-
-function validateProductStockSubVariant(item?: any) {
-  item[1].stock = filteredProductStock(item[1]?.stock);
-}
-
-function filteredItems(item: any) {
+function filteredItemsInSuggestionBar(item: any) {
   if (item.length == 0) {
     return defaultSuggestions
   }
@@ -857,7 +1030,7 @@ function filteredItems(item: any) {
   }
 };
 
-function onInputFocus(index: number) {
+function onInputSuggestionBarFocus(index: number) {
   if (showSuggestions.value === null) {
     showSuggestions.value = index;
   } else if (showSuggestions.value === index) {
@@ -865,7 +1038,7 @@ function onInputFocus(index: number) {
   }
 };
 
-function onInputClick(index: number) {
+function onInputSuggestionBarClick(index: number) {
   if (isFirstClickOnSuggestionBar) {
     showSuggestions.value = index
     isFirstClickOnSuggestionBar = false;
@@ -883,20 +1056,31 @@ function onClickSelectVariant(item: any, variant: string, index: number) {
   showSuggestions.value = null;
 }
 
-function setProductVariant() {
-  if (onEdit) {
-    storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
-    storeProductOnEdit.SET_PRODUCT_VARIANT(subVariantDetails.value)
-  } else {
-    storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
-    storeAddProduct.SET_PRODUCT_VARIANT(subVariantDetails.value)
+
+// Apply all section
+
+const applyPriceToAllProducts = () => {
+
+  const inputPrice = applyProductprice.value;
+  const formattedPrice = parseFloat(inputPrice).toFixed(2);
+  const numericPrice = parseFloat(formattedPrice);
+
+  if (!isNaN(numericPrice)) {
+    Object.values(multiSubVariantDetails.value).forEach(variant => {
+      variant.price = numericPrice;
+      variant.priceError = false
+    });
   }
+};
 
-
-
-
-  validateProductOptionVariant()
-}
+const applyStockToAllProducts = () => {
+  const inputPrice = applyProductstock.value;
+  if (inputPrice) {
+    Object.values(multiSubVariantDetails.value).forEach(variant => {
+      variant.stock = inputPrice;
+    });
+  }
+};
 
 defineExpose({
   validateProductPriceSubVariant,
@@ -967,13 +1151,7 @@ defineExpose({
 }
 
 .img-container-table-data {
-  height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
   position: relative;
-  padding: 16px;
 }
 
 .topic-input-text {
@@ -1195,7 +1373,6 @@ defineExpose({
 .table-header-row-single,
 .table-data-row-single {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
 }
 
 .table-header-row-multi,
@@ -1204,20 +1381,27 @@ defineExpose({
   grid-template-columns: 82px repeat(5, 165px) minmax(72px, 1fr);
 }
 
+.table-data-row-multi {
+  min-height: 72px;
+}
 
+#table-data-img,
 #table-data-order,
 #table-data-image,
 #table-data-variant-name,
 #table-data-price,
 #table-data-sku,
-#table-data-stock {
+#table-data-stock,
+#table-data-barcode,
+#table-data-status {
   color: var(--color-text-default, #1F2937);
   font-family: DB HeaventRounded;
   font-size: 24px;
   font-style: normal;
   font-weight: 400;
   line-height: 100%;
-
+  display: flex;
+  flex-direction: column;
 }
 
 #table-data-order {
@@ -1234,12 +1418,6 @@ defineExpose({
   gap: 8px;
 }
 
-#table-data-variant-name {
-  padding: 16px 8px;
-  display: flex;
-  align-items: center;
-}
-
 #variant-item-name {
   width: 100%;
   word-wrap: break-word;
@@ -1253,26 +1431,61 @@ defineExpose({
   background: var(--color-bg-default-darker, #F9FAFB);
 }
 
-#table-data-price,
-#table-data-barcode {
-  padding: 14px;
+.inner-container-table-single-variant {
+  #table-data-variant-name {
+    padding: 16px 8px;
+  }
+
+  #table-data-price,
+  #table-data-barcode {
+    padding: 14px;
+  }
+
+  #table-data-sku,
+  #table-data-stock,
+  #table-header-status {
+    padding: 16px;
+  }
+}
+
+#table-data-img {
+  padding-top: 11px;
+}
+
+#table-data-variant-name {
+  padding: 0 8px;
+  padding-top: 23px;
 }
 
 #table-data-sku,
-#table-data-stock,
-#table-header-status {
-  padding: 16px;
+#table-data-stock {
+  padding: 0 16px;
+  padding-top: 16px;
 }
 
+#table-data-price,
+#table-data-barcode {
+  padding: 0 14px;
+  padding-top: 16px;
+
+}
+
+#table-data-status {
+  padding-top: 24px;
+}
+
+#table-data-img,
 #table-data-price,
 #table-data-barcode,
 #table-data-sku,
 #table-data-stock,
 #table-header-status,
-#table-data-status {
+#table-data-status,
+#table-data-variant-name {
   display: flex;
   align-items: center;
-  justify-content: center;
+  /* justify-content: center; */
+  /* max-height: 92px; */
 }
 
 .table-data-price-input,
@@ -1281,6 +1494,8 @@ defineExpose({
 .table-data-barcode-input {
   display: flex;
   min-height: 40px;
+  max-height: 40px;
+
   align-items: flex-start;
   flex: 1 0 0;
   border-radius: var(--radius-rounded-8-px, 8px);
@@ -1294,6 +1509,8 @@ defineExpose({
   font-style: normal;
   font-weight: 400;
   line-height: 100%;
+
+
 }
 
 .table-data-stock-input {
@@ -1354,13 +1571,13 @@ defineExpose({
   line-height: 100%;
 }
 
-.table-data-price-input-on-error {
-  width: 162px;
+/* .table-data-price-input-on-error {
+  width: 133px;
 }
 
 .table-data-sku-input-on-error {
-  width: 159px;
-}
+  width: 133px;
+} */
 
 .table-data-price-input-on-error:hover,
 .table-data-sku-input-on-error:hover {
@@ -1662,8 +1879,16 @@ input[type=number] {
 }
 
 #product-code-id {
-  max-width: 162px;
   min-height: 32px;
+}
+
+.helper-text {
+  width: 100%;
+  height: 100%;
+}
+
+.validation-text {
+  height: fit-content;
 }
 
 .show-more-button-container {

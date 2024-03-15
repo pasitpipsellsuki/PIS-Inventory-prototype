@@ -6,7 +6,6 @@ export interface ProductImage {
 export interface ProductVariantItem {
   name: string
   sku: string
-  description: string
   price: any
   images: {
     id: string
@@ -34,7 +33,7 @@ export interface ProductRequestBody {
   delivery_method: string
   customer_inputs: any[]
   metaData: {}
-  type: string,
-  company_id: string,
-  store_id: string,
+  type: string
+  company_id: string
+  store_id: string
 }
