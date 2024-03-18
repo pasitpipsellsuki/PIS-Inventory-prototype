@@ -78,7 +78,7 @@
                       @input="onInputLabel(i)" @blur="onBlurLabel(i)" placeholder="ชื่อของข้อมูล Input"
                       :style="styleErrInputSetting(customerInputs[i].input.isErr)" />
                     <ssk-text class="inputfield-error-msg" color="red" v-if="customerInputs[i].input.isErr" size="xs">
-                      กรุณากรอกชื่อของข้อมูล Input</ssk-text>
+                      กรุณากรอกชื่อข้อมูลของ Input</ssk-text>
                     <ssk-icon class="icon-clear-customer-input" name="outline-x-circle" color="#6B7280"
                       v-if="customerInputs[i].input.value.length > 0" @click="clearCustomerInputField(i)"></ssk-icon>
                     <p class="inputfield-count">
@@ -523,10 +523,12 @@ function resetCustomerInput(index: number, oldTypeSelected: typeSelect) {
   // reset setting on old selected
   switch (element.select) {
     case "text":
+      element.text.isLimit = defaultValue.text.isLimit
       element.text.limitCharecter = defaultValue.text.limitCharecter;
       element.text.isErr = defaultValue.text.isErr;
       break
     case "number":
+      element.number.isDecimal = defaultValue.number.isDecimal
       element.number.isMin = defaultValue.number.isMin;
       element.number.isMax = defaultValue.number.isMax;
       element.number.errMin = defaultValue.number.errMin;
@@ -827,14 +829,27 @@ function onBlurSettingDate(index: number) {
   const { isDate, amount } = elementDate
   const isNull = amount === null;
   const isAmountEmpty = amount?.toString().length === 0
-  const isErr = isDate && (isNull || isAmountEmpty)
+  const isLowerThanLimit = !isNull && amount < limitCustomerInput.dateMinimum
+  const isOverThanLimit = !isNull && amount > limitCustomerInput.dateMaximum
 
-  if (isErr) {
-    elementDate.isErr = true
-    elementDate.errMsg = "กรุณากรอกค่าวันที่"
-  } else {
+  if (isDate && (!isNull || !isLowerThanLimit || !isOverThanLimit || !isAmountEmpty)) {
     elementDate.isErr = false
     elementDate.errMsg = ""
+  }
+
+  if (isDate && isLowerThanLimit) {
+    elementDate.isErr = true
+    elementDate.errMsg = "กรุณากรอกค่ามากกว่า 0"
+  }
+
+  if (isDate && isOverThanLimit) {
+    elementDate.isErr = true
+    elementDate.errMsg = "กรุณากรอกค่าไม่เกิน 3,650"
+  }
+
+  if (isDate && (isAmountEmpty || isNull)) {
+    elementDate.isErr = true
+    elementDate.errMsg = "กรุณากรอกค่าวันที่"
   }
 }
 
