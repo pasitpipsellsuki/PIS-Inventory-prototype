@@ -109,7 +109,7 @@ const fileInputReUpload = ref<HTMLInputElement | null>(null);
 const items = ref<Item[]>(imageItems);
 let itemIndexUpload = ref(0)
 let itemIndexReUpload = ref(0)
-const numberOfItems = computed(() => items.value.length - 1);
+const numberOfItems = computed(() => items.value.length);
 const hoveredItem = ref(null);
 const setHoveredItem = (index: any) => {
   hoveredItem.value = index;

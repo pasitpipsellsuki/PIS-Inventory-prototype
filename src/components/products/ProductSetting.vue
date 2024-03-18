@@ -254,7 +254,7 @@
                     <button class="button-add-choice" @click="addChoiceSingleOrMulti(i, 'singleChoice')"
                       v-if="customerInputs[i].singleChoice.choices.length < 10">
                       <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon>
-                      เพิ่มตัวเลือก {{ customerInputs[i].singleChoice.choices.length }}/10
+                      เพิ่มตัวเลือก {{ customerInputs[i].singleChoice.choices.length + 1 }}/10
                     </button>
                     <div class="mt-8"
                       style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
@@ -285,7 +285,7 @@
                     <button class="button-add-choice" @click="addChoiceSingleOrMulti(i, 'multiChoice')"
                       v-if="customerInputs[i].multiChoice.choices.length < 10">
                       <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon>
-                      เพิ่มตัวเลือก {{ customerInputs[i].multiChoice.choices.length }}/10
+                      เพิ่มตัวเลือก {{ customerInputs[i].multiChoice.choices.length + 1 }}/10
                     </button>
                     <div class="mt-8"
                       style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
