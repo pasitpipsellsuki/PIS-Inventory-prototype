@@ -9,6 +9,8 @@ export type Product = {
   productDescription: string
   productPrice: string
   productType: string
+  productBarcode: string
+  productStock: string
   productDate: string
   productVariantOption: VariantItems[]
   productVariantDetails: any

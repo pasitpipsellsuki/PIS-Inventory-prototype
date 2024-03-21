@@ -1,66 +1,71 @@
 <template>
-  <div class="main-container">
-    <div :class="scrollPosition == 0 ? 'navbar-on-top-position' : 'nav-bar'">
-      <div class="top-nav-section">
-        <div class="header-section">
-          <p class="nav-header-text" style="text-transform: capitalize;">
-            {{ productTypeTitle }}
-          </p>
+  <div class="center-main-container">
+    <div class="main-container">
+      <div :class="scrollPosition == 0 ? 'navbar-on-top-position' : 'nav-bar'">
+        <div class="top-nav-section">
+          <div class="header-section">
+            <p class="nav-header-text" style="text-transform: capitalize;">
+              {{ productTypeTitle }}
+            </p>
+          </div>
+          <div class="button-submit-section">
+            <ssk-button themecolor="secondary" size="md" variant="outline" @click="onCancelForm"> ยกเลิก</ssk-button>
+            <ssk-button themecolor="secondary" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
+              บันทึกการแก้ไข</ssk-button>
+            <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
+          </div>
         </div>
-        <div class="button-submit-section">
-          <ssk-button themecolor="secondary" size="md" variant="outline" @click="onCancelForm"> ยกเลิก</ssk-button>
-          <ssk-button themecolor="secondary" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
-            บันทึกการแก้ไข</ssk-button>
-          <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
+
+        <div class="buttom-nav-section">
+          <div class="nav-tab-bar">
+            <ul class="nav-tab-bar-ul">
+              <li class="nav-tab-bar-li" v-for="(item, index) in  listNavBar " :key="index"
+                :class="{ 'nav-tab-bar-li-hovered': hoveredItem === listNavBar[index] }" @click="scrollToSection(item)">
+                {{ sectionRefs[item].name }}
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
 
-      <div class="buttom-nav-section">
-        <div class="nav-tab-bar">
-          <ul class="nav-tab-bar-ul">
-            <li class="nav-tab-bar-li" v-for="(item, index) in  listNavBar " :key="index"
-              :class="{ 'nav-tab-bar-li-hovered': hoveredItem === listNavBar[index] }" @click="scrollToSection(item)">
-              {{ sectionRefs[item].name }}
-            </li>
-          </ul>
-        </div>
+      <div ref="basicInfoRef">
+        <product-basic-info ref="basicInfoRefComponent" v-if="(
+          storeProductOnEdit.productItemById.productName &&
+          storeProductOnEdit.productItemById.productDescription
+        )
+          " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
+          :product-unit-prop="storeProductOnEdit.productItemById.productUnit"
+          :product-description-prop="storeProductOnEdit.productItemById.productDescription"
+          :product-tags-prop="storeProductOnEdit.productItemById.productTags" />
       </div>
-    </div>
 
-    <div ref="basicInfoRef">
-      <product-basic-info ref="basicInfoRefComponent" v-if="(
-        storeProductOnEdit.productItemById.productName &&
-        storeProductOnEdit.productItemById.productDescription
-      )
-        " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
-        :product-unit-prop="storeProductOnEdit.productItemById.productUnit"
-        :product-description-prop="storeProductOnEdit.productItemById.productDescription"
-        :product-tags-prop="storeProductOnEdit.productItemById.productTags" />
-    </div>
+      <div ref="assetsRef">
+        <product-assets v-if="storeProductOnEdit.productItemById.productImage"
+          :image-items="storeProductOnEdit.productItemById.productImage.length === 9 ? [...storeProductOnEdit.productItemById.productImage] : [...storeProductOnEdit.productItemById.productImage, { id_index: 0, id: 1, content: 'add-image-template', image_url: '' }]"
+          ref="assetsRefComponent" :onEdit="true" @on-delete-image="onDeleteImageInAssetsComponent" />
+      </div>
 
-    <div ref="assetsRef">
-      <product-assets v-if="storeProductOnEdit.productItemById.productImage"
-        :image-items="storeProductOnEdit.productItemById.productImage.length === 9 ? [...storeProductOnEdit.productItemById.productImage] : [...storeProductOnEdit.productItemById.productImage, { id_index: 0, id: 1, content: 'add-image-template', image_url: '' }]"
-        ref="assetsRefComponent" :onEdit="true" />
-    </div>
+      <div ref="variationsRef">
+        <product-variants v-if="storeProductOnEdit.productItemById.productCode" :on-edit="true"
+          :product-code-prop="storeProductOnEdit.productItemById.productCode"
+          :prodcut-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
+          :prodcut-variant-details-prop="storeProductOnEdit.productItemById.productVariantDetails" ref="productVariantRef"
+          :product-id-prop="storeProductOnEdit.productItemById.id" @openModal="onOpenModalDeleteVariant"
+          :product-barcode-prop="storeProductOnEdit.productItemById.productBarcode"
+          :product-stock-prop="storeProductOnEdit.productItemById.productStock"
+          :product-price-prop="storeProductOnEdit.productItemById.productPrice" :product-physical="isPhysicalProduct" />
+      </div>
 
-    <div ref="variationsRef">
-      <product-variants v-if="storeProductOnEdit.productItemById.productCode" :on-edit="true"
-        :product-code-prop="storeProductOnEdit.productItemById.productCode"
-        :prodcut-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
-        :prodcut-variant-details-prop="storeProductOnEdit.productItemById.productVariantDetails" ref="productVariantRef"
-        :product-id-prop="storeProductOnEdit.productItemById.id" @openModal="onOpenModalDeleteVariant"
-        :product-physical="isPhysicalProduct" />
-    </div>
+      <div ref="settingRef">
+        <product-setting ref="productSettingRef" @openModal="onOpenModalDeleteSetting"
+          v-if="settingProp !== null && deliveryMethodProp !== '' && isPhysicalProduct !== null" :onEdit="true"
+          :productPhysical="isPhysicalProduct" :product-name-prop="storeProductOnEdit.productItemById.productName"
+          :productDeliveryMethodProp="deliveryMethodProp" :productSettingProp="settingProp" />
+      </div>
 
-    <div ref="settingRef">
-      <product-setting ref="productSettingRef" @openModal="onOpenModalDeleteSetting"
-        v-if="settingProp !== null && deliveryMethodProp !== '' && isPhysicalProduct !== null" :onEdit="true"
-        :productPhysical="isPhysicalProduct" :product-name-prop="storeProductOnEdit.productItemById.productName"
-        :productDeliveryMethodProp="deliveryMethodProp" :productSettingProp="settingProp" />
-    </div>
+      <EditProductToast :isOpenToast="isOpenToastEditProduct" />
 
-    <EditProductToast :isOpenToast="isOpenToastEditProduct" />
+    </div>
 
   </div>
 
@@ -223,6 +228,7 @@ async function initialize() {
   storeAddProduct.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
   await storeProductOnEdit.getProductItemById(storeAddProduct.productItemIdOnEdit)
   formatPropSetting()
+  productVariantRef.value?.setIsOnSingleVariantProduct()
 }
 
 function onCancelForm() {
@@ -320,7 +326,6 @@ const getSectionRef = (sectionName: string): Ref<HTMLElement | null> => {
 };
 
 const handleScroll = () => {
-
   scrollPosition.value = window.scrollY;
   const offSetNavBar = 500;
 
@@ -382,16 +387,17 @@ function createRequestBody() {
     id: image.id,
     image_url: image.image_url,
   }));
-
   const requestBody: ProductRequestBody = {
     name: storeProductOnEdit.productName,
     code: storeProductOnEdit.productCode,
     description: storeProductOnEdit.productDescription,
     tag: storeProductOnEdit.productTags,
     unit: storeProductOnEdit.productUnit,
-    price: 1,
+    price: storeAddProduct.isOnSingleVariantProduct ? storeProductOnEdit.productPrice : 0,
     categoryId: "",
-    sku: "",
+    sku: storeAddProduct.isOnSingleVariantProduct ? storeProductOnEdit.productCode : "",
+    barcode: storeAddProduct.isOnSingleVariantProduct ? storeProductOnEdit.productBarCode : "",
+    stock: storeAddProduct.isOnSingleVariantProduct ? storeProductOnEdit.productStock : "",
     images: images,
     variant: Object.values(storeProductOnEdit.productVariant).map((variant) => ({
       name: variant.name,
@@ -400,6 +406,7 @@ function createRequestBody() {
       stock: variant.stock,
       price: parseFloat(variant.price),
       images: variant.images,
+      status: variant.status
     })),
     variant_option: Object.values(storeProductOnEdit.productMainVariant).map((value) => ({
       key: value.variant,
@@ -420,7 +427,6 @@ function createRequestBody() {
   ) {
     requestBody.variant = [];
   }
-
   return requestBody
 
 }
@@ -433,17 +439,15 @@ const isButtonSubmitDisabled = computed(() => {
 
   const isBasicInfoComplete = basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
 
-  // const isVariantInfoComplete = !!(
-  //   productVariantRef.value?.validateProductOptionVariant()
-  // )
+  const isVariantInfoComplete = !!(
+    productVariantRef.value?.validateProductOptionVariant()
+  )
 
   const isProductCodeIsValid = productVariantRef.value?.validateProductCode()
 
   const isSettingComplete = productSettingRef.value?.validateProductSetting()
 
-  return (!isImagesComplete || !isBasicInfoComplete || !isSettingComplete || !isProductCodeIsValid);
-
-  // return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete);
+  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
 });
 
 function onCloseToastAddProduct() {
@@ -658,6 +662,10 @@ function formatPropSetting() {
   const respDeliveryMethod = storeProductOnEdit.productItemById.deliveryMethod
   deliveryMethodProp.value = respDeliveryMethod
 }
+
+function onDeleteImageInAssetsComponent(id: string) {
+  productVariantRef.value?.updateImageInTableMulti(id)
+}
 </script>
 
 <style scoped>
@@ -700,7 +708,6 @@ function formatPropSetting() {
 
 
   position: fixed;
-  left: 40px;
   top: 0;
   z-index: 2;
 }
@@ -717,7 +724,6 @@ function formatPropSetting() {
   background: var(--color-bg-default, #FFF);
 
   position: fixed;
-  left: 40px;
   top: 0;
   z-index: 2;
 }

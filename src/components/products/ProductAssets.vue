@@ -98,6 +98,7 @@ import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 import type { Item } from '@/entity/Type/Product/ProductItem'
 
 const { imageItems, onEdit } = defineProps(['imageItems', 'onEdit']);
+const emit = defineEmits(['onDeleteImage']);
 
 const storeAddProduct = useAddProduct()
 const storeEditProduct = useEditProduct()
@@ -256,6 +257,8 @@ async function deleteImage(index: number, image_url: string, id: number) {
       if (imageIndex !== -1) {
         storeEditProduct.productItemById.productImage.splice(imageIndex, 1);
         items.value.splice(index, 1);
+
+        emit('onDeleteImage', id)
       }
     }
   }

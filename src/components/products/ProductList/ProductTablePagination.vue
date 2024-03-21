@@ -40,8 +40,7 @@
     <div class="go-to-page">
       <p id="go-to-page-text">ไปที่หน้า:</p>
 
-      <input type="text" id="go-to-page-input" v-model="goToPageInput"
-        @keydown.enter.exact.prevent="goToPageFromInput" />
+      <input type="text" id="go-to-page-input" v-model="goToPageInput" @keydown.enter.exact.prevent="goToPageFromInput" />
       <button class="go-to-page-button" @click="goToPageFromInput">
         <ssk-icon name="solid-arrow-right" id="arrow-icon"></ssk-icon>
       </button>
@@ -108,6 +107,12 @@ const pagesToShow = computed(() => {
     pages.push('...')
     pages.push(totalPages.value)
   }
+
+  // If empty list set page to 1
+  if (pages.length === 0) {
+    pages.push(1)
+  }
+
   return pages
 })
 

@@ -11,8 +11,11 @@ export const useEditProduct = defineStore('edit-product', {
     productCode: '',
     productDescription: '',
     productPrice: 0,
+    productSku: '',
     productTags: [],
     productUnit: '',
+    productStock: '',
+    productBarCode: '',
     productImages: [] as ProductImage[],
     productMainVariant: [] as VariantItems[],
     productVariant: [] as ProductVariantItem[],
@@ -89,7 +92,7 @@ export const useEditProduct = defineStore('edit-product', {
           })),
           productName: resp.data.name,
           productCode: resp.data.code,
-          productSKU: '',
+          productSKU: resp.data.sku,
           productDescription: resp.data.description,
           productPrice: resp.data.price.toString(),
           productType: resp.data.type,
@@ -97,9 +100,12 @@ export const useEditProduct = defineStore('edit-product', {
           productVariantOption: productVariantOption,
           productVariantDetails: resp.data.variant,
           productAction: '',
+          productBarcode: resp.data.barcode,
+          productStock: resp.data.stock,
           productSetting: resp.data.customer_inputs,
           productTags: resp.data.tags,
           productUnit: resp.data.unit,
+          productStatus: resp.data.status,
           deliveryMethod: resp.data.delivery_method
         }
         this.SET_PRODUCT_ITEM_BY_ID(results)
@@ -124,8 +130,17 @@ export const useEditProduct = defineStore('edit-product', {
     SET_PRODUCT_DESCRIPTION(value: string) {
       this.productDescription = value
     },
-    SET_PRODUCT_PRICE(value: number) {
-      this.productPrice = value
+    SET_PRODUCT_PRICE(value: string) {
+      this.productPrice = parseFloat(value)
+    },
+    SET_PRODUCT_STOCK(value: string) {
+      this.productStock = value
+    },
+    SET_PRODUCT_BARCODE(value: string) {
+      this.productBarCode = value
+    },
+    SET_PRODUCT_SKU(value: string) {
+      this.productSku = value
     },
     SET_PRODUCT_IMAGE(value: any) {
       this.productImages.push(value)

@@ -24,9 +24,11 @@ export interface ProductRequestBody {
   description: string
   tag: string[]
   unit: string
-  price: number
+  price: number 
   categoryId: string
   sku: string
+  stock: string
+  barcode: string
   images: ProductImage[]
   variant: ProductVariantItem[]
   variant_option: VariantItems[]

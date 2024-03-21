@@ -166,3 +166,8 @@ body {
   line-height: 100%;
   cursor: pointer;
 }
+
+.center-main-container {
+  display: flex;
+  justify-content: center;
+}

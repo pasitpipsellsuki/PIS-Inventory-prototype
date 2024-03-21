@@ -12,8 +12,9 @@ export const useAddProduct = defineStore('add-product', {
     productTag: [] as string[],
     productUnit: '',
     productPrice: 0,
-    productStock: 0,
+    productStock: '',
     productBarCode: '',
+    productSku: '',
     productDeliveryMethod: 'รับส่งหน้าร้าน',
     productImages: [] as ProductImage[],
     productMainVariant: [] as VariantItems[],
@@ -24,7 +25,8 @@ export const useAddProduct = defineStore('add-product', {
     isFormModeAdd: false,
     productImagesOnEdit: [] as ProductImage[],
     productImageStatusPercents: [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    isOnUploadImage: false
+    isOnUploadImage: false,
+    isOnSingleVariantProduct: true
   }),
   actions: {
     async addProduct(body: any) {
@@ -95,14 +97,17 @@ export const useAddProduct = defineStore('add-product', {
     SET_PRODUCT_DESCRIPTION(value: string) {
       this.productDescription = value
     },
-    SET_PRODUCT_PRICE(value: number) {
-      this.productPrice = value
+    SET_PRODUCT_PRICE(value: string ) {
+      this.productPrice = parseFloat(value)
     },
-    SET_PRODUCT_STOCK(value: number) {
+    SET_PRODUCT_STOCK(value: string) {
       this.productStock = value
     },
     SET_PRODUCT_BARCODE(value: string) {
       this.productBarCode = value
+    },
+    SET_PRODUCT_SKU(value: string) {
+      this.productSku = value
     },
     SET_PRODUCT_IMAGE(value: any) {
       this.productImages.push(value)
@@ -139,6 +144,9 @@ export const useAddProduct = defineStore('add-product', {
     },
     SET_PRODUCT_SETTING(value: any) {
       this.productSetting = value
+    },
+    SET_IS_ON_SINGLE_VARIANTS(value: boolean) {
+      this.isOnSingleVariantProduct = value
     }
   }
 })

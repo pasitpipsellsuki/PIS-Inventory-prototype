@@ -1,57 +1,62 @@
 <template>
-  <div class="main-container">
-    <div :class="scrollPosition == 0 ? 'navbar-on-top-position' : 'nav-bar'">
-      <div class="top-nav-section">
-        <div class="header-section">
-          <p class="nav-header-text">
-            {{ productTypeTitle }}
-          </p>
+  <div class="center-main-container">
+    <div class="main-container">
+      <div :class="scrollPosition == 0 ? 'navbar-on-top-position' : 'nav-bar'">
+        <div class="top-nav-section">
+          <div class="header-section">
+            <p class="nav-header-text">
+              {{ productTypeTitle }}
+            </p>
+          </div>
+          <div class="button-submit-section">
+            <ssk-button themecolor="secondary" size="md" variant="outline" @click="onCancelForm"> ยกเลิก</ssk-button>
+            <ssk-button themecolor="secondary" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
+              บันทึกและเผยแพร่</ssk-button>
+            <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
+          </div>
         </div>
-        <div class="button-submit-section">
-          <ssk-button themecolor="secondary" size="md" variant="outline" @click="onCancelForm"> ยกเลิก</ssk-button>
-          <ssk-button themecolor="secondary" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
-            บันทึกและเผยแพร่</ssk-button>
-          <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
+
+        <div class="buttom-nav-section">
+          <div class="nav-tab-bar">
+            <ul class="nav-tab-bar-ul">
+              <li class="nav-tab-bar-li" v-for="(item, index) in  listNavBar " :key="index"
+                :class="{ 'nav-tab-bar-li-hovered': hoveredItem === listNavBar[index] }" @click="scrollToSection(item)">
+                {{ sectionRefs[item].name }}
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
 
-      <div class="buttom-nav-section">
-        <div class="nav-tab-bar">
-          <ul class="nav-tab-bar-ul">
-            <li class="nav-tab-bar-li" v-for="(item, index) in  listNavBar " :key="index"
-              :class="{ 'nav-tab-bar-li-hovered': hoveredItem === listNavBar[index] }" @click="scrollToSection(item)">
-              {{ sectionRefs[item].name }}
-            </li>
-          </ul>
-        </div>
+      <div ref="basicInfoRef">
+        <product-basic-info ref="basicInfoRefComponent" />
       </div>
-    </div>
 
-    <div ref="basicInfoRef">
-      <product-basic-info ref="basicInfoRefComponent" />
-    </div>
+      <div ref="assetsRef">
+        <product-assets :image-items="[{ id_index: 0, id: 1, content: 'add-image-template', img_url: '' }]"
+          ref="assetsRefComponent" />
+      </div>
 
-    <div ref="assetsRef">
-      <product-assets :image-items="[{ id_index: 0, id: 1, content: 'add-image-template', img_url: '' }]"
-        ref="assetsRefComponent" />
-    </div>
+      <div ref="variationsRef">
+        <product-variants :product-code-prop="''" :prodcut-variant-option-prop="[] as VariantItems[]"
+          :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
+          @openModal="onOpenModalDeleteVariant" :product-physical="isPhysicalProduct" />
+      </div>
 
-    <div ref="variationsRef">
-      <product-variants :product-code-prop="''" :prodcut-variant-option-prop="[] as VariantItems[]"
-        :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
-        @openModal="onOpenModalDeleteVariant" :product-physical="isPhysicalProduct" />
-    </div>
+      <div ref="settingRef">
+        <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef"
+          @openModal="onOpenModalDeleteSetting" :onEdit="false" :productSettingProp="[]"
+          :productDeliveryMethodProp="''" />
+      </div>
 
-    <div ref="settingRef">
-      <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef" @openModal="onOpenModalDeleteSetting"
-        :onEdit="false" :productSettingProp="[]" :productDeliveryMethodProp="''" />
-    </div>
+      <AddProductToast :isOpenToast="isOpenToastAddProduct" />
 
-    <AddProductToast :isOpenToast="isOpenToastAddProduct" />
+    </div>
 
   </div>
 
-  <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel" @confirm="onConfirmCancelFormModel">
+  <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel"
+    @confirm="onConfirmCancelFormModel">
     <template #modal-body-content-bottom>
       <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span>
         เพื่อกลับไปหน้า
@@ -76,7 +81,8 @@
     </template>
   </ConfirmModel>
 
-  <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel" @confirm="OnConfirmGoToProductList">
+  <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel"
+    @confirm="OnConfirmGoToProductList">
 
     <template #modal-body-content-bottom>
       <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไป
@@ -108,7 +114,8 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteVariant">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
+        @click="closeModalOnDeleteVariant">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -131,7 +138,8 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteSetting">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
+        @click="closeModalOnDeleteSetting">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -156,6 +164,8 @@ import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
+import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
+
 import { useIframe } from "@/stores/Iframe/Iframe"
 import { ref, onMounted, type Ref, computed, onUnmounted } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
@@ -171,6 +181,7 @@ const router = useRouter();
 const route = useRoute()
 
 const storeAddProduct = useAddProduct();
+const storeProductOnEdit = useEditProduct();
 const storeIframe = useIframe();
 
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
@@ -196,9 +207,6 @@ const productSettingRef = ref<InstanceType<typeof ProductSetting> | null>(null)
 
 const scrollPosition = ref(window.scrollY)
 const isOpenToastAddProduct = ref(false)
-
-const target = ref(null)
-
 
 const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
   basicInfo: { name: "Basic Info.", ref: basicInfoRef },
@@ -230,6 +238,7 @@ onUnmounted(() => {
 
 function initialize() {
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
+  resetDataInStore()
 }
 
 function onCancelForm() {
@@ -392,9 +401,11 @@ function createRequestBody() {
     description: storeAddProduct.productDescription,
     tag: storeAddProduct.productTag,
     unit: storeAddProduct.productUnit,
-    price: 1,
+    price: storeAddProduct.isOnSingleVariantProduct ? storeAddProduct.productPrice : 0,
     categoryId: "",
-    sku: "",
+    sku: storeAddProduct.isOnSingleVariantProduct ?  storeAddProduct.productCode : "",
+    barcode: storeAddProduct.isOnSingleVariantProduct ? storeAddProduct.productBarCode : "",
+    stock: storeAddProduct.isOnSingleVariantProduct ? storeAddProduct.productStock : "",
     images: images,
     variant: Object.values(storeAddProduct.productVariant).map((variant) => ({
       name: variant.name,
@@ -403,6 +414,7 @@ function createRequestBody() {
       stock: variant.stock,
       price: parseFloat(variant.price),
       images: variant.images,
+      status: variant.status
     })),
     variant_option: Object.values(storeAddProduct.productMainVariant).map((value) => ({
       key: value.variant,
@@ -444,7 +456,6 @@ const isButtonSubmitDisabled = computed(() => {
   const isSettingComplete = productSettingRef.value?.validateProductSetting()
 
   return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
-  // return (!isImagesComplete || !isBasicInfoComplete || !isSettingComplete || !isProductCodeIsValid);
 
 });
 
@@ -537,6 +548,16 @@ function onRedirect(page_add_product: string) {
   }
   window.parent.postMessage(JSON.stringify(data), '*');
 }
+
+function resetDataInStore() {
+  storeAddProduct.productBarCode = ""; 
+  storeAddProduct.productStock  = ""; 
+  storeAddProduct.productPrice = 0; 
+
+  storeProductOnEdit.productBarCode = "";
+  storeProductOnEdit.productStock = "";
+  storeProductOnEdit.productPrice = 0; 
+}
 </script>
 
 <style scoped>
@@ -579,7 +600,6 @@ function onRedirect(page_add_product: string) {
 
 
   position: fixed;
-  left: 40px;
   top: 0;
   z-index: 2;
 }
@@ -596,7 +616,6 @@ function onRedirect(page_add_product: string) {
   background: var(--color-bg-default, #FFF);
 
   position: fixed;
-  left: 40px;
   top: 0;
   z-index: 2;
 }
