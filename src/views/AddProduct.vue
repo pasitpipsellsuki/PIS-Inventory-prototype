@@ -55,8 +55,7 @@
 
   </div>
 
-  <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel"
-    @confirm="onConfirmCancelFormModel">
+  <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel" @confirm="onConfirmCancelFormModel">
     <template #modal-body-content-bottom>
       <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span>
         เพื่อกลับไปหน้า
@@ -81,8 +80,7 @@
     </template>
   </ConfirmModel>
 
-  <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel"
-    @confirm="OnConfirmGoToProductList">
+  <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel" @confirm="OnConfirmGoToProductList">
 
     <template #modal-body-content-bottom>
       <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไป
@@ -114,8 +112,7 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
-        @click="closeModalOnDeleteVariant">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteVariant">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -138,8 +135,7 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
-        @click="closeModalOnDeleteSetting">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteSetting">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -389,6 +385,7 @@ async function onSubmitForm() {
 }
 
 function createRequestBody() {
+  const appName = storeIframe.appName
 
   const images: ProductImage[] = storeAddProduct.productImages.map((image: any) => ({
     id: image.id,
@@ -403,7 +400,7 @@ function createRequestBody() {
     unit: storeAddProduct.productUnit,
     price: storeAddProduct.isOnSingleVariantProduct ? storeAddProduct.productPrice : 0,
     categoryId: "",
-    sku: storeAddProduct.isOnSingleVariantProduct ?  storeAddProduct.productCode : "",
+    sku: storeAddProduct.isOnSingleVariantProduct ? storeAddProduct.productCode : "",
     barcode: storeAddProduct.isOnSingleVariantProduct ? storeAddProduct.productBarCode : "",
     stock: storeAddProduct.isOnSingleVariantProduct ? storeAddProduct.productStock : "",
     images: images,
@@ -425,8 +422,8 @@ function createRequestBody() {
     customer_inputs: storeAddProduct.productSetting,
     metaData: {},
     type: productType.value as string,
-    company_id: storeIframe.companyId,
-    store_id: storeIframe.storeId,
+    company_id: appName ? storeIframe.companyId : 'PISCompanyID',
+    store_id: appName ? storeIframe.storeId : 'PISStoreID',
   }
   if (
     requestBody.variant &&
@@ -550,13 +547,13 @@ function onRedirect(page_add_product: string) {
 }
 
 function resetDataInStore() {
-  storeAddProduct.productBarCode = ""; 
-  storeAddProduct.productStock  = ""; 
-  storeAddProduct.productPrice = 0; 
+  storeAddProduct.productBarCode = "";
+  storeAddProduct.productStock = "";
+  storeAddProduct.productPrice = 0;
 
   storeProductOnEdit.productBarCode = "";
   storeProductOnEdit.productStock = "";
-  storeProductOnEdit.productPrice = 0; 
+  storeProductOnEdit.productPrice = 0;
 }
 </script>
 

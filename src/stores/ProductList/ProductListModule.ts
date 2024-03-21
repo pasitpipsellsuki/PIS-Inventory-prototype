@@ -100,7 +100,9 @@ export const useProductList = defineStore('productlist', {
             subVariant: data.values
           })) as VariantItems[],
           productVariantDetails: resp.data.variant,
-          productAction: ''
+          productAction: '',
+          productCompanyId : resp.data.company_id,
+          productStoreId : resp.data.store_id,
         }
         this.SET_PRODUCT_ITEM_BY_ID(results)
       } catch (err) {

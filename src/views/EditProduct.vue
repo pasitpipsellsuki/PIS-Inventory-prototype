@@ -46,10 +46,10 @@
       </div>
 
       <div ref="variationsRef">
-        <product-variants v-if="storeProductOnEdit.productItemById.productCode" :on-edit="true"
-          :product-code-prop="storeProductOnEdit.productItemById.productCode"
+        <product-variants v-if="storeProductOnEdit.productItemById.productCode && variantDetailsProp !== null"
+          :on-edit="true" :product-code-prop="storeProductOnEdit.productItemById.productCode"
           :prodcut-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
-          :prodcut-variant-details-prop="storeProductOnEdit.productItemById.productVariantDetails" ref="productVariantRef"
+          :prodcut-variant-details-prop="variantDetailsProp" ref="productVariantRef"
           :product-id-prop="storeProductOnEdit.productItemById.id" @openModal="onOpenModalDeleteVariant"
           :product-barcode-prop="storeProductOnEdit.productItemById.productBarcode"
           :product-stock-prop="storeProductOnEdit.productItemById.productStock"
@@ -209,6 +209,7 @@ const modalOnDeleteSetting = ref({ show: false, index: 0 })
 const modalOnDeleteVariant = ref({ show: false, index: 0 })
 
 const settingProp = ref<SettingItems[] | null>(null)
+const variantDetailsProp = ref<{} | null>(null)
 
 const deliveryMethodProp = ref("")
 
@@ -227,6 +228,7 @@ async function initialize() {
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
   storeAddProduct.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
   await storeProductOnEdit.getProductItemById(storeAddProduct.productItemIdOnEdit)
+  formatVariantDetail()
   formatPropSetting()
   productVariantRef.value?.setIsOnSingleVariantProduct()
 }
@@ -382,6 +384,7 @@ function onSaveEditProduct(msg: string, isSuccess: boolean = true) {
 }
 
 function createRequestBody() {
+  const appName = storeIframe.appName;
 
   const images: ProductImage[] = storeProductOnEdit.productItemById.productImage.map((image: any) => ({
     id: image.id,
@@ -417,8 +420,8 @@ function createRequestBody() {
     customer_inputs: storeProductOnEdit.productSetting,
     metaData: {},
     type: storeProductOnEdit.productItemById.productType,
-    company_id: storeIframe.companyId,
-    store_id: storeIframe.storeId,
+    company_id: appName ? storeIframe.companyId : 'PISCompanyID',
+    store_id: appName ? storeIframe.storeId : 'PISStoreID',
   }
   if (
     requestBody.variant &&
@@ -661,6 +664,19 @@ function formatPropSetting() {
 
   const respDeliveryMethod = storeProductOnEdit.productItemById.deliveryMethod
   deliveryMethodProp.value = respDeliveryMethod
+}
+
+function formatVariantDetail() {
+
+  const apiValue: Record<string, ProductVariantItem> = storeProductOnEdit.productItemById.productVariantDetails
+  const tempObject = ref<Record<string, ProductVariantItem>>({})
+
+
+  for (const item of Object.values(apiValue)) {
+    tempObject.value[item.name] = item
+  }
+
+  variantDetailsProp.value = tempObject.value;
 }
 
 function onDeleteImageInAssetsComponent(id: string) {

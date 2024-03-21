@@ -766,6 +766,7 @@ function updateImageInTableMulti(imageId: string) {
 // Validation Function
 
 const updateProductCode = () => {
+  storeAddProduct.SET_PRODUCT_CODE(productCode.value)
   storeProductOnEdit.SET_PRODUCT_CODE(productCode.value)
   productCodeCount.value = productCode.value.length
 }
@@ -1005,7 +1006,15 @@ function checkAvailableProductCode() {
   nameTimer.value = setTimeout(async () => {
     try {
 
-      const result = await storeAddProduct.checkAvailableProductCode(productCode.value);
+      const { appName } = storeIframe
+      let result: any = {}
+
+      if (onEdit) {
+        result = await storeAddProduct.checkAvailableProductCode(productCode.value, appName ? storeIframe.companyId : storeProductOnEdit.productItemById.companyId);
+
+      } else {
+        result = await storeAddProduct.checkAvailableProductCode(productCode.value, appName ? storeIframe.companyId : 'PISCompanyID');
+      }
 
       if (onEdit && result.code) {
         if (result.id === productId.value && result.code === productCode.value) {

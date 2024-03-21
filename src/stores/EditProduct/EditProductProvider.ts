@@ -1,10 +1,10 @@
 import axios from 'axios'
-import type { AxiosInstance} from 'axios'
+import type { AxiosInstance } from 'axios'
 import { HTTP_REQUEST_TIMEOUT, BASE_API_URL, API_KEY } from '@/utils/constants'
 import HttpRequest from '../http_request'
 
 export class EditProductProvider extends HttpRequest {
-  private static instance: EditProductProvider | null = null;
+  private static instance: EditProductProvider | null = null
   axios: AxiosInstance
   constructor() {
     super()
@@ -19,45 +19,45 @@ export class EditProductProvider extends HttpRequest {
 
   static getInstance() {
     if (!this.instance) {
-      this.instance = new EditProductProvider();
+      this.instance = new EditProductProvider()
     }
-    return this.instance;
+    return this.instance
   }
 
-  static async getProductById(id : string) {
-    const instance = this.getInstance();
+  static async getProductById(id: string) {
+    const instance = this.getInstance()
     return instance.axios.get(`/products/${id}`)
   }
 
-  static async editProduct(body : any, id : string) {
-    const instance = this.getInstance();
+  static async editProduct(body: any, id: string) {
+    const instance = this.getInstance()
     return instance.axios.patch(`/products/${id}`, body)
   }
 
-  static async checkAvailableProductCode(productCode : string){
-    const instance = this.getInstance();
-    return instance.axios.get(`/products/code/${productCode}`)
+  static async checkAvailableProductCode(productCode: string, companyId: string) {
+    const instance = this.getInstance()
+    return instance.axios.get(`/products/code/${productCode}/company/${companyId}`)
   }
 
-  static async uploadProductImage(productimage : any, onUploadProgress: (progress: number) => void){
-    const instance = this.getInstance();
-    const formData = new FormData();
-    formData.append('image', productimage);
+  static async uploadProductImage(productimage: any, onUploadProgress: (progress: number) => void) {
+    const instance = this.getInstance()
+    const formData = new FormData()
+    formData.append('image', productimage)
 
-    return instance.axios.post('/files', formData,{
+    return instance.axios.post('/files', formData, {
       headers: {
-        'Content-Type': 'multipart/form-data',
+        'Content-Type': 'multipart/form-data'
       },
-      onUploadProgress: (progressEvent :any) => {
+      onUploadProgress: (progressEvent: any) => {
         // Calculate and call the callback with the upload progress
-        const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-        onUploadProgress(progress);
-      },
-    });
+        const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total)
+        onUploadProgress(progress)
+      }
+    })
   }
 
-  static async deleteProductImageOnFileSystem(image_url : string){
-    const instance = this.getInstance();
+  static async deleteProductImageOnFileSystem(image_url: string) {
+    const instance = this.getInstance()
     return instance.axios.delete(`${image_url}`)
   }
 }

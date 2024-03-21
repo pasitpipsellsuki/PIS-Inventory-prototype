@@ -74,6 +74,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue"
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
+import { useIframe } from "@/stores/Iframe/Iframe"
 import { generateRandomProductCodeString } from "../../utils/generateRandomProductCode"
 import { isContainsSymbols, filteredProductName } from '../../utils/ValidationRules/Product/NameValidation'
 import { filteredProductCode, isLengthLessThan2 } from '../../utils/ValidationRules/Product/CodeValidation'
@@ -82,6 +83,7 @@ import { filteredProductDescription } from '../../utils/ValidationRules/Product/
 const { productNameProp, productCodeProp, productDescriptionProp, onEdit } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit']);
 
 const store = useAddProduct();
+const storeIframe = useIframe();
 
 const productName = ref(productNameProp == '' ? '' : productNameProp);
 const productCode = ref(productCodeProp == '' ? generateRandomProductCodeString(16) : productCodeProp);
@@ -234,7 +236,7 @@ function checkAvailableProductCode() {
   }
   nameTimer.value = setTimeout(async () => {
     try {
-      const result = await store.checkAvailableProductCode(productCode.value);
+      const result = await store.checkAvailableProductCode(productCode.value, storeIframe.companyId);
 
 
       if (onEdit) {
@@ -350,6 +352,4 @@ defineExpose({
 #product-description-id {
   width: 920px;
 }
-
-
 </style>
