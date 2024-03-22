@@ -209,13 +209,14 @@
           <div class="variant-table-container" v-if="isShowTableMultiVariant">
             <table class="table-variant">
               <thead class="variant-table-header">
-                <tr class="table-header-row-multi">
+                <tr class="table-header-row-multi"
+                  :style="{ gridTemplateColumns: productPhysical ? ' 82px repeat(5, 165px) minmax(72px, 1fr)' : '82px repeat(4, 1fr) 72px' }">
                   <th id="table-header-order"></th>
                   <th id="table-header-variant-name">ตัวเลือกสินค้า</th>
                   <th id="table-header-sku">SKU<span style="color: red;"> *</span></th>
                   <th id="table-header-barcode">บาร์โค้ด</th>
                   <th id="table-header-price">ราคา<span style="color: red;"> *</span></th>
-                  <th id="table-header-stock">Stock ตั้งต้น</th>
+                  <th id="table-header-stock" v-if="productPhysical">Stock ตั้งต้น</th>
                   <th id="table-header-status">มีสินค้า</th>
                 </tr>
               </thead>
@@ -224,7 +225,7 @@
                 <template v-for="(item, index) in Object.entries(multiSubVariantDetails)" :key="index">
                   <tr class="table-data-row table-data-row-multi" v-if="isShowVariant(index)"
                     :class="{ 'table-data-row-no-border': openedhindenrow.includes(index) }"
-                    :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '' }">
+                    :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '', gridTemplateColumns: productPhysical ? ' 82px repeat(5, 165px) minmax(72px, 1fr)' : '82px repeat(4, 1fr) 72px' }">
                     <td id="table-data-img" :colspan="columnCount">
                       <div v-if="!onEdit" class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
@@ -300,7 +301,7 @@
                       </div>
                     </td>
 
-                    <td id="table-data-stock">
+                    <td id="table-data-stock" v-if="productPhysical">
                       <input class="table-data-stock-input" placeholder="0" v-model="item[1].stock"
                         @input="validateProductStockSubVariant(item)" @blur="validateProductStockSubVariant(item)">
 
@@ -1443,7 +1444,6 @@ defineExpose({
 .table-header-row-multi,
 .table-data-row-multi {
   display: grid;
-  grid-template-columns: 82px repeat(5, 165px) minmax(72px, 1fr);
 }
 
 .table-data-row-multi {
@@ -1511,6 +1511,17 @@ defineExpose({
   #table-header-status {
     padding: 16px;
   }
+}
+
+#table-header-status {
+  justify-content: center;
+
+  color: var(--color-text-default, #1F2937);
+  font-family: "DB HeaventRounded";
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 100%;
 }
 
 #table-data-img {
