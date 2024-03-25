@@ -17,7 +17,7 @@
           productCodeValidation.identicalProductCode ||
           productCodeValidation.lengthLessThan2
 
-      }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode" @blur="validateProductCode"
+      }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode('VaraintsComponentInteraction')" @blur="validateProductCode('VaraintsComponentInteraction')"
         style="width: 980px">
       <div class="helper-text-variant-section" id="product-code-id-variant-section">
         <div class="validation-text">
@@ -96,8 +96,8 @@
           </div>
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
-                themeColor="scondary"></ssk-icon>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
+                name="solid-plus-small" themeColor="scondary"></ssk-icon>
               เพิ่ม Attribute</button>
           </div>
         </div>
@@ -231,26 +231,26 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '50px',
-                          'height': '50px',
-                          'position': 'relative',
-                        }">
+        'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
+        'background-repeat': 'no-repeat',
+        'background-size': '100% 100%',
+        'width': '50px',
+        'height': '50px',
+        'position': 'relative',
+      }">
                         </div>
                       </div>
                       <div v-if="onEdit" style="height: 50px; width: 50px; " class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '50px',
-                          'height': '50px',
-                          'position': 'relative',
-                        }">
+        'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
+        'background-repeat': 'no-repeat',
+        'background-size': '100% 100%',
+        'width': '50px',
+        'height': '50px',
+        'position': 'relative',
+      }">
                         </div>
                       </div>
                     </td>
@@ -364,7 +364,7 @@ const storeProductOnEdit = useEditProduct();
 const storeProductVariants = useProductVaraints();
 
 const emit = defineEmits(['openModal']);
-const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp, productIdProp, productPhysical, productPriceProp, productBarcodeProp, productStockProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'productIdProp', 'productPhysical', 'productPriceProp', 'productBarcodeProp', 'productStockProp']);
+const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp, productIdProp, productPhysical, productPriceProp, productBarcodeProp, productStockProp} = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'productIdProp', 'productPhysical', 'productPriceProp', 'productBarcodeProp', 'productStockProp']);
 const columnCount = 6;
 
 // Image 
@@ -503,7 +503,7 @@ function setProductCode() {
   storeAddProduct.SET_PRODUCT_CODE(productCode.value)
   productCodeCount.value = productCode.value.length
   if (!onEdit) {
-    validateProductCode()
+    validateProductCode('VaraintsComponentInteraction')
   }
 }
 
@@ -789,10 +789,16 @@ function setValidationProductCodeState(require: boolean, lengthLessThan2: boolea
   validationVariantsState.value.isProductCodeValid = isProductCodeValid;
 }
 
-function validateProductCode() {
+function validateProductCode(eventSource : string) {
   productCode.value = filteredProductCode(productCode.value);
   updateProductCode();
-  checkAvailableProductCode();
+
+
+  const isInVaraintsComponentInteraction = eventSource === 'VaraintsComponentInteraction';
+
+  if (isInVaraintsComponentInteraction) {
+    checkAvailableProductCode();
+  }
 
   const trimmedProductCode = productCode.value.trim();
   setProductCodeToTable()
@@ -1009,11 +1015,10 @@ function checkAvailableProductCode() {
 
       const { appName } = storeIframe
       let result: any = {}
-
-      if (onEdit) {
+      if (onEdit && !storeAddProduct.isOpenToastAddProduct) {
         result = await storeAddProduct.checkAvailableProductCode(productCode.value, appName ? storeIframe.companyId : storeProductOnEdit.productItemById.companyId);
 
-      } else {
+      } else if (!storeAddProduct.isOpenToastAddProduct) {
         result = await storeAddProduct.checkAvailableProductCode(productCode.value, appName ? storeIframe.companyId : 'PISCompanyID');
       }
 
@@ -1032,7 +1037,7 @@ function checkAvailableProductCode() {
       isProductCodeAvailable.value = true;
       throw new Error('Error: ' + e.message);
     }
-  }, 200);
+  }, 500);
 }
 
 function checkAvailableProductCodeInDataTable(item: any) {

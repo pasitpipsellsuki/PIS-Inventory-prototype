@@ -446,7 +446,7 @@ const isButtonSubmitDisabled = computed(() => {
     productVariantRef.value?.validateProductOptionVariant()
   )
 
-  const isProductCodeIsValid = productVariantRef.value?.validateProductCode()
+  const isProductCodeIsValid = productVariantRef.value?.validateProductCode('notVaraintsComponentInteraction')
 
   const isSettingComplete = productSettingRef.value?.validateProductSetting()
 
@@ -455,11 +455,12 @@ const isButtonSubmitDisabled = computed(() => {
 
 function onCloseToastAddProduct() {
   isOpenToastEditProduct.value = false;
+  storeAddProduct.SET_IS_OPEN_TOAST_ADD_PRODUCT(false)
 }
 
 async function onOpenToastAddProduct() {
   isOpenToastEditProduct.value = true
-
+  storeAddProduct.SET_IS_OPEN_TOAST_ADD_PRODUCT(true)
   setTimeout(() => {
     onCloseToastAddProduct()
     router.push("/product-list")

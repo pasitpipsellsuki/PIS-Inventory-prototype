@@ -39,8 +39,8 @@
 
       <div ref="variationsRef">
         <product-variants :product-code-prop="''" :prodcut-variant-option-prop="[] as VariantItems[]"
-          :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
-          @openModal="onOpenModalDeleteVariant" :product-physical="isPhysicalProduct" />
+          :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef" 
+          @openModal="onOpenModalDeleteVariant" :product-physical="isPhysicalProduct"/>
       </div>
 
       <div ref="settingRef">
@@ -448,7 +448,7 @@ const isButtonSubmitDisabled = computed(() => {
   const isVariantInfoComplete = !!(
     productVariantRef.value?.validateProductOptionVariant()
   )
-  const isProductCodeIsValid = productVariantRef.value?.validateProductCode()
+  const isProductCodeIsValid = productVariantRef.value?.validateProductCode('notVaraintsComponentInteraction')
 
   const isSettingComplete = productSettingRef.value?.validateProductSetting()
 
@@ -458,11 +458,12 @@ const isButtonSubmitDisabled = computed(() => {
 
 function onCloseToastAddProduct() {
   isOpenToastAddProduct.value = false;
+  storeAddProduct.SET_IS_OPEN_TOAST_ADD_PRODUCT(false)
 }
 
 async function onOpenToastAddProduct() {
   isOpenToastAddProduct.value = true
-
+  storeAddProduct.SET_IS_OPEN_TOAST_ADD_PRODUCT(true)
   setTimeout(() => {
     onCloseToastAddProduct()
     router.push("/product-list")

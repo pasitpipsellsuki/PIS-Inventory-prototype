@@ -26,7 +26,8 @@ export const useAddProduct = defineStore('add-product', {
     productImagesOnEdit: [] as ProductImage[],
     productImageStatusPercents: [0, 0, 0, 0, 0, 0, 0, 0, 0],
     isOnUploadImage: false,
-    isOnSingleVariantProduct: true
+    isOnSingleVariantProduct: true,
+    isOpenToastAddProduct:false,
   }),
   actions: {
     async addProduct(body: any) {
@@ -147,6 +148,9 @@ export const useAddProduct = defineStore('add-product', {
     },
     SET_IS_ON_SINGLE_VARIANTS(value: boolean) {
       this.isOnSingleVariantProduct = value
-    }
+    },
+    SET_IS_OPEN_TOAST_ADD_PRODUCT(value: boolean) {
+      this.isOpenToastAddProduct = value
+    },
   }
 })
