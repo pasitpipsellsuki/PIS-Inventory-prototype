@@ -551,6 +551,7 @@ function resetDataInStore() {
   storeAddProduct.productBarCode = "";
   storeAddProduct.productStock = "";
   storeAddProduct.productPrice = 0;
+  storeAddProduct.SET_IS_ON_SINGLE_VARIANTS(true)
 
   storeProductOnEdit.productBarCode = "";
   storeProductOnEdit.productStock = "";

@@ -17,8 +17,8 @@
           productCodeValidation.identicalProductCode ||
           productCodeValidation.lengthLessThan2
 
-      }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode('VaraintsComponentInteraction')" @blur="validateProductCode('VaraintsComponentInteraction')"
-        style="width: 980px">
+      }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode('VaraintsComponentInteraction')"
+        @blur="validateProductCode('VaraintsComponentInteraction')" style="width: 980px">
       <div class="helper-text-variant-section" id="product-code-id-variant-section">
         <div class="validation-text">
           <p v-if="productCodeValidation.require">กรุณากรอกรหัสสินค้า</p>
@@ -83,8 +83,8 @@
               <div class="middle-variant-container">
                 <Inputtag v-model="item.subVariant" :prodcut-variant-details-prop="prodcutVariantDetailsProp"
                   input-width="552" input-place-holder="กรอกตัวเลือกย่อย" :single-delete-tag="true"
-                  @addTag="addSubVariantsDetails" @removeTag="deleteSingleTagInVariantOptions"
-                  @removeTagIcon="deleteSingleTagInVariantOptions" />
+                  @addTag="generateVariantCombination" @removeTag="generateVariantCombination"
+                  @removeTagIcon="generateVariantCombination" />
               </div>
 
               <div class="right-variant-container">
@@ -96,8 +96,8 @@
           </div>
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
-                name="solid-plus-small" themeColor="scondary"></ssk-icon>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
+                themeColor="scondary"></ssk-icon>
               เพิ่ม Attribute</button>
           </div>
         </div>
@@ -231,26 +231,26 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-        'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
-        'background-repeat': 'no-repeat',
-        'background-size': '100% 100%',
-        'width': '50px',
-        'height': '50px',
-        'position': 'relative',
-      }">
+                          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '50px',
+                          'height': '50px',
+                          'position': 'relative',
+                        }">
                         </div>
                       </div>
                       <div v-if="onEdit" style="height: 50px; width: 50px; " class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-        'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
-        'background-repeat': 'no-repeat',
-        'background-size': '100% 100%',
-        'width': '50px',
-        'height': '50px',
-        'position': 'relative',
-      }">
+                          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '50px',
+                          'height': '50px',
+                          'position': 'relative',
+                        }">
                         </div>
                       </div>
                     </td>
@@ -364,7 +364,7 @@ const storeProductOnEdit = useEditProduct();
 const storeProductVariants = useProductVaraints();
 
 const emit = defineEmits(['openModal']);
-const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp, productIdProp, productPhysical, productPriceProp, productBarcodeProp, productStockProp} = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'productIdProp', 'productPhysical', 'productPriceProp', 'productBarcodeProp', 'productStockProp']);
+const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp, productIdProp, productPhysical, productPriceProp, productBarcodeProp, productStockProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'productIdProp', 'productPhysical', 'productPriceProp', 'productBarcodeProp', 'productStockProp']);
 const columnCount = 6;
 
 // Image 
@@ -446,7 +446,8 @@ const singleSubVariantDetails = ref<Record<string, ProductVariantItem>>({
     "skuErroridenticalProductCode": false,
     "skuErroridenticalProductCodeInTable": false,
     "priceError": false,
-    "status": 'active'
+    "status": 'active',
+    "variant_combination": []
   }
 });
 
@@ -471,7 +472,8 @@ const newSubVariantDetailsObject = ref({
   "skuErroridenticalProductCode": false,
   "skuErroridenticalProductCodeInTable": false,
   "priceError": false,
-  "status": 'active'
+  "status": 'active',
+  "variant_combination": []
 })
 
 watch(isOnSingleVariantProduct, () => {
@@ -521,9 +523,12 @@ function setProductVariant() {
   validateProductOptionVariant()
 }
 
-function addSubVariantsDetails() {
+function generateVariantCombination() {
+  const testdata = transformDataTest(variantOptions.value)
+
   const subVariants = createSubVariantsFromVariantOptions(variantOptions.value)
-  const combinedVariantsArray: string[] = generateCombinations(subVariants);
+  const combinedVariantsArray: string[] = generateCombinations(testdata);
+
 
   // Filter in case of infront or after "/" have no charecter will remove it. 
   const combinationADD = combinedVariantsArray.map(str => str.replace(/^\/|\/$/g, '')).map(item => ' ' + item);
@@ -532,6 +537,9 @@ function addSubVariantsDetails() {
 
   // ADD SubVariantsDetails
   for (let key of combinationADD) {
+    let variantCharacters = extractedVariantCharacters(key)
+    let subVariantCharacters = extractedSubVariantCharacters(key)
+    let arrayCombination = createVariantCombinationArray(variantCharacters, subVariantCharacters);
 
     // if object exist replace it with the same value 
     if (multiSubVariantDetails.value[key]) {
@@ -541,8 +549,9 @@ function addSubVariantsDetails() {
     // push new object sub variant details
     else {
       newObj.value[key] = JSON.parse(JSON.stringify(newSubVariantDetailsObject.value))
-      newObj.value[key].name = key;
+      newObj.value[key].name = subVariantCharacters.join("/");
       newObj.value[key].sku = `${productCode.value}-${row}`;
+      newObj.value[key].variant_combination = arrayCombination;
     }
 
     row++;
@@ -555,46 +564,65 @@ function addSubVariantsDetails() {
 
   storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
   storeProductOnEdit.SET_PRODUCT_VARIANT(multiSubVariantDetails.value)
-}
-
-function deleteSingleTagInVariantOptions() {
-
-  const subVariants = createSubVariantsFromVariantOptions(variantOptions.value)
-  const combinedVariantsArray: string[] = generateCombinations(subVariants);
-
-  const combinationDelete = combinedVariantsArray.map(str => str.replace(/^\/|\/$/g, '')).map(item => ' ' + item);
-  const newObj = ref({}) as Record<string, any>;
-  let row = 1;
-
-  for (let key of combinationDelete) {
-
-    if (multiSubVariantDetails.value[key]) {
-      newObj.value[key] = multiSubVariantDetails.value[key]
-      newObj.value[key].sku = `${productCode.value}-${row}`;
-
-    } else {
-      newObj.value[key] = JSON.parse(JSON.stringify(newSubVariantDetailsObject.value))
-      newObj.value[key].name = key;
-      newObj.value[key].sku = `${productCode.value}-${row}`;
-    }
-
-    row++;
-  }
-
-  multiSubVariantDetails.value = newObj.value
-
-  storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
-  storeAddProduct.SET_PRODUCT_VARIANT(multiSubVariantDetails.value)
-
-  storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
-  storeProductOnEdit.SET_PRODUCT_VARIANT(multiSubVariantDetails.value)
-
-  validateProductOptionVariant()
-
 }
 
 function createSubVariantsFromVariantOptions(variantOptions: any) {
   return variantOptions.map((variant: any) => variant.subVariant);
+}
+
+function createVariantCombinationArray(variantCharacters: any, subVariantCharacters: any) {
+  let tempArray: any = []
+  for (let index = 0; index < variantCharacters.length; index++) {
+    tempArray.push({ key: variantCharacters[index], value: subVariantCharacters[index] })
+  }
+  return tempArray
+}
+
+function extractedSubVariantCharacters(inputString: string) {
+
+  // Regular expression pattern to match text between $subvariant$...$subvariant$
+  let pattern = /\$subvariant\$(.*?)\$subvariant\$/g;
+
+  // Executing the regex pattern on the input string to get all matches
+  let matches = inputString.match(pattern);
+
+  if (matches) {
+    // Extracted characters from each match
+    let extractedCharacters = matches.map(match => match.replace(/\$subvariant\$/g, ''));
+
+    // You can further process or use the extracted characters as needed
+
+    return extractedCharacters
+  } else {
+    return []
+  }
+}
+
+function extractedVariantCharacters(inputString: string) {
+
+  // Regular expression pattern to match text between $subvariant$...$subvariant$
+  let pattern = /\$variant\$(.*?)\$variant\$/g;
+
+  // Executing the regex pattern on the input string to get all matches
+  let matches = inputString.match(pattern);
+
+  if (matches) {
+    // Extracted characters from each match
+    let extractedCharacters = matches.map(match => match.replace(/\$variant\$/g, ''));
+
+    // You can further process or use the extracted characters as needed
+    return extractedCharacters
+  } else {
+    return []
+  }
+}
+
+
+function transformDataTest(data: any) {
+  return data.map((item: any) => {
+    const transformedSubVariants = item.subVariant.map((sub: any) => `$variant$${item.variant}$variant$ $subvariant$${sub}$subvariant$`);
+    return transformedSubVariants;
+  });
 }
 
 function addProductVariantOption(mainVariant: any, subVariant: any) {
@@ -663,7 +691,7 @@ function confirmDeleteProductVariant(index: any) {
   if (index !== -1) {
     variantOptions.value.splice(index, 1);
     productVariantAttributeErrorIdentical.value = false;
-    deleteSingleTagInVariantOptions()
+    generateVariantCombination()
   }
 };
 
@@ -789,7 +817,7 @@ function setValidationProductCodeState(require: boolean, lengthLessThan2: boolea
   validationVariantsState.value.isProductCodeValid = isProductCodeValid;
 }
 
-function validateProductCode(eventSource : string) {
+function validateProductCode(eventSource: string) {
   productCode.value = filteredProductCode(productCode.value);
   updateProductCode();
 

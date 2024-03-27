@@ -216,6 +216,7 @@ const deliveryMethodProp = ref("")
 onMounted(async () => {
   window.addEventListener('scroll', handleScroll);
   await initialize()
+  resetDataInStore()
 });
 
 onUnmounted(() => {
@@ -682,6 +683,17 @@ function formatVariantDetail() {
 
 function onDeleteImageInAssetsComponent(id: string) {
   productVariantRef.value?.updateImageInTableMulti(id)
+}
+
+function resetDataInStore() {
+  storeAddProduct.productBarCode = "";
+  storeAddProduct.productStock = "";
+  storeAddProduct.productPrice = 0;
+  storeAddProduct.SET_IS_ON_SINGLE_VARIANTS(true)
+
+  storeProductOnEdit.productBarCode = "";
+  storeProductOnEdit.productStock = "";
+  storeProductOnEdit.productPrice = 0;
 }
 </script>
 
