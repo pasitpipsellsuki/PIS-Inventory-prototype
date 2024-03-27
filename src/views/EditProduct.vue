@@ -49,7 +49,7 @@
         <product-variants v-if="storeProductOnEdit.productItemById.productCode && variantDetailsProp !== null"
           :on-edit="true" :product-code-prop="storeProductOnEdit.productItemById.productCode"
           :prodcut-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
-          :prodcut-variant-details-prop="variantDetailsProp" ref="productVariantRef"
+          :prodcut-variant-details-prop="storeProductOnEdit.productItemById.productVariantDetails" ref="productVariantRef"
           :product-id-prop="storeProductOnEdit.productItemById.id" @openModal="onOpenModalDeleteVariant"
           :product-barcode-prop="storeProductOnEdit.productItemById.productBarcode"
           :product-stock-prop="storeProductOnEdit.productItemById.productStock"
@@ -72,7 +72,7 @@
   <ConfirmModel :isOpenModal="cancelModelOnEdit.show" @close="OnCloseFormModel" @confirm="onConfirmCancelFormModel">
     <template #modal-body-content-bottom>
       <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> การแก้ไข
-        <br> เพื่อกลับไปหน้า <span style="font-weight: 500;">My Product</span> รายการใช่หรือไม่
+        <br> เพื่อกลับไปหน้า <span style="font-weight: 500;">สินค้าของฉัน</span> รายการใช่หรือไม่
       </p>
       <p class="modal-text-body-content-bottom" style="padding-top: 24px; color:#E11D48 ;">
         *ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก
@@ -242,7 +242,7 @@ function onCancelForm() {
       sender: 'pis.product',
       payload: {
         "modal": {
-          "message": "คุณต้องการ ยกเลิก \nเพื่อกลับไปหน้า My Product หรือไม่",
+          "message": "คุณต้องการ ยกเลิก \nเพื่อกลับไปหน้า สินค้าของฉัน หรือไม่",
           "icon": {
             "name": "warning",
             "color": "ssk-color-red"

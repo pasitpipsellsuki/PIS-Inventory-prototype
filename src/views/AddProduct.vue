@@ -68,7 +68,7 @@
 
     <template #first-button>
       <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" @click="onConfirmCancelFormModel">
-        ใช่ กลับไปหน้า My Product
+        ใช่ กลับไปหน้า สินค้าของฉัน
       </ssk-button>
 
     </template>
@@ -84,13 +84,13 @@
 
     <template #modal-body-content-bottom>
       <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไป
-        <br>หน้า <span style="font-weight: 500;">My Product</span> หรือไม่
+        <br>หน้า <span style="font-weight: 500;">สินค้าของฉัน</span> หรือไม่
       </p>
     </template>
 
     <template #first-button>
       <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" @click="OnConfirmGoToProductList">
-        กลับไปหน้า My Product
+        กลับไปหน้า สินค้าของฉัน
       </ssk-button>
 
     </template>
@@ -248,7 +248,7 @@ function onCancelForm() {
         sender: 'pis.product',
         payload: {
           "modal": {
-            "message": "คุณต้องการ ยกเลิก \nเพื่อกลับไปหน้า My Product หรือไม่",
+            "message": "คุณต้องการ ยกเลิก \nเพื่อกลับไปหน้า สินค้าของฉัน หรือไม่",
             "icon": {
               "name": "warning",
               "color": "ssk-color-red"
