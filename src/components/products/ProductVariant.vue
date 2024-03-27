@@ -524,10 +524,8 @@ function setProductVariant() {
 }
 
 function generateVariantCombination() {
-  const testdata = transformDataTest(variantOptions.value)
-
-  const subVariants = createSubVariantsFromVariantOptions(variantOptions.value)
-  const combinedVariantsArray: string[] = generateCombinations(testdata);
+  const transformedVariantData = transformDataVariantCombination(variantOptions.value)
+  const combinedVariantsArray: string[] = generateCombinations(transformedVariantData);
 
 
   // Filter in case of infront or after "/" have no charecter will remove it. 
@@ -564,10 +562,6 @@ function generateVariantCombination() {
 
   storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
   storeProductOnEdit.SET_PRODUCT_VARIANT(multiSubVariantDetails.value)
-}
-
-function createSubVariantsFromVariantOptions(variantOptions: any) {
-  return variantOptions.map((variant: any) => variant.subVariant);
 }
 
 function createVariantCombinationArray(variantCharacters: any, subVariantCharacters: any) {
@@ -618,7 +612,7 @@ function extractedVariantCharacters(inputString: string) {
 }
 
 
-function transformDataTest(data: any) {
+function transformDataVariantCombination(data: any) {
   return data.map((item: any) => {
     const transformedSubVariants = item.subVariant.map((sub: any) => `$variant$${item.variant}$variant$ $subvariant$${sub}$subvariant$`);
     return transformedSubVariants;
