@@ -39,10 +39,12 @@
         </p>
       </div>
       <div>
+        <!-- Variant option -->
         <div class="inner-container" ref="innerContainerRef">
           <div v-for="(item, index) in variantOptions" :key="item._id" class="input-variant-container">
             <div class="topic-text-container">
-              <p class="topic-add-variant">ตัวเลือกสินค้าที่ {{ index + 1 }}</p>
+              <p class="topic-add-variant">ตัวเลือกสินค้าที่ {{ index + 1 }} <span style="color: red;"> *</span></p>
+              <p class="topic-add-variant">ตัวเลือกย่อย <span style="color: red;"> *</span></p>
             </div>
 
             <div class="variant-detail-container">
@@ -56,7 +58,8 @@
                     <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
                       @focus="onInputSuggestionBarFocus(index)" style="width: 360px;"
                       @click="onInputSuggestionBarClick(index)" @input="validateVariantAttribute(item, index)"
-                      :class="{ 'text-input-variant-on-error': productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index }"
+                      @blur="validateVariantAttribute(item, index)"
+                      :class="{ 'text-input-variant-on-error': productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index || item.isErr }"
                       :maxlength="20">
                   </div>
                 </OnClickOutside>
@@ -72,9 +75,11 @@
                   </ul>
                 </div>
                 <div class="helper-text-input-variant" style="padding-top: 4px;"
-                  v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index">
+                  v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index || item.isErr">
                   <div class="validation-text" style="z-index: 1;">
-                    <p>ชื่อตัวเลือกสินค้านี้มีอยู่แล้ว</p>
+                    <p v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index">
+                      ชื่อตัวเลือกสินค้านี้มีอยู่แล้ว</p>
+                    <p v-if="item.isErr">กรุณากรอกตัวเลือกสินค้า</p>
                   </div>
                 </div>
 
@@ -83,8 +88,8 @@
               <div class="middle-variant-container">
                 <Inputtag v-model="item.subVariant" :prodcut-variant-details-prop="prodcutVariantDetailsProp"
                   input-width="552" input-place-holder="กรอกตัวเลือกย่อย" :single-delete-tag="true"
-                  @addTag="generateVariantCombination" @removeTag="generateVariantCombination"
-                  @removeTagIcon="generateVariantCombination" />
+                  :isValidateEmpty="true" :tagItem="item.subVariant" @addTag="generateVariantCombination"
+                  @removeTag="generateVariantCombination" @removeTagIcon="generateVariantCombination" />
               </div>
 
               <div class="right-variant-container">
@@ -401,6 +406,8 @@ const applyProductstock = ref('')
 const productVariantPriceValidationRequire = ref(false);
 const productVariantSkuValidationRequire = ref(false);
 const productVariantAttributeErrorIdentical = ref(false);
+const productVariantAttributeEmpty = ref(true);
+const productSubVariantEmpty = ref(true);
 const productskuErroridenticalProductCode = ref(false);
 const productskuErrorLengthLessthan2 = ref(false);
 const VariantAttributeErrorIndex: Ref<number | null> = ref(null);
@@ -621,7 +628,7 @@ function transformDataVariantCombination(data: any) {
 
 function addProductVariantOption(mainVariant: any, subVariant: any) {
   const id = variantOptions.value.length > 0 ? variantOptions.value[variantOptions.value.length - 1]._id + 1 : 1;
-  let newVariantOption = { _id: id, variant: mainVariant, subVariant: subVariant };
+  let newVariantOption = { _id: id, variant: mainVariant, subVariant: subVariant, isErr: false };
   variantOptions.value.push(newVariantOption);
 
   storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
@@ -899,6 +906,16 @@ function validateVariantAttribute(item: any, index: number) {
   const filteredOptions = variants.filter((_, i) => i !== index); // Changed the parameter name to avoid confusion
   const duplicatesExist = new Set(filteredOptions).size !== filteredOptions.length;
   const isInFilteredOptions = filteredOptions.some(filteredItem => filteredItem === item.variant);
+  const isVariantItemEmpty = item.variant.trim().length === 0;
+
+  // Section Check isEmpty 
+  if (isVariantItemEmpty) {
+    item.isErr = true;
+  } else {
+    item.isErr = false;
+  }
+
+  // Section check Identical
 
   if (isInFilteredOptions && item.variant !== '') {
     if (duplicatesExist) {
@@ -961,6 +978,24 @@ const validateProductVariantStockApplyAll = () => {
   applyProductstock.value = filteredProductStock(applyProductstock.value);
 };
 
+watch(variantOptions.value, (newVariantOption) => {
+  const isSomeVaraintErr = newVariantOption.map(variant => variant.isErr).some(isVariantErr => isVariantErr === true)
+  const isSomeVaraintEmpty = newVariantOption.map(variant => variant.variant).some(variant => variant === "")
+  const isSubVariantsEmpty = newVariantOption.map(variant => variant.subVariant).some(subvariant => subvariant.length === 0)
+
+  if (isSomeVaraintErr || isSomeVaraintEmpty) {
+    productVariantAttributeEmpty.value = true;
+  } else {
+    productVariantAttributeEmpty.value = false;
+  }
+
+  if (isSubVariantsEmpty) {
+    productSubVariantEmpty.value = true;
+  } else {
+    productSubVariantEmpty.value = false;
+  }
+})
+
 // main validation
 
 function validateProductOptionVariant() {
@@ -981,6 +1016,10 @@ function validateProductOptionVariant() {
     } else if (productskuErroridenticalProductCode.value) {
       return false
     } else if (productVariantAttributeErrorIdentical.value) {
+      return false
+    } else if (productVariantAttributeEmpty.value) {
+      return false
+    } else if (productSubVariantEmpty.value) {
       return false
     }
     for (const item of Object.values(multiSubVariantDetails.value)) {
@@ -1290,11 +1329,6 @@ defineExpose({
   margin-bottom: 16px;
 }
 
-.topic-text-container {
-  display: flex;
-
-}
-
 .sub-topic-input-text {
   font-size: 24px;
   color: #6B7280
@@ -1321,9 +1355,11 @@ defineExpose({
   margin-bottom: 16px;
 }
 
-.variant-detail-container {
-  display: flex;
-  justify-content: space-between;
+.variant-detail-container,
+.topic-text-container {
+  display: grid;
+  grid-template-columns: 360px 1fr 40px;
+  gap: 16px;
 }
 
 .right-variant-container {

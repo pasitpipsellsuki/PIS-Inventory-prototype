@@ -3,9 +3,9 @@
     <input :placeholder="tags.length ? '' : inputPlaceHolder" v-model="newTag" type="text" :list="id" autocomplete="off"
       @keydown.enter="addTag(newTag)" @keydown.prevent.tab="addTag(newTag)"
       @keydown.delete="newTag.length || removeTag(tags.length - 1)"
-      :style="{ 'padding-left': paddingLeft + 'px', width: inputWidth + 'px' }" class="text-input-sub-variant"
-      :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false" @input="setTagCount"
-      :maxlength="tagLength" />
+      :style="{ 'padding-left': paddingLeft + 'px', width: inputWidth + 'px', borderColor: isInputEmpty && isValidateEmpty ? 'red' : '' }"
+      class="text-input-sub-variant" :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false"
+      @input="onInputInput" :maxlength="tagLength" @blur="onBlurInput" />
     <ssk-icon v-if="singleDeleteTag" size="md" name="outline-x-circle" class="outline-x-circle" @click="removeTagIcon"
       themeColor="gray"></ssk-icon>
     <ul class="tags" ref="tagsUl">
@@ -26,6 +26,7 @@
   </div>
 
   <p v-if="showCount" class="character-count-text-area">({{ tagCount }}/{{ tagLength }})</p>
+  <p v-if="isInputEmpty && isValidateEmpty" class="validation-text">กรุณากรอกตัวเลือกย่อย</p>
 </template>
 <script setup lang="ts">
 import { ref, watch, nextTick, onMounted, computed } from "vue";
@@ -40,7 +41,7 @@ interface Props {
 
 // Props
 const emit = defineEmits(['modelValue', 'addTag', 'removeTag', 'removeTagIcon'])
-const { name, modelValue, options, allowCustom, showCount, onEdit, prodcutVariantDetailsProp, inputWidth, inputPlaceHolder, singleDeleteTag } = defineProps(['name', 'modelValue', 'options', 'allowCustom', 'showCount', 'onEdit', 'prodcutVariantDetailsProp', 'inputWidth', 'inputPlaceHolder', 'singleDeleteTag']);
+const { name, modelValue, options, allowCustom, showCount, onEdit, prodcutVariantDetailsProp, inputWidth, inputPlaceHolder, singleDeleteTag, isValidateEmpty, tagItem } = defineProps(['name', 'modelValue', 'options', 'allowCustom', 'showCount', 'onEdit', 'prodcutVariantDetailsProp', 'inputWidth', 'inputPlaceHolder', 'singleDeleteTag', 'isValidateEmpty', 'tagItem']);
 
 // Tags
 const tags = ref(modelValue);
@@ -50,6 +51,25 @@ const id = Math.random().toString(36).substring(7);
 const paddingLeft = ref(10);
 const tagCount = ref(0);
 const tagLength = ref(20);
+const isInputEmpty = ref(false)
+
+function onInputInput() {
+  setTagCount()
+  if (isValidateEmpty) validateInputTag()
+}
+
+function onBlurInput() {
+  if (isValidateEmpty) validateInputTag()
+}
+
+function validateInputTag() {
+  if (newTag.value.length === 0 && tagItem.length === 0) {
+    isInputEmpty.value = true;
+  } else {
+    isInputEmpty.value = false;
+  }
+}
+
 
 const setTagCount = () => {
   if (newTag.value.length <= tagLength.value) {
@@ -295,6 +315,10 @@ input {
   background: rgb(235, 27, 27);
   animation: shake 1s;
 
+}
+
+.validation-text {
+  color: #e11d48;
 }
 
 .count {
