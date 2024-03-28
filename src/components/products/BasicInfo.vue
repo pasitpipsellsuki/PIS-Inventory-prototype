@@ -48,7 +48,7 @@
     <!-- Product Category -->
     <div class="width-100 section-product-category">
       <div>
-        <p class="topic-input-text">หมวดหมู่สินค้า <span style="color: red;">*</span> </p>
+        <p class="topic-input-text">หมวดหมู่สินค้า<span style="color: red;"> *</span> </p>
         <button class="selection-product-cat">
           <p>เลือกหมวดหมู่สินค้า</p>
           <ssk-icon name="outline-chevron-down" color="#6B7280"></ssk-icon>
@@ -260,6 +260,7 @@ defineExpose({
 }
 
 .topic-input-text {
+  display: block;
   font-size: 24px;
 }
 

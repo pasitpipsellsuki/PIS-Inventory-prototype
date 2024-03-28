@@ -69,7 +69,7 @@
             <div class="mb-24" v-for="(c, i) in customerInputs " :key="i">
               <div class="label-customer-input">
                 <span>คำถาม / หัวข้อที่ {{ i + 1 }} </span>
-                <span style="color: #E11D48;">*</span>
+                <span style="color: #E11D48;"> *</span>
               </div>
               <div class="customer-input-content">
                 <div class="flex-between label-customer-input">
