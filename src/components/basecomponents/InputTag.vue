@@ -27,7 +27,7 @@
 
   <p v-if="showCount" class="character-count-text-area">({{ tagCount }}/{{ tagLength }})</p>
   <p v-if="isInputEmpty && isValidateEmpty" class="validation-text">กรุณากรอกตัวเลือกย่อย</p>
-  <p v-if="isInputHasTextRemain && isValidateEmpty" class="validation-text">กรุณากด Enter เพื่อสร้าง Tag</p>
+  <p v-if="isInputHasTextRemain && isValidateEmpty" class="validation-text">กรุณากดปุ่ม enter เพื่อสร้างตัวเลือกย่อย</p>
 </template>
 <script setup lang="ts">
 import { ref, watch, nextTick, onMounted, computed } from "vue";
@@ -81,7 +81,7 @@ function validateInputTag() {
 }
 
 function checkInputHasTextRemain() {
-  if (tagCount.value > 0) {
+  if (newTag.value.length > 0) {
     isInputHasTextRemain.value = true;
   } else {
     isInputHasTextRemain.value = false
@@ -122,6 +122,8 @@ const removeTagIcon = () => {
   tags.value.length = 0;
   tagsOnEdit.value.length = 0;
   emit("removeTagIcon");
+  validateInputTag()
+  checkInputHasTextRemain()
 };
 
 const EditTag = (tag: string, index: number) => {
