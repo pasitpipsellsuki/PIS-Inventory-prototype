@@ -3,11 +3,11 @@
     <input :placeholder="tags.length ? '' : inputPlaceHolder" v-model="newTag" type="text" :list="id" autocomplete="off"
       @keydown.enter="addTag(newTag)" @keydown.prevent.tab="addTag(newTag)"
       @keydown.delete="newTag.length || removeTag(tags.length - 1)"
-      :style="{ 'padding-left': paddingLeft + 'px', width: inputWidth + 'px', borderColor: isInputEmpty && isValidateEmpty ? 'red' : '' }"
+      :style="{ 'padding-left': paddingLeft + 'px', width: inputWidth + 'px', borderColor: (isInputHasTextRemain || isInputEmpty) && isValidateEmpty ? 'red' : '' }"
       class="text-input-sub-variant" :disabled="onEdit && prodcutVariantDetailsProp.length != 0 ? true : false"
-      @input="onInputInput" :maxlength="tagLength" @blur="onBlurInput" />
-    <ssk-icon v-if="singleDeleteTag" size="md" name="outline-x-circle" class="outline-x-circle" @click="removeTagIcon"
-      themeColor="gray"></ssk-icon>
+      @input="handleInput" :maxlength="tagLength" @blur="onBlur" />
+    <ssk-icon v-if="singleDeleteTag && isIcon" size="md" name="outline-x-circle" class="outline-x-circle"
+      @click="removeTagIcon" themeColor="gray"></ssk-icon>
     <ul class="tags" ref="tagsUl">
       <li ref="tagsLI" v-for="(tag, index) in tagsOnEdit" :key="tag" class="tag"
         :class="{ duplicate: tag === duplicate }">
@@ -27,6 +27,7 @@
 
   <p v-if="showCount" class="character-count-text-area">({{ tagCount }}/{{ tagLength }})</p>
   <p v-if="isInputEmpty && isValidateEmpty" class="validation-text">กรุณากรอกตัวเลือกย่อย</p>
+  <p v-if="isInputHasTextRemain && isValidateEmpty" class="validation-text">กรุณากด Enter เพื่อสร้าง Tag</p>
 </template>
 <script setup lang="ts">
 import { ref, watch, nextTick, onMounted, computed } from "vue";
@@ -51,15 +52,24 @@ const id = Math.random().toString(36).substring(7);
 const paddingLeft = ref(10);
 const tagCount = ref(0);
 const tagLength = ref(20);
-const isInputEmpty = ref(false)
+const isInputEmpty = ref(false);
+const isInputHasTextRemain = ref(false);
+const isIcon = computed(() => tagItem.length > 0 ? true : false)
 
-function onInputInput() {
+function handleInput() {
   setTagCount()
-  if (isValidateEmpty) validateInputTag()
+
+  if (isValidateEmpty) {
+    isInputHasTextRemain.value = false
+    validateInputTag()
+  }
 }
 
-function onBlurInput() {
-  if (isValidateEmpty) validateInputTag()
+function onBlur() {
+  if (isValidateEmpty) {
+    validateInputTag()
+    checkInputHasTextRemain()
+  }
 }
 
 function validateInputTag() {
@@ -70,6 +80,13 @@ function validateInputTag() {
   }
 }
 
+function checkInputHasTextRemain() {
+  if (tagCount.value > 0) {
+    isInputHasTextRemain.value = true;
+  } else {
+    isInputHasTextRemain.value = false
+  }
+}
 
 const setTagCount = () => {
   if (newTag.value.length <= tagLength.value) {
@@ -78,6 +95,7 @@ const setTagCount = () => {
 }
 
 const addTag = (tag: string) => {
+  isInputHasTextRemain.value = false;
   if (!tag) return; // prevent empty tag
   if (tagsOnEdit.value.length < 10) {
     // return early if duplicate
