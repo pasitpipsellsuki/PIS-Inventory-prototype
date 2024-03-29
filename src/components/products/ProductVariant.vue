@@ -103,7 +103,7 @@
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
             <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
                 themeColor="scondary"></ssk-icon>
-              เพิ่ม Attribute</button>
+              เพิ่มตัวเลือกสินค้า</button>
           </div>
         </div>
 
