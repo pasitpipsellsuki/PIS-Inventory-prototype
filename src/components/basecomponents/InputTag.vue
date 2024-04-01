@@ -116,14 +116,22 @@ const removeTag = (index: number) => {
   tags.value.splice(index, 1);
   tagsOnEdit.value.splice(index, 1);
   emit("removeTag");
+
+  if (isValidateEmpty) {
+    validateInputTag()
+    checkInputHasTextRemain()
+  }
 };
 
 const removeTagIcon = () => {
   tags.value.length = 0;
   tagsOnEdit.value.length = 0;
   emit("removeTagIcon");
-  validateInputTag()
-  checkInputHasTextRemain()
+
+  if (isValidateEmpty) {
+    validateInputTag()
+    checkInputHasTextRemain()
+  }
 };
 
 const EditTag = (tag: string, index: number) => {
@@ -338,6 +346,7 @@ input {
 }
 
 .validation-text {
+  font-size: 18px;
   color: #e11d48;
 }
 

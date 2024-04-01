@@ -69,7 +69,7 @@
                 <div v-if="showSuggestions === index">
                   <ul class="ul-search-variant">
                     <li class="li-search-variant" v-for="(obj, objIndex) in filteredItemsInSuggestionBar(item.variant)"
-                      :key="objIndex" @click="onClickSelectVariant(item, obj.name, index)">
+                      :key="objIndex" @click="onClickSelectVariant(item, obj.name, index)" @mousedown.prevent>
                       {{ obj.name }}
                     </li>
                   </ul>
@@ -101,8 +101,8 @@
           </div>
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
-                themeColor="scondary"></ssk-icon>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
+                name="solid-plus-small" themeColor="scondary"></ssk-icon>
               เพิ่มตัวเลือกสินค้า</button>
           </div>
         </div>
@@ -158,7 +158,7 @@
                       <div class="helper-text" id="product-code-id"
                         v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
                         <div class="validation-text">
-                          <p v-if="item[1].priceError">กรุณากรอก ราคาสินค้า</p>
+                          <p v-if="item[1].priceError">กรุณากรอกราคา</p>
                         </div>
                       </div>
 
@@ -236,26 +236,26 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '50px',
-                          'height': '50px',
-                          'position': 'relative',
-                        }">
+        'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
+        'background-repeat': 'no-repeat',
+        'background-size': '100% 100%',
+        'width': '50px',
+        'height': '50px',
+        'position': 'relative',
+      }">
                         </div>
                       </div>
                       <div v-if="onEdit" style="height: 50px; width: 50px; " class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '50px',
-                          'height': '50px',
-                          'position': 'relative',
-                        }">
+        'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
+        'background-repeat': 'no-repeat',
+        'background-size': '100% 100%',
+        'width': '50px',
+        'height': '50px',
+        'position': 'relative',
+      }">
                         </div>
                       </div>
                     </td>
@@ -301,7 +301,7 @@
                       <div class="helper-text" id="product-code-id"
                         v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode || item[1].skuErroridenticalProductCodeInTable">
                         <div class="validation-text">
-                          <p v-if="item[1].priceError">กรุณากรอก ราคาสินค้า</p>
+                          <p v-if="item[1].priceError">กรุณากรอกราคา</p>
                         </div>
                       </div>
                     </td>
@@ -406,8 +406,8 @@ const applyProductstock = ref('')
 const productVariantPriceValidationRequire = ref(false);
 const productVariantSkuValidationRequire = ref(false);
 const productVariantAttributeErrorIdentical = ref(false);
-const productVariantAttributeEmpty = ref(true);
-const productSubVariantEmpty = ref(true);
+const productVariantAttributeEmpty = ref(false);
+const productSubVariantEmpty = ref(false);
 const productskuErroridenticalProductCode = ref(false);
 const productskuErrorLengthLessthan2 = ref(false);
 const VariantAttributeErrorIndex: Ref<number | null> = ref(null);
@@ -909,6 +909,7 @@ function validateVariantAttribute(item: any, index: number) {
   const isVariantItemEmpty = item.variant.trim().length === 0;
 
   // Section Check isEmpty 
+
   if (isVariantItemEmpty) {
     item.isErr = true;
   } else {
@@ -916,7 +917,6 @@ function validateVariantAttribute(item: any, index: number) {
   }
 
   // Section check Identical
-
   if (isInFilteredOptions && item.variant !== '') {
     if (duplicatesExist) {
       return
@@ -1175,8 +1175,9 @@ function onInputSuggestionBarClick(index: number) {
 
 function onClickSelectVariant(item: any, variant: string, index: number) {
   item.variant = variant;
-  validateVariantAttribute(item, index)
+  validateVariantAttribute(item, index);
   showSuggestions.value = null;
+
 }
 
 

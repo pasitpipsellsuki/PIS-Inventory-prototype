@@ -1071,6 +1071,10 @@ watch(customerInputs.value, () => {
 })
 
 onMounted(() => {
+  onEdit ?
+    storeProductOnEdit.SET_PRODUCT_DELIVERY_METHOD(productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS")
+    : storeAddProduct.SET_PRODUCT_DELIVERY_METHOD(productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS")
+
   resetSettingStore()
   if (onEdit) setValueCustomerInputToStore();
 })

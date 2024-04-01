@@ -451,7 +451,7 @@ const isButtonSubmitDisabled = computed(() => {
 
   const isSettingComplete = productSettingRef.value?.validateProductSetting()
 
-  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
+  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete   || !isSettingComplete || !isProductCodeIsValid);
 });
 
 function onCloseToastAddProduct() {
