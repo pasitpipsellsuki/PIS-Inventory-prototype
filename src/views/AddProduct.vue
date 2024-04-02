@@ -248,7 +248,7 @@ function onCancelForm() {
         sender: 'pis.product',
         payload: {
           "modal": {
-            "message": "คุณต้องการ ยกเลิก \nเพื่อกลับไปหน้า สินค้าของฉัน หรือไม่",
+            "message": "คุณต้องการ ยกเลิก เพื่อกลับไป \nหน้า สินค้าของฉัน หรือไม่",
             "icon": {
               "name": "warning",
               "color": "ssk-color-red"
