@@ -71,11 +71,12 @@
 
   <ConfirmModel :isOpenModal="cancelModelOnEdit.show" @close="OnCloseFormModel" @confirm="onConfirmCancelFormModel">
     <template #modal-body-content-bottom>
-      <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> การแก้ไข
-        <br> เพื่อกลับไปหน้า <span style="font-weight: 500;">สินค้าของฉัน</span> รายการใช่หรือไม่
+      <p class="modal-text-body-content-bottom">
+        คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> การแก้ไข
+        <br> เพื่อกลับไปหน้า <span style="font-weight: 500;">สินค้าของฉัน</span> หรือไม่
       </p>
       <p class="modal-text-body-content-bottom" style="padding-top: 24px; color:#E11D48 ;">
-        *ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก
+        ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก
       </p>
     </template>
 
@@ -242,7 +243,7 @@ function onCancelForm() {
       sender: 'pis.product',
       payload: {
         "modal": {
-          "message": "คุณต้องการ ยกเลิก \nเพื่อกลับไปหน้า สินค้าของฉัน หรือไม่",
+          "message": "คุณต้องการ ยกเลิก การแก้ไข\nเพื่อกลับไปหน้า สินค้าของฉัน หรือไม่",
           "icon": {
             "name": "warning",
             "color": "ssk-color-red"
@@ -451,7 +452,7 @@ const isButtonSubmitDisabled = computed(() => {
 
   const isSettingComplete = productSettingRef.value?.validateProductSetting()
 
-  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete   || !isSettingComplete || !isProductCodeIsValid);
+  return (!isImagesComplete || !isBasicInfoComplete || !isVariantInfoComplete || !isSettingComplete || !isProductCodeIsValid);
 });
 
 function onCloseToastAddProduct() {

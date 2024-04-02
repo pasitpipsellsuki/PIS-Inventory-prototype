@@ -39,8 +39,8 @@
 
       <div ref="variationsRef">
         <product-variants :product-code-prop="''" :prodcut-variant-option-prop="[] as VariantItems[]"
-          :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef" 
-          @openModal="onOpenModalDeleteVariant" :product-physical="isPhysicalProduct"/>
+          :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
+          @openModal="onOpenModalDeleteVariant" :product-physical="isPhysicalProduct" />
       </div>
 
       <div ref="settingRef">
@@ -57,9 +57,9 @@
 
   <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel" @confirm="onConfirmCancelFormModel">
     <template #modal-body-content-bottom>
-      <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span>
-        เพื่อกลับไปหน้า
-        <br><span style="font-weight: 500;">เลือกประเภทสินค้า/บริการ</span> ใหม่ใช่หรือไม่
+      <p class="modal-text-body-content-bottom">
+        คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไป
+        <br>หน้า <span style="font-weight: 500;">สินค้าของฉัน</span> หรือไม่
       </p>
       <p class="modal-text-body-content-bottom" style="padding-top: 24px; color:#E11D48 ;">
         <span style="font-weight: 500;">ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก</span>
@@ -68,7 +68,7 @@
 
     <template #first-button>
       <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" @click="onConfirmCancelFormModel">
-        ใช่ กลับไปหน้า สินค้าของฉัน
+        กลับไปหน้า สินค้าของฉัน
       </ssk-button>
 
     </template>
@@ -262,12 +262,12 @@ function onCancelForm() {
         sender: 'pis.product',
         payload: {
           "modal": {
-            "message": "คุณต้องการ ยกเลิก เพื่อกลับไปหน้า\nเลือกประเภทสินค้า/บริการ ใหม่ใช่หรือไม่",
+            "message": "คุณต้องการ ยกเลิก เพื่อกลับไป \nหน้า สินค้าของฉัน หรือไม่",
             "icon": {
               "name": "warning",
               "color": "ssk-color-red"
             },
-            warningText: "*ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก"
+            warningText: "ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก"
           }
         }
       }
