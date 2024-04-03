@@ -247,7 +247,8 @@ function onCancelForm() {
           "icon": {
             "name": "warning",
             "color": "ssk-color-red"
-          }
+          },
+          warningText: "ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก"
         }
       }
     }
