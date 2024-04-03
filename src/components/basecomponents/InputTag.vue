@@ -41,8 +41,8 @@ interface Props {
 }
 
 // Props
-const emit = defineEmits(['modelValue', 'addTag', 'removeTag', 'removeTagIcon'])
-const { name, modelValue, options, allowCustom, showCount, onEdit, prodcutVariantDetailsProp, inputWidth, inputPlaceHolder, singleDeleteTag, isValidateEmpty, tagItem } = defineProps(['name', 'modelValue', 'options', 'allowCustom', 'showCount', 'onEdit', 'prodcutVariantDetailsProp', 'inputWidth', 'inputPlaceHolder', 'singleDeleteTag', 'isValidateEmpty', 'tagItem']);
+const emit = defineEmits(['modelValue', 'addTag', 'removeTag', 'removeTagIcon', 'addStatusHasTagLeft'])
+const { name, modelValue, options, allowCustom, showCount, onEdit, prodcutVariantDetailsProp, inputWidth, inputPlaceHolder, singleDeleteTag, isValidateEmpty, tagItem, variantIndex } = defineProps(['name', 'modelValue', 'options', 'allowCustom', 'showCount', 'onEdit', 'prodcutVariantDetailsProp', 'inputWidth', 'inputPlaceHolder', 'singleDeleteTag', 'isValidateEmpty', 'tagItem', 'variantIndex']);
 
 // Tags
 const tags = ref(modelValue);
@@ -62,6 +62,7 @@ function handleInput() {
   if (isValidateEmpty) {
     isInputHasTextRemain.value = false
     validateInputTag()
+    emit('addStatusHasTagLeft', variantIndex, false)
   }
 }
 
@@ -83,8 +84,10 @@ function validateInputTag() {
 function checkInputHasTextRemain() {
   if (newTag.value.length > 0) {
     isInputHasTextRemain.value = true;
+    emit('addStatusHasTagLeft', variantIndex, true)
   } else {
     isInputHasTextRemain.value = false
+    emit('addStatusHasTagLeft', variantIndex, false)
   }
 }
 

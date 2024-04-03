@@ -88,7 +88,8 @@
               <div class="middle-variant-container">
                 <Inputtag v-model="item.subVariant" :prodcut-variant-details-prop="prodcutVariantDetailsProp"
                   input-width="552" input-place-holder="กรอกตัวเลือกย่อย" :single-delete-tag="true"
-                  :isValidateEmpty="true" :tagItem="item.subVariant" @addTag="generateVariantCombination"
+                  :isValidateEmpty="true" :tagItem="item.subVariant" :variantIndex="index"
+                  @addStatusHasTagLeft="addStatusHasTagLeft" @addTag="generateVariantCombination"
                   @removeTag="generateVariantCombination" @removeTagIcon="generateVariantCombination" />
               </div>
 
@@ -101,8 +102,8 @@
           </div>
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
-                name="solid-plus-small" themeColor="scondary"></ssk-icon>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
+                themeColor="scondary"></ssk-icon>
               เพิ่มตัวเลือกสินค้า</button>
           </div>
         </div>
@@ -236,26 +237,26 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-        'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
-        'background-repeat': 'no-repeat',
-        'background-size': '100% 100%',
-        'width': '50px',
-        'height': '50px',
-        'position': 'relative',
-      }">
+                          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '50px',
+                          'height': '50px',
+                          'position': 'relative',
+                        }">
                         </div>
                       </div>
                       <div v-if="onEdit" style="height: 50px; width: 50px; " class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-        'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
-        'background-repeat': 'no-repeat',
-        'background-size': '100% 100%',
-        'width': '50px',
-        'height': '50px',
-        'position': 'relative',
-      }">
+                          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '50px',
+                          'height': '50px',
+                          'position': 'relative',
+                        }">
                         </div>
                       </div>
                     </td>
@@ -407,6 +408,7 @@ const productVariantPriceValidationRequire = ref(false);
 const productVariantSkuValidationRequire = ref(false);
 const productVariantAttributeErrorIdentical = ref(false);
 const productVariantAttributeEmpty = ref(false);
+const inputTagHasTextLeft = ref(false);
 const productSubVariantEmpty = ref(false);
 const productskuErroridenticalProductCode = ref(false);
 const productskuErrorLengthLessthan2 = ref(false);
@@ -433,6 +435,7 @@ const isShowTableMultiVariant = computed(() => Object.values(variantOptions.valu
 const textButtonShowmore = computed(() => isShowAllTableMultiVariant.value ? "แสดงน้อยลง" : "แสดงทั้งหมด")
 const openedhindenrow: any = ref([]);
 const isOnSingleVariantProduct = computed(() => variantOptions.value.length == 0)
+const arrayStatusInputTagHasTextLeft = ref<boolean[]>([])
 
 const singleSubVariantDetails = ref<Record<string, ProductVariantItem>>({
   "0": {
@@ -996,6 +999,14 @@ watch(variantOptions.value, (newVariantOption) => {
   }
 })
 
+// validate inputtag
+function addStatusHasTagLeft(index: number, status: boolean) {
+  arrayStatusInputTagHasTextLeft.value[index] = status
+  const isHasSomeErr = arrayStatusInputTagHasTextLeft.value.some(isErrStatus => isErrStatus)
+  inputTagHasTextLeft.value = isHasSomeErr
+}
+
+
 // main validation
 
 function validateProductOptionVariant() {
@@ -1020,6 +1031,8 @@ function validateProductOptionVariant() {
     } else if (productVariantAttributeEmpty.value) {
       return false
     } else if (productSubVariantEmpty.value) {
+      return false
+    } else if (inputTagHasTextLeft.value) {
       return false
     }
     for (const item of Object.values(multiSubVariantDetails.value)) {
