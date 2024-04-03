@@ -55,11 +55,11 @@
                     <div tabindex="0" @blur="validateVariantAttribute(item, index)">
                       <ssk-icon class="icon-chevron"
                         :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'" color="#6B7280"
-                        @click="onInputSuggestionBarClick(index)"></ssk-icon>
+                        @click="onInputSuggestionBarClick(item, index, true)"></ssk-icon>
                     </div>
                     <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
                       @focus="onInputSuggestionBarFocus(index)" style="width: 360px;"
-                      @click="onInputSuggestionBarClick(index)" @input="validateVariantAttribute(item, index)"
+                      @click="onInputSuggestionBarClick(item, index, true)" @input="validateVariantAttribute(item, index)"
                       @blur="validateVariantAttribute(item, index)"
                       :class="{ 'text-input-variant-on-error': productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index || item.isErr }"
                       :maxlength="20">
@@ -1144,7 +1144,12 @@ function onInputSuggestionBarFocus(index: number) {
   }
 };
 
-function onInputSuggestionBarClick(index: number) {
+function onInputSuggestionBarClick(item : any , index: number, isClickOnSameElement: boolean) {
+
+  if(isClickOnSameElement && !isFirstClickOnSuggestionBar){
+    validateVariantAttribute(item, index)
+  }
+  
   if (isFirstClickOnSuggestionBar) {
     showSuggestions.value = index
     isFirstClickOnSuggestionBar = false;
@@ -1154,6 +1159,8 @@ function onInputSuggestionBarClick(index: number) {
     isFirstClickOnSuggestionBar = true;
     showSuggestions.value = null
   }
+
+
 };
 
 function onClickSelectVariant(item: any, variant: string, index: number) {
