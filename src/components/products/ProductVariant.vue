@@ -54,8 +54,8 @@
                   <div class="icon-input-container">
                     <div tabindex="0" @blur="validateVariantAttribute(item, index)">
                       <ssk-icon class="icon-chevron"
-                        :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'"
-                        color="#6B7280" @click="onInputSuggestionBarClick(index)"></ssk-icon>
+                        :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'" color="#6B7280"
+                        @click="onInputSuggestionBarClick(index)"></ssk-icon>
                     </div>
                     <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
                       @focus="onInputSuggestionBarFocus(index)" style="width: 360px;"
@@ -104,8 +104,8 @@
           </div>
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
-                name="solid-plus-small" themeColor="scondary"></ssk-icon>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
+                themeColor="scondary"></ssk-icon>
               เพิ่มตัวเลือกสินค้า</button>
           </div>
         </div>
@@ -239,26 +239,26 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-        'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
-        'background-repeat': 'no-repeat',
-        'background-size': '100% 100%',
-        'width': '50px',
-        'height': '50px',
-        'position': 'relative',
-      }">
+                          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '50px',
+                          'height': '50px',
+                          'position': 'relative',
+                        }">
                         </div>
                       </div>
                       <div v-if="onEdit" style="height: 50px; width: 50px; " class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-        'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
-        'background-repeat': 'no-repeat',
-        'background-size': '100% 100%',
-        'width': '50px',
-        'height': '50px',
-        'position': 'relative',
-      }">
+                          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '50px',
+                          'height': '50px',
+                          'position': 'relative',
+                        }">
                         </div>
                       </div>
                     </td>
@@ -1012,72 +1012,40 @@ function addStatusHasTagLeft(index: number, status: boolean) {
 // main validation
 
 function validateProductOptionVariant() {
+  const isSingleVariant = variantOptions.value.length === 0
 
+  if (isSingleVariant) {
+    const singleVariant = singleSubVariantDetails.value[0]
 
-  // Check if any option variant is empty
-  // const isOptionVariantsEmpty = variantOptions.value.some((option: any) => {
-  //   return option.variant === "" || option.subVariant.length === 0;
-  // });
-
-  // MultiVarian variant
-  if (variantOptions.value.length != 0) {
-
-    if (productVariantSkuValidationRequire.value) {
-      return false
-    } else if (productskuErrorLengthLessthan2.value) {
-      return false
-    } else if (productskuErroridenticalProductCode.value) {
-      return false
-    } else if (productVariantAttributeErrorIdentical.value) {
-      return false
-    } else if (productVariantAttributeEmpty.value) {
-      return false
-    } else if (productSubVariantEmpty.value) {
-      return false
-    } else if (inputTagHasTextLeft.value) {
+    if (singleVariant.skuError ||
+      singleVariant.skuErrorlengthLessThan2 ||
+      singleVariant.skuErroridenticalProductCode ||
+      singleVariant.price.length <= 0) {
       return false
     }
+
+    return true
+  }
+  else {
+    if (
+      productskuErroridenticalProductCode.value ||
+      productVariantAttributeEmpty.value ||
+      productVariantAttributeErrorIdentical.value ||
+      productVariantSkuValidationRequire.value ||
+      productskuErrorLengthLessthan2.value ||
+      productSubVariantEmpty.value ||
+      inputTagHasTextLeft.value) {
+      return false
+    }
+
     for (const item of Object.values(multiSubVariantDetails.value)) {
       if (item.price === "" && isShowTableMultiVariant.value) {
         return false
       }
     }
-    return true
-  }
-  // Single variant
-  else if (variantOptions.value.length == 0) {
-    if (singleSubVariantDetails.value[0].skuError) {
-      return false
-    } else if (singleSubVariantDetails.value[0].skuErrorlengthLessThan2) {
-      return false
-    } else if (singleSubVariantDetails.value[0].skuErroridenticalProductCode) {
-      return false
-    } else if (singleSubVariantDetails.value[0].price.length <= 0) {
-      return false
-    }
 
     return true
   }
-
-  // Check if all Option varient isEmpty
-  // const someOptionVariantHaveValue = variantOptions.value.some((option: any) => {
-  //   return option.variant !== "" && option.subVariant.length !== 0;
-  // })
-
-  // Check if any option variant is empty
-  // const isOptionVariantsEmpty = variantOptions.value.some((option: any) => {
-  //   return option.variant === "" || option.subVariant.length === 0;
-  // });
-
-  // Check if any sub-variant item is empty
-  // const isSubVariantsEmpty = Object.values(subVariantItems).some(item => {
-  //   return item.name === "" || item.price === "" || item.sku === "";
-  // });
-
-  // Check if there are any variant options
-  // const hasVariantOptions = variantOptions.value.length > 0;
-  // && isSubVariantsEmpty
-
 }
 
 // validation with checking API 
