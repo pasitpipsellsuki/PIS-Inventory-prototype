@@ -153,6 +153,7 @@ import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useIframe } from "@/stores/Iframe/Iframe"
+import { useProductList } from '@/stores/ProductList/ProductListModule'
 
 import { ref, onMounted, type Ref, computed, onUnmounted } from 'vue'
 import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
@@ -170,6 +171,7 @@ const route = useRoute()
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 const storeIframe = useIframe();
+const productListStore = useProductList()
 
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
 const hoveredItem = ref<string | null>('basicInfo');
@@ -355,6 +357,7 @@ async function onSubmitForm() {
     const requestBody = createRequestBody();
     await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
     const appName = storeIframe.appName
+    resetPagination()
     if (appName) {
       onSaveEditProduct("บันทึกการเปลี่ยนแปลงสำเร็จ ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย")
       onRedirect("/product-list")
@@ -685,6 +688,11 @@ function formatVariantDetail() {
 
 function onDeleteImageInAssetsComponent(id: string) {
   productVariantRef.value?.updateImageInTableMulti(id)
+}
+
+function resetPagination() {
+  productListStore.SET_PRODUCT_FILTER_OFFSET(0);
+  productListStore.RESET_CURRENT_PAGE();
 }
 
 function resetDataInStore() {

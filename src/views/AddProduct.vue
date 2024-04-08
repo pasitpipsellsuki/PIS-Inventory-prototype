@@ -161,6 +161,7 @@ import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
+import { useProductList } from '@/stores/ProductList/ProductListModule'
 
 import { useIframe } from "@/stores/Iframe/Iframe"
 import { ref, onMounted, type Ref, computed, onUnmounted } from 'vue'
@@ -179,6 +180,7 @@ const route = useRoute()
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 const storeIframe = useIframe();
+const productListStore = useProductList()
 
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
 const hoveredItem = ref<string | null>('basicInfo');
@@ -284,6 +286,8 @@ function onCancelForm() {
 }
 
 function onConfirmCancelFormModel() {
+  resetPagination()
+
   cancelModelOnFilledForm.value.show = false;
   cancelModelOnEmptyForm.value.show = false;
 
@@ -304,7 +308,9 @@ function OnCloseFormModel() {
 }
 
 function OnConfirmGoToProductList() {
-  cancelModelOnFilledForm.value.show = false
+  resetPagination()
+
+  cancelModelOnFilledForm.value.show = false;
   cancelModelOnEmptyForm.value.show = false;
 
   storeAddProduct.productName = "";
@@ -371,6 +377,8 @@ async function onSubmitForm() {
     storeAddProduct.productImages = []
     const appName = storeIframe.appName
     const page_my_product = storeIframe.page_my_product
+    resetPagination()
+
     if (appName) {
       onSaveProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ")
       onRedirect(page_my_product as string)
@@ -546,6 +554,11 @@ function onRedirect(page_add_product: string) {
     payload: { origin: url.origin, path: url.pathname }
   }
   window.parent.postMessage(JSON.stringify(data), '*');
+}
+
+function resetPagination() {
+  productListStore.SET_PRODUCT_FILTER_OFFSET(0);
+  productListStore.RESET_CURRENT_PAGE();
 }
 
 function resetDataInStore() {

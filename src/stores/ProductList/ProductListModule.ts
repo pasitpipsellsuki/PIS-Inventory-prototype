@@ -101,8 +101,8 @@ export const useProductList = defineStore('productlist', {
           })) as VariantItems[],
           productVariantDetails: resp.data.variant,
           productAction: '',
-          productCompanyId : resp.data.company_id,
-          productStoreId : resp.data.store_id,
+          productCompanyId: resp.data.company_id,
+          productStoreId: resp.data.store_id
         }
         this.SET_PRODUCT_ITEM_BY_ID(results)
       } catch (err) {
@@ -136,6 +136,15 @@ export const useProductList = defineStore('productlist', {
     },
     SET_CURRENT_PAGE(data: number) {
       this.currentPage = data
+    },
+    SET_PRODUCT_FILTER_OFFSET(data: number) {
+      this.productFilter.offset = data
+    },
+    RESET_PRODUCT_FILTER_KEYWORD() {
+      this.productFilter.keyword = ''
+    },
+    RESET_CURRENT_PAGE() {
+      this.currentPage = 1
     }
   }
 })

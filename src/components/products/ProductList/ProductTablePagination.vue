@@ -60,6 +60,8 @@ onMounted(async () => {
 })
 
 const Initialize = async () => {
+  productListStore.RESET_PRODUCT_FILTER_KEYWORD()
+
   // eslint-disable-next-line no-useless-catch
   try {
     await getProductItem()
@@ -181,10 +183,6 @@ async function refreshRemoteProductItemData() {
 }
 
 async function getProductItem() {
-  const params = {
-    ...productListStore.productFilter,
-  }
-  productListStore.SET_PRODUCT_FILTER(params)
   try {
     await productListStore.getProductItem(productListStore.productFilter)
   } catch (e: any) {
