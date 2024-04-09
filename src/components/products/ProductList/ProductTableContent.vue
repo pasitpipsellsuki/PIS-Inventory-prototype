@@ -40,19 +40,17 @@
             <div class="productType" v-if="columnIndex === 'productType'">
               <ssk-icon v-if="data === 'ผลิตภัณฑ์'" style="margin-bottom: -12px;" name="solid-shopping-bag"
                 Size="md"></ssk-icon>
-              <ssk-icon v-if="data === 'ดิจิทัล'" style="margin-bottom: -12px;" name="solid-qr-code"
-                Size="md"></ssk-icon>
-              <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px;" name="solid-users"
-                Size="md"></ssk-icon>{{
-            data }}
+              <ssk-icon v-if="data === 'ดิจิทัล'" style="margin-bottom: -12px;" name="solid-qr-code" Size="md"></ssk-icon>
+              <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px;" name="solid-users" Size="md"></ssk-icon>{{
+                data }}
             </div>
             <span v-if="columnIndex !== 'productImage'
-            && columnIndex !== 'productCode'
-            && columnIndex !== 'productDate'
-            && columnIndex !== 'id'
-            && columnIndex !== 'productName'
-            && columnIndex !== 'productPrice'
-            && columnIndex !== 'productType'">{{ data }}</span>
+              && columnIndex !== 'productCode'
+              && columnIndex !== 'productDate'
+              && columnIndex !== 'id'
+              && columnIndex !== 'productName'
+              && columnIndex !== 'productPrice'
+              && columnIndex !== 'productType'">{{ data }}</span>
             <div class="column-action" id="table-data-action" v-if="columnIndex === 'productAction'">
               <Menu>
                 <MenuButton class="icon-action"><ssk-icon name="solid-ellipsis-vertical"></ssk-icon></MenuButton>
@@ -195,11 +193,11 @@ function navigateToAddProduct() {
   productItemStore.productItemById.productCode = generateRandomProductCodeString(16)
   productItemStore.productItemById.productImage = [{ id_index: 0, id: 1, content: 'add-image-template', image_url: '' }]
   productItemStore.productItemById.productPrice = ''
-  productItemStore.productItemById.productVariantOption = [{ _id: '', variant: '', subVariant: [] }]
+  productItemStore.productItemById.productVariantOption = [{ _id: '', variant: '', subVariant: [], isErr: false }]
   productItemStore.productItemById.productVariantDetails = ['']
 
-  const { app_name, page_add_product } = route.query
-  if (app_name) {
+  const { appName, page_add_product } = storeIframe
+  if (appName) {
     const url = new URL(page_add_product as string)
     const data = {
       topic: 'pis.product.redirect',
@@ -308,7 +306,7 @@ async function getProductItem() {
       }
     }
     productItemStore.SET_PRODUCT_FILTER(params);
-    
+
   }
 
   const params = productItemStore.productFilter

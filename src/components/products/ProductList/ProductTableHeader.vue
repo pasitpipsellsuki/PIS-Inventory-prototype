@@ -25,9 +25,11 @@ import { computed } from 'vue'
 import BadgeBaseComponent from "../../basecomponents/BadgeBaseComponent.vue"
 import { useProductList } from '@/stores/ProductList/ProductListModule';
 import { generateRandomProductCodeString } from "@/utils/generateRandomProductCode"
+import { useIframe } from '@/stores/Iframe/Iframe';
 
 const router = useRouter();
 const route = useRoute();
+const storeIframe = useIframe();
 
 const productStore = useProductList()
 const numberOfItems = computed(() => {
@@ -42,11 +44,11 @@ function navigateToAddProduct() {
   productStore.productItemById.productCode = generateRandomProductCodeString(16)
   productStore.productItemById.productImage = [{ id_index: 0, id: 1, content: 'add-image-template', image_url: '' }]
   productStore.productItemById.productPrice = ''
-  productStore.productItemById.productVariantOption = [{ _id: '', variant: '', subVariant: [] }]
+  productStore.productItemById.productVariantOption = [{ _id: '', variant: '', subVariant: [], isErr: false }]
   productStore.productItemById.productVariantDetails = ['']
 
-  const { app_name, page_add_product } = route.query
-  if (app_name) {
+  const { appName, page_add_product } = storeIframe
+  if (appName) {
     const url = new URL(page_add_product as string)
     const data = {
       topic: 'pis.product.redirect',
