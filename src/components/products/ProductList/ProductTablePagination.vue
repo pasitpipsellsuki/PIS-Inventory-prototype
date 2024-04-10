@@ -61,6 +61,7 @@ onMounted(async () => {
 
 const Initialize = async () => {
   productListStore.RESET_PRODUCT_FILTER_KEYWORD()
+  productListStore.RESET_PRODUCT_FILTER_TYPE()
 
   // eslint-disable-next-line no-useless-catch
   try {

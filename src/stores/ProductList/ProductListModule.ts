@@ -143,6 +143,9 @@ export const useProductList = defineStore('productlist', {
     RESET_PRODUCT_FILTER_KEYWORD() {
       this.productFilter.keyword = ''
     },
+    RESET_PRODUCT_FILTER_TYPE() {
+      this.productFilter.type = ''
+    },
     RESET_CURRENT_PAGE() {
       this.currentPage = 1
     }
