@@ -16,54 +16,124 @@
         </tr>
       </thead>
       <tbody v-if="productItemStore.productItem.length">
-        <tr v-for="(item, index) in productItemStore.productItem" :key="index" id="table-row-data">
-          <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data"
-            :class="getTableDataClass(columnIndex)">
-            <div class="id-container" v-if="columnIndex === 'id'">
-              <input type="checkbox" v-model="itemIds" @click="select" :value="data">
-            </div>
-            <div class="image-container" v-if="columnIndex === 'productImage'">
-              <img :src="data || '/UploadImage.png'" alt="Product Image" class="fit-image" />
-            </div>
-            <div v-if="columnIndex === 'productName'">{{ truncateText(data) }}</div>
-            <div v-if="columnIndex === 'productCode'" class="product-code-column">
-              <span>{{ data }}</span>
-              <span class="skk-icon-copy" @click="onClickCopyProductCode(data)">
-                <ssk-icon name="outline-clipboard-document" Size="xs"></ssk-icon>
-              </span>
-            </div>
-            <div class="productPrice" v-if="columnIndex === 'productPrice'">{{ data.toLocaleString() }}</div>
-            <div class="productDate" v-if="columnIndex === 'productDate'">
-              <div>{{ isoToDate2(data) }}</div>
-              <div class="f-18">{{ isoToTime2(data) }}</div>
-            </div>
-            <div class="productType" v-if="columnIndex === 'productType'">
-              <ssk-icon v-if="data === 'ผลิตภัณฑ์'" style="margin-bottom: -12px;" name="solid-shopping-bag"
-                Size="md"></ssk-icon>
-              <ssk-icon v-if="data === 'ดิจิทัล'" style="margin-bottom: -12px;" name="solid-qr-code" Size="md"></ssk-icon>
-              <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px;" name="solid-users" Size="md"></ssk-icon>{{
-                data }}
-            </div>
-            <span v-if="columnIndex !== 'productImage'
-              && columnIndex !== 'productCode'
-              && columnIndex !== 'productDate'
-              && columnIndex !== 'id'
-              && columnIndex !== 'productName'
-              && columnIndex !== 'productPrice'
-              && columnIndex !== 'productType'">{{ data }}</span>
-            <div class="column-action" id="table-data-action" v-if="columnIndex === 'productAction'">
-              <Menu>
-                <MenuButton class="icon-action"><ssk-icon name="solid-ellipsis-vertical"></ssk-icon></MenuButton>
-                <MenuItems class="modal">
-                  <MenuItem v-for="obj in menuEditItem" :key="obj.name" as="div" class="edit-product-option"
-                    @click="onEditProduct(obj.name, item.id)">
-                  {{ obj.name }}
-                  </MenuItem>
-                </MenuItems>
-              </Menu>
-            </div>
-          </td>
-        </tr>
+        <template v-for="(item, index) in productItemStore.productItem" :key="index">
+          <tr id="table-row-data">
+            <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data"
+              :class="getTableDataClass(columnIndex)">
+              <div class="id-container" v-if="columnIndex === 'id'">
+                <input type="checkbox" v-model="itemIds" @click="select" :value="data">
+              </div>
+              <div class="image-container" v-if="columnIndex === 'productImage'">
+                <img :src="data || '/UploadImage.png'" alt="Product Image" class="fit-image" />
+              </div>
+              <div v-if="columnIndex === 'productExpandAction'" class="product-expand-column">
+                <ssk-icon class="icon-outline-chevron-down" name="outline-chevron-down" size="sm"
+                  v-if="!openedElementsIndex.includes(index) && item.productVariantDetails.length"
+                  @click="toggleExpnadedRow(index)"></ssk-icon>
+                <ssk-icon class="icon-outline-chevron-up" name="outline-chevron-up" size="sm"
+                  v-if="openedElementsIndex.includes(index) && item.productVariantDetails.length"
+                  @click="toggleExpnadedRow(index)"></ssk-icon>
+              </div>
+              <div v-if="columnIndex === 'productCode'" class="product-code-column">
+                <span>{{ data }}</span>
+              </div>
+              <div v-if="columnIndex === 'productName'">
+                <div class="product-name">
+                  {{ truncateText(data) }}
+                </div>
+                <div v-if="item.productVariantDetails.length" style="font-size: 18px; color: #6B7280;">
+                  {{ item.productVariantDetails.length }} ตัวเลือกสินค้า
+                </div>
+
+
+              </div>
+              <div class="productPrice" v-if="columnIndex === 'productPrice'">
+                <div v-if="!item.productVariantDetails.length">
+                  {{ data.toLocaleString() }}
+
+                </div>
+                <div v-if="item.productVariantDetails.length">
+                  <div>
+                    {{ calculateMinMaxPrice(item.productVariantDetails) }}
+                  </div>
+                </div>
+              </div>
+              <div class="productDate" v-if="columnIndex === 'productDate'">
+                <div>{{ isoToDate2(data) }}</div>
+                <div class="f-18">{{ isoToTime2(data) }}</div>
+              </div>
+              <div class="productType" v-if="columnIndex === 'productType'">
+                <ssk-icon v-if="data === 'ผลิตภัณฑ์'" style="margin-bottom: -12px;" name="solid-shopping-bag"
+                  Size="md"></ssk-icon>
+                <ssk-icon v-if="data === 'ดิจิทัล'" style="margin-bottom: -12px;" name="solid-qr-code"
+                  Size="md"></ssk-icon>
+                <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px;" name="solid-users"
+                  Size="md"></ssk-icon>{{
+            data }}
+              </div>
+              <span v-if="columnIndex !== 'productImage'
+            && columnIndex !== 'productCode'
+            && columnIndex !== 'productDate'
+            && columnIndex !== 'id'
+            && columnIndex !== 'productName'
+            && columnIndex !== 'productPrice'
+            && columnIndex !== 'productType'
+            && columnIndex !== 'productVariantDetails'">{{ data }}</span>
+              <div class="column-action" id="table-data-action" v-if="columnIndex === 'productAction'">
+                <Menu>
+                  <MenuButton class="icon-action"><ssk-icon name="solid-ellipsis-vertical"></ssk-icon></MenuButton>
+                  <MenuItems class="modal">
+                    <MenuItem v-for="obj in menuEditItem" :key="obj.name" as="div" class="edit-product-option"
+                      @click="onEditProduct(obj.name, item.id)">
+                    {{ obj.name }}
+                    </MenuItem>
+                  </MenuItems>
+                </Menu>
+              </div>
+            </td>
+          </tr>
+
+          <tr v-show="openedElementsIndex.includes(index)" class="collapsableDiv"
+            v-for="(itemInExpanderRow, index1) in item.productVariantDetails" :key="index1">
+            <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data"
+              :class="getTableDataClass(columnIndex)">
+
+              <div class="id-container" v-if="columnIndex === 'id'">
+              </div>
+
+              <div class="image-container" v-if="columnIndex === 'productImage'" style="padding-left: 10px;">
+                <IconVector450 style="margin-top: -25px; padding-right: 2px;" />
+                <img :src="itemInExpanderRow.images[0].image_url || '/UploadImage.png'" alt="Product Image"
+                  class="fit-image" />
+              </div>
+
+              <div v-if="columnIndex === 'productExpandAction'" class="product-expand-column">
+              </div>
+
+              <div v-if="columnIndex === 'productCode'" class="product-code-column">
+                <span>{{ itemInExpanderRow.sku }}</span>
+              </div>
+
+              <div v-if="columnIndex === 'productName'" style="color: #1F2937;">{{ itemInExpanderRow.name }}</div>
+
+              <div class="productPrice" v-if="columnIndex === 'productPrice'">
+                {{ itemInExpanderRow.price.toLocaleString() }}</div>
+              <div class="productDate" v-if="columnIndex === 'productDate'">
+              </div>
+
+              <span v-if="columnIndex !== 'productImage'
+            && columnIndex !== 'productCode'
+            && columnIndex !== 'productDate'
+            && columnIndex !== 'id'
+            && columnIndex !== 'productName'
+            && columnIndex !== 'productPrice'
+            && columnIndex !== 'productType'
+            && columnIndex !== 'productVariantDetails'">{{ data }}</span>
+            </td>
+          </tr>
+
+        </template>
+
       </tbody>
     </table>
 
@@ -94,6 +164,7 @@ import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
 import BaseDialogConfirm from '@/components/basecomponents/BaseDialogConfirm.vue'
 import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams';
 import { generateRandomProductCodeString } from "@/utils/generateRandomProductCode"
+import IconVector450 from '@/components/icons/IconVector450.vue'
 
 const productItemStore = useProductList()
 const storeIframe = useIframe();
@@ -129,6 +200,7 @@ const headTable = [
   "",
   "",
   "ชื่อสินค้า / บริการ",
+  "",
   "รหัสสินค้า",
   "ราคา",
   "ประเภท",
@@ -139,6 +211,7 @@ const headersName = [
   "id",
   "productImage",
   "name",
+  "actionExpand",
   "code",
   "price",
   "type",
@@ -149,6 +222,20 @@ const menuEditItem = [
   { name: 'แก้ไขสินค้า', productId: '' },
   { name: 'ลบสินค้า', productId: '' }
 ]
+
+const openedElementsIndex: any = ref([]);
+
+function toggleExpnadedRow(index: number) {
+  const indexOfIndex = openedElementsIndex.value.indexOf(index);
+
+  if (indexOfIndex !== -1) {
+    // If the index is already in the array, remove it
+    openedElementsIndex.value.splice(indexOfIndex, 1);
+  } else {
+    // If the index is not in the array, add it
+    openedElementsIndex.value.push(index);
+  }
+}
 
 const toggleIcon = (index: number) => {
 
@@ -336,6 +423,29 @@ function select() {
   allSelected.value = false
 }
 
+const replaceSlashWithSpace = (text: string) => {
+  return text.replace(/\//g, ' ');
+};
+
+function formatNumberWithComma(number: number): string {
+  return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function calculateMinMaxPrice(products: { price: number }[]): string {
+  const numProducts = products.length;
+
+  if (numProducts === 0) return "";
+
+  const prices: number[] = products.map(product => product.price);
+  const minPrice = Math.min(...prices);
+  const maxPrice = Math.max(...prices);
+
+  const formattedMinPrice = formatNumberWithComma(minPrice);
+  const formattedMaxPrice = formatNumberWithComma(maxPrice);
+
+  return numProducts === 1 || minPrice === maxPrice ? formatNumberWithComma(minPrice) : `${formattedMinPrice} - ${formattedMaxPrice}`;
+}
+
 </script>
 
 <style scoped>
@@ -379,6 +489,10 @@ th:last-child {
 }
 
 .column-header:nth-child(4) {
+  width: 74px;
+}
+
+.column-header:nth-child(5) {
   width: 339px;
 }
 
@@ -389,6 +503,7 @@ th:last-child {
   object-fit: cover;
   border-radius: 4px;
   border: 1px solid var(--color-stroke-default, #E5E7EB);
+  color: #1F2937;
 }
 
 #table-row-data {
@@ -533,5 +648,30 @@ th:last-child {
   font-weight: 400;
   line-height: 100%;
   text-align: center;
+}
+
+.product-expand-column {
+  display: flex;
+}
+
+.icon-outline-chevron-up:hover {
+  cursor: pointer;
+}
+
+.icon-outline-chevron-down:hover {
+  cursor: pointer;
+}
+
+.collapsableDiv {
+  position: relative;
+  width: 980px;
+  height: 76px;
+  min-height: 140px;
+  transform-origin: top;
+  background-color: #F9FAFB;
+  border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  color: #6B7280;
 }
 </style>

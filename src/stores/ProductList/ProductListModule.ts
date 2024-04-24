@@ -59,11 +59,13 @@ export const useProductList = defineStore('productlist', {
           id: item.id,
           productImage: item.images.length > 0 ? item.images[0].image_url : '',
           productName: item.name,
+          productExpandAction: '',
           productCode: item.code,
           productPrice: item.price,
           productType: convertProductType(item.type),
           productDate: item.updated_at,
-          productAction: ''
+          productAction: '',
+          productVariantDetails: item.variant
         }))
         this.SET_PRODUCT_ITEM(results)
         this.SET_PRODUCT_ITEM_TOTAL(resp.data.total)
