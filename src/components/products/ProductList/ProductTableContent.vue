@@ -71,14 +71,7 @@
                   Size="md"></ssk-icon>{{
             data }}
               </div>
-              <span v-if="columnIndex !== 'productImage'
-            && columnIndex !== 'productCode'
-            && columnIndex !== 'productDate'
-            && columnIndex !== 'id'
-            && columnIndex !== 'productName'
-            && columnIndex !== 'productPrice'
-            && columnIndex !== 'productType'
-            && columnIndex !== 'productVariantDetails'">{{ data }}</span>
+              <span v-if="!columnIndexArray.includes(columnIndex)">{{ data }}</span>
               <div class="column-action" id="table-data-action" v-if="columnIndex === 'productAction'">
                 <Menu>
                   <MenuButton class="icon-action"><ssk-icon name="solid-ellipsis-vertical"></ssk-icon></MenuButton>
