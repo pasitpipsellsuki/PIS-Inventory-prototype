@@ -100,8 +100,8 @@
 
               <div class="id-container" v-if="columnIndex === 'id'">
               </div>
-
-              <div class="image-container" v-if="columnIndex === 'productImage'" style="padding-left: 10px;">
+       
+              <div class="image-container" v-if="columnIndexArray.includes(columnIndex)" style="padding-left: 10px;">
                 <IconVector450 style="margin-top: -25px; padding-right: 2px;" />
                 <img :src="itemInExpanderRow.images[0].image_url || '/UploadImage.png'" alt="Product Image"
                   class="fit-image" />
@@ -120,7 +120,6 @@
                 {{ itemInExpanderRow.price.toLocaleString() }}</div>
               <div class="productDate" v-if="columnIndex === 'productDate'">
               </div>
-
               <span v-if="columnIndex !== 'productImage'
             && columnIndex !== 'productCode'
             && columnIndex !== 'productDate'
@@ -217,6 +216,10 @@ const headersName = [
   "type",
   "updated_at",
   "actioncolumn"]
+
+const columnIndexArray = [
+  "productImage"
+]
 
 const menuEditItem = [
   { name: 'แก้ไขสินค้า', productId: '' },
