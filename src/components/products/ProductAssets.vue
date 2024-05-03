@@ -249,7 +249,7 @@ async function deleteImage(index: number, image_url: string, id: number) {
       storeAddProduct.productImages.splice(index, 1);
       items.value.splice(index, 1);
 
-      updateVariantImages(id)
+      updateVariantImages()
 
     }
     else {
@@ -311,15 +311,18 @@ function handleDrop(evt: DragEvent, item: any) {
     storeEditProduct.SET_PRODUCT_IMAGE_ARRAY(filteredItems)
   } else {
     storeAddProduct.SET_PRODUCT_IMAGE_ARRAY(filteredItems)
-
-    updateVariantImages(storeAddProduct.productImages[0].id)
   }
+
+  updateVariantImages()
 
   return false;
 }
 
-function updateVariantImages(imageId: any) {
-  for (const variant of Object.values(storeAddProduct.productVariant)) {
+function updateVariantImages() {
+  const imageId = onEdit ? storeEditProduct.productItemById.productImage[0].id : storeAddProduct.productImages[0].id;
+  const storeVarinat = onEdit ? storeEditProduct.productVariant : storeAddProduct.productVariant
+
+  for (const variant of Object.values(storeVarinat)) {
     if (imageId === variant.images[0].id) {
       variant.images[0].id = '';
       variant.images[0].image_url = '';

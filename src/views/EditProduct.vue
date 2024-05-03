@@ -49,7 +49,7 @@
         <product-variants v-if="storeProductOnEdit.productItemById.productCode && variantDetailsProp !== null"
           :on-edit="true" :product-code-prop="storeProductOnEdit.productItemById.productCode"
           :prodcut-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
-          :prodcut-variant-details-prop="storeProductOnEdit.productItemById.productVariantDetails" ref="productVariantRef"
+          :prodcut-variant-details-prop="variantDetailsProp" ref="productVariantRef"
           :product-id-prop="storeProductOnEdit.productItemById.id" @openModal="onOpenModalDeleteVariant"
           :product-barcode-prop="storeProductOnEdit.productItemById.productBarcode"
           :product-stock-prop="storeProductOnEdit.productItemById.productStock"
@@ -415,7 +415,8 @@ function createRequestBody() {
       stock: variant.stock,
       price: parseFloat(variant.price),
       images: variant.images,
-      status: variant.status
+      status: variant.status,
+      variant_combination: variant.variant_combination,
     })),
     variant_option: Object.values(storeProductOnEdit.productMainVariant).map((value) => ({
       key: value.variant,
@@ -428,6 +429,7 @@ function createRequestBody() {
     type: storeProductOnEdit.productItemById.productType,
     company_id: appName ? storeIframe.companyId : 'PISCompanyID',
     store_id: appName ? storeIframe.storeId : 'PISStoreID',
+    sku_running_number: storeProductOnEdit.skuRunningNumber
   }
   if (
     requestBody.variant &&
@@ -673,17 +675,29 @@ function formatPropSetting() {
   deliveryMethodProp.value = respDeliveryMethod
 }
 
-function formatVariantDetail() {
+function createkeyVariantDetail(variantCombination: { key: string, value: string }[]): string {
+  let key = ""
 
-  const apiValue: Record<string, ProductVariantItem> = storeProductOnEdit.productItemById.productVariantDetails
-  const tempObject = ref<Record<string, ProductVariantItem>>({})
-
-
-  for (const item of Object.values(apiValue)) {
-    tempObject.value[item.name] = item
+  for (let index = 0; index < variantCombination.length; index++) {
+    const variant = variantCombination[index];
+    key += index === 0 ? " " : "**/**";
+    key += `$variant$${variant.key}$variant$ $subvariant$${variant.value}$subvariant$`
   }
 
-  variantDetailsProp.value = tempObject.value;
+  return key
+}
+
+function formatVariantDetail() {
+  const apiValue: Record<string, ProductVariantItem> = storeProductOnEdit.productItemById.productVariantDetails
+  const formattedVariantDetial = ref<Record<string, ProductVariantItem>>({})
+
+  for (const item of Object.values(apiValue)) {
+    const key = createkeyVariantDetail(item.variant_combination)
+    formattedVariantDetial.value[key] = item
+    formattedVariantDetial.value[key].isFromDB = true
+  }
+
+  variantDetailsProp.value = formattedVariantDetial.value;
 }
 
 function onDeleteImageInAssetsComponent(id: string) {

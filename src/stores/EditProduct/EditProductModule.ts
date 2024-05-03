@@ -24,7 +24,9 @@ export const useEditProduct = defineStore('edit-product', {
     productItemById: {} as Product,
     productImageStatusPercents: [0, 0, 0, 0, 0, 0, 0, 0, 0],
     isOnUploadImage: false,
-    productType: ''
+    productType: '',
+    skuRunningNumber: 0,
+    skuRunningNumberTemp: 0
   }),
   actions: {
     async editProduct(body: any, productId: string) {
@@ -65,6 +67,8 @@ export const useEditProduct = defineStore('edit-product', {
       try {
         this.SET_PRODUCT_ITEM_BY_ID([])
         const resp = await EditProductProvider.getProductById(id)
+
+        this.SET_SKU_RUNNING_NUMBER_TEMP(resp.data.sku_running_number)
 
         const productVariantOption = resp.data.variant_option.map((data: any, index: number) => ({
           _id: index,
@@ -180,6 +184,12 @@ export const useEditProduct = defineStore('edit-product', {
     },
     SET_PRODUCT_UNIT(value: any) {
       this.productUnit = value
+    },
+    SET_SKU_RUNNING_NUMBER(value: number) {
+      this.skuRunningNumber = value
+    },
+    SET_SKU_RUNNING_NUMBER_TEMP(value: number) {
+      this.skuRunningNumberTemp = value
     }
   }
 })

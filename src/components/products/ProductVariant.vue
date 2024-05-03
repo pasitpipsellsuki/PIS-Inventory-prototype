@@ -18,7 +18,7 @@
           productCodeValidation.lengthLessThan2
 
       }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode('VaraintsComponentInteraction')"
-        @blur="validateProductCode('VaraintsComponentInteraction')" style="width: 980px">
+        @blur="validateProductCode('VaraintsComponentInteraction')" style="width: 980px;" :disabled="onEdit">
       <div class="helper-text-variant-section" id="product-code-id-variant-section">
         <div class="validation-text">
           <p v-if="productCodeValidation.require">กรุณากรอกรหัสสินค้า</p>
@@ -167,7 +167,7 @@
 
                     </td>
 
-                    <td id="table-data-stock" v-if="productPhysical">
+                    <td id="table-data-stock" v-if="productPhysical && !onEdit">
                       <input class="table-data-stock-input" placeholder="0" v-model="item[1].stock"
                         @input="validateProductStockSubVariant(item)" @blur="validateProductStockSubVariant(item)"
                         style="width: 100%;">
@@ -218,13 +218,13 @@
             <table class="table-variant">
               <thead class="variant-table-header">
                 <tr class="table-header-row-multi"
-                  :style="{ gridTemplateColumns: productPhysical ? ' 82px repeat(5, 165px) minmax(72px, 1fr)' : '82px repeat(4, 1fr) 72px' }">
+                  :style="{ gridTemplateColumns: productPhysical && !onEdit ? ' 82px repeat(5, 165px) minmax(72px, 1fr)' : '82px repeat(4, 1fr) 72px' }">
                   <th id="table-header-order"></th>
                   <th id="table-header-variant-name">ตัวเลือกสินค้า</th>
                   <th id="table-header-sku">SKU<span style="color: red;"> *</span></th>
                   <th id="table-header-barcode">บาร์โค้ด</th>
                   <th id="table-header-price">ราคา<span style="color: red;"> *</span></th>
-                  <th id="table-header-stock" v-if="productPhysical">Stock ตั้งต้น</th>
+                  <th id="table-header-stock" v-if="productPhysical && !onEdit">Stock ตั้งต้น</th>
                   <th id="table-header-status">มีสินค้า</th>
                 </tr>
               </thead>
@@ -233,7 +233,7 @@
                 <template v-for="(item, index) in Object.entries(multiSubVariantDetails)" :key="index">
                   <tr class="table-data-row table-data-row-multi" v-if="isShowVariant(index)"
                     :class="{ 'table-data-row-no-border': openedhindenrow.includes(index) }"
-                    :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '', gridTemplateColumns: productPhysical ? ' 82px repeat(5, 165px) minmax(72px, 1fr)' : '82px repeat(4, 1fr) 72px' }">
+                    :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '', gridTemplateColumns: productPhysical && !onEdit ? ' 82px repeat(5, 165px) minmax(72px, 1fr)' : '82px repeat(4, 1fr) 72px' }">
                     <td id="table-data-img" :colspan="columnCount">
                       <div v-if="!onEdit" class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
@@ -309,7 +309,7 @@
                       </div>
                     </td>
 
-                    <td id="table-data-stock" v-if="productPhysical">
+                    <td id="table-data-stock" v-if="productPhysical && !onEdit">
                       <input class="table-data-stock-input" placeholder="0" v-model="item[1].stock"
                         @input="validateProductStockSubVariant(item)" @blur="validateProductStockSubVariant(item)">
 
@@ -459,7 +459,8 @@ const singleSubVariantDetails = ref<Record<string, ProductVariantItem>>({
     "skuErroridenticalProductCodeInTable": false,
     "priceError": false,
     "status": 'active',
-    "variant_combination": []
+    "variant_combination": [],
+    isFromDB: false
   }
 });
 
@@ -485,7 +486,8 @@ const newSubVariantDetailsObject = ref({
   "skuErroridenticalProductCodeInTable": false,
   "priceError": false,
   "status": 'active',
-  "variant_combination": []
+  "variant_combination": [],
+  isFromDB: false
 })
 
 watch(isOnSingleVariantProduct, () => {
@@ -527,9 +529,11 @@ function setProductVariant() {
   if (onEdit) {
     storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
     storeProductOnEdit.SET_PRODUCT_VARIANT(isOnSingleVariantProduct.value ? singleSubVariantDetails.value : multiSubVariantDetails.value);
+    storeProductOnEdit.SET_SKU_RUNNING_NUMBER(storeProductOnEdit.skuRunningNumberTemp)
   } else {
     storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
     storeAddProduct.SET_PRODUCT_VARIANT(isOnSingleVariantProduct.value ? singleSubVariantDetails.value : multiSubVariantDetails.value);
+    storeAddProduct.SET_SKU_RUNNING_NUMBER(1)
   }
 
   validateProductOptionVariant()
@@ -539,11 +543,12 @@ function generateVariantCombination() {
   const transformedVariantData = transformDataVariantCombination(variantOptions.value)
   const combinedVariantsArray: string[] = generateCombinations(transformedVariantData);
 
-
   // Filter in case of infront or after "/" have no charecter will remove it. 
   const combinationADD = combinedVariantsArray.map(str => str.replace(/^\/|\/$/g, '')).map(item => ' ' + item);
   const newObj = ref({}) as Record<string, any>;
-  let row = 1;
+
+  const skuRunningNumberOnEdit = storeProductOnEdit.skuRunningNumberTemp
+  let sku_running_number = onEdit ? skuRunningNumberOnEdit : 1;
 
   // ADD SubVariantsDetails
   for (let key of combinationADD) {
@@ -551,20 +556,45 @@ function generateVariantCombination() {
     let subVariantCharacters = extractedSubVariantCharacters(key)
     let arrayCombination = createVariantCombinationArray(variantCharacters, subVariantCharacters);
 
-    // if object exist replace it with the same value 
-    if (multiSubVariantDetails.value[key]) {
-      newObj.value[key] = multiSubVariantDetails.value[key]
-      newObj.value[key].sku = `${productCode.value}-${row}`;
-    }
-    // push new object sub variant details
-    else {
-      newObj.value[key] = JSON.parse(JSON.stringify(newSubVariantDetailsObject.value))
-      newObj.value[key].name = subVariantCharacters.join("/");
-      newObj.value[key].sku = `${productCode.value}-${row}`;
-      newObj.value[key].variant_combination = arrayCombination;
-    }
+    if (!onEdit) {
+      // if object exist replace it with the same value 
+      if (multiSubVariantDetails.value[key]) {
+        newObj.value[key] = multiSubVariantDetails.value[key]
+        newObj.value[key].sku = `${productCode.value}-${sku_running_number}`;
+      }
+      // push new object sub variant details
+      else {
+        newObj.value[key] = JSON.parse(JSON.stringify(newSubVariantDetailsObject.value))
+        newObj.value[key].name = subVariantCharacters.join("/");
+        newObj.value[key].sku = `${productCode.value}-${sku_running_number}`;
+        newObj.value[key].variant_combination = arrayCombination;
+      }
 
-    row++;
+      sku_running_number++;
+      storeAddProduct.SET_SKU_RUNNING_NUMBER(sku_running_number)
+    } else {
+      // if object exist replace it with the same value 
+      if (multiSubVariantDetails.value[key]) {
+        newObj.value[key] = multiSubVariantDetails.value[key]
+
+        if (!multiSubVariantDetails.value[key].isFromDB) {
+          newObj.value[key].sku = `${productCode.value}-${sku_running_number}`;
+          sku_running_number++;
+          storeProductOnEdit.SET_SKU_RUNNING_NUMBER(sku_running_number)
+        }
+
+      }
+      // push new object sub variant details
+      else {
+        newObj.value[key] = JSON.parse(JSON.stringify(newSubVariantDetailsObject.value))
+        newObj.value[key].name = subVariantCharacters.join("/");
+        newObj.value[key].sku = `${productCode.value}-${sku_running_number}`;
+        newObj.value[key].variant_combination = arrayCombination;
+        sku_running_number++
+        storeProductOnEdit.SET_SKU_RUNNING_NUMBER(sku_running_number)
+      }
+
+    }
   }
 
   multiSubVariantDetails.value = newObj.value
@@ -723,7 +753,7 @@ function toggleStatusSubVariantsDetails(data: any) {
 
 function setProductCodeToTable() {
   const isSingleVariant = variantOptions.value.length === 0;
-  let row = 1;
+  let sku_running_number = 1;
 
   if (isSingleVariant) {
     singleSubVariantDetails.value[0].sku = productCode.value;
@@ -731,8 +761,8 @@ function setProductCodeToTable() {
   } else {
     for (let key in multiSubVariantDetails.value) {
       const item = multiSubVariantDetails.value[key];
-      item.sku = `${productCode.value}-${row}`;
-      row++;
+      item.sku = `${productCode.value}-${sku_running_number}`;
+      sku_running_number++;
     }
   }
 }
@@ -827,6 +857,8 @@ function validateProductCode(eventSource: string) {
   productCode.value = filteredProductCode(productCode.value);
   updateProductCode();
 
+  if (!onEdit) setProductCodeToTable()
+
 
   const isInVaraintsComponentInteraction = eventSource === 'VaraintsComponentInteraction';
 
@@ -835,7 +867,6 @@ function validateProductCode(eventSource: string) {
   }
 
   const trimmedProductCode = productCode.value.trim();
-  setProductCodeToTable()
 
   if (isStringEmpty(trimmedProductCode)) {
     setValidationProductCodeState(true, false, false, false);
@@ -1144,12 +1175,12 @@ function onInputSuggestionBarFocus(index: number) {
   }
 };
 
-function onInputSuggestionBarClick(item : any , index: number, isClickOnSameElement: boolean) {
+function onInputSuggestionBarClick(item: any, index: number, isClickOnSameElement: boolean) {
 
-  if(isClickOnSameElement && !isFirstClickOnSuggestionBar){
+  if (isClickOnSameElement && !isFirstClickOnSuggestionBar) {
     validateVariantAttribute(item, index)
   }
-  
+
   if (isFirstClickOnSuggestionBar) {
     showSuggestions.value = index
     isFirstClickOnSuggestionBar = false;
@@ -2043,5 +2074,11 @@ input[type=number] {
   font-style: normal;
   font-weight: 400;
   line-height: 100%;
+}
+
+.text-input:disabled,
+.table-data-sku-input:disabled {
+  background: #E5E7EB;
+  color: #9CA3AF
 }
 </style>

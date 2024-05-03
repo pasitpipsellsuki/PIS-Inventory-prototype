@@ -433,6 +433,7 @@ function createRequestBody() {
     type: productType.value as string,
     company_id: appName ? storeIframe.companyId : 'PISCompanyID',
     store_id: appName ? storeIframe.storeId : 'PISStoreID',
+    sku_running_number: storeAddProduct.skuRunningNumber,
   }
   if (
     requestBody.variant &&
@@ -441,7 +442,6 @@ function createRequestBody() {
   ) {
     requestBody.variant = [];
   }
-
   return requestBody
 
 }

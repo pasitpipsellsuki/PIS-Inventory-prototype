@@ -14,6 +14,7 @@ export type ProductVariantItem = {
   skuErrorlengthMoreThan30: boolean
   skuErroridenticalProductCode: boolean
   skuErroridenticalProductCodeInTable: boolean
-  priceError: boolean,
-  variant_combination: [],
+  priceError: boolean
+  variant_combination: []
+  isFromDB: boolean
 }

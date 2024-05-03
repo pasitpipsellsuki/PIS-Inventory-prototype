@@ -319,13 +319,14 @@ import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import { useIframe } from "@/stores/Iframe/Iframe"
 import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
 const { productPhysical, productSettingProp, productDeliveryMethodProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDeliveryMethodProp', 'onEdit']);
+const emit = defineEmits(['openModal']);
 
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 const storeIframe = useIframe()
 
-const emit = defineEmits(['openModal']);
-let deliveryMethod = ref(onEdit ? productDeliveryMethodProp : productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS")
+const defaultCreateProductDeliveryMethod = productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS";
+let deliveryMethod = ref(onEdit ? productDeliveryMethodProp : defaultCreateProductDeliveryMethod)
 let expandDeliveryMethod = ref(true)
 let expandCustomerInput = ref(true)
 const limitCustomerInput = {
@@ -1072,8 +1073,8 @@ watch(customerInputs.value, () => {
 
 onMounted(() => {
   onEdit ?
-    storeProductOnEdit.SET_PRODUCT_DELIVERY_METHOD(productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS")
-    : storeAddProduct.SET_PRODUCT_DELIVERY_METHOD(productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS")
+    storeProductOnEdit.SET_PRODUCT_DELIVERY_METHOD(productDeliveryMethodProp)
+    : storeAddProduct.SET_PRODUCT_DELIVERY_METHOD(defaultCreateProductDeliveryMethod)
 
   resetSettingStore()
   if (onEdit) setValueCustomerInputToStore();

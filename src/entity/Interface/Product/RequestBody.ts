@@ -38,4 +38,5 @@ export interface ProductRequestBody {
   type: string
   company_id: string
   store_id: string
+  sku_running_number: number
 }
