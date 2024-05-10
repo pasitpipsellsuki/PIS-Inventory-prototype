@@ -4,6 +4,7 @@ import type { ProductImage } from '../../entity/Type/Product/ProductImage'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import type { Product } from '../../entity//Type/Product/Product'
+import type { storeSettingItems } from '@/entity/Type/Product/SettingItems'
 
 export const useEditProduct = defineStore('edit-product', {
   state: () => ({
@@ -20,7 +21,7 @@ export const useEditProduct = defineStore('edit-product', {
     productMainVariant: [] as VariantItems[],
     productVariant: [] as ProductVariantItem[],
     productDeliveryMethod: 'รับส่งหน้าร้าน',
-    productSetting: [] as any[],
+    productSetting: [] as storeSettingItems[],
     productItemById: {} as Product,
     productImageStatusPercents: [0, 0, 0, 0, 0, 0, 0, 0, 0],
     isOnUploadImage: false,
@@ -63,10 +64,10 @@ export const useEditProduct = defineStore('edit-product', {
         throw new Error(`unknown error: ${err}`)
       }
     },
-    async getProductItemById(id: string) {
+    async getProductItemById(id: string, companyId: string) {
       try {
         this.SET_PRODUCT_ITEM_BY_ID([])
-        const resp = await EditProductProvider.getProductById(id)
+        const resp = await EditProductProvider.getProductById(id, companyId)
 
         this.SET_SKU_RUNNING_NUMBER_TEMP(resp.data.sku_running_number)
 

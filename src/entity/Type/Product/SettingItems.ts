@@ -70,3 +70,20 @@ export type SettingMultiChoice = {
   choices: { text: string; isErr: boolean }[]
   isRequire: boolean
 }
+
+export type storeSettingItems = {
+  label: string
+  required: boolean
+  type: typeSelect
+
+  isLimit?: boolean
+  limit?: number
+  isDecimal?: boolean
+  isMax?: boolean
+  isMin?: boolean
+  max?: number
+  min?: number
+  isDate?: boolean
+  amount?: number
+  choices?: string[]
+}

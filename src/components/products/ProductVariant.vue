@@ -117,17 +117,17 @@
             <table class="table-variant table-variant-single">
               <thead class="variant-table-header">
                 <tr class="table-header-row-single"
-                  :style="{ gridTemplateColumns: productPhysical ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)' }">
+                  :style="{ gridTemplateColumns: productPhysical && !onEdit ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)' }">
                   <th id="table-header-sku">SKU<span style="color: red;"> *</span></th>
                   <th id="table-header-barcode">บาร์โค้ด</th>
                   <th id="table-header-price">ราคา<span style="color: red;"> *</span></th>
-                  <th id="table-header-stock" v-if="productPhysical">Stock ตั้งต้น</th>
+                  <th id="table-header-stock" v-if="productPhysical && !onEdit">Stock ตั้งต้น</th>
                 </tr>
               </thead>
               <tbody class="variant-table-body" id="table-row-data">
                 <template v-for="(item, index) in Object.entries(singleSubVariantDetails)" :key="index">
                   <tr class="table-data-row table-data-row-single" :class="'table-data-row-no-border'"
-                    :style="{ gridTemplateColumns: productPhysical ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)' }">
+                    :style="{ gridTemplateColumns: productPhysical && !onEdit ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)' }">
                     <td id="table-data-sku">
                       <input class="table-data-sku-input"
                         :class="{ 'table-data-sku-input-on-error': item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthMoreThan30 || item[1].skuErroridenticalProductCode }"

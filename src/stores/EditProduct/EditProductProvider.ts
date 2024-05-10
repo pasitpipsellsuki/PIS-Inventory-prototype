@@ -24,9 +24,9 @@ export class EditProductProvider extends HttpRequest {
     return this.instance
   }
 
-  static async getProductById(id: string) {
+  static async getProductById(id: string, companyId: string) {
     const instance = this.getInstance()
-    return instance.axios.get(`/products/${id}`)
+    return instance.axios.get(`/products/${id}/company/${companyId}`)
   }
 
   static async editProduct(body: any, id: string) {

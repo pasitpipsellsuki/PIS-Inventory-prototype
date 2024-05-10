@@ -69,7 +69,7 @@
                   Size="md"></ssk-icon>
                 <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px;" name="solid-users"
                   Size="md"></ssk-icon>{{
-            data }}
+                    data }}
               </div>
               <span v-if="!columnIndexArray.includes(columnIndex)">{{ data }}</span>
               <div class="column-action" id="table-data-action" v-if="columnIndex === 'productAction'">
@@ -246,8 +246,8 @@ const toggleIcon = (index: number) => {
     keyword: productItemStore.productFilter.keyword,
     type: productItemStore.productFilter.type,
     updated_at: '',
-    company_id: storeIframe.companyId,
-    store_id: storeIframe.storeId,
+    company_id: storeIframe.companyId ? storeIframe.companyId : 'PISCompanyID',
+    store_id: storeIframe.storeId ? storeIframe.storeId : 'PISStoreID'
   }
   productItemStore.SET_PRODUCT_FILTER(query)
   productItemStore.SET_CURRENT_PAGE(1)
@@ -379,8 +379,8 @@ async function getProductItem() {
       keyword: productItemStore.productFilter.keyword,
       type: productItemStore.productFilter.type,
       updated_at: productItemStore.productFilter.updated_at,
-      company_id: storeIframe.companyId,
-      store_id: storeIframe.storeId,
+      company_id: storeIframe.companyId ? storeIframe.companyId : 'PISCompanyID',
+      store_id: storeIframe.storeId ? storeIframe.storeId : 'PISStoreID',
     };
     if (productItemStore.currentPage > 0) {
       productItemStore.currentPage -= 1

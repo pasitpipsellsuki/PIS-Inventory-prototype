@@ -1,11 +1,10 @@
 import axios from 'axios'
-import type { AxiosInstance} from 'axios'
+import type { AxiosInstance } from 'axios'
 import { HTTP_REQUEST_TIMEOUT, BASE_API_URL, API_KEY } from '@/utils/constants'
 import HttpRequest from '../http_request'
 
-
 export class ProductListProvider extends HttpRequest {
-  private static instance: ProductListProvider | null = null;
+  private static instance: ProductListProvider | null = null
   axios: AxiosInstance
   constructor() {
     super()
@@ -20,23 +19,23 @@ export class ProductListProvider extends HttpRequest {
 
   static getInstance() {
     if (!this.instance) {
-      this.instance = new ProductListProvider();
+      this.instance = new ProductListProvider()
     }
-    return this.instance;
+    return this.instance
   }
 
-  static async getProduct(queryParams : any) {
-    const instance = this.getInstance();
+  static async getProduct(queryParams: any) {
+    const instance = this.getInstance()
     return instance.axios.get('/products', { params: queryParams })
   }
 
-  static async getProductById(id : string) {
-    const instance = this.getInstance();
+  static async getProductById(id: string) {
+    const instance = this.getInstance()
     return instance.axios.get(`/products/${id}`)
   }
 
-  static async deleteProductById(id : string) {
-    const instance = this.getInstance();
-    return instance.axios.delete(`/products/delete/${id}`)
+  static async deleteProductById(id: string, companyId: string) {
+    const instance = this.getInstance()
+    return instance.axios.delete(`/products/delete/${id}/company/${companyId}`)
   }
 }

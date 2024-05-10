@@ -34,8 +34,8 @@ export const useProductList = defineStore('productlist', {
       keyword: '',
       type: '',
       updated_at: '',
-      company_id: storeIframe.companyId || '',
-      store_id: storeIframe.storeId || ''
+      company_id: storeIframe.companyId ? storeIframe.companyId : 'PISCompanyID',
+      store_id: storeIframe.storeId ? storeIframe.storeId : 'PISStoreID'
     },
     currentPage: 1
   }),
@@ -114,7 +114,8 @@ export const useProductList = defineStore('productlist', {
 
     async deleteProductById(id: string) {
       try {
-        await ProductListProvider.deleteProductById(id)
+        const companyId = storeIframe.companyId ? storeIframe.companyId : 'PISCompanyID'
+        await ProductListProvider.deleteProductById(id, companyId)
       } catch (err) {
         throw new Error(`delete product item failed: ${err}`)
       }

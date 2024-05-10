@@ -1,5 +1,6 @@
 import type { Item } from '@/entity/Type/Product/ProductItem'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
+import type { storeSettingItems } from './SettingItems'
 
 export type Product = {
   id: string
@@ -18,7 +19,7 @@ export type Product = {
   productExpandAction: string
   productUnit: string
   productTags: []
-  productSetting: any[]
+  productSetting: storeSettingItems[]
   deliveryMethod: string
   companyId: string
   storeId: string

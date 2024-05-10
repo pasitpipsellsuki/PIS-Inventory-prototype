@@ -160,7 +160,7 @@ import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBod
 import ConfirmModel from '@/components/modals/ConfirmCancelModel.vue'
 import { useRouter, useRoute } from 'vue-router';
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
-import type { SettingItems } from '@/entity/Type/Product/SettingItems'
+import type { SettingItems, storeSettingItems } from '@/entity/Type/Product/SettingItems'
 
 defineOptions({
   inheritAttrs: false
@@ -231,7 +231,7 @@ const productIdOnEdit = ref(route.params.id);
 async function initialize() {
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
   storeAddProduct.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
-  await storeProductOnEdit.getProductItemById(storeAddProduct.productItemIdOnEdit)
+  await storeProductOnEdit.getProductItemById(storeAddProduct.productItemIdOnEdit, storeIframe.companyId ? storeIframe.companyId : 'PISCompanyID')
   formatVariantDetail()
   formatPropSetting()
   productVariantRef.value?.setIsOnSingleVariantProduct()
@@ -524,108 +524,7 @@ function closeModalOnDeleteSetting() {
   modalOnDeleteSetting.value.index = 0
 }
 
-function processTypeSetting(data: any) {
-  const setting: { [key: string]: any } = {}
-  let type = '';
-
-  data.forEach((item: { Key: string; Value: any }) => {
-    switch (item.Key) {
-      case 'type':
-        setting.select = item.Value
-        setting[item.Value] = {}
-        type = item.Value
-        break;
-      case 'label':
-        setting.input = { value: item.Value, isErr: false }
-        break;
-    }
-  })
-
-  return { setting, type }
-}
-
-function createChoices(choices: string[]) {
-  return choices.map((choice) => ({ text: choice, isErr: false }))
-}
-
-function addDetailTypeSetting(data: any, type: string, item: { Key: string; Value: any }) {
-  switch (item.Key) {
-    case 'required':
-      data[type] = { ...data[type], "isRequire": item.Value }
-      break;
-
-    case 'limit':
-      item.Value !== null ?
-        data[type] = { ...data[type], "limitCharecter": item.Value, isErr: false }
-        : data[type] = { ...data[type], "limitCharecter": null, isErr: false }
-      break;
-
-    case 'isLimit':
-      data[type] = { ...data[type], "isLimit": item.Value }
-      break;
-
-    case 'min':
-      item.Value !== null ?
-        data[type] = { ...data[type], "minValue": String(item.Value) }
-        : data[type] = { ...data[type], "minValue": "" }
-
-      // Add necessary number detail 
-      data[type] = { ...data[type], errMin: false, isEditing: false, errMinMsg: "" }
-      break;
-
-    case 'max':
-      item.Value !== null ?
-        data[type] = { ...data[type], "maxValue": String(item.Value) }
-        : data[type] = { ...data[type], "maxValue": "" }
-
-      // Add necessary number detail 
-      data[type] = { ...data[type], errMax: false, isEditing: false, errMaxMsg: "" }
-      break;
-
-    case 'isDecimal':
-      data[type] = { ...data[type], "isDecimal": item.Value }
-      break;
-
-    case 'isMin':
-      data[type] = { ...data[type], "isMin": item.Value }
-      break;
-
-    case 'isMax':
-      data[type] = { ...data[type], "isMax": item.Value }
-      break;
-
-    case 'amount':
-      data[type] = { ...data[type], "amount": item.Value, isErr: false }
-      break;
-
-    case 'isDate':
-      data[type] = { ...data[type], "isDate": item.Value }
-      break;
-
-    case 'choices':
-      data[type] = { ...data[type], "choices": createChoices(item.Value) }
-      break;
-  }
-}
-
-function createSettingArr() {
-  const productSettingStore = storeProductOnEdit.productItemById.productSetting
-
-  if (!productSettingStore || productSettingStore.length === 0) return []
-
-  return productSettingStore.map((data: any[]) => {
-    // Create key of Type setting
-    const { setting, type } = processTypeSetting(data)
-
-    // Add detail to Type
-    data.forEach((item: { Key: string; Value: any }) => {
-      addDetailTypeSetting(setting, type, item)
-    })
-    return setting
-  })
-}
-
-function addMissingKeySetting(responseArrSetting: Partial<SettingItems>[]): SettingItems[] {
+function processTypeSetting(data: storeSettingItems) {
   const defaultCustomInput: SettingItems = {
     select: 'text',
     input: { value: '', isErr: false },
@@ -651,25 +550,93 @@ function addMissingKeySetting(responseArrSetting: Partial<SettingItems>[]): Sett
     multiChoice: { choices: [{ text: '', isErr: false }], isRequire: true },
   };
 
-  const settingArr: SettingItems[] = responseArrSetting.map((setting) => {
-    const newCustomerInput: SettingItems = { ...defaultCustomInput };
+  const setting: SettingItems = JSON.parse(JSON.stringify(defaultCustomInput))
+  setting["select"] = data.type
+  setting.input = { value: data.label, isErr: false }
+  setting.showSettingSelect = false
 
-    for (const key in newCustomerInput) {
-      if (key in setting) {
-        (newCustomerInput as any)[key] = (setting as any)[key]!;
+  switch (data.type) {
+    case 'text':
+      setting.text = {
+        isRequire: data.required,
+        isLimit: data.isLimit ? data.isLimit : false,
+        limitCharecter: data.limit ? data.limit : null,
+        isErr: false,
+        errMsg: "",
       }
-    }
-    return newCustomerInput;
-  });
+      break;
 
-  return settingArr;
+    case 'email':
+      setting.email = {
+        isRequire: data.required,
+      }
+      break;
+
+    case 'mobile':
+      setting.mobile = {
+        isRequire: data.required,
+      }
+      break;
+
+    case 'number':
+      setting.number = {
+        isRequire: data.required,
+        isDecimal: data.isDecimal ? data.isDecimal : false,
+        isMin: data.isMin ? data.isMin : false,
+        isMax: data.isMax ? data.isMax : false,
+        minValue: data.min ? String(data.min) : "",
+        maxValue: data.max ? String(data.max) : "",
+        isEditing: false,
+        errMin: false,
+        errMax: false,
+        errMinMsg: "",
+        errMaxMsg: ""
+      }
+      break;
+
+    case 'date':
+      setting.date = {
+        isRequire: data.required,
+        isDate: data.isDate ? data.isDate : false,
+        amount: data.amount ? data.amount : null,
+        isErr: false,
+        errMsg: "",
+      }
+      break;
+
+    case 'singleChoice':
+      setting.singleChoice = {
+        isRequire: data.required,
+        choices: data.choices ? createChoices(data.choices) : [],
+      }
+      break;
+
+    case 'multiChoice':
+      setting.multiChoice = {
+        isRequire: data.required,
+        choices: data.choices ? createChoices(data.choices) : [],
+      }
+      break;
+
+  }
+
+  return setting
+}
+
+function createChoices(choices: string[]) {
+  return choices.map((choice) => ({ text: choice, isErr: false }))
+}
+
+function createSettingArr() {
+  const productSettingStore = storeProductOnEdit.productItemById.productSetting
+
+  if (!productSettingStore || productSettingStore.length === 0) return []
+  return productSettingStore.map((data: storeSettingItems) => processTypeSetting(data))
 }
 
 function formatPropSetting() {
   const responseArrSetting = createSettingArr()
-  const formattedSetting = addMissingKeySetting(responseArrSetting)
-
-  settingProp.value = formattedSetting;
+  settingProp.value = responseArrSetting;
 
   const respDeliveryMethod = storeProductOnEdit.productItemById.deliveryMethod
   deliveryMethodProp.value = respDeliveryMethod
