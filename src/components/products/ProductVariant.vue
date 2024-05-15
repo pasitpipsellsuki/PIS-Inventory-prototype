@@ -12,12 +12,12 @@
         <p>Product Code<span style="color: red;"> *</span></p>
       </div>
       <input class="text-input" :class="{
-        'on-error-validation-border':
-          productCodeValidation.require ||
-          productCodeValidation.identicalProductCode ||
-          productCodeValidation.lengthLessThan2
+          'on-error-validation-border':
+            productCodeValidation.require ||
+            productCodeValidation.identicalProductCode ||
+            productCodeValidation.lengthLessThan2
 
-      }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode('VaraintsComponentInteraction')"
+        }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode('VaraintsComponentInteraction')"
         @blur="validateProductCode('VaraintsComponentInteraction')" style="width: 980px;" :disabled="onEdit">
       <div class="helper-text-variant-section" id="product-code-id-variant-section">
         <div class="validation-text">
@@ -54,8 +54,8 @@
                   <div class="icon-input-container">
                     <div tabindex="0" @blur="validateVariantAttribute(item, index)">
                       <ssk-icon class="icon-chevron"
-                        :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'" color="#6B7280"
-                        @click="onInputSuggestionBarClick(item, index, true)"></ssk-icon>
+                        :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'"
+                        color="#6B7280" @click="onInputSuggestionBarClick(item, index, true)"></ssk-icon>
                     </div>
                     <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
                       @focus="onInputSuggestionBarFocus(index)" style="width: 360px;"
@@ -104,8 +104,8 @@
           </div>
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
-                themeColor="scondary"></ssk-icon>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
+                name="solid-plus-small" themeColor="scondary"></ssk-icon>
               เพิ่มตัวเลือกสินค้า</button>
           </div>
         </div>
@@ -239,26 +239,26 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '50px',
-                          'height': '50px',
-                          'position': 'relative',
-                        }">
+          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
+          'background-repeat': 'no-repeat',
+          'background-size': '100% 100%',
+          'width': '50px',
+          'height': '50px',
+          'position': 'relative',
+        }">
                         </div>
                       </div>
                       <div v-if="onEdit" style="height: 50px; width: 50px; " class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '50px',
-                          'height': '50px',
-                          'position': 'relative',
-                        }">
+          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
+          'background-repeat': 'no-repeat',
+          'background-size': '100% 100%',
+          'width': '50px',
+          'height': '50px',
+          'position': 'relative',
+        }">
                         </div>
                       </div>
                     </td>
@@ -542,6 +542,7 @@ function setProductVariant() {
 function generateVariantCombination() {
   const transformedVariantData = transformDataVariantCombination(variantOptions.value)
   const combinedVariantsArray: string[] = generateCombinations(transformedVariantData);
+  const isSingleProductVariant = variantOptions.value.length == 0;
 
   // Filter in case of infront or after "/" have no charecter will remove it. 
   const combinationADD = combinedVariantsArray.map(str => str.replace(/^\/|\/$/g, '')).map(item => ' ' + item);
@@ -569,7 +570,9 @@ function generateVariantCombination() {
         newObj.value[key].variant_combination = arrayCombination;
       }
 
-      sku_running_number++;
+      if (!isSingleProductVariant) {
+        sku_running_number++;
+      }
       storeAddProduct.SET_SKU_RUNNING_NUMBER(sku_running_number)
     } else {
       // if object exist replace it with the same value 
@@ -579,7 +582,9 @@ function generateVariantCombination() {
 
         if (!multiSubVariantDetails.value[key].isFromDB) {
           newObj.value[key].sku = `${productCode.value}-${sku_running_number}`;
-          sku_running_number++;
+          if (!isSingleProductVariant) {
+            sku_running_number++;
+          }
           storeProductOnEdit.SET_SKU_RUNNING_NUMBER(sku_running_number)
         }
 
@@ -590,7 +595,9 @@ function generateVariantCombination() {
         newObj.value[key].name = subVariantCharacters.join("/");
         newObj.value[key].sku = `${productCode.value}-${sku_running_number}`;
         newObj.value[key].variant_combination = arrayCombination;
-        sku_running_number++
+        if (!isSingleProductVariant) {
+          sku_running_number++;
+        }
         storeProductOnEdit.SET_SKU_RUNNING_NUMBER(sku_running_number)
       }
 
@@ -735,6 +742,7 @@ function toggleStatusSubVariantsDetails(data: any) {
 
 function setProductCodeToTable() {
   const isSingleVariant = variantOptions.value.length === 0;
+  const isSingleProductVariant = variantOptions.value.length == 0;
   let sku_running_number = 1;
 
   if (isSingleVariant) {
@@ -744,7 +752,9 @@ function setProductCodeToTable() {
     for (let key in multiSubVariantDetails.value) {
       const item = multiSubVariantDetails.value[key];
       item.sku = `${productCode.value}-${sku_running_number}`;
-      sku_running_number++;
+      if (!isSingleProductVariant) {
+        sku_running_number++;
+      }
     }
   }
 }
