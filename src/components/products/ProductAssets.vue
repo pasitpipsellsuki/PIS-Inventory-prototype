@@ -248,9 +248,6 @@ async function deleteImage(index: number, image_url: string, id: number) {
     if (store === storeAddProduct) {
       storeAddProduct.productImages.splice(index, 1);
       items.value.splice(index, 1);
-
-      updateVariantImages()
-
     }
     else {
       const imageIndex = storeEditProduct.productItemById.productImage.findIndex(item => item.image_url === image_url);
@@ -266,6 +263,9 @@ async function deleteImage(index: number, image_url: string, id: number) {
     const newId = generateUniqueIdIndex(items.value);
     items.value.push({ id_index: newId, id: 0, content: 'add-image-template', image_url: '' });
   }
+
+  updateVariantImages()
+
 }
 
 function startDrag(evt: any, item: any) {

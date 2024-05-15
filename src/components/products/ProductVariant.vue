@@ -59,7 +59,7 @@
                     </div>
                     <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
                       @focus="onInputSuggestionBarFocus(index)" style="width: 360px;"
-                      @click="onInputSuggestionBarClick(item, index, true)" @input="validateVariantAttribute(item, index)"
+                      @click="onInputSuggestionBarClick(item, index, true)" @input="onInputVariantOption(item, index)"
                       @blur="validateVariantAttribute(item, index)"
                       :class="{ 'text-input-variant-on-error': productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index || item.isErr }"
                       :maxlength="20">
@@ -552,9 +552,8 @@ function generateVariantCombination() {
 
   // ADD SubVariantsDetails
   for (let key of combinationADD) {
-    let variantCharacters = extractedVariantCharacters(key)
     let subVariantCharacters = extractedSubVariantCharacters(key)
-    let arrayCombination = createVariantCombinationArray(variantCharacters, subVariantCharacters);
+    let arrayCombination = createVariantCombinationArray(subVariantCharacters, variantOptions.value);
 
     if (!onEdit) {
       // if object exist replace it with the same value 
@@ -576,6 +575,7 @@ function generateVariantCombination() {
       // if object exist replace it with the same value 
       if (multiSubVariantDetails.value[key]) {
         newObj.value[key] = multiSubVariantDetails.value[key]
+        newObj.value[key].variant_combination = arrayCombination;
 
         if (!multiSubVariantDetails.value[key].isFromDB) {
           newObj.value[key].sku = `${productCode.value}-${sku_running_number}`;
@@ -606,10 +606,10 @@ function generateVariantCombination() {
   storeProductOnEdit.SET_PRODUCT_VARIANT(multiSubVariantDetails.value)
 }
 
-function createVariantCombinationArray(variantCharacters: any, subVariantCharacters: any) {
+function createVariantCombinationArray(subVariantCharacters: string[], variantOptions: VariantItems[]) {
   let tempArray: any = []
-  for (let index = 0; index < variantCharacters.length; index++) {
-    tempArray.push({ key: variantCharacters[index], value: subVariantCharacters[index] })
+  for (let index = 0; index < subVariantCharacters.length; index++) {
+    tempArray.push({ key: variantOptions[index].variant, value: subVariantCharacters[index] })
   }
   return tempArray
 }
@@ -634,31 +634,13 @@ function extractedSubVariantCharacters(inputString: string) {
   }
 }
 
-function extractedVariantCharacters(inputString: string) {
-
-  // Regular expression pattern to match text between $subvariant$...$subvariant$
-  let pattern = /\$variant\$(.*?)\$variant\$/g;
-
-  // Executing the regex pattern on the input string to get all matches
-  let matches = inputString.match(pattern);
-
-  if (matches) {
-    // Extracted characters from each match
-    let extractedCharacters = matches.map(match => match.replace(/\$variant\$/g, ''));
-
-    // You can further process or use the extracted characters as needed
-    return extractedCharacters
-  } else {
-    return []
-  }
-}
-
-
-function transformDataVariantCombination(data: any) {
-  return data.map((item: any) => {
-    const transformedSubVariants = item.subVariant.map((sub: any) => `$variant$${item.variant}$variant$ $subvariant$${sub}$subvariant$`);
-    return transformedSubVariants;
-  });
+function transformDataVariantCombination(data: VariantItems[]) {
+  return data.
+    filter(variantOption => variantOption.subVariant.length > 0).
+    map((item, index) => {
+      const transformedSubVariants = item.subVariant.map((sub: any) => `$variantIndex$${index}$variantIndex$ $subvariant$${sub}$subvariant$`);
+      return transformedSubVariants;
+    });
 }
 
 function addProductVariantOption(mainVariant: any, subVariant: any) {
@@ -926,13 +908,28 @@ function checkIdenticalSkuInTable(itemData: any) {
     if (!(item.name == itemData.name)) {
       if (item.sku == itemData.sku) {
         itemData.skuErroridenticalProductCodeInTable = true;
-
         return true
       }
 
     } else {
       itemData.skuErroridenticalProductCodeInTable = false;
       return false
+    }
+  }
+}
+
+function onInputVariantOption(item: any, index: number) {
+  applyNewVariantCombinationKey(index)
+  validateVariantAttribute(item, index)
+}
+
+function applyNewVariantCombinationKey(index: number) {
+  const currentKey = variantOptions.value[index].variant
+
+  for (const variantKey of Object.keys(multiSubVariantDetails.value)) {
+    const variantCombination = multiSubVariantDetails.value[variantKey].variant_combination;
+    if (currentKey !== variantCombination[0].key) {
+      variantCombination[0].key = currentKey
     }
   }
 }

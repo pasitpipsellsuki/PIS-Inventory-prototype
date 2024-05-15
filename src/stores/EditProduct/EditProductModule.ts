@@ -116,6 +116,9 @@ export const useEditProduct = defineStore('edit-product', {
           storeId: resp.data.store_id
         }
         this.SET_PRODUCT_ITEM_BY_ID(results)
+
+        this.SET_PRODUCT_PRICE(resp.data.price.toString())
+        this.SET_PRODUCT_BARCODE(resp.data.barcode)
       } catch (err) {
         throw new Error(`get product item failed: ${err}`)
       }

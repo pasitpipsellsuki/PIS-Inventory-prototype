@@ -218,8 +218,8 @@ const deliveryMethodProp = ref("")
 
 onMounted(async () => {
   window.addEventListener('scroll', handleScroll);
-  await initialize()
   resetDataInStore()
+  await initialize()
 });
 
 onUnmounted(() => {
@@ -648,7 +648,7 @@ function createkeyVariantDetail(variantCombination: { key: string, value: string
   for (let index = 0; index < variantCombination.length; index++) {
     const variant = variantCombination[index];
     key += index === 0 ? " " : "**/**";
-    key += `$variant$${variant.key}$variant$ $subvariant$${variant.value}$subvariant$`
+    key += `$variantIndex$${index}$variantIndex$ $subvariant$${variant.value}$subvariant$`
   }
 
   return key

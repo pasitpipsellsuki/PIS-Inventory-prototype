@@ -28,11 +28,11 @@
               </div>
               <div v-if="columnIndex === 'productExpandAction'" class="product-expand-column">
                 <ssk-icon class="icon-outline-chevron-down" name="outline-chevron-down" size="sm"
-                  v-if="!openedElementsIndex.includes(index) && item.productVariantDetails.length"
-                  @click="toggleExpnadedRow(index)"></ssk-icon>
+                  v-if="!openedElementsIndex.includes(item.productCode) && item.productVariantDetails.length"
+                  @click="toggleExpnadedRow(item.productCode)"></ssk-icon>
                 <ssk-icon class="icon-outline-chevron-up" name="outline-chevron-up" size="sm"
-                  v-if="openedElementsIndex.includes(index) && item.productVariantDetails.length"
-                  @click="toggleExpnadedRow(index)"></ssk-icon>
+                  v-if="openedElementsIndex.includes(item.productCode) && item.productVariantDetails.length"
+                  @click="toggleExpnadedRow(item.productCode)"></ssk-icon>
               </div>
               <div v-if="columnIndex === 'productCode'" class="product-code-column">
                 <span>{{ data }}</span>
@@ -69,7 +69,7 @@
                   Size="md"></ssk-icon>
                 <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px;" name="solid-users"
                   Size="md"></ssk-icon>{{
-                    data }}
+            data }}
               </div>
               <span v-if="!columnIndexArray.includes(columnIndex)">{{ data }}</span>
               <div class="column-action" id="table-data-action" v-if="columnIndex === 'productAction'">
@@ -86,7 +86,7 @@
             </td>
           </tr>
 
-          <tr v-show="openedElementsIndex.includes(index)" class="collapsableDiv"
+          <tr v-show="openedElementsIndex.includes(item.productCode)" class="collapsableDiv"
             v-for="(itemInExpanderRow, index1) in item.productVariantDetails" :key="index1">
             <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data"
               :class="getTableDataClass(columnIndex)">
@@ -221,16 +221,17 @@ const menuEditItem = [
 
 const openedElementsIndex: any = ref([]);
 
-function toggleExpnadedRow(index: number) {
-  const indexOfIndex = openedElementsIndex.value.indexOf(index);
+function toggleExpnadedRow(productCode: string) {
+  const indexOfProductCode = openedElementsIndex.value.indexOf(productCode);
 
-  if (indexOfIndex !== -1) {
-    // If the index is already in the array, remove it
-    openedElementsIndex.value.splice(indexOfIndex, 1);
+  if (indexOfProductCode !== -1) {
+    // Remove the productCode from the array
+    openedElementsIndex.value.splice(indexOfProductCode, 1);
   } else {
-    // If the index is not in the array, add it
-    openedElementsIndex.value.push(index);
+    // Add the productCode to the array
+    openedElementsIndex.value.push(productCode);
   }
+
 }
 
 const toggleIcon = (index: number) => {
