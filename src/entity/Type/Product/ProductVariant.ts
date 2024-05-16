@@ -8,7 +8,6 @@ export type ProductVariantItem = {
     id: string
     image_url: string
   }[]
-  status: string
   skuError: boolean
   skuErrorlengthLessThan2: boolean
   skuErrorlengthMoreThan30: boolean
@@ -17,4 +16,5 @@ export type ProductVariantItem = {
   priceError: boolean
   variant_combination: { key: string; value: string }[]
   isFromDB: boolean
+  available: boolean
 }

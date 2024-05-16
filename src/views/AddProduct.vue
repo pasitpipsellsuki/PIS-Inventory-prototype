@@ -419,7 +419,7 @@ function createRequestBody() {
       stock: variant.stock,
       price: parseFloat(variant.price),
       images: variant.images,
-      status: variant.status,
+      available: variant.available,
       variant_combination: variant.variant_combination,
     })),
     variant_option: Object.values(storeAddProduct.productMainVariant).map((value) => ({

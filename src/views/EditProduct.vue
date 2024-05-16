@@ -234,7 +234,6 @@ async function initialize() {
   await storeProductOnEdit.getProductItemById(storeAddProduct.productItemIdOnEdit, storeIframe.companyId ? storeIframe.companyId : 'PISCompanyID')
   formatVariantDetail()
   formatPropSetting()
-  productVariantRef.value?.setIsOnSingleVariantProduct()
 }
 
 function onCancelForm() {
@@ -415,7 +414,7 @@ function createRequestBody() {
       stock: variant.stock,
       price: parseFloat(variant.price),
       images: variant.images,
-      status: variant.status,
+      available: variant.available,
       variant_combination: variant.variant_combination,
     })),
     variant_option: Object.values(storeProductOnEdit.productMainVariant).map((value) => ({
@@ -431,6 +430,8 @@ function createRequestBody() {
     store_id: appName ? storeIframe.storeId : 'PISStoreID',
     sku_running_number: storeProductOnEdit.skuRunningNumber
   }
+
+
   if (
     requestBody.variant &&
     requestBody.variant.length === 1 &&
