@@ -1238,6 +1238,10 @@ function setIsOnSingleVariantProduct() {
   storeAddProduct.SET_IS_ON_SINGLE_VARIANTS(isOnSingleVariantProduct.value);
 }
 
+watch(variantOptions.value, () => {
+  storeAddProduct.SET_IS_ON_SINGLE_VARIANTS(isOnSingleVariantProduct.value);
+})
+
 defineExpose({
   validateProductPriceSubVariant,
   validateProductOptionVariant,
