@@ -318,9 +318,12 @@ import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import { useIframe } from "@/stores/Iframe/Iframe"
 import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
-const { productPhysical, productSettingProp, productDeliveryMethodProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDeliveryMethodProp', 'onEdit']);
+import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 const emit = defineEmits(['openModal']);
 
+const { productPhysical, productSettingProp, productDeliveryMethodProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDeliveryMethodProp', 'onEdit']);
+const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
+const whiteListArray = WHITE_LIST_URL.split(',');
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 const storeIframe = useIframe()
@@ -449,9 +452,13 @@ function openModalOther(index: number) {
 }
 
 window.addEventListener('message', (event) => {
-  const data = JSON.parse(event.data)
-  if (data.topic === "sellercenter.product.setting.reply") {
-    confirmDeleteCustomerInput(data.payload.data.id)
+  const isValidEvent = validateEvent(event, whiteListArray)
+
+  if (isValidEvent) {
+    const data = JSON.parse(event.data);
+    if (data.topic === "sellercenter.product.setting.reply") {
+      confirmDeleteCustomerInput(data.payload.data.id)
+    }
   }
 });
 

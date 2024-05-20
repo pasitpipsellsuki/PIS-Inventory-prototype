@@ -27,8 +27,8 @@ export const useAddProduct = defineStore('add-product', {
     productImageStatusPercents: [0, 0, 0, 0, 0, 0, 0, 0, 0],
     isOnUploadImage: false,
     isOnSingleVariantProduct: true,
-    isOpenToastAddProduct:false,
-    skuRunningNumber: 1,
+    isOpenToastAddProduct: false,
+    skuRunningNumber: 1
   }),
   actions: {
     async addProduct(body: any) {
@@ -155,6 +155,6 @@ export const useAddProduct = defineStore('add-product', {
     },
     SET_SKU_RUNNING_NUMBER(value: number) {
       this.skuRunningNumber = value
-    },
+    }
   }
 })

@@ -365,11 +365,15 @@ import BaseSelectionImageModel from '@/components/basecomponents/BaseSelectionIm
 import { OnClickOutside } from '@vueuse/components'
 import { useIframe } from "@/stores/Iframe/Iframe"
 import type { ProductVariantItem } from "@/entity/Type/Product/ProductVariant"
+import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 
 const storeAddProduct = useAddProduct();
 const storeIframe = useIframe();
 const storeProductOnEdit = useEditProduct();
 const storeProductVariants = useProductVaraints();
+
+const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
+const whiteListArray = WHITE_LIST_URL.split(',');
 
 const emit = defineEmits(['openModal']);
 const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp, productIdProp, productPhysical, productPriceProp, productBarcodeProp, productStockProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'productIdProp', 'productPhysical', 'productPriceProp', 'productBarcodeProp', 'productStockProp']);
@@ -695,23 +699,13 @@ function deleteProductVariant(item: any) {
 }
 
 window.addEventListener('message', (event) => {
-  if (typeof event.data === 'object') {
-    // If event.data is already an object, use it directly
-    const data = event.data;
-    if (data.topic === "sellercenter.product.variant.reply") {
-      confirmDeleteProductVariant(data.payload.data.id);
-    }
-  } else {
-    try {
-      const data = JSON.parse(event.data);
-      if (data.topic === "sellercenter.product.variant.reply") {
-        confirmDeleteProductVariant(data.payload.data.id);
-      }
-    } catch (error) {
-      console.error("Error parsing JSON:", error);
-    }
-  }
-});
+  const isValidEvent = validateEvent(event, whiteListArray)
+  if(isValidEvent){
+    const data = JSON.parse(event.data);
+        if (data.topic === "sellercenter.product.variant.reply") {
+          confirmDeleteProductVariant(data.payload.data.id);
+        }
+  }});
 
 function confirmDeleteProductVariant(index: any) {
   if (index !== -1) {
@@ -1116,7 +1110,7 @@ function checkAvailableProductCode() {
       }
     } catch (e: any) {
       isProductCodeAvailable.value = true;
-      throw new Error('Error: ' + e.message);
+      return
     }
   }, 500);
 }

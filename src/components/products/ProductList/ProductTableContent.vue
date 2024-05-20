@@ -69,7 +69,7 @@
                   Size="md"></ssk-icon>
                 <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px;" name="solid-users"
                   Size="md"></ssk-icon>{{
-            data }}
+                    data }}
               </div>
               <span v-if="!columnIndexArray.includes(columnIndex)">{{ data }}</span>
               <div class="column-action" id="table-data-action" v-if="columnIndex === 'productAction'">
@@ -148,7 +148,12 @@ import { truncateText } from '@/plugins/filters/text';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
 import BaseDialogConfirm from '@/components/basecomponents/BaseDialogConfirm.vue'
 import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams';
-import { generateRandomProductCodeString } from "@/utils/generateRandomProductCode"
+import { generateRandomProductCodeString } from "@/utils/generateRandomProductCode";
+import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
+
+
+const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
+const whiteListArray = WHITE_LIST_URL.split(',');
 import IconVector450 from '@/components/icons/IconVector450.vue'
 
 const productItemStore = useProductList()
@@ -337,10 +342,14 @@ function openModalOther(id: string) {
 }
 
 window.addEventListener('message', (event) => {
-  const data = JSON.parse(event.data)
 
-  if (data.topic === "sellercenter.product.list.remove.reply") {
-    confrimModalDelete(data.payload.data.id)
+  const isValidEvent = validateEvent(event, whiteListArray)
+
+  if (isValidEvent) {
+    const jsonData = JSON.parse(event.data)
+    if (jsonData.topic === "sellercenter.product.list.remove.reply") {
+      confrimModalDelete(jsonData.payload.data.id)
+    }
   }
 });
 

@@ -161,6 +161,7 @@ import ConfirmModel from '@/components/modals/ConfirmCancelModel.vue'
 import { useRouter, useRoute } from 'vue-router';
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 import type { SettingItems, storeSettingItems } from '@/entity/Type/Product/SettingItems'
+import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 
 defineOptions({
   inheritAttrs: false
@@ -216,6 +217,9 @@ const variantDetailsProp = ref<{} | null>(null)
 
 const deliveryMethodProp = ref("")
 
+const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
+const whiteListArray = WHITE_LIST_URL.split(',');
+
 onMounted(async () => {
   window.addEventListener('scroll', handleScroll);
   resetDataInStore()
@@ -260,11 +264,15 @@ function onCancelForm() {
 }
 
 window.addEventListener('message', (event) => {
-  const data = JSON.parse(event.data)
-  const url = data.payload.path
 
-  if (data.topic === "sellercenter.product.redirect") {
-    onRedirect(url as string)
+  const isValidEvent = validateEvent(event, whiteListArray)
+
+  if (isValidEvent) {
+    const data = JSON.parse(event.data);
+    const url = data.payload.path
+    if (data.topic === "sellercenter.product.redirect") {
+      onRedirect(url as string)
+    }
   }
 });
 
