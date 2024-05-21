@@ -25,7 +25,7 @@ export const routes = [
     }
   },
   {
-    path: '/product-list',
+    path: '/product-list:query?',
     name: 'product-list',
     component: () => import('@/views/ListProduct.vue'),
     meta: {

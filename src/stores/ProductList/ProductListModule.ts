@@ -53,7 +53,7 @@ export const useProductList = defineStore('productlist', {
         store_id: params.store_id
       }
       try {
-        const resp = await ProductListProvider.getProduct(query)
+        const resp = await ProductListProvider.getProducts(query)
 
         const results = resp.data.results.map((item: any) => ({
           id: item.id,
@@ -142,6 +142,12 @@ export const useProductList = defineStore('productlist', {
     },
     SET_PRODUCT_FILTER_OFFSET(data: number) {
       this.productFilter.offset = data
+    },
+    SET_PRODUCT_FILTER_TYPE(type: string) {
+      this.productFilter.type = type
+    },
+    SET_PRODUCT_FILTER_KEYWORD(keyword: string) {
+      this.productFilter.keyword = keyword
     },
     RESET_PRODUCT_FILTER_KEYWORD() {
       this.productFilter.keyword = ''

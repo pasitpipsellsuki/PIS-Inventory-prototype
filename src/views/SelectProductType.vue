@@ -56,10 +56,12 @@
 import { ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useIframe } from "@/stores/Iframe/Iframe"
+import { useProductList } from '@/stores/ProductList/ProductListModule';
 
 const router = useRouter();
 const route = useRoute();
 const storeIframe = useIframe();
+const productListStore = useProductList()
 
 
 const { app_name, companyId, storeId, page_add_product, page_my_product } = route.query
@@ -82,8 +84,13 @@ function backToProductList() {
     }
     window.parent.postMessage(JSON.stringify(data), '*');
   } else {
-    router.push('/product-list');
+    navigateToProductList()
   }
+}
+
+function navigateToProductList() {
+  productListStore.RESET_PRODUCT_FILTER_KEYWORD()
+  router.push(`/product-list&keyword=&filter=&page=${productListStore.currentPage}`);
 }
 
 function goToAddProduct(ProductType: string) {

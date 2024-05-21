@@ -24,7 +24,7 @@ export class ProductListProvider extends HttpRequest {
     return this.instance
   }
 
-  static async getProduct(queryParams: any) {
+  static async getProducts(queryParams: any) {
     const instance = this.getInstance()
     return instance.axios.get('/products', { params: queryParams })
   }

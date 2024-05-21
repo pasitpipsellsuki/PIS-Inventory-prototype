@@ -5,23 +5,23 @@
         <span class="product-type-selection-text">{{ productType }}</span>
       </div>
       <div class="items">
-        <li class="item" @click="updateProductType(PHYSICAL)">
+        <li class="item" @click="onSelectFilter(PHYSICAL)">
           <input v-model="physical" class="checkbox checkmark" type="checkbox" />
           <ssk-text size="md" color="black.900">ผลิตภัณฑ์</ssk-text>
         </li>
-        <li class="item" @click="updateProductType(DIGITAL)">
+        <li class="item" @click="onSelectFilter(DIGITAL)">
           <input v-model="digital" class="checkbox" type="checkbox" />
           <ssk-text size="md" color="black.900">ดิจิทัล</ssk-text>
         </li>
-        <li class="item" @click="updateProductType(SERVICE)">
+        <li class="item" @click="onSelectFilter(SERVICE)">
           <input v-model="service" class="checkbox" type="checkbox" />
           <ssk-text size="md" color="black.900">บริการ</ssk-text>
         </li>
       </div>
 
       <div id="input-container">
-        <input id="search-field" v-model="searchfield" placeholder="ชื่อสินค้า, ตัวเลือกสินค้า, รหัสสินค้า"
-          @input="Search" />
+        <input id="search-field" v-model="keyword" placeholder="ชื่อสินค้า, ตัวเลือกสินค้า, รหัสสินค้า"
+          @input="onInputKeyword" />
         <img src="/MagnifyingGlass.svg" id="input-img" />
       </div>
     </div>
@@ -29,19 +29,69 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { useCounterStore } from '@/stores/ProductList/counter';
+import { useRoute } from 'vue-router';
+import extractParamsProductList from '@/utils/extractParamsProductList'
+import router from '@/router';
+import type { ParamProductList } from '@/entity/Type/params/ProductListPage';
 
 const ALL_PRODUCT_TYPE = 'ทุกประเภทสินค้า'
 const productItemStore = useProductList()
-const searchfield = ref('')
+const keyword = ref('')
 const productType = ref('เลือกประเภทสินค้า')
 const productTypeForSearch = ref('')
 const physical = ref(false)
 const digital = ref(false)
 const service = ref(false)
 const counter = useCounterStore();
+const route = useRoute()
+
+const PHYSICAL = 'ผลิตภัณฑ์'
+const DIGITAL = 'ดิจิทัล'
+const SERVICE = 'บริการ'
+
+onMounted(() => {
+  setPathToProductList()
+  setProductType(getExtractParams())
+  setKeyword(getExtractParams())
+})
+
+function setPathToProductList() {
+  const { path } = route
+  if (path === "/") router.push("product-list")
+}
+
+function setProductType(param: ParamProductList | null) {
+  if (param && param.filter) {
+    productTypeForSearch.value = param.filter
+    setEachTypeFilter(param.filter)
+    productItemStore.SET_PRODUCT_FILTER_TYPE(productTypeForSearch.value)
+  }
+}
+
+function setKeyword(param: ParamProductList | null) {
+  if (param && param.keyword) {
+    keyword.value = param.keyword;
+    productItemStore.SET_PRODUCT_FILTER_KEYWORD(param.keyword);
+  }
+}
+
+function getExtractParams(): ParamProductList | null {
+  const { params, path } = route
+  const query = params.query;
+  const querytString = Array.isArray(query) ? query.join('&') : query;
+  const paramsExtracted = path !== "/" && query.length > 0 ? extractParamsProductList(querytString) : null;
+  return paramsExtracted
+}
+
+function setEachTypeFilter(params: string) {
+  const arrParams = params.split(',')
+  for (const param of arrParams) {
+    updateProductType(param)
+  }
+}
 
 let timer: ReturnType<typeof setTimeout>;
 const Search = () => {
@@ -49,7 +99,7 @@ const Search = () => {
   timer = setTimeout(() => {
     const query: any = {
       ...productItemStore.productFilter,
-      keyword: searchfield.value,
+      keyword: keyword.value,
       type: productTypeForSearch.value,
       offset: 0
     }
@@ -69,9 +119,44 @@ function onSelectProductType() {
   }
 }
 
-const PHYSICAL = 'ผลิตภัณฑ์'
-const DIGITAL = 'ดิจิทัล'
-const SERVICE = 'บริการ'
+function onSelectFilter(type: string) {
+  updateProductType(type)
+  setFilterToParams(type)
+  Search()
+}
+
+function setFilterToParams(type: string) {
+  const queryParam = route.params.query;
+  const querytString = Array.isArray(queryParam) ? queryParam.join('&') : queryParam;
+  const params = extractParamsProductList(querytString);
+
+  let keywordParams = `&keyword=`
+  let filterParams = `&filter=`
+  let pageParams = `&page=`
+
+  if (queryParam === "") {
+    filterParams += type
+    let queryStr = keywordParams + filterParams + pageParams
+    router.push({ path: `/product-list${queryStr}` });
+  } else {
+    if (params?.keyword) keywordParams += params.keyword
+    filterParams += getParmsFilter()
+    let queryStr = keywordParams + filterParams + pageParams
+    router.push({ path: `/product-list${queryStr}` });
+  }
+}
+
+function getParmsFilter(): string {
+  let result = []
+
+  for (const filter of productTypeForSearch.value.split(',')) {
+    if (filter === 'physical') result.push(PHYSICAL)
+    if (filter === 'digital') result.push(DIGITAL)
+    if (filter === 'service') result.push(SERVICE)
+  }
+
+  return result.join(',')
+}
 
 function updateProductType(type: string) {
   counter.resetCounter()
@@ -123,17 +208,40 @@ function updateProductType(type: string) {
 
   if (physical.value && digital.value && service.value) {
     productType.value = ALL_PRODUCT_TYPE
-    productTypeForSearch.value = ''
+    productTypeForSearch.value = 'physical,digital,service'
   }
 
   if (!physical.value && !digital.value && !service.value) {
     productType.value = 'เลือกประเภทสินค้า'
     productTypeForSearch.value = ''
   }
+}
 
+function onInputKeyword() {
+  setKeywordToParams()
   Search()
 }
 
+function setKeywordToParams() {
+  const queryParam = route.params.query;
+  const querytString = Array.isArray(queryParam) ? queryParam.join('&') : queryParam;
+  const params = extractParamsProductList(querytString);
+
+  let keywordParams = `&keyword=`
+  let filterParams = `&filter=`
+  let pageParams = `&page=`
+
+  if (queryParam === "") {
+    keywordParams += keyword.value
+    let queryStr = keywordParams + filterParams + pageParams
+    router.push({ path: `/product-list${queryStr}` });
+  } else {
+    if (params?.filter) filterParams += params.filter
+    keywordParams += keyword.value
+    let queryStr = keywordParams + filterParams + pageParams
+    router.push({ path: `/product-list${queryStr}` });
+  }
+}
 </script>
 
 <style scoped>

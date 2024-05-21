@@ -52,16 +52,19 @@
 import { ref, computed, onMounted } from 'vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { SortDirection } from '@/utils/constants'
+import { useRoute } from 'vue-router';
+import extractParamsProductList from '@/utils/extractParamsProductList';
+import router from '@/router';
 
 const productListStore = useProductList()
+const route = useRoute()
 
 onMounted(async () => {
   await Initialize()
 })
 
 const Initialize = async () => {
-  productListStore.RESET_PRODUCT_FILTER_KEYWORD()
-  productListStore.RESET_PRODUCT_FILTER_TYPE()
+  setPagination()
 
   // eslint-disable-next-line no-useless-catch
   try {
@@ -124,6 +127,7 @@ const prevPage = () => {
     productListStore.SET_CURRENT_PAGE(productListStore.currentPage - 1)
     productListStore.productFilter.offset = (productListStore.currentPage - 1) * limit.value
     refreshRemoteProductItemData()
+    setPageToParams()
   }
 }
 
@@ -132,6 +136,7 @@ const nextPage = () => {
     productListStore.currentPage++
     productListStore.productFilter.offset = (productListStore.currentPage - 1) * limit.value
     refreshRemoteProductItemData()
+    setPageToParams()
   }
 }
 
@@ -139,12 +144,14 @@ const goToFirstPage = () => {
   productListStore.SET_CURRENT_PAGE(1)
   productListStore.productFilter.offset = 0
   refreshRemoteProductItemData()
+  setPageToParams()
 }
 
 const goToLastPage = () => {
   productListStore.SET_CURRENT_PAGE(totalPages.value)
   productListStore.productFilter.offset = (productListStore.currentPage - 1) * limit.value
   refreshRemoteProductItemData()
+  setPageToParams()
 }
 
 const goToPage = (page: any) => {
@@ -152,6 +159,7 @@ const goToPage = (page: any) => {
     productListStore.SET_CURRENT_PAGE(page)
     productListStore.productFilter.offset = (page - 1) * limit.value
     refreshRemoteProductItemData()
+    setPageToParams()
   }
 }
 
@@ -164,6 +172,7 @@ const goToPageFromInput = () => {
 
     // Refresh data or perform other actions as needed
     refreshRemoteProductItemData()
+    setPageToParams()
   } else {
     console.error('Invalid page number')
   }
@@ -190,6 +199,52 @@ async function getProductItem() {
     if (e.message !== 'canceled') {
       throw e
     }
+  }
+}
+
+function setPagination() {
+  const { params, path } = route
+  const queryParam = params.query;
+  const querytString = Array.isArray(queryParam) ? queryParam.join('&') : queryParam;
+  const param = path !== "/" && queryParam.length > 0 ? extractParamsProductList(querytString) : null;
+
+  if (!queryParam) return resetProductFilter()
+
+  if (param && param.page) {
+    const pageNum = parseInt(param.page)
+    if (pageNum) {
+      const offset = (pageNum - 1) * limit.value
+      productListStore.SET_CURRENT_PAGE(pageNum)
+      productListStore.SET_PRODUCT_FILTER_OFFSET(offset)
+    }
+  }
+}
+
+function resetProductFilter() {
+  productListStore.RESET_PRODUCT_FILTER_KEYWORD()
+  productListStore.RESET_PRODUCT_FILTER_TYPE()
+}
+
+function setPageToParams() {
+  const query = route.params.query;
+  const querytString = Array.isArray(query) ? query.join('&') : query;
+  const params = extractParamsProductList(querytString);
+
+  let keywordParams = `&keyword=`
+  let filterParams = `&filter=`
+  let pageParams = `&page=`
+
+  // Empty parmas
+  if (query === "") {
+    pageParams += productListStore.currentPage
+    let queryStr = keywordParams + filterParams + pageParams
+    router.push({ path: `/product-list${queryStr}` });
+  } else {
+    if (params?.keyword) keywordParams += params.keyword
+    if (params?.filter) pageParams += params.filter
+    pageParams += productListStore.currentPage
+    let queryStr = keywordParams + filterParams + pageParams
+    router.push({ path: `/product-list${queryStr}` });
   }
 }
 </script>

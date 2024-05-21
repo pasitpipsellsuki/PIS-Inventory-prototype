@@ -292,27 +292,17 @@ function onConfirmCancelFormModel() {
   storeAddProduct.productImages = [] as ProductImage[]
   storeAddProduct.productSetting = [] as any
 
-  router.push('/product-list');
+  navigateToProductList()
+}
+
+function navigateToProductList() {
+  productListStore.RESET_PRODUCT_FILTER_KEYWORD()
+  router.push(`/product-list&keyword=&filter=&page=${productListStore.currentPage}`);
 }
 
 function OnCloseFormModel() {
   cancelModelOnEdit.value.show = false
   cancelModelOnEmptyForm.value.show = false;
-}
-
-function OnConfirmGoToProductList() {
-  cancelModelOnEdit.value.show = false
-  cancelModelOnEmptyForm.value.show = false;
-
-  storeAddProduct.productName = "";
-  storeAddProduct.productDescription = "";
-  storeAddProduct.productTag = [];
-  storeAddProduct.productUnit = "";
-  storeAddProduct.productMainVariant = [] as VariantItems[]
-  storeAddProduct.productImages = [] as ProductImage[]
-  storeAddProduct.productSetting = [] as any
-
-  router.push('/product-list');
 }
 
 const scrollToSection = (sectionName: string) => {
