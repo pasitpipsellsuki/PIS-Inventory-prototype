@@ -55,6 +55,7 @@ import { SortDirection } from '@/utils/constants'
 import { useRoute } from 'vue-router';
 import extractParamsProductList from '@/utils/extractParamsProductList';
 import router from '@/router';
+import type { ParamProductList } from '@/entity/Type/params/ProductListPage';
 
 const productListStore = useProductList()
 const route = useRoute()
@@ -203,12 +204,10 @@ async function getProductItem() {
 }
 
 function setPagination() {
-  const { params, path } = route
-  const queryParam = params.query;
-  const querytString = Array.isArray(queryParam) ? queryParam.join('&') : queryParam;
-  const param = path !== "/" && queryParam.length > 0 ? extractParamsProductList(querytString) : null;
+  const { query } = route
+  const param = extractParamsProductList(route.query)
 
-  if (!queryParam) return resetProductFilter()
+  if (!query) return resetProductFilter()
 
   if (param && param.page) {
     const pageNum = parseInt(param.page)
@@ -226,26 +225,9 @@ function resetProductFilter() {
 }
 
 function setPageToParams() {
-  const query = route.params.query;
-  const querytString = Array.isArray(query) ? query.join('&') : query;
-  const params = extractParamsProductList(querytString);
-
-  let keywordParams = `&keyword=`
-  let filterParams = `&filter=`
-  let pageParams = `&page=`
-
-  // Empty parmas
-  if (query === "") {
-    pageParams += productListStore.currentPage
-    let queryStr = keywordParams + filterParams + pageParams
-    router.push({ path: `/product-list${queryStr}` });
-  } else {
-    if (params?.keyword) keywordParams += params.keyword
-    if (params?.filter) pageParams += params.filter
-    pageParams += productListStore.currentPage
-    let queryStr = keywordParams + filterParams + pageParams
-    router.push({ path: `/product-list${queryStr}` });
-  }
+  const { query } = route
+  const updatedQuery = { ...query, page: productListStore.currentPage };
+  router.push({ query: updatedQuery });
 }
 </script>
 

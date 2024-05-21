@@ -2,7 +2,6 @@ export const routes = [
   {
     path: '/',
     name: 'home',
-    // component: () => import('@/views/HomeView.vue'),
     component: () => import('@/views/ListProduct.vue'),
     meta: {
       header: 'Dashboard'
@@ -25,7 +24,7 @@ export const routes = [
     }
   },
   {
-    path: '/product-list:query?',
+    path: '/product-list',
     name: 'product-list',
     component: () => import('@/views/ListProduct.vue'),
     meta: {

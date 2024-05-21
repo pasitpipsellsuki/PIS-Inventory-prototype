@@ -90,7 +90,7 @@ function backToProductList() {
 
 function navigateToProductList() {
   productListStore.RESET_PRODUCT_FILTER_KEYWORD()
-  router.push(`/product-list&keyword=&filter=&page=${productListStore.currentPage}`);
+  router.push({ path: '/product-list', query: { page: productListStore.currentPage } });
 }
 
 function goToAddProduct(ProductType: string) {

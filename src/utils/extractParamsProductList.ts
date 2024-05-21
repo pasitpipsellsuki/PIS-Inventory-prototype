@@ -1,17 +1,20 @@
 import type { ParamProductList } from '@/entity/Type/params/ProductListPage'
+import type { LocationQuery, LocationQueryValue } from 'vue-router'
 
-export default function extractParamsProductList(params: string): ParamProductList | null {
-  if (params === '&keyword=&filter=&page=') return { keyword: '', filter: '', page: '' }
+export default function extractParamsProductList(query: LocationQuery): ParamProductList {
+  const keyword = query.keyword ? getStringQuery(query.keyword) : ''
+  const filter = query.filter ? getStringQuery(query.filter) : ''
+  const page = query.page ? getStringQuery(query.page) : ''
 
-  const regex = /(?:&keyword=([^&]*))?(?:&filter=([^&]*))?(?:&page=([^&]*))?/
-  const match = params.match(regex)
+  return { keyword, filter, page }
+}
 
-  if (match) {
-    const keyword = match[1] ? match[1] : ''
-    const filter = match[2] ? match[2] : ''
-    const page = match[3] ? match[3] : ''
-    return { keyword, filter, page }
+function getStringQuery(query: LocationQueryValue | LocationQueryValue[]): string {
+  if (!query) return ''
+
+  if (Array.isArray(query)) {
+    return query.map((item) => item?.toString()).join('&')
   } else {
-    return null
+    return query.toString()
   }
 }

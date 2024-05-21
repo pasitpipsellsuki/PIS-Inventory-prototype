@@ -33,9 +33,8 @@ import { ref, onMounted } from 'vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { useCounterStore } from '@/stores/ProductList/counter';
 import { useRoute } from 'vue-router';
-import extractParamsProductList from '@/utils/extractParamsProductList'
+import extractParamsProductList from '@/utils/extractParamsProductList';
 import router from '@/router';
-import type { ParamProductList } from '@/entity/Type/params/ProductListPage';
 
 const ALL_PRODUCT_TYPE = 'ทุกประเภทสินค้า'
 const productItemStore = useProductList()
@@ -54,8 +53,8 @@ const SERVICE = 'บริการ'
 
 onMounted(() => {
   setPathToProductList()
-  setProductType(getExtractParams())
-  setKeyword(getExtractParams())
+  setProductType()
+  setKeyword()
 })
 
 function setPathToProductList() {
@@ -63,7 +62,8 @@ function setPathToProductList() {
   if (path === "/") router.push("product-list")
 }
 
-function setProductType(param: ParamProductList | null) {
+function setProductType() {
+  const param = extractParamsProductList(route.query)
   if (param && param.filter) {
     productTypeForSearch.value = param.filter
     setEachTypeFilter(param.filter)
@@ -71,19 +71,12 @@ function setProductType(param: ParamProductList | null) {
   }
 }
 
-function setKeyword(param: ParamProductList | null) {
+function setKeyword() {
+  const param = extractParamsProductList(route.query)
   if (param && param.keyword) {
     keyword.value = param.keyword;
     productItemStore.SET_PRODUCT_FILTER_KEYWORD(param.keyword);
   }
-}
-
-function getExtractParams(): ParamProductList | null {
-  const { params, path } = route
-  const query = params.query;
-  const querytString = Array.isArray(query) ? query.join('&') : query;
-  const paramsExtracted = path !== "/" && query.length > 0 ? extractParamsProductList(querytString) : null;
-  return paramsExtracted
 }
 
 function setEachTypeFilter(params: string) {
@@ -121,29 +114,15 @@ function onSelectProductType() {
 
 function onSelectFilter(type: string) {
   updateProductType(type)
-  setFilterToParams(type)
+  setFilterToParams()
   Search()
 }
 
-function setFilterToParams(type: string) {
-  const queryParam = route.params.query;
-  const querytString = Array.isArray(queryParam) ? queryParam.join('&') : queryParam;
-  const params = extractParamsProductList(querytString);
-
-  let keywordParams = `&keyword=`
-  let filterParams = `&filter=`
-  let pageParams = `&page=`
-
-  if (queryParam === "") {
-    filterParams += type
-    let queryStr = keywordParams + filterParams + pageParams
-    router.push({ path: `/product-list${queryStr}` });
-  } else {
-    if (params?.keyword) keywordParams += params.keyword
-    filterParams += getParmsFilter()
-    let queryStr = keywordParams + filterParams + pageParams
-    router.push({ path: `/product-list${queryStr}` });
-  }
+function setFilterToParams() {
+  const { query } = route
+  const filterValue = getParmsFilter();
+  const updatedQuery = { ...query, filter: filterValue, page: "" };
+  router.push({ query: updatedQuery });
 }
 
 function getParmsFilter(): string {
@@ -223,25 +202,12 @@ function onInputKeyword() {
 }
 
 function setKeywordToParams() {
-  const queryParam = route.params.query;
-  const querytString = Array.isArray(queryParam) ? queryParam.join('&') : queryParam;
-  const params = extractParamsProductList(querytString);
-
-  let keywordParams = `&keyword=`
-  let filterParams = `&filter=`
-  let pageParams = `&page=`
-
-  if (queryParam === "") {
-    keywordParams += keyword.value
-    let queryStr = keywordParams + filterParams + pageParams
-    router.push({ path: `/product-list${queryStr}` });
-  } else {
-    if (params?.filter) filterParams += params.filter
-    keywordParams += keyword.value
-    let queryStr = keywordParams + filterParams + pageParams
-    router.push({ path: `/product-list${queryStr}` });
-  }
+  const { query } = route
+  const updatedQuery = { ...query, keyword: keyword.value, page: "" };
+  router.push({ query: updatedQuery });
 }
+
+
 </script>
 
 <style scoped>
