@@ -36,7 +36,7 @@ export const useProductList = defineStore('productlist', {
       updated_at: '',
       company_id: storeIframe.companyId ? storeIframe.companyId : 'PISCompanyID',
       store_id: storeIframe.storeId ? storeIframe.storeId : 'PISStoreID'
-    },
+    } as ProductItemParams,
     currentPage: 1
   }),
   actions: {

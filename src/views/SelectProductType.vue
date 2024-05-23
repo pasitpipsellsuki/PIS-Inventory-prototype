@@ -74,21 +74,25 @@ if (page_my_product) storeIframe.setPageMyProduct(page_my_product as string)
 
 
 function backToProductList() {
-  const { app_name, page_my_product } = route.query
-  if (app_name) {
-    const url = new URL(page_my_product as string)
-    const data = {
-      topic: 'pis.product.redirect',
-      sender: 'pis.product',
-      payload: { origin: url.origin, path: url.pathname }
-    }
-    window.parent.postMessage(JSON.stringify(data), '*');
+  const isPIS = storeIframe.appName === ""
+  if (isPIS) {
+    navigateToProductListPIS()
   } else {
-    navigateToProductList()
+    navigateToProductListOtherPlatform()
   }
 }
 
-function navigateToProductList() {
+function navigateToProductListOtherPlatform() {
+  const url = new URL(storeIframe.page_my_product as string)
+  const data = {
+    topic: 'pis.product.redirect',
+    sender: 'pis.product',
+    payload: { origin: url.origin, path: url.pathname }
+  }
+  window.parent.postMessage(JSON.stringify(data), '*');
+}
+
+function navigateToProductListPIS() {
   productListStore.RESET_PRODUCT_FILTER_KEYWORD()
   router.push({ path: '/product-list', query: { page: productListStore.currentPage } });
 }

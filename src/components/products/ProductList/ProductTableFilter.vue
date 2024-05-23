@@ -33,23 +33,32 @@ import { ref, onMounted } from 'vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { useCounterStore } from '@/stores/ProductList/counter';
 import { useRoute } from 'vue-router';
-import extractParamsProductList from '@/utils/extractParamsProductList';
+import { extractQueryStringProductList, updatedQueryStringProductList, updatedQueryStringFilter, updatedQueryStringKeyword, callEventProductList } from '@/utils/queryStringProductList';
 import router from '@/router';
+import { validateEvent } from '@/utils/IFrameEvent/dataEventPayloadValidation';
+import { useIframe } from '@/stores/Iframe/Iframe';
+import type { queryStringProductList } from '@/entity/Type/queryString/ProductListPage';
+import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams';
+const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
 
-const ALL_PRODUCT_TYPE = 'ทุกประเภทสินค้า'
+const route = useRoute()
 const productItemStore = useProductList()
+const counter = useCounterStore();
+const storeIframe = useIframe()
+
 const keyword = ref('')
 const productType = ref('เลือกประเภทสินค้า')
 const productTypeForSearch = ref('')
 const physical = ref(false)
 const digital = ref(false)
 const service = ref(false)
-const counter = useCounterStore();
-const route = useRoute()
 
+const ALL_PRODUCT_TYPE = 'ทุกประเภทสินค้า'
 const PHYSICAL = 'ผลิตภัณฑ์'
 const DIGITAL = 'ดิจิทัล'
 const SERVICE = 'บริการ'
+const whiteListArray = WHITE_LIST_URL.split(',');
+const isPis = storeIframe.appName === ""
 
 onMounted(() => {
   setPathToProductList()
@@ -63,27 +72,28 @@ function setPathToProductList() {
 }
 
 function setProductType() {
-  const param = extractParamsProductList(route.query)
-  if (param && param.filter) {
-    productTypeForSearch.value = param.filter
-    setEachTypeFilter(param.filter)
+  const queryString = extractQueryStringProductList(route.query)
+  if (queryString && queryString.filter) {
+    productTypeForSearch.value = queryString.filter
+    setEachTypeFilter(queryString.filter)
     productItemStore.SET_PRODUCT_FILTER_TYPE(productTypeForSearch.value)
   }
 }
 
 function setKeyword() {
-  const param = extractParamsProductList(route.query)
-  if (param && param.keyword) {
-    keyword.value = param.keyword;
-    productItemStore.SET_PRODUCT_FILTER_KEYWORD(param.keyword);
+  const queryString = extractQueryStringProductList(route.query)
+  if (queryString && queryString.keyword) {
+    keyword.value = queryString.keyword;
+    productItemStore.SET_PRODUCT_FILTER_KEYWORD(queryString.keyword);
   }
 }
 
-function setEachTypeFilter(params: string) {
-  const arrParams = params.split(',')
-  for (const param of arrParams) {
-    updateProductType(param)
+function setEachTypeFilter(filterTH: string) {
+  const arrFilterTH = filterTH.split(',')
+  for (const type of arrFilterTH) {
+    updateProductType(type)
   }
+  updateProductTypeForSearch()
 }
 
 let timer: ReturnType<typeof setTimeout>;
@@ -112,23 +122,22 @@ function onSelectProductType() {
   }
 }
 
-function onSelectFilter(type: string) {
-  updateProductType(type)
-  setFilterToParams()
+function onSelectFilter(filterTH: string) {
+  updateProductType(filterTH)
+  updateProductTypeForSearch()
+
+  isPis ? setQueryStringFilterPIS(getFilterTH(productTypeForSearch.value)) : setQueryStringFilterOtherPlatFrom(getFilterTH(productTypeForSearch.value))
   Search()
 }
 
-function setFilterToParams() {
-  const { query } = route
-  const filterValue = getParmsFilter();
-  const updatedQuery = { ...query, filter: filterValue, page: "" };
-  router.push({ query: updatedQuery });
+function setQueryStringFilterPIS(filterTH: string) {
+  router.push({ query: updatedQueryStringFilter(route.query, filterTH) });
 }
 
-function getParmsFilter(): string {
+function getFilterTH(filterEN: string): string {
   let result = []
 
-  for (const filter of productTypeForSearch.value.split(',')) {
+  for (const filter of filterEN.split(',')) {
     if (filter === 'physical') result.push(PHYSICAL)
     if (filter === 'digital') result.push(DIGITAL)
     if (filter === 'service') result.push(SERVICE)
@@ -150,7 +159,15 @@ function updateProductType(type: string) {
   if (type === SERVICE) {
     service.value = !service.value
   }
+}
 
+function resetProductType() {
+  physical.value = false;
+  digital.value = false;
+  service.value = false
+}
+
+function updateProductTypeForSearch() {
   if (physical.value && digital.value && service.value) {
     productType.value = ALL_PRODUCT_TYPE
   }
@@ -197,15 +214,91 @@ function updateProductType(type: string) {
 }
 
 function onInputKeyword() {
-  setKeywordToParams()
+  isPis ? setQueryStringKeywordPIS(keyword.value) : setQueryStringKeywordOtherPlatFrom(keyword.value)
   Search()
 }
 
-function setKeywordToParams() {
-  const { query } = route
-  const updatedQuery = { ...query, keyword: keyword.value, page: "" };
-  router.push({ query: updatedQuery });
+function setQueryStringKeywordPIS(keyword: string) {
+  router.push({ query: updatedQueryStringKeyword(route.query, keyword) });
 }
+
+function setQueryStringKeywordOtherPlatFrom(keyword: string) {
+  const { filter } = extractQueryStringProductList(route.query);
+  const topic = 'pis.product.setQueryString.keyword';
+  const sender = 'pis.product';
+  const payload = {
+    "queryString": {
+      "keyword": keyword,
+      "filter": filter,
+      "page": ""
+    }
+  }
+
+  callEventProductList(topic, sender, payload)
+}
+
+function setQueryStringFilterOtherPlatFrom(filterTH: string) {
+  const { keyword } = extractQueryStringProductList(route.query)
+  const topic = 'pis.product.setQueryString.filter';
+  const sender = 'pis.product';
+  const payload = {
+    "queryString": {
+      "keyword": keyword,
+      "filter": filterTH,
+      "page": ""
+    }
+  }
+
+  callEventProductList(topic, sender, payload)
+}
+
+function setQueryStringOtherPlatForm(queryString: queryStringProductList) {
+  router.push({ query: updatedQueryStringProductList(route.query, queryString) });
+  updateComponentFilterAndKeyword(queryString)
+  updateStoreAndGetProducts(queryString)
+}
+
+function updateComponentFilterAndKeyword(queryString: queryStringProductList) {
+  resetProductType()
+  setProductTypeFromOtherPlatform(queryString.filter)
+
+  keyword.value = queryString.keyword;
+  const pageNum = parseInt(queryString.page)
+  productItemStore.SET_CURRENT_PAGE(pageNum ? pageNum : 1)
+}
+
+function setProductTypeFromOtherPlatform(filterTH: string) {
+  const arrFilterTH = filterTH.split(',')
+  for (const type of arrFilterTH) {
+    if (type === PHYSICAL) physical.value = true
+    if (type === DIGITAL) digital.value = true
+    if (type === SERVICE) service.value = true
+  }
+
+  updateProductTypeForSearch()
+}
+
+function updateStoreAndGetProducts(queryString: queryStringProductList) {
+  const pageNum = parseInt(queryString.page)
+  const filter: ProductItemParams = {
+    ...productItemStore.productFilter,
+    keyword: queryString.keyword,
+    type: productTypeForSearch.value,
+    offset: pageNum ? (pageNum - 1) * 10 : 0
+  }
+  productItemStore.SET_PRODUCT_FILTER(filter)
+  productItemStore.getProductItem(productItemStore.productFilter)
+}
+
+window.addEventListener('message', (event) => {
+  if (validateEvent(event, whiteListArray)) {
+    const jsonData = JSON.parse(event.data)
+    if (jsonData.topic === "sellercenter.product.queryString.productList") {
+      setQueryStringOtherPlatForm(jsonData.payload.queryString)
+    }
+  }
+});
+
 
 
 </script>

@@ -53,12 +53,13 @@ import { ref, computed, onMounted } from 'vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { SortDirection } from '@/utils/constants'
 import { useRoute } from 'vue-router';
-import extractParamsProductList from '@/utils/extractParamsProductList';
+import { callEventProductList, extractQueryStringProductList, updatedQueryStringPage } from '@/utils/queryStringProductList';
 import router from '@/router';
-import type { ParamProductList } from '@/entity/Type/params/ProductListPage';
+import { useIframe } from '@/stores/Iframe/Iframe';
 
 const productListStore = useProductList()
 const route = useRoute()
+const storeIframe = useIframe()
 
 onMounted(async () => {
   await Initialize()
@@ -75,6 +76,7 @@ const Initialize = async () => {
   }
 }
 
+const isPis = storeIframe.appName === ""
 const limit = ref(10)
 const limitItemPerPage = ref(5)
 const goToPageInput = ref('1')
@@ -128,7 +130,7 @@ const prevPage = () => {
     productListStore.SET_CURRENT_PAGE(productListStore.currentPage - 1)
     productListStore.productFilter.offset = (productListStore.currentPage - 1) * limit.value
     refreshRemoteProductItemData()
-    setPageToParams()
+    setpageToQueryString()
   }
 }
 
@@ -137,7 +139,7 @@ const nextPage = () => {
     productListStore.currentPage++
     productListStore.productFilter.offset = (productListStore.currentPage - 1) * limit.value
     refreshRemoteProductItemData()
-    setPageToParams()
+    setpageToQueryString()
   }
 }
 
@@ -145,14 +147,14 @@ const goToFirstPage = () => {
   productListStore.SET_CURRENT_PAGE(1)
   productListStore.productFilter.offset = 0
   refreshRemoteProductItemData()
-  setPageToParams()
+  setpageToQueryString()
 }
 
 const goToLastPage = () => {
   productListStore.SET_CURRENT_PAGE(totalPages.value)
   productListStore.productFilter.offset = (productListStore.currentPage - 1) * limit.value
   refreshRemoteProductItemData()
-  setPageToParams()
+  setpageToQueryString()
 }
 
 const goToPage = (page: any) => {
@@ -160,7 +162,7 @@ const goToPage = (page: any) => {
     productListStore.SET_CURRENT_PAGE(page)
     productListStore.productFilter.offset = (page - 1) * limit.value
     refreshRemoteProductItemData()
-    setPageToParams()
+    setpageToQueryString()
   }
 }
 
@@ -173,7 +175,7 @@ const goToPageFromInput = () => {
 
     // Refresh data or perform other actions as needed
     refreshRemoteProductItemData()
-    setPageToParams()
+    setpageToQueryString()
   } else {
     console.error('Invalid page number')
   }
@@ -204,13 +206,12 @@ async function getProductItem() {
 }
 
 function setPagination() {
-  const { query } = route
-  const param = extractParamsProductList(route.query)
+  const queryString = extractQueryStringProductList(route.query)
 
-  if (!query) return resetProductFilter()
+  if (!route.query) return resetProductFilter()
 
-  if (param && param.page) {
-    const pageNum = parseInt(param.page)
+  if (queryString && queryString.page) {
+    const pageNum = parseInt(queryString.page)
     if (pageNum) {
       const offset = (pageNum - 1) * limit.value
       productListStore.SET_CURRENT_PAGE(pageNum)
@@ -224,10 +225,28 @@ function resetProductFilter() {
   productListStore.RESET_PRODUCT_FILTER_TYPE()
 }
 
-function setPageToParams() {
-  const { query } = route
-  const updatedQuery = { ...query, page: productListStore.currentPage };
-  router.push({ query: updatedQuery });
+function setpageToQueryString() {
+  const pageStr = String(productListStore.currentPage)
+  isPis ? setQueryStringPagePIS(pageStr) : setQueryStringPageOtherPlatform(pageStr);
+}
+
+function setQueryStringPagePIS(page: string) {
+  router.push({ query: updatedQueryStringPage(route.query, page) });
+}
+
+function setQueryStringPageOtherPlatform(page: string) {
+  const { keyword, filter } = extractQueryStringProductList(route.query)
+  const topic = 'pis.product.setQueryString.page';
+  const sender = 'pis.product';
+  const payload = {
+    "queryString": {
+      "keyword": keyword,
+      "filter": filter,
+      "page": page
+    }
+  }
+
+  callEventProductList(topic, sender, payload)
 }
 </script>
 
