@@ -206,6 +206,8 @@ const productSettingRef = ref<InstanceType<typeof ProductSetting> | null>(null)
 const scrollPosition = ref(window.scrollY)
 const isOpenToastAddProduct = ref(false)
 
+let page_my_product: string;
+
 const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
   basicInfo: { name: "Basic Info.", ref: basicInfoRef },
   assets: { name: "Assets", ref: assetsRef },
@@ -373,24 +375,26 @@ function submitForm() {
 async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
-    await storeAddProduct.addProduct(requestBody)
-    storeAddProduct.productImages = []
-    const appName = storeIframe.appName
-    const page_my_product = storeIframe.page_my_product
-    resetPagination()
+    await storeAddProduct.addProduct(requestBody);
+  } catch (error) {
+    onSaveProduct("บันทึกข้อมูลสินค้า / บริการใหม่ไม่สำเร็จ", false);
+    return error;
+  } finally {
+    const appName = storeIframe.appName;
+    const page_my_product = storeIframe.page_my_product;
+
+    resetPagination();
+    storeAddProduct.productImages = [];
 
     if (appName) {
-      onSaveProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ")
-      onRedirect(page_my_product as string)
+      onRedirect(page_my_product as string);
+      onSaveProduct("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ");
     } else {
-      onOpenToastAddProduct()
+      onOpenToastAddProduct();
     }
   }
-  catch (error) {
-    onSaveProduct("บันทึกข้อมูลสินค้า / บริการใหม่ไม่สำเร็จ", false)
-    return error
-  }
 }
+
 
 function createRequestBody() {
   const appName = storeIframe.appName
@@ -471,13 +475,16 @@ function onCloseToastAddProduct() {
 }
 
 async function onOpenToastAddProduct() {
+  router.push("/product-list")
+
   isOpenToastAddProduct.value = true
   storeAddProduct.SET_IS_OPEN_TOAST_ADD_PRODUCT(true)
+
   setTimeout(() => {
     onCloseToastAddProduct()
-    router.push("/product-list")
   }, 3000);
 }
+
 
 const isFormNotFilled = computed(() => {
 

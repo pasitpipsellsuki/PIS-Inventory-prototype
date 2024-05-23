@@ -27,7 +27,8 @@ export const useEditProduct = defineStore('edit-product', {
     isOnUploadImage: false,
     productType: '',
     skuRunningNumber: 0,
-    skuRunningNumberTemp: 0
+    skuRunningNumberTemp: 0,
+    isOpenToastEditProduct: false
   }),
   actions: {
     async editProduct(body: any, productId: string) {
@@ -176,7 +177,7 @@ export const useEditProduct = defineStore('edit-product', {
     SET_IS_ON_UPLOAD_IMAGE(value: boolean) {
       this.isOnUploadImage = value
     },
-    DELETE_PRODUCT_IMAGE_ON_EDIT(image_url: any) {},
+    DELETE_PRODUCT_IMAGE_ON_EDIT(image_url: any) { },
     SET_PRODUCT_SETTING(value: any) {
       this.productSetting = value
     },
@@ -194,6 +195,9 @@ export const useEditProduct = defineStore('edit-product', {
     },
     SET_SKU_RUNNING_NUMBER_TEMP(value: number) {
       this.skuRunningNumberTemp = value
-    }
+    },
+    SET_IS_OPEN_TOAST_EDIT_PRODUCT(value: boolean) {
+      this.isOpenToastEditProduct = value
+    },
   }
 })

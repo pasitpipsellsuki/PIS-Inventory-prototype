@@ -461,16 +461,17 @@ const isButtonSubmitDisabled = computed(() => {
 });
 
 function onCloseToastAddProduct() {
-  isOpenToastEditProduct.value = false;
-  storeAddProduct.SET_IS_OPEN_TOAST_ADD_PRODUCT(false)
+  storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(false)
 }
 
 async function onOpenToastAddProduct() {
+  router.push("/product-list")
+
   isOpenToastEditProduct.value = true
-  storeAddProduct.SET_IS_OPEN_TOAST_ADD_PRODUCT(true)
+  storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(true)
+
   setTimeout(() => {
     onCloseToastAddProduct()
-    router.push("/product-list")
   }, 3000);
 }
 
