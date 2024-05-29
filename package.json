@@ -15,6 +15,7 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
+    "-": "^0.0.1",
     "@headlessui/vue": "^1.7.16",
     "@vueuse/components": "^10.9.0",
     "@vueuse/core": "^10.9.0",
@@ -22,7 +23,7 @@
     "luxon": "^3.4.4",
     "moment": "^2.29.4",
     "pinia": "^2.1.7",
-    "sellsuki-components": "^0.7.13",
+    "sellsuki-components": "^0.7.94",
     "vue": "^3.3.4",
     "vue-router": "^4.2.5"
   },

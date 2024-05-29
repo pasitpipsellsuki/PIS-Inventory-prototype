@@ -2,7 +2,7 @@
   <section class="basic-info-container">
     <!-- Topic Info -->
     <div class="topic-info">
-      <ssk-text size="lg" color="black.900" fontWeight="bold">Basic Info.</ssk-text>
+      <ssk-text size="lg" color="black.900" fontWeight="bold">ข้อมูลทั่วไป</ssk-text>
       <div class="divider"></div>
 
     </div>
@@ -46,25 +46,16 @@
     </div>
 
     <!-- Product Category -->
-    <div class="width-100 section-product-category">
-      <div>
-        <p class="topic-input-text">หมวดหมู่สินค้า<span style="color: red;"> *</span> </p>
-        <button class="selection-product-cat">
-          <p>เลือกหมวดหมู่สินค้า</p>
-          <ssk-icon name="outline-chevron-down" color="#6B7280"></ssk-icon>
-        </button>
-      </div>
-      <div class="width-100 px-18">
+    <div class="section-product-category">
+      <div class="px-18">
         <div class="section-info-input">
-          <p class="topic-input-text">Tag สินค้า</p>
-          <!-- <input type="text" class="text-input" placeholder="Tag" :maxlength="data.tagLength" v-model="data.tag"
-            @input="setTagCount"> -->
+          <p class="topic-input-text">แท็กสินค้า</p>
           <Inputtag v-model="data.tag" :onEdit="false" :prodcut-variant-details-prop="[]" input-width="366"
-            input-place-holder="Tag" :show-count="true" @model-value="setTagProduct" :single-delete-tag="false" />
+            input-place-holder="แท็ก" @model-value="setTagProduct" :single-delete-tag="false" />
         </div>
 
       </div>
-      <div style="width: 500px;">
+      <div>
         <div class="section-info-input">
           <p class="topic-input-text">หน่วยของสินค้า</p>
           <input type="text" class="text-input" placeholder="หน่วยการนับสินค้า" :maxlength="data.unitLength"

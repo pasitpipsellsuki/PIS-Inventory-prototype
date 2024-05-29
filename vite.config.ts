@@ -13,13 +13,15 @@ export default defineConfig({
             [
               'ssk-theme-provider',
               'ssk-i18n-provider',
+              'ssk-toast-provider',
               'ssk-image',
               'ssk-input',
               'ssk-button',
               'ssk-icon',
               'ssk-text',
               'ssk-toast',
-              'ssk-toggle'
+              'ssk-toggle',
+              'ssk-modal'
             ].includes(tag)
         }
       }

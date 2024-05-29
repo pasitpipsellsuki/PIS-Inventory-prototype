@@ -24,7 +24,9 @@ function handlerPage() {
 <template >
   <ssk-theme-provider>
     <ssk-i18n-provider>
-      <RouterView @click="handlerPage" />
+      <ssk-toast-provider>
+        <RouterView @click="handlerPage" />
+      </ssk-toast-provider>
     </ssk-i18n-provider>
   </ssk-theme-provider>
 </template>

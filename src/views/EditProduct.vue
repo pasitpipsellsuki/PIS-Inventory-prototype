@@ -30,10 +30,10 @@
 
       <div ref="basicInfoRef">
         <product-basic-info ref="basicInfoRefComponent" v-if="(
-          storeProductOnEdit.productItemById.productName &&
-          storeProductOnEdit.productItemById.productDescription
-        )
-          " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
+        storeProductOnEdit.productItemById.productName &&
+        storeProductOnEdit.productItemById.productDescription
+      )
+        " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
           :product-unit-prop="storeProductOnEdit.productItemById.productUnit"
           :product-description-prop="storeProductOnEdit.productItemById.productDescription"
           :product-tags-prop="storeProductOnEdit.productItemById.productTags" />
@@ -104,7 +104,8 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteVariant">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
+        @click="closeModalOnDeleteVariant">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -127,7 +128,8 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteSetting">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
+        @click="closeModalOnDeleteSetting">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -194,10 +196,10 @@ const scrollPosition = ref(window.scrollY)
 const isOpenToastEditProduct = ref(false)
 
 const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
-  basicInfo: { name: "Basic Info.", ref: basicInfoRef },
-  assets: { name: "Assets", ref: assetsRef },
-  variations: { name: "Variations", ref: variationsRef },
-  setting: { name: "Setting", ref: settingRef }
+  basicInfo: { name: "ข้อมูลทั่วไป", ref: basicInfoRef },
+  assets: { name: "ภาพและไฟล์", ref: assetsRef },
+  variations: { name: "ตัวเลือกสินค้า", ref: variationsRef },
+  setting: { name: "ตั้งค่าสินค้า", ref: settingRef }
 };
 
 const cancelModelOnEdit = ref({

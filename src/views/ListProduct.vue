@@ -9,7 +9,6 @@
         <AddProductToast :isOpenToast="storeAddProduct.isOpenToastAddProduct" />
         <EditProductToast :isOpenToast="storeProductOnEdit.isOpenToastEditProduct" />
       </CenterContainer>
-
     </div>
   </section>
 </template>

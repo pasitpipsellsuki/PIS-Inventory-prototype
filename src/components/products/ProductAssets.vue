@@ -2,7 +2,7 @@
   <div class="assets-container">
 
     <div class="">
-      <ssk-text size="lg" color="black.900" fontWeight="bold">Assets</ssk-text>
+      <ssk-text size="lg" color="black.900" fontWeight="bold">ภาพและไฟล์</ssk-text>
       <p class="description-text">สามารถอัปโหลดไฟล์ใดก็ได้ที่เกี่ยวข้องกับสินค้านี้ เช่น รูปภาพ เอกสาร คู่มือการใช้งาน
       </p>
       <div class="divider"></div>
@@ -20,15 +20,10 @@
               @dragstart="startDrag($event, item)" @drop="handleDrop($event, item)" @dragover.prevent @dragenter.prevent
               @mouseover="setHoveredItem(index)" @mouseleave="setHoveredItem(null)">
 
-              <button class="edit-button" v-show="shouldShowButton(item, index)">
-                <ssk-icon name="outline-pencil" color="#EC5E2A" size="xs" backgroundColor="#ffffff"></ssk-icon>
-              </button>
-
               <button class="delete-button" v-show="shouldShowButton(item, index)"
                 @click="deleteImage(index, (item.image_url ?? ''), (item.id ?? ''))">
                 <ssk-icon name="outline-trash" color="#E11D48" size="xs" backgroundColor="#ffffff"></ssk-icon>
               </button>
-
 
               <div class="upload-image-item-container" v-if="item.content === 'add-image-template'">
                 <div class="upload-image-text">
@@ -48,7 +43,8 @@
                     @click="onCloseReUploadImageTemplate(item.id_index)"></ssk-icon>
                   <button class="re-upload-image-button" :class="{ 're-upload-image-button-expanded': index === 0 }"
                     @click="openFileDialogReUpload(index)">
-                    อับโหลดใหม่
+                    <ssk-icon name="outline-exclamation-circle" class="exclamation-icon"></ssk-icon>
+                    อัปโหลดใหม่
                   </button>
                 </div>
               </div>
@@ -62,8 +58,8 @@
                     max="100"></progress>
                   <label for="progress-bar" class="label-progress-bar"
                     :class="{ 'label-progress-bar-first-item': index === 0 }">{{ onEdit === true
-                      ? storeEditProduct.productImageStatusPercents[index] :
-                      storeAddProduct.productImageStatusPercents[index]
+              ? storeEditProduct.productImageStatusPercents[index] :
+              storeAddProduct.productImageStatusPercents[index]
                     }}%</label>
                 </div>
               </div>
@@ -643,8 +639,8 @@ defineExpose({
   justify-content: center;
   align-items: center;
 
-  width: 74px;
-  height: 26px;
+  width: 122px;
+  height: 34px;
 
   text-align: center;
   font-family: DB HeaventRounded;
@@ -666,7 +662,7 @@ defineExpose({
   justify-content: center;
   align-items: center;
 
-  width: 109px;
+  width: 132px;
   height: 40px;
 
   text-align: center;
@@ -694,6 +690,13 @@ defineExpose({
   margin-right: 5px;
   margin-top: 5px;
   cursor: pointer;
+}
+
+.exclamation-icon {
+  width: 24px;
+  height: 24px;
+  color: #E11D48;
+  margin-right: 7px;
 }
 
 .edit-button {

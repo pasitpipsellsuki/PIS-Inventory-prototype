@@ -8,9 +8,6 @@
             <div
               :class="{ 'flex': true, 'flex-justify-center': column === 'ราคา' || column === 'ประเภท' || column === 'อัปเดตล่าสุด' }">
               <span class="mr-8">{{ column }}</span>
-              <ssk-icon v-if="column !== '' && column !== '#' && column !== 'รหัสสินค้า' && column !== 'ประเภท'"
-                :name="iconName[index]" color="#6B7280" class="icon-sort" @click="toggleIcon(index)">
-              </ssk-icon>
             </div>
           </th>
         </tr>
@@ -49,7 +46,7 @@
               </div>
               <div class="productPrice" v-if="columnIndex === 'productPrice'">
                 <div v-if="!item.productVariantDetails.length">
-                  {{ data.toLocaleString() }}
+                  {{ formatNumberWithComma(data.toString()) }}
 
                 </div>
                 <div v-if="item.productVariantDetails.length">
@@ -69,7 +66,7 @@
                   Size="md"></ssk-icon>
                 <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px;" name="solid-users"
                   Size="md"></ssk-icon>{{
-                    data }}
+            data }}
               </div>
               <span v-if="!columnIndexArray.includes(columnIndex)">{{ data }}</span>
               <div class="column-action" id="table-data-action" v-if="columnIndex === 'productAction'">
@@ -110,7 +107,8 @@
               <div v-if="columnIndex === 'productName'" style="color: #1F2937;">{{ itemInExpanderRow.name }}</div>
 
               <div class="productPrice" v-if="columnIndex === 'productPrice'">
-                {{ itemInExpanderRow.price.toLocaleString() }}</div>
+                {{ formatNumberWithComma(convertNumberToString(itemInExpanderRow.price)) }}
+              </div>
               <div class="productDate" v-if="columnIndex === 'productDate'">
               </div>
               <span v-if="!columnIndexArray.includes(columnIndex)">{{ data }}</span>
@@ -230,10 +228,8 @@ function toggleExpnadedRow(productCode: string) {
   const indexOfProductCode = openedElementsIndex.value.indexOf(productCode);
 
   if (indexOfProductCode !== -1) {
-    // Remove the productCode from the array
     openedElementsIndex.value.splice(indexOfProductCode, 1);
   } else {
-    // Add the productCode to the array
     openedElementsIndex.value.push(productCode);
   }
 
@@ -268,15 +264,12 @@ async function onClickCopyProductCode(productCode: string) {
   try {
     const textToCopy = productCode;
     await navigator.clipboard.writeText(textToCopy);
-    //@TODO Post API to success message to the user
   } catch (error) {
     console.error('Error copying text to clipboard:', error);
-    //@TODO Post API show an error message to the user
   }
 }
 
 function navigateToAddProduct() {
-  //@TODO reset the state edit value make independent component 
   productItemStore.productItemById.productName = ''
   productItemStore.productItemById.productDescription = ''
   productItemStore.productItemById.productCode = generateRandomProductCodeString(16)
@@ -433,8 +426,12 @@ const replaceSlashWithSpace = (text: string) => {
   return text.replace(/\//g, ' ');
 };
 
-function formatNumberWithComma(number: number): string {
-  return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+function formatNumberWithComma(number: string): string {
+  return number.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function convertNumberToString(number: number) {
+  return Number.isInteger(number) ? number.toString() : number.toFixed(2)
 }
 
 function calculateMinMaxPrice(products: { price: number }[]): string {
@@ -446,10 +443,10 @@ function calculateMinMaxPrice(products: { price: number }[]): string {
   const minPrice = Math.min(...prices);
   const maxPrice = Math.max(...prices);
 
-  const formattedMinPrice = formatNumberWithComma(minPrice);
-  const formattedMaxPrice = formatNumberWithComma(maxPrice);
+  const formattedMinPrice = formatNumberWithComma(convertNumberToString(minPrice));
+  const formattedMaxPrice = formatNumberWithComma(convertNumberToString(maxPrice));
 
-  return numProducts === 1 || minPrice === maxPrice ? formatNumberWithComma(minPrice) : `${formattedMinPrice} - ${formattedMaxPrice}`;
+  return numProducts === 1 || minPrice === maxPrice ? formatNumberWithComma(minPrice.toString()) : `${formattedMinPrice} - ${formattedMaxPrice}`;
 }
 
 </script>

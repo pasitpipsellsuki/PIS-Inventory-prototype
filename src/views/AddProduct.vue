@@ -55,7 +55,8 @@
 
   </div>
 
-  <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel" @confirm="onConfirmCancelFormModel">
+  <ConfirmModel :isOpenModal="cancelModelOnFilledForm.show" @close="OnCloseFormModel"
+    @confirm="onConfirmCancelFormModel">
     <template #modal-body-content-bottom>
       <p class="modal-text-body-content-bottom">
         คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไป
@@ -80,7 +81,8 @@
     </template>
   </ConfirmModel>
 
-  <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel" @confirm="OnConfirmGoToProductList">
+  <ConfirmModel :isOpenModal="cancelModelOnEmptyForm.show" @close="OnCloseFormModel"
+    @confirm="OnConfirmGoToProductList">
 
     <template #modal-body-content-bottom>
       <p class="modal-text-body-content-bottom"> คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> เพื่อกลับไป
@@ -112,7 +114,8 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteVariant">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
+        @click="closeModalOnDeleteVariant">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -135,7 +138,8 @@
     </template>
 
     <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="closeModalOnDeleteSetting">
+      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
+        @click="closeModalOnDeleteSetting">
         ไม่ต้องการ
       </ssk-button>
     </template>
@@ -209,10 +213,10 @@ const isOpenToastAddProduct = ref(false)
 let page_my_product: string;
 
 const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
-  basicInfo: { name: "Basic Info.", ref: basicInfoRef },
-  assets: { name: "Assets", ref: assetsRef },
-  variations: { name: "Variations", ref: variationsRef },
-  setting: { name: "Setting", ref: settingRef }
+  basicInfo: { name: "ข้อมูลทั่วไป", ref: basicInfoRef },
+  assets: { name: "ภาพและไฟล์", ref: assetsRef },
+  variations: { name: "ตัวเลือกสินค้า", ref: variationsRef },
+  setting: { name: "ตั้งค่าสินค้า", ref: settingRef }
 };
 
 const cancelModelOnFilledForm = ref({

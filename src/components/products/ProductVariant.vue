@@ -2,22 +2,22 @@
   <div class="product-variants-container" ref="traget">
     <!-- Variants -->
     <div>
-      <ssk-text size="lg" color="black.900" fontWeight="bold">Variations</ssk-text>
+      <ssk-text size="lg" color="black.900" fontWeight="bold">ตัวเลือกสินค้า</ssk-text>
     </div>
     <div class="divider"></div>
 
     <!-- Productcode section -->
     <div class="product-code">
       <div class="topic-input-text">
-        <p>Product Code<span style="color: red;"> *</span></p>
+        <p>รหัสสินค้า<span style="color: red;"> *</span></p>
       </div>
       <input class="text-input" :class="{
-        'on-error-validation-border':
-          productCodeValidation.require ||
-          productCodeValidation.identicalProductCode ||
-          productCodeValidation.lengthLessThan2
+          'on-error-validation-border':
+            productCodeValidation.require ||
+            productCodeValidation.identicalProductCode ||
+            productCodeValidation.lengthLessThan2
 
-      }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode('VaraintsComponentInteraction')"
+        }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode('VaraintsComponentInteraction')"
         @blur="validateProductCode('VaraintsComponentInteraction')" style="width: 980px;" :disabled="onEdit">
       <div class="helper-text-variant-section" id="product-code-id-variant-section">
         <div class="validation-text">
@@ -54,8 +54,8 @@
                   <div class="icon-input-container">
                     <div tabindex="0" @blur="validateVariantAttribute(item, index)">
                       <ssk-icon class="icon-chevron"
-                        :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'" color="#6B7280"
-                        @click="onInputSuggestionBarClick(item, index, true)"></ssk-icon>
+                        :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'"
+                        color="#6B7280" @click="onInputSuggestionBarClick(item, index, true)"></ssk-icon>
                     </div>
                     <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
                       @focus="onInputSuggestionBarFocus(index)" style="width: 360px;"
@@ -104,8 +104,8 @@
           </div>
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
-                themeColor="scondary"></ssk-icon>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
+                name="solid-plus-small" themeColor="scondary"></ssk-icon>
               เพิ่มตัวเลือกสินค้า</button>
           </div>
         </div>
@@ -121,7 +121,7 @@
                   <th id="table-header-sku">SKU<span style="color: red;"> *</span></th>
                   <th id="table-header-barcode">บาร์โค้ด</th>
                   <th id="table-header-price">ราคา<span style="color: red;"> *</span></th>
-                  <th id="table-header-stock" v-if="productPhysical && !onEdit">Stock ตั้งต้น</th>
+                  <th id="table-header-stock" v-if="productPhysical && !onEdit">สต็อกตั้งต้น</th>
                 </tr>
               </thead>
               <tbody class="variant-table-body" id="table-row-data">
@@ -224,8 +224,8 @@
                   <th id="table-header-sku">SKU<span style="color: red;"> *</span></th>
                   <th id="table-header-barcode">บาร์โค้ด</th>
                   <th id="table-header-price">ราคา<span style="color: red;"> *</span></th>
-                  <th id="table-header-stock" v-if="productPhysical && !onEdit">Stock ตั้งต้น</th>
-                  <th id="table-header-status">มีสินค้า</th>
+                  <th id="table-header-stock" v-if="productPhysical && !onEdit">สต็อกตั้งต้น</th>
+                  <th id="table-header-status">มีขาย</th>
                 </tr>
               </thead>
               <tbody class="variant-table-body" id="table-row-data">
@@ -239,26 +239,26 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '50px',
-                          'height': '50px',
-                          'position': 'relative',
-                        }">
+          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
+          'background-repeat': 'no-repeat',
+          'background-size': '100% 100%',
+          'width': '50px',
+          'height': '50px',
+          'position': 'relative',
+        }">
                         </div>
                       </div>
                       <div v-if="onEdit" style="height: 50px; width: 50px; " class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '50px',
-                          'height': '50px',
-                          'position': 'relative',
-                        }">
+          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
+          'background-repeat': 'no-repeat',
+          'background-size': '100% 100%',
+          'width': '50px',
+          'height': '50px',
+          'position': 'relative',
+        }">
                         </div>
                       </div>
                     </td>

@@ -2,61 +2,15 @@
   <div class="setting-container">
     <!-- Setting -->
     <div>
-      <ssk-text size="lg" color="black.900" fontWeight="bold">Setting</ssk-text>
+      <ssk-text size="lg" color="black.900" fontWeight="bold">ตั้งค่าสินค้า</ssk-text>
     </div>
     <div class="divider"></div>
 
-    <!-- Delivery Method -->
+    <!-- Customer Inputs -->
     <div class="setting-container">
       <div style="width: 100%;display: flex; justify-content: space-between; align-items: center;">
-        <ssk-text size="md" color="black.900" fontWeight="bold">วิธีการส่งมอบ</ssk-text>
-        <ssk-icon :name="expandDeliveryMethod ? 'outline-chevron-up' : 'outline-chevron-down'" color="#6B7280"
-          @click=" expandDeliveryMethod = !expandDeliveryMethod"></ssk-icon>
-      </div>
-      <Transition name="fade" mode="out-in">
-        <div v-show="expandDeliveryMethod">
-          <div class="setting-divider"></div>
-          <div class="delivery-method-container">
-            <ssk-text size="md" color="black.900" fontWeight="thin">
-              <div style="display: flex; align-items: center; gap: 8px;">
-                วิธีการส่งมอบ
-                <ssk-icon name="outline-information-circle" color="#6B7280"></ssk-icon>
-              </div>
-            </ssk-text>
-            <div class="mt-12">
-              <ul class="no-bullets">
-                <li v-if="productPhysical == true ? true : false">
-                  <input class="mr-12" type="radio" name="deliveryMethod" value="รับส่งหน้าร้าน" v-model="deliveryMethod"
-                    checked />
-                  <ssk-text size="md" color="black.900" fontWeight="thin">รับส่งหน้าร้าน</ssk-text>
-                </li>
-                <li v-if="productPhysical == true ? true : false">
-                  <input class="mr-12" type="radio" name="deliveryMethod" value="ใช้ขนส่ง" v-model="deliveryMethod" />
-                  <ssk-text size="md" color="black.900" fontWeight="thin">ใช้ขนส่ง</ssk-text>
-                </li>
-                <li v-if="productPhysical == true ? false : true">
-                  <input class="mr-12" type="radio" name="deliveryMethod" value="ส่งทางอีเมล/ SMS"
-                    v-model="deliveryMethod" checked />
-                  <ssk-text size="md" color="black.900" fontWeight="thin">ส่งทางอีเมล/ SMS</ssk-text>
-                </li>
-                <li v-if="productPhysical == true ? false : true">
-                  <input class="mr-12" type="radio" name="deliveryMethod" value="ผ่าน API" v-model="deliveryMethod" />
-                  <ssk-text size="md" color="black.900" fontWeight="thin">ผ่าน API</ssk-text>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </Transition>
-
-    </div>
-
-    <!-- Customer Inputs -->
-    <div class="setting-container mt-24">
-      <div style="width: 100%;display: flex; justify-content: space-between; align-items: center;">
         <div style="display: flex;">
-          <ssk-text size="md" color="black.900" fontWeight="medium">Customer Inputs </ssk-text> &nbsp;
-          <ssk-text size="md" color="black.900">(Advance Info.)</ssk-text>&nbsp;&nbsp;
+          <ssk-text size="md" color="black.900" fontWeight="medium">ข้อมูลที่ต้องการจากลูกค้า</ssk-text> &nbsp;
           <ssk-icon name="outline-information-circle" color="#6B7280"></ssk-icon>
         </div>
         <ssk-icon :name="expandCustomerInput ? 'outline-chevron-up' : 'outline-chevron-down'" color="#6B7280"
@@ -126,36 +80,39 @@
                         fontWeight="thin">จำกัดตัวอักษร</ssk-text>
                       <div style="position: relative; height: 40px;">
                         <input type="number" class="text-input-custom" v-model="customerInputs[i].text.limitCharecter"
-                          placeholder="ค่า1-250" style="width: 100%;" v-if="customerInputs[i].text.isLimit"
+                          placeholder="0" style="width: 100%;" v-if="customerInputs[i].text.isLimit"
                           @input="onInputSettingText(i)" @blur="onInputSettingText(i)"
                           :style="styleErrInputSetting(customerInputs[i].text.isErr)">
                         <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
-                          size="xs">{{ customerInputs[i].text.errMsg }}</ssk-text>
+                          size="xs">{{
+          customerInputs[i].text.errMsg }}</ssk-text>
                       </div>
                     </div>
                     <div class="mt-8"
                       style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
                         v-model="customerInputs[i].text.isRequire" />
-                      <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+                      <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
                     </div>
                   </div>
 
                   <!-- Customer Input Email -->
                   <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
-                    <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                    <div
+                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
                         v-model="customerInputs[i].email.isRequire" />
-                      <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+                      <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
                     </div>
                   </div>
 
                   <!-- Customer Input Mobile -->
                   <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
-                    <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                    <div
+                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
                         v-model="customerInputs[i].mobile.isRequire" />
-                      <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+                      <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
                     </div>
                   </div>
 
@@ -201,7 +158,7 @@
                     <div>
                       <input class="input-checkbox-1" type="checkbox" name="custom-text-required"
                         v-model="customerInputs[i].number.isRequire" />
-                      <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+                      <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
                     </div>
                   </div>
 
@@ -229,7 +186,7 @@
                       style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
                         v-model="customerInputs[i].date.isRequire" />
-                      <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+                      <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
                     </div>
                   </div>
 
@@ -260,7 +217,7 @@
                       style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
                         v-model="customerInputs[i].singleChoice.isRequire" />
-                      <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+                      <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
                     </div>
                   </div>
 
@@ -291,7 +248,7 @@
                       style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
                         v-model="customerInputs[i].multiChoice.isRequire" />
-                      <ssk-text size="md" color="black.900" fontWeight="thin">Required field</ssk-text>
+                      <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
                     </div>
                   </div>
 
@@ -302,7 +259,7 @@
             <div class="width-100">
               <button class="button-add" @click="addCustomerInput">
                 <ssk-icon name="solid-plus-small" themeColor="scondary"></ssk-icon>
-                เพิ่ม Customer Input</button>
+                เพิ่ม คำถาม / หัวข้อ</button>
             </div>
           </div>
         </div>
