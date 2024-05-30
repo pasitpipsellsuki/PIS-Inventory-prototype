@@ -29,10 +29,10 @@
                 <div class="flex-between label-customer-input">
                   <div class="custom-inputfield-container">
                     <input class="text-input customer-input-label" type="text" v-model="customerInputs[i].input.value"
-                      @input="onInputLabel(i)" @blur="onBlurLabel(i)" placeholder="ชื่อของข้อมูล Input"
+                      @input="onInputLabel(i)" @blur="onBlurLabel(i)" placeholder="ระบุ คำถาม/หัวข้อ"
                       :style="styleErrInputSetting(customerInputs[i].input.isErr)" />
                     <ssk-text class="inputfield-error-msg" color="red" v-if="customerInputs[i].input.isErr" size="xs">
-                      กรุณากรอกชื่อข้อมูลของ Input</ssk-text>
+                      กรุณาระบุ คำถาม/หัวข้อ</ssk-text>
                     <ssk-icon class="icon-clear-customer-input" name="outline-x-circle" color="#6B7280"
                       v-if="customerInputs[i].input.value.length > 0" @click="clearCustomerInputField(i)"></ssk-icon>
                     <p class="inputfield-count">
@@ -75,43 +75,40 @@
                     <div
                       style="display: grid; align-items: center; grid-template-columns: 25px 200px 1fr; min-height: 40px; max-width: 445px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-max"
-                        v-model="customerInputs[i].text.isLimit" />
+                        v-model="customerInputs[i].text.isLimit" @click="setStatusHasInteractionSetting" />
                       <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                         fontWeight="thin">จำกัดตัวอักษร</ssk-text>
                       <div style="position: relative; height: 40px;">
-                        <input type="number" class="text-input-custom" v-model="customerInputs[i].text.limitCharecter"
-                          placeholder="0" style="width: 100%;" v-if="customerInputs[i].text.isLimit"
-                          @input="onInputSettingText(i)" @blur="onInputSettingText(i)"
-                          :style="styleErrInputSetting(customerInputs[i].text.isErr)">
+                        <input class="text-input-custom" v-model="customerInputs[i].text.limitCharecter" placeholder="0"
+                          style="width: 100%;" v-if="customerInputs[i].text.isLimit" @input="onInputSettingText(i)"
+                          @blur="onInputSettingText(i)" :style="styleErrInputSetting(customerInputs[i].text.isErr)">
                         <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
                           size="xs">{{
-          customerInputs[i].text.errMsg }}</ssk-text>
+                            customerInputs[i].text.errMsg }}</ssk-text>
                       </div>
                     </div>
                     <div class="mt-8"
                       style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                        v-model="customerInputs[i].text.isRequire" />
+                        @click="setStatusHasInteractionSetting" v-model="customerInputs[i].text.isRequire" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
                     </div>
                   </div>
 
                   <!-- Customer Input Email -->
                   <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
-                    <div
-                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                    <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                        v-model="customerInputs[i].email.isRequire" />
+                        v-model="customerInputs[i].email.isRequire" @click="setStatusHasInteractionSetting" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
                     </div>
                   </div>
 
                   <!-- Customer Input Mobile -->
                   <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
-                    <div
-                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                    <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                        v-model="customerInputs[i].mobile.isRequire" />
+                        v-model="customerInputs[i].mobile.isRequire" @click="setStatusHasInteractionSetting" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
                     </div>
                   </div>
@@ -120,13 +117,13 @@
                   <div style="width: 500px;" v-if="customerInputs[i].select === 'number'" class="customer-input-number">
                     <div>
                       <input class="input-checkbox" type="checkbox" name="custom-number-2digits"
-                        v-model="customerInputs[i].number.isDecimal" />
+                        v-model="customerInputs[i].number.isDecimal" @click="setStatusHasInteractionSetting" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">ทศนิยม 2 หลัก</ssk-text>
                     </div>
                     <div>
                       <input class="input-checkbox" type="checkbox" name="custom-number-min"
-                        v-model="customerInputs[i].number.isMin" />
-                      <ssk-text size="md" color="black.900" fontWeight="thin">Add Min Value</ssk-text>
+                        v-model="customerInputs[i].number.isMin" @click="setStatusHasInteractionSetting" />
+                      <ssk-text size="md" color="black.900" fontWeight="thin">กำหนดค่าตัวเลขต่ำสุด</ssk-text>
                       <div style="width: 100%;">
                         <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
                           v-model="customerInputs[i].number.minValue"
@@ -141,8 +138,8 @@
                     </div>
                     <div>
                       <input class=" input-checkbox" type="checkbox" name="custom-number-max"
-                        v-model="customerInputs[i].number.isMax" />
-                      <ssk-text size="md" color="black.900" fontWeight="thin">Add Max Value</ssk-text>
+                        v-model="customerInputs[i].number.isMax" @click="setStatusHasInteractionSetting" />
+                      <ssk-text size="md" color="black.900" fontWeight="thin">กำหนดค่าตัวเลขสูงสุด</ssk-text>
                       <div style="width: 100%;">
                         <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
                           v-model="customerInputs[i].number.maxValue"
@@ -157,7 +154,7 @@
                     </div>
                     <div>
                       <input class="input-checkbox-1" type="checkbox" name="custom-text-required"
-                        v-model="customerInputs[i].number.isRequire" />
+                        v-model="customerInputs[i].number.isRequire" @click="setStatusHasInteractionSetting" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
                     </div>
                   </div>
@@ -167,7 +164,7 @@
                     <div
                       style="display: grid; align-items: center; grid-template-columns: 25px 1fr 230px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-date"
-                        v-model="customerInputs[i].date.isDate" />
+                        v-model="customerInputs[i].date.isDate" @click="setStatusHasInteractionSetting" />
                       <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                         fontWeight="thin">กำหนดวันที่เร็วที่สุดที่สามารถเลือกได้</ssk-text>
                       <div v-if="customerInputs[i].date.isDate" style="display: flex; align-items: center;">
@@ -185,7 +182,7 @@
                     <div class="mt-8"
                       style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                        v-model="customerInputs[i].date.isRequire" />
+                        v-model="customerInputs[i].date.isRequire" @click="setStatusHasInteractionSetting" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
                     </div>
                   </div>
@@ -216,7 +213,7 @@
                     <div class="mt-8"
                       style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                        v-model="customerInputs[i].singleChoice.isRequire" />
+                        v-model="customerInputs[i].singleChoice.isRequire" @click="setStatusHasInteractionSetting" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
                     </div>
                   </div>
@@ -247,7 +244,7 @@
                     <div class="mt-8"
                       style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
-                        v-model="customerInputs[i].multiChoice.isRequire" />
+                        v-model="customerInputs[i].multiChoice.isRequire" @click="setStatusHasInteractionSetting" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
                     </div>
                   </div>
@@ -267,16 +264,49 @@
       </Transition>
     </div>
   </div>
+
+  <DeleteModal id="modal-delete-setting" @close="closeModalDelete" @confirm="confirmDeleteCustomerInput">
+    <template #modal-body-content-bottom>
+      <p class="modal-text-body-content-bottom-title">
+        <span style="font-weight: 500;">ลบข้อมูลที่ต้องการจากลูกค้า</span>
+      </p>
+      <p class="modal-text-body-content-bottom">
+        ลบ <span style="font-weight: 500;">{{ deletedVariantName }}</span> ใช่หรือไม่
+      </p>
+    </template>
+    <template #first-button>
+      <div class="modal-button">
+        <ssk-button class="cancel-button-stay" variant="outline" Width="full" themeColor="gray" Size="md"
+          fontWeight="medium" @click="closeModalDelete">
+          ยกเลิก
+        </ssk-button>
+      </div>
+    </template>
+
+    <template #second-button>
+      <div class="modal-button">
+        <ssk-button class="cancel-button" variant="solid" Width="full" themeColor="error" Size="md" fontWeight="medium"
+          @click="confirmDeleteCustomerInput">
+          ลบ
+        </ssk-button>
+      </div>
+    </template>
+  </DeleteModal>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
+
+import DeleteModal from '@/components/modals/DeleteModal.vue'
+
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import { useIframe } from "@/stores/Iframe/Iframe"
+
 import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
+
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
-const emit = defineEmits(['openModal']);
+import { callEventProductList } from '@/utils/queryStringProductList'
 
 const { productPhysical, productSettingProp, productDeliveryMethodProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDeliveryMethodProp', 'onEdit']);
 const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
@@ -286,9 +316,10 @@ const storeProductOnEdit = useEditProduct();
 const storeIframe = useIframe()
 
 const defaultCreateProductDeliveryMethod = productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS";
-let deliveryMethod = ref(onEdit ? productDeliveryMethodProp : defaultCreateProductDeliveryMethod)
-let expandDeliveryMethod = ref(true)
 let expandCustomerInput = ref(true)
+const isInteractSetting = ref(false)
+const deletedVariantName = ref("");
+
 const limitCustomerInput = {
   inputLabel: 150,
   textMinimum: 1,
@@ -360,52 +391,59 @@ function getDefaultCustomInput() {
 const customerInputs = ref<SettingItems[]>(onEdit ? productSettingProp : []);
 
 function addCustomerInput() {
+  setStatusHasInteractionSetting()
   customerInputs.value.push(getDefaultCustomInput())
+}
+
+function closeModalDelete() {
+  deletedVariantName.value = ""
+  const modalDelete1 = document.getElementById("modal-delete-setting")
+  modalDelete1?.removeAttribute("show")
 }
 
 function hadleDeleteCustomerInput(index: number) {
   const isHaveValue = hasValueInField(customerInputs.value[index])
-
-  if (isHaveValue) {
-    const { appName } = storeIframe
-    if (appName) {
-      openModalOther(index)
-    } else {
-      openModalPIS(index)
-    }
-
-  } else {
-    confirmDeleteCustomerInput(index)
-  }
+  isHaveValue ? openModalDeleteCustomerInput(index) : confirmDeleteCustomerInput(index);
 }
 
-function openModalPIS(index: number) {
-  emit('openModal', index,)
+function openModalDeleteCustomerInput(index: number) {
+  const name = customerInputs.value[index].input.value
+  const otherPlatform = storeIframe.appName
+
+  if (otherPlatform) {
+    openModalOtherPlatform(index, name)
+    return
+  }
+
+  setDeleteVariantName(index, name)
+  openModalPIS()
 }
 
-function openModalOther(index: number) {
-  let data: any = {}
+function setDeleteVariantName(index: number, name: string) {
+  deletedVariantName.value = name === "" ? `คำถาม / หัวข้อที่ ${index + 1}` : name;
+}
 
-  data = {
-    topic: 'pis.product.setting',
-    sender: 'pis.product',
-    payload: {
-      "modal": {
-        "message": "คุณต้องการลบ Setting นี้ ใช่หรือไม่",
-        "icon": {
-          "name": "warning",
-          "color": "ssk-color-red"
-        },
-        "data": {
-          "id": index
-        }
-      }
+function openModalPIS() {
+  const modalDelete1 = document.getElementById("modal-delete-setting")
+  const isShow = modalDelete1?.hasAttribute('show')
+  if (modalDelete1 && !isShow) modalDelete1?.setAttribute('show', '')
+}
+
+function openModalOtherPlatform(id: number, name: string) {
+  const topic = 'pis.product.setting';
+  const sender = 'pis.product';
+  const payload = {
+    "modal": {
+      "message": "คุณต้องการลบ Setting นี้ ใช่หรือไม่",
+      "icon": {
+        "name": "warning",
+        "color": "ssk-color-red"
+      },
+      "data": { id, name }
     }
   }
 
-  if (Object.keys(data).length) {
-    window.parent.postMessage(JSON.stringify(data), '*');
-  }
+  callEventProductList(topic, sender, payload);
 }
 
 window.addEventListener('message', (event) => {
@@ -421,6 +459,8 @@ window.addEventListener('message', (event) => {
 
 function confirmDeleteCustomerInput(index: number) {
   customerInputs.value.splice(index, 1)
+  setStatusHasInteractionSetting()
+  closeModalDelete()
 }
 
 function hasValueInField(element: SettingItems): boolean {
@@ -467,6 +507,8 @@ function onFocusSelectSetting(customIndex: number) {
 }
 
 function onClickSelectSetting(index: number, newSelect: typeSelect) {
+  setStatusHasInteractionSetting()
+
   const element = customerInputs.value[index]
   const oldTypeSelected = element.select
 
@@ -518,11 +560,15 @@ function resetCustomerInput(index: number, oldTypeSelected: typeSelect) {
 }
 
 function clearCustomerInputField(index: number) {
+  setStatusHasInteractionSetting()
+
   customerInputs.value[index].input.value = ""
 }
 
 // Input Label
 function onInputLabel(index: number) {
+  setStatusHasInteractionSetting()
+
   const inputElement = customerInputs.value[index].input;
   const limitLabelInput = limitCustomerInput.inputLabel
 
@@ -548,6 +594,8 @@ function onBlurLabel(index: number) {
 
 // onInput, onBlur customerinput TEXT
 function onInputSettingText(index: number) {
+  setStatusHasInteractionSetting()
+
   const elementText = customerInputs.value[index].text;
   const isLimit = elementText.isLimit;
   const limitCharecter = elementText.limitCharecter;
@@ -743,6 +791,8 @@ function validateInputNumber(key: "minValue" | "maxValue", index: number) {
 }
 
 function onInputSettingNumber(index: number, key: "minValue" | "maxValue") {
+  setStatusHasInteractionSetting()
+
   const elementNumber = customerInputs.value[index].number;
   const inputValue = elementNumber[key];
   const isDecimal = elementNumber.isDecimal;
@@ -761,6 +811,8 @@ function onBlurSettingNumber(index: number, key: "minValue" | "maxValue") {
 
 // onInput, onBlur customerinput DATE
 function onInputSettingDate(index: number) {
+  setStatusHasInteractionSetting()
+
   const elementDate = customerInputs.value[index].date;
   const { isDate, amount } = elementDate
   const isNull = amount === null;
@@ -822,17 +874,21 @@ function onBlurSettingDate(index: number) {
 function addChoiceSingleOrMulti(customerIndex: number, type: "singleChoice" | "multiChoice") {
   const countChoice = customerInputs.value[customerIndex][type].choices.length
   if (countChoice < 10) {
+    setStatusHasInteractionSetting()
     customerInputs.value[customerIndex][type].choices.push({ text: "", isErr: false })
   }
 }
 
 function deleteChoiceSingleOrMulti(customerIndex: number, index: number, type: "singleChoice" | "multiChoice") {
   if (index != 0) {
+    setStatusHasInteractionSetting()
     customerInputs.value[customerIndex][type].choices.splice(index, 1)
   }
 }
 
 function handleInputSingleOrMulti(customerIndex: number, choiceIndex: number, type: "singleChoice" | "multiChoice") {
+  setStatusHasInteractionSetting()
+
   const choices = customerInputs.value[customerIndex][type].choices;
   const currentChoice = choices[choiceIndex];
   const isOverThanLimit = currentChoice.text.length > limitCustomerInput.choiceMaximum;
@@ -1025,12 +1081,6 @@ function setValueCustomerInputToStore() {
     : storeAddProduct.SET_PRODUCT_SETTING(settingArr)
 }
 
-watch(deliveryMethod, (newdeliveryMethod) => {
-  onEdit ?
-    storeProductOnEdit.SET_PRODUCT_DELIVERY_METHOD(newdeliveryMethod)
-    : storeAddProduct.SET_PRODUCT_DELIVERY_METHOD(newdeliveryMethod)
-})
-
 watch(customerInputs.value, () => {
   setValueCustomerInputToStore()
 })
@@ -1041,6 +1091,7 @@ onMounted(() => {
     : storeAddProduct.SET_PRODUCT_DELIVERY_METHOD(defaultCreateProductDeliveryMethod)
 
   resetSettingStore()
+  resetsetStatusInteractionSetting()
   if (onEdit) setValueCustomerInputToStore();
 })
 
@@ -1125,9 +1176,23 @@ function validateCustomerInputField(settingArr: any) {
   return false
 }
 
+function setStatusHasInteractionSetting() {
+  isInteractSetting.value = true
+}
+
+
+function resetsetStatusInteractionSetting() {
+  isInteractSetting.value = false;
+}
+
+function hasEdited() {
+  return isInteractSetting.value
+}
+
 defineExpose({
   validateProductSetting,
-  confirmDeleteCustomerInput
+  confirmDeleteCustomerInput,
+  hasEdited,
 })
 
 </script>
@@ -1370,5 +1435,35 @@ li {
   font-style: normal;
   font-weight: 400;
   line-height: 100%;
+}
+
+.modal-text-body-content-bottom-title {
+  font-family: DB HeaventRounded;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 28px;
+  text-align: center;
+}
+
+.modal-text-body-content-bottom {
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 24px;
+  text-align: center;
+  padding-top: 16px;
+}
+
+.cancel-button-stay {
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: center;
+}
+
+.modal-button {
+  width: 168px;
+  height: 40px;
 }
 </style>

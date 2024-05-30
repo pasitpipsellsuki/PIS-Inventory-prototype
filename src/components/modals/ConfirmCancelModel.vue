@@ -83,9 +83,7 @@ function confirmDialog() {
 }
 
 .modal-container {
-
   margin-left: 10px;
-
   display: flex;
   width: 440px;
   min-width: 300px;
@@ -93,13 +91,9 @@ function confirmDialog() {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-
   border-radius: 8px;
-
   background-color: #FFF;
   box-shadow: 0px 0px 0px 0px;
-
-
 }
 
 .modal-header {

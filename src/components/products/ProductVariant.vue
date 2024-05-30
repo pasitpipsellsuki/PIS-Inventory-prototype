@@ -12,12 +12,12 @@
         <p>รหัสสินค้า<span style="color: red;"> *</span></p>
       </div>
       <input class="text-input" :class="{
-          'on-error-validation-border':
-            productCodeValidation.require ||
-            productCodeValidation.identicalProductCode ||
-            productCodeValidation.lengthLessThan2
+        'on-error-validation-border':
+          productCodeValidation.require ||
+          productCodeValidation.identicalProductCode ||
+          productCodeValidation.lengthLessThan2
 
-        }" placeholder="ProductCode" v-model="productCode" @input="validateProductCode('VaraintsComponentInteraction')"
+      }" placeholder="ProductCode" v-model="productCode" @input="onInputProductCode('VaraintsComponentInteraction')"
         @blur="validateProductCode('VaraintsComponentInteraction')" style="width: 980px;" :disabled="onEdit">
       <div class="helper-text-variant-section" id="product-code-id-variant-section">
         <div class="validation-text">
@@ -54,8 +54,8 @@
                   <div class="icon-input-container">
                     <div tabindex="0" @blur="validateVariantAttribute(item, index)">
                       <ssk-icon class="icon-chevron"
-                        :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'"
-                        color="#6B7280" @click="onInputSuggestionBarClick(item, index, true)"></ssk-icon>
+                        :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'" color="#6B7280"
+                        @click="onInputSuggestionBarClick(item, index, true)"></ssk-icon>
                     </div>
                     <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
                       @focus="onInputSuggestionBarFocus(index)" style="width: 360px;"
@@ -104,8 +104,8 @@
           </div>
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
-                name="solid-plus-small" themeColor="scondary"></ssk-icon>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
+                themeColor="scondary"></ssk-icon>
               เพิ่มตัวเลือกสินค้า</button>
           </div>
         </div>
@@ -239,26 +239,26 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
-          'background-repeat': 'no-repeat',
-          'background-size': '100% 100%',
-          'width': '50px',
-          'height': '50px',
-          'position': 'relative',
-        }">
+                          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '50px',
+                          'height': '50px',
+                          'position': 'relative',
+                        }">
                         </div>
                       </div>
                       <div v-if="onEdit" style="height: 50px; width: 50px; " class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
-          'background-repeat': 'no-repeat',
-          'background-size': '100% 100%',
-          'width': '50px',
-          'height': '50px',
-          'position': 'relative',
-        }">
+                          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '50px',
+                          'height': '50px',
+                          'position': 'relative',
+                        }">
                         </div>
                       </div>
                     </td>
@@ -341,31 +341,64 @@
     <BaseSelectionImageModel :isOpenDialog="imageSelectionModel.show" :dialogTitle="imageSelectionModel.title"
       :dialogText="imageSelectionModel.text" :img-url="imgUrlOnSelected" @close="closeModal"
       @confirm="confrimModalSelectImageModel" :on-edit="onEdit" />
+
+    <DeleteModal id="modal-delete" @close="closeModalDelete" @confirm="confirmDeleteProductVariant">
+      <template #modal-body-content-bottom>
+        <p class="modal-text-body-content-bottom-title">
+          <span style="font-weight: 500;">ลบตัวเลือกสินค้า</span>
+        </p>
+        <p class="modal-text-body-content-bottom">
+          ลบ <span style="font-weight: 500;">{{ deletedVariantName }}</span> ใช่หรือไม่
+        </p>
+      </template>
+      <template #first-button>
+        <div class="modal-button">
+          <ssk-button class="cancel-button-stay" variant="outline" themeColor="gray" Size="md" fontWeight="medium"
+            Width="full" @click="closeModalDelete">
+            ยกเลิก
+          </ssk-button>
+        </div>
+      </template>
+
+      <template #second-button>
+        <div class="modal-button">
+          <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium" Width="full"
+            @click="confirmDeleteProductVariant">
+            ลบ
+          </ssk-button>
+        </div>
+      </template>
+    </DeleteModal>
   </div>
 </template>
 
 <script setup lang="ts">
-import { generateRandomProductCodeString } from "../../utils/generateRandomProductCode"
-import { filteredProductCode, isLengthLessThan2 } from '../../utils/ValidationRules/Product/CodeValidation'
-import { filteredNumber } from "../../utils/ValidationRules/Product/NumberValidation"
+import { ref, onMounted, computed, type Ref, watch } from 'vue'
+import { OnClickOutside } from '@vueuse/components'
+
+import BaseSelectionImageModel from '@/components/basecomponents/BaseSelectionImageModel.vue'
+import Inputtag from '@/components/basecomponents/InputTag.vue'
+import DeleteModal from "@/components/modals/DeleteModal.vue"
+
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import { useProductVaraints } from "@/stores/ProductVariants/ProductVariantsModule"
+import { useIframe } from "@/stores/Iframe/Iframe"
+
+import type { VariantItems } from '@/entity/Type/Product/VariantItems'
+import type { ProductVariantItem } from "@/entity/Type/Product/ProductVariant"
+
+import { generateRandomProductCodeString } from "@/utils/generateRandomProductCode"
+import { filteredProductCode } from '@/utils/ValidationRules/Product/CodeValidation'
 import { filteredProductPrice } from '@/utils/ValidationRules/Product/PriceValidation'
 import { filteredProductPriceLimit } from '@/utils/ValidationRules/Product/PriceLimitValidation'
 import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/ProductSubVariantPriceValidation'
 import { filteredProductBarCode } from '@/utils/ValidationRules/Product/BarCodeValidation'
 import { filteredProductStock } from '@/utils/ValidationRules/Product/StockValidation'
-import { useRoute } from 'vue-router';
-import { ref, onMounted, computed, type Ref, watch } from 'vue'
-import type { VariantItems } from '../../entity/Type/Product/VariantItems'
-import Inputtag from '@/components/basecomponents/InputTag.vue'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
-import BaseSelectionImageModel from '@/components/basecomponents/BaseSelectionImageModel.vue'
-import { OnClickOutside } from '@vueuse/components'
-import { useIframe } from "@/stores/Iframe/Iframe"
-import type { ProductVariantItem } from "@/entity/Type/Product/ProductVariant"
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
+
+import { callEventProductList } from "@/utils/queryStringProductList"
 
 const storeAddProduct = useAddProduct();
 const storeIframe = useIframe();
@@ -375,7 +408,6 @@ const storeProductVariants = useProductVaraints();
 const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
 const whiteListArray = WHITE_LIST_URL.split(',');
 
-const emit = defineEmits(['openModal']);
 const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp, productIdProp, productPhysical, productPriceProp, productBarcodeProp, productStockProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'productIdProp', 'productPhysical', 'productPriceProp', 'productBarcodeProp', 'productStockProp']);
 const columnCount = 6;
 
@@ -419,7 +451,7 @@ const productSubVariantEmpty = ref(false);
 const productskuErroridenticalProductCode = ref(false);
 const productskuErrorLengthLessthan2 = ref(false);
 const VariantAttributeErrorIndex: Ref<number | null> = ref(null);
-
+const isInteractVariant = ref(false)
 const isProductCodeAvailable = ref(true);
 const productCodeValidation = ref({
   require: false,
@@ -433,7 +465,6 @@ let validationVariantsState = ref({
 
 // Variants variables 
 const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp.length == 0 ? [] : prodcutVariantOptionProp)
-const subVariantDetails = ref<Record<string, any>>({});
 const limitVariant = { multipleVariantOption: 2, tableVariantItem: 10 }
 const isShowAllTableMultiVariant = ref(false);
 const variantOptionsCount = computed(() => `(${variantOptions.value.length}/${limitVariant.multipleVariantOption})`)
@@ -442,6 +473,7 @@ const textButtonShowmore = computed(() => isShowAllTableMultiVariant.value ? "�
 const openedhindenrow: any = ref([]);
 const isOnSingleVariantProduct = computed(() => variantOptions.value.length == 0)
 const arrayStatusInputTagHasTextLeft = ref<boolean[]>([])
+const deletedVariantName = ref("");
 
 const singleSubVariantDetails = ref<Record<string, ProductVariantItem>>({
   "0": {
@@ -512,6 +544,7 @@ onMounted(() => {
 });
 
 function initialize() {
+  resetStatusInteractVariant()
   setProductVariant()
   setProductCode()
   if (onEdit) setIsOnSingleVariantProduct()
@@ -545,6 +578,8 @@ function setProductVariant() {
 }
 
 function generateVariantCombination() {
+  setStatusHasInteractVariant()
+
   const transformedVariantData = transformDataVariantCombination(variantOptions.value)
   const combinedVariantsArray: string[] = generateCombinations(transformedVariantData);
   const isSingleProductVariant = variantOptions.value.length == 0;
@@ -662,56 +697,80 @@ function addProductVariantOption(mainVariant: any, subVariant: any) {
 
   storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
   storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
+  setStatusHasInteractVariant()
+}
+
+function setDeleteVariantName(index: number, variantName: string) {
+  deletedVariantName.value = variantName === "" ? `ตัวเลือกสินค้าที่ ${index + 1}` : variantName;
+}
+
+function openModalDeleteVariant(item: any) {
+  const index = variantOptions.value.indexOf(item);
+  const variantName = item.variant
+  const otherPlatform = storeIframe.appName;
+
+  if (otherPlatform) {
+    openMoadalOtherPlatform(index, variantName)
+    return
+  }
+
+  setDeleteVariantName(index, variantName)
+  openModalPIS()
+}
+
+function openModalPIS() {
+  const modalDelete1 = document.getElementById("modal-delete")
+  const isShow = modalDelete1?.hasAttribute('show')
+  if (modalDelete1 && !isShow) modalDelete1?.setAttribute('show', '')
+}
+
+function openMoadalOtherPlatform(id: number, name: string) {
+  const topic = 'pis.product.variant';
+  const sender = 'pis.product';
+  const payload = {
+    "modal": {
+      "message": "คุณต้องการลบ Variant นี้ ใช่หรือไม่",
+      "icon": {
+        "name": "warning",
+        "color": "ssk-color-red"
+      },
+      "data": { id, name }
+    }
+  }
+
+  callEventProductList(topic, sender, payload)
+}
+
+function closeModalDelete() {
+  deletedVariantName.value = "";
+  const modalDelete1 = document.getElementById("modal-delete")
+  modalDelete1?.removeAttribute("show")
 }
 
 function deleteProductVariant(item: any) {
-
-  const index = variantOptions.value.indexOf(item);
   const isFieldEmpty = item.variant.length === 0 && item.subVariant.length === 0
-  const appName = storeIframe.appName
-  if (isFieldEmpty) {
-    confirmDeleteProductVariant(index)
-  }
-  else {
-    if (appName) {
-      const data = {
-        topic: 'pis.product.variant',
-        sender: 'pis.product',
-        payload: {
-          "modal": {
-            "message": "คุณต้องการลบ Variant นี้ ใช่หรือไม่",
-            "icon": {
-              "name": "warning",
-              "color": "ssk-color-red"
-            },
-            "data": {
-              "id": index
-            }
-          }
-        }
-      }
-      window.parent.postMessage(JSON.stringify(data), '*');
-
-    } else {
-      emit('openModal', index)
-    }
-  }
+  isFieldEmpty ? confirmDeleteProductVariant(item) : openModalDeleteVariant(item);
 }
 
 window.addEventListener('message', (event) => {
   const isValidEvent = validateEvent(event, whiteListArray)
-  if(isValidEvent){
+  if (isValidEvent) {
     const data = JSON.parse(event.data);
-        if (data.topic === "sellercenter.product.variant.reply") {
-          confirmDeleteProductVariant(data.payload.data.id);
-        }
-  }});
+    if (data.topic === "sellercenter.product.variant.reply") {
+      confirmDeleteProductVariant(data.payload.data.id);
+    }
+  }
+});
 
-function confirmDeleteProductVariant(index: any) {
+function confirmDeleteProductVariant(item: any) {
+  const index = variantOptions.value.indexOf(item);
+
   if (index !== -1) {
     variantOptions.value.splice(index, 1);
     productVariantAttributeErrorIdentical.value = false;
     generateVariantCombination()
+    setStatusHasInteractVariant()
+    closeModalDelete()
   }
 };
 
@@ -729,6 +788,7 @@ function isShowVariant(index: number) {
 
 function toggleStatusSubVariantsDetails(data: ProductVariantItem) {
   data.available = !data.available
+  setStatusHasInteractVariant()
 }
 
 function setProductCodeToTable() {
@@ -769,7 +829,7 @@ function openSelectImageModel(item: any, data: string) {
 function confrimModalSelectImageModel(imageUrl: string, imageId: string) {
   multiSubVariantDetails.value[keyOfSelectedImageVariant.value].images[0].image_url = imageUrl;
   multiSubVariantDetails.value[keyOfSelectedImageVariant.value].images[0].id = imageId;
-
+  setStatusHasInteractVariant()
   closeModal()
 }
 
@@ -834,6 +894,11 @@ function setValidationProductCodeState(require: boolean, lengthLessThan2: boolea
   productCodeValidation.value.lengthLessThan2 = lengthLessThan2;
   productCodeValidation.value.identicalProductCode = identicalProductCode;
   validationVariantsState.value.isProductCodeValid = isProductCodeValid;
+}
+
+function onInputProductCode(eventSource: string) {
+  setStatusHasInteractVariant()
+  validateProductCode(eventSource)
 }
 
 function validateProductCode(eventSource: string) {
@@ -920,6 +985,7 @@ function checkIdenticalSkuInTable(itemData: any) {
 }
 
 function onInputVariantOption(item: any, index: number) {
+  setStatusHasInteractVariant()
   applyNewVariantCombinationKey(index)
   validateVariantAttribute(item, index)
 }
@@ -969,6 +1035,8 @@ function validateVariantAttribute(item: any, index: number) {
 }
 
 function validateProductPriceSubVariant(item: any) {
+  setStatusHasInteractVariant()
+
   item[1].price = filteredProductPriceLimit(item[1]?.price)
   item[1].price = filteredProductSubVariantPrice(item[1]?.price);
   if (isOnSingleVariantProduct.value) {
@@ -997,9 +1065,12 @@ function validateProductBarcode(item: any) {
 
   storeAddProduct.SET_PRODUCT_BARCODE(item[1].barcode);
   storeProductOnEdit.SET_PRODUCT_BARCODE(item[1].barcode);
+  setStatusHasInteractVariant()
 }
 
 function validateProductStockSubVariant(item?: any) {
+  setStatusHasInteractVariant()
+
   item[1].stock = filteredProductStock(item[1]?.stock);
 
   storeAddProduct.SET_PRODUCT_STOCK(item[1].stock);
@@ -1195,10 +1266,11 @@ function onInputSuggestionBarClick(item: any, index: number, isClickOnSameElemen
 };
 
 function onClickSelectVariant(item: any, variant: string, index: number) {
+  setStatusHasInteractVariant()
+
   item.variant = variant;
   validateVariantAttribute(item, index);
   showSuggestions.value = null;
-
 }
 
 
@@ -1236,6 +1308,18 @@ watch(variantOptions.value, () => {
   storeAddProduct.SET_IS_ON_SINGLE_VARIANTS(isOnSingleVariantProduct.value);
 })
 
+function setStatusHasInteractVariant() {
+  isInteractVariant.value = true;
+}
+
+function resetStatusInteractVariant() {
+  isInteractVariant.value = false;
+}
+
+function hasEdited() {
+  return isInteractVariant.value
+}
+
 defineExpose({
   validateProductPriceSubVariant,
   validateProductOptionVariant,
@@ -1244,7 +1328,8 @@ defineExpose({
   productCodeValidation,
   confirmDeleteProductVariant,
   productVariantAttributeErrorIdentical,
-  updateImageInTableMulti
+  updateImageInTableMulti,
+  hasEdited
 })
 
 
@@ -2081,5 +2166,35 @@ input[type=number] {
 .table-data-sku-input:disabled {
   background: #E5E7EB;
   color: #9CA3AF
+}
+
+.modal-text-body-content-bottom-title {
+  font-family: DB HeaventRounded;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 28px;
+  text-align: center;
+}
+
+.modal-text-body-content-bottom {
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 24px;
+  text-align: center;
+  padding-top: 16px;
+}
+
+.cancel-button-stay {
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: center;
+}
+
+.modal-button {
+  width: 168px;
+  height: 40px;
 }
 </style>

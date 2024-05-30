@@ -58,8 +58,8 @@
                     max="100"></progress>
                   <label for="progress-bar" class="label-progress-bar"
                     :class="{ 'label-progress-bar-first-item': index === 0 }">{{ onEdit === true
-              ? storeEditProduct.productImageStatusPercents[index] :
-              storeAddProduct.productImageStatusPercents[index]
+                      ? storeEditProduct.productImageStatusPercents[index] :
+                      storeAddProduct.productImageStatusPercents[index]
                     }}%</label>
                 </div>
               </div>
@@ -88,7 +88,7 @@
 
 
 <script setup lang="ts">
-import { ref, computed, type Ref, watch } from 'vue'
+import { ref, computed, type Ref, watch, onMounted } from 'vue'
 import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 import type { Item } from '@/entity/Type/Product/ProductItem'
@@ -108,6 +108,12 @@ let itemIndexUpload = ref(0)
 let itemIndexReUpload = ref(0)
 const numberOfItems = computed(() => items.value.length);
 const hoveredItem = ref(null);
+const isInteractAssets = ref(false)
+
+onMounted(() => {
+  resetAssets()
+})
+
 const setHoveredItem = (index: any) => {
   hoveredItem.value = index;
 };
@@ -193,6 +199,8 @@ const handleFileUpload = async ($event: any, isReUpload: Boolean) => {
             handleUploadError(store, newId);
           }
         }
+
+        setStatusHasInteractAssets()
       }
       catch (error) {
         const store = onEdit ? storeEditProduct : storeAddProduct;
@@ -261,7 +269,7 @@ async function deleteImage(index: number, image_url: string, id: number) {
   }
 
   updateVariantImages()
-
+  setStatusHasInteractAssets()
 }
 
 function startDrag(evt: any, item: any) {
@@ -310,6 +318,7 @@ function handleDrop(evt: DragEvent, item: any) {
   }
 
   updateVariantImages()
+  setStatusHasInteractAssets()
 
   return false;
 }
@@ -414,8 +423,21 @@ function validateProductImages() {
 
 watch(items.value, validateProductImages);
 
+function setStatusHasInteractAssets() {
+  isInteractAssets.value = true;
+}
+
+function resetAssets() {
+  isInteractAssets.value = false
+}
+
+function hasEdited() {
+  return isInteractAssets.value
+}
+
 defineExpose({
   productImagesValidation,
+  hasEdited
 })
 </script>
 

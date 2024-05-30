@@ -9,7 +9,8 @@
             </p>
           </div>
           <div class="button-submit-section">
-            <ssk-button themecolor="secondary" size="md" variant="outline" @click="onCancelForm"> ยกเลิก</ssk-button>
+            <ssk-button themecolor="secondary" size="md" variant="outline" @click="cancelForm">
+              ยกเลิก</ssk-button>
             <ssk-button themecolor="secondary" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
               บันทึกการแก้ไข</ssk-button>
             <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
@@ -30,10 +31,10 @@
 
       <div ref="basicInfoRef">
         <product-basic-info ref="basicInfoRefComponent" v-if="(
-        storeProductOnEdit.productItemById.productName &&
-        storeProductOnEdit.productItemById.productDescription
-      )
-        " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
+          storeProductOnEdit.productItemById.productName &&
+          storeProductOnEdit.productItemById.productDescription
+        )
+          " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
           :product-unit-prop="storeProductOnEdit.productItemById.productUnit"
           :product-description-prop="storeProductOnEdit.productItemById.productDescription"
           :product-tags-prop="storeProductOnEdit.productItemById.productTags" />
@@ -50,124 +51,79 @@
           :on-edit="true" :product-code-prop="storeProductOnEdit.productItemById.productCode"
           :prodcut-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
           :prodcut-variant-details-prop="variantDetailsProp" ref="productVariantRef"
-          :product-id-prop="storeProductOnEdit.productItemById.id" @openModal="onOpenModalDeleteVariant"
+          :product-id-prop="storeProductOnEdit.productItemById.id"
           :product-barcode-prop="storeProductOnEdit.productItemById.productBarcode"
           :product-stock-prop="storeProductOnEdit.productItemById.productStock"
           :product-price-prop="storeProductOnEdit.productItemById.productPrice" :product-physical="isPhysicalProduct" />
       </div>
 
       <div ref="settingRef">
-        <product-setting ref="productSettingRef" @openModal="onOpenModalDeleteSetting"
+        <product-setting ref="productSettingRef"
           v-if="settingProp !== null && deliveryMethodProp !== '' && isPhysicalProduct !== null" :onEdit="true"
-          :productPhysical="isPhysicalProduct" :product-name-prop="storeProductOnEdit.productItemById.productName"
-          :productDeliveryMethodProp="deliveryMethodProp" :productSettingProp="settingProp" />
+          :productPhysical="isPhysicalProduct" :productDeliveryMethodProp="deliveryMethodProp"
+          :productSettingProp="settingProp" />
       </div>
-
-      <EditProductToast :isOpenToast="isOpenToastEditProduct" />
-
     </div>
 
   </div>
 
-  <ConfirmModel :isOpenModal="cancelModelOnEdit.show" @close="OnCloseFormModel" @confirm="onConfirmCancelFormModel">
+  <CancleModal id="modal-cancel" @close="closeModalCancle" @confirm="onConfirmCancelFormModel">
     <template #modal-body-content-bottom>
-      <p class="modal-text-body-content-bottom">
-        คุณต้องการ <span style="font-weight: 500;">ยกเลิก</span> การแก้ไข
-        <br> เพื่อกลับไปหน้า <span style="font-weight: 500;">สินค้าของฉัน</span> หรือไม่
+      <p class="modal-text-body-content-bottom-title">
+        <span style="font-weight: 500;">ยกเลิกการแก้ไขสินค้า</span>
       </p>
-      <p class="modal-text-body-content-bottom" style="padding-top: 24px; color:#E11D48 ;">
+      <p class="modal-text-body-content-bottom">
+        ยกเลิกและกลับไปหน้า สินค้าของฉันใช่หรือไม่
+      </p>
+      <p class="modal-text-body-content-bottom" style="color:#6B7280;">
         ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก
       </p>
     </template>
-
     <template #first-button>
-      <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" @click="onConfirmCancelFormModel">
-        ใช่ ยกเลิกการแก้ไข
-      </ssk-button>
-
-    </template>
-
-    <template #second-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md" @click="OnCloseFormModel">
-        ไม่ กลับไปแก้ไขต่อ
-      </ssk-button>
-    </template>
-  </ConfirmModel>
-
-  <ConfirmModel :isOpenModal="modalOnDeleteVariant.show" @close="closeModalOnDeleteVariant"
-    @confirm="confrimModalOnDeleteVariant">
-
-    <template #modal-body-content-bottom>
-      <div class="modal-text-body-content-bottom" style="display: flex; flex-direction: column; align-items: center;">
-        <p><span style="font-weight: 500;">คุณต้องการลบ</span> Variant นี้ ใช่หรือไม่</p>
+      <div class="modal-button">
+        <ssk-button class="cancel-button-stay" variant="outline" themeColor="gray" Size="md" fontWeight="medium"
+          Width="full" @click="OnCloseFormModel">
+          อยู่ต่อ
+        </ssk-button>
       </div>
     </template>
 
-    <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
-        @click="closeModalOnDeleteVariant">
-        ไม่ต้องการ
-      </ssk-button>
-    </template>
-
     <template #second-button>
-      <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md"
-        @click="confrimModalOnDeleteVariant">
-        ใช่ ต้องการลบ
-      </ssk-button>
-    </template>
-  </ConfirmModel>
-
-  <ConfirmModel :isOpenModal="modalOnDeleteSetting.show" @close="closeModalOnDeleteSetting"
-    @confirm="confrimModalOnDeleteSetting">
-
-    <template #modal-body-content-bottom>
-      <div class="modal-text-body-content-bottom" style="display: flex; flex-direction: column; align-items: center;">
-        <p><span style="font-weight: 500;">คุณต้องการลบ</span> Setting นี้ ใช่หรือไม่</p>
+      <div class="modal-button">
+        <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" fontWeight="medium" Width="full"
+          @click="onConfirmCancelFormModel">
+          ยกเลิก
+        </ssk-button>
       </div>
     </template>
-
-    <template #first-button>
-      <ssk-button class="cancel-button" variant="outline" themeColor="gray" Size="md"
-        @click="closeModalOnDeleteSetting">
-        ไม่ต้องการ
-      </ssk-button>
-    </template>
-
-    <template #second-button>
-      <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md"
-        @click="confrimModalOnDeleteSetting">
-        ใช่ ต้องการลบ
-      </ssk-button>
-    </template>
-  </ConfirmModel>
+  </CancleModal>
 </template>
 
 <script setup lang='ts'>
+import { ref, onMounted, type Ref, computed, onUnmounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router';
 
 import ProductAssets from '@/components/products/ProductAssets.vue'
 import ProductBasicInfo from '@/components/products/BasicInfo.vue'
 import ProductSetting from '@/components/products/ProductSetting.vue'
 import ProductVariants from '@/components/products/ProductVariant.vue'
-import EditProductToast from '@/components/toast/editProductToast.vue'
-import type { VariantItems } from '@/entity/Type/Product/VariantItems'
-import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
-import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
+import CancleModal from "@/components/modals/CustomModal.vue"
+
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useIframe } from "@/stores/Iframe/Iframe"
 import { useProductList } from '@/stores/ProductList/ProductListModule'
-
-import { ref, onMounted, type Ref, computed, onUnmounted } from 'vue'
-import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
-import ConfirmModel from '@/components/modals/ConfirmCancelModel.vue'
-import { useRouter, useRoute } from 'vue-router';
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
-import type { SettingItems, storeSettingItems } from '@/entity/Type/Product/SettingItems'
-import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 
-defineOptions({
-  inheritAttrs: false
-})
+import type { VariantItems } from '@/entity/Type/Product/VariantItems'
+import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
+import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
+import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
+import type { SettingItems, storeSettingItems } from '@/entity/Type/Product/SettingItems'
+
+import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
+import { callEventProductList } from '@/utils/queryStringProductList';
+
+defineOptions({ inheritAttrs: false })
 const router = useRouter();
 const route = useRoute()
 
@@ -193,7 +149,6 @@ const productVariantRef = ref<InstanceType<typeof ProductVariants> | null>(null)
 const productSettingRef = ref<InstanceType<typeof ProductSetting> | null>(null)
 
 const scrollPosition = ref(window.scrollY)
-const isOpenToastEditProduct = ref(false)
 
 const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
   basicInfo: { name: "ข้อมูลทั่วไป", ref: basicInfoRef },
@@ -201,18 +156,6 @@ const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null 
   variations: { name: "ตัวเลือกสินค้า", ref: variationsRef },
   setting: { name: "ตั้งค่าสินค้า", ref: settingRef }
 };
-
-const cancelModelOnEdit = ref({
-  show: false
-})
-
-const cancelModelOnEmptyForm = ref({
-  show: false
-})
-
-const modalOnDeleteSetting = ref({ show: false, index: 0 })
-
-const modalOnDeleteVariant = ref({ show: false, index: 0 })
 
 const settingProp = ref<SettingItems[] | null>(null)
 const variantDetailsProp = ref<{} | null>(null)
@@ -242,31 +185,7 @@ async function initialize() {
   formatPropSetting()
 }
 
-function onCancelForm() {
-  const appName = storeIframe.appName
-  if (appName) {
-    const data = {
-      topic: 'pis.product.cancel.edit',
-      sender: 'pis.product',
-      payload: {
-        "modal": {
-          "message": "คุณต้องการ ยกเลิก การแก้ไข\nเพื่อกลับไปหน้า สินค้าของฉัน หรือไม่",
-          "icon": {
-            "name": "warning",
-            "color": "ssk-color-red"
-          },
-          warningText: "ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก"
-        }
-      }
-    }
-    window.parent.postMessage(JSON.stringify(data), '*');
-  } else {
-    cancelModelOnEdit.value.show = true
-  }
-}
-
 window.addEventListener('message', (event) => {
-
   const isValidEvent = validateEvent(event, whiteListArray)
 
   if (isValidEvent) {
@@ -283,9 +202,6 @@ function onRedirect(page_add_product: string) {
 }
 
 function onConfirmCancelFormModel() {
-  cancelModelOnEdit.value.show = false;
-  cancelModelOnEmptyForm.value.show = false;
-
   storeAddProduct.productName = "";
   storeAddProduct.productDescription = "";
   storeAddProduct.productTag = [];
@@ -303,8 +219,8 @@ function navigateToProductList() {
 }
 
 function OnCloseFormModel() {
-  cancelModelOnEdit.value.show = false
-  cancelModelOnEmptyForm.value.show = false;
+  const modalDelete1 = document.getElementById("modal-cancel")
+  modalDelete1?.removeAttribute("show")
 }
 
 const scrollToSection = (sectionName: string) => {
@@ -355,37 +271,45 @@ async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
     await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
-    const appName = storeIframe.appName
-    resetPagination()
-    if (appName) {
-      onSaveEditProduct("บันทึกการเปลี่ยนแปลงสำเร็จ ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย")
-      onRedirect("/product-list")
-    } else {
-      onOpenToastAddProduct()
-    }
   }
   catch (error) {
     return error
   }
-
+  finally {
+    onSubmitFormSuccess()
+  }
 }
 
+function onSubmitFormSuccess() {
+  const otherPlatform = storeIframe.appName;
+  resetPagination();
+
+  if (otherPlatform) {
+    onSaveEditProduct("บันทึกการเปลี่ยนแปลงสำเร็จ ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย")
+    onRedirect("/product-list")
+    return
+  }
+
+  onOpenToastAddProduct()
+}
+
+
 function onSaveEditProduct(msg: string, isSuccess: boolean = true) {
-  window.parent.postMessage(JSON.stringify({
-    topic: "pis.product.create",
-    sender: "pis.product",
-    payload: {
-      "toast": {
-        "message": msg,
-        "type": isSuccess ? "success" : "error", // warning, error, info,                 
-        "icon": {
-          "style": "round",
-          "color": isSuccess ? "success" : "denger",
-          "icon": "solid-exclamation-circle"
-        }
+  const topic = "pis.product.create";
+  const sender = "pis.product";
+  const payload = {
+    "toast": {
+      "message": msg,
+      "type": isSuccess ? "success" : "error", // warning, error, info,                 
+      "icon": {
+        "style": "round",
+        "color": isSuccess ? "success" : "denger",
+        "icon": "solid-exclamation-circle"
       }
     }
-  }), "*");
+  }
+
+  callEventProductList(topic, sender, payload)
 }
 
 function createRequestBody() {
@@ -468,8 +392,6 @@ function onCloseToastAddProduct() {
 
 async function onOpenToastAddProduct() {
   router.push("/product-list")
-
-  isOpenToastEditProduct.value = true
   storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(true)
 
   setTimeout(() => {
@@ -477,53 +399,48 @@ async function onOpenToastAddProduct() {
   }, 3000);
 }
 
-const isFormNotFilled = computed(() => {
-
-  const isbasicInfoSectionEmpty =
-    storeAddProduct.productName === "" &&
-    storeAddProduct.productDescription === "" &&
-    storeAddProduct.productTag.length == 0 &&
-    storeAddProduct.productUnit === "";
-  const isVariantionSectionEmpty =
-    storeAddProduct.productMainVariant.length === 0
-
-  const isAssetsSectionEmpty =
-    storeAddProduct.productImages.length === 0
-
-  const isSettingSectionEmpty =
-    storeAddProduct.productSetting.length === 0
-
-  return isbasicInfoSectionEmpty && isVariantionSectionEmpty && isAssetsSectionEmpty && isSettingSectionEmpty
-});
-
-function onOpenModalDeleteVariant(index: number) {
-  modalOnDeleteVariant.value.show = true;
-  modalOnDeleteVariant.value.index = index
+function cancelForm() {
+  hasEditedForm() ? openModalCancel() : onConfirmCancelFormModel();
 }
 
-function confrimModalOnDeleteVariant() {
-  productVariantRef.value?.confirmDeleteProductVariant(modalOnDeleteVariant.value.index)
-  closeModalOnDeleteVariant()
+function hasEditedForm() {
+  return basicInfoRefComponent.value?.hasEdited() ||
+    assetsRefComponent.value?.hasEdited() ||
+    productVariantRef.value?.hasEdited() ||
+    productSettingRef.value?.hasEdited()
 }
 
-function closeModalOnDeleteVariant() {
-  modalOnDeleteVariant.value.show = false;
-  modalOnDeleteVariant.value.index = 0
+function openModalCancel() {
+  const appName = storeIframe.appName
+  appName ? openModalCancelOtherPlatform() : openModalCancelPIS()
 }
 
-function onOpenModalDeleteSetting(index: number) {
-  modalOnDeleteSetting.value.show = true;
-  modalOnDeleteSetting.value.index = index
+function openModalCancelOtherPlatform() {
+  const topic = 'pis.product.cancel.edit';
+  const sender = 'pis.product'
+  const payload = {
+    "modal": {
+      "message": "คุณต้องการ ยกเลิก การแก้ไข\nเพื่อกลับไปหน้า สินค้าของฉัน หรือไม่",
+      "icon": {
+        "name": "warning",
+        "color": "ssk-color-red"
+      },
+      warningText: "ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก"
+    }
+  }
+
+  callEventProductList(topic, sender, payload)
 }
 
-function confrimModalOnDeleteSetting() {
-  productSettingRef.value?.confirmDeleteCustomerInput(modalOnDeleteSetting.value.index)
-  closeModalOnDeleteSetting()
+function openModalCancelPIS() {
+  const modalDelete1 = document.getElementById("modal-cancel")
+  const isShow = modalDelete1?.hasAttribute('show')
+  if (modalDelete1 && !isShow) modalDelete1?.setAttribute('show', '')
 }
 
-function closeModalOnDeleteSetting() {
-  modalOnDeleteSetting.value.show = false;
-  modalOnDeleteSetting.value.index = 0
+function closeModalCancle() {
+  const modalDelete1 = document.getElementById("modal-cancel")
+  modalDelete1?.removeAttribute("show")
 }
 
 function processTypeSetting(data: storeSettingItems) {
@@ -757,7 +674,6 @@ function resetDataInStore() {
   justify-content: space-between;
 }
 
-.header-section {}
 
 .nav-header-text {
   color: var(--Black, var(--Base-Color-Gray-1000, #000));
@@ -858,7 +774,36 @@ function resetDataInStore() {
 
 }
 
-.modal-text-body-content-bottom {
+.modal-text-body-content-bottom-title {
+  font-family: DB HeaventRounded;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 28px;
   text-align: center;
+
+}
+
+.modal-text-body-content-bottom {
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 24px;
+  text-align: center;
+  padding-top: 16px;
+}
+
+.cancel-button-stay {
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: center;
+
+  width: 160px;
+}
+
+.modal-button {
+  width: 168px;
+  height: 40px;
 }
 </style>

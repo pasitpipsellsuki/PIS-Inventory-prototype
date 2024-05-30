@@ -97,6 +97,14 @@ body {
   padding-right: 18px;
 }
 
+.pl-18 {
+  padding-left: 18px;
+}
+
+.pr-18 {
+  padding-right: 18px;
+}
+
 .flex {
   display: flex;
 }

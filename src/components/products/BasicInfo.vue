@@ -9,11 +9,6 @@
 
     <!-- Product Name -->
     <div class="width-100">
-      <!-- <ssk-input label="ชื่อผลิตภัณฑ์สินค้า *" placeholder="ชื่อผลิตภัณฑ์สินค้า"
-        :helperText="data.productNameIsError ? 'กรุณากรอกชื่อผลิตภัณฑ์สินค้า' : ''" themeColor="blue" width="full"
-        :color="data.productNameIsError ? 'danger' : 'black'" :maxlength="data.productNameLength"
-        @input="setProductNameCount" v-model="data.productName" /> -->
-
       <label for="productDescription" class="font-size-24">ชื่อผลิตภัณฑ์สินค้า <span
           style="color: red;">*</span></label><br>
       <input :class="{ 'text-input': true, 'text-input-danger': data.productNameIsError }" type="text"
@@ -47,11 +42,12 @@
 
     <!-- Product Category -->
     <div class="section-product-category">
-      <div class="px-18">
+      <div class="pr-18">
         <div class="section-info-input">
           <p class="topic-input-text">แท็กสินค้า</p>
           <Inputtag v-model="data.tag" :onEdit="false" :prodcut-variant-details-prop="[]" input-width="366"
-            input-place-holder="แท็ก" @model-value="setTagProduct" :single-delete-tag="false" />
+            input-place-holder="แท็ก" @model-value="setTagProduct" @add-tag="setStatusHasInteractionInfo"
+            @remove-tag="setStatusHasInteractionInfo" :single-delete-tag="false" />
         </div>
 
       </div>
@@ -77,6 +73,7 @@ const { productNameProp, productUnitProp, productTagsProp, productDescriptionPro
 const store = useAddProduct();
 const storeEdit = useEditProduct();
 const basicInfoValidation = ref(false)
+const isInteractBasicInfo = ref(false)
 
 const data = ref({
   productName: !onEdit ? '' : productNameProp,
@@ -110,10 +107,12 @@ function initialize() {
     setTagProduct(data.value.tag)
     setUnitCount()
   }
-
+  resetsetStatusInteractionInfo()
 }
 
 const setProductNameCount = () => {
+  setStatusHasInteractionInfo()
+
   if (data.value.productNameCount <= data.value.productNameLength) {
     if (onEdit) {
       storeEdit.SET_PRODUCT_NAME(data.value.productName)
@@ -132,6 +131,8 @@ const setProductNameCount = () => {
 }
 
 const setProductDescriptionCount = () => {
+  setStatusHasInteractionInfo()
+
   if (data.value.productDescriptionCount <= data.value.productDescriptionLength) {
     if (onEdit) {
       storeEdit.SET_PRODUCT_DESCRIPTION(data.value.productDescription)
@@ -160,6 +161,7 @@ const setTagProduct = (tags: string[]) => {
 }
 
 const setUnitCount = () => {
+  setStatusHasInteractionInfo()
   if (data.value.unitCount <= data.value.unitLength) {
     if (onEdit) {
       storeEdit.SET_PRODUCT_UNIT(data.value.unit)
@@ -178,10 +180,23 @@ const isvalidateBasicInfoEmpty = () => {
   }
 }
 
+function setStatusHasInteractionInfo() {
+  isInteractBasicInfo.value = true
+}
+
+function resetsetStatusInteractionInfo() {
+  isInteractBasicInfo.value = false
+}
+
+function hasEdited() {
+  return isInteractBasicInfo.value
+}
+
 defineExpose({
   // return false if input are filled
   isvalidateBasicInfoEmpty,
-  basicInfoValidation
+  basicInfoValidation,
+  hasEdited
 }
 )
 

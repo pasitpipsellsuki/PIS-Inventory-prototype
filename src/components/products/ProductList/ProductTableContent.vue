@@ -66,7 +66,7 @@
                   Size="md"></ssk-icon>
                 <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px;" name="solid-users"
                   Size="md"></ssk-icon>{{
-            data }}
+                    data }}
               </div>
               <span v-if="!columnIndexArray.includes(columnIndex)">{{ data }}</span>
               <div class="column-action" id="table-data-action" v-if="columnIndex === 'productAction'">
@@ -74,7 +74,7 @@
                   <MenuButton class="icon-action"><ssk-icon name="solid-ellipsis-vertical"></ssk-icon></MenuButton>
                   <MenuItems class="modal">
                     <MenuItem v-for="obj in menuEditItem" :key="obj.name" as="div" class="edit-product-option"
-                      @click="onEditProduct(obj.name, item.id)">
+                      @click="selectMenuEditProduct(obj.name, item.id, item.productName)">
                     {{ obj.name }}
                     </MenuItem>
                   </MenuItems>
@@ -131,21 +131,50 @@
       </div>
     </div>
 
-    <BaseDialogConfirm :isOpenDialog="deleteModel.show" :dialogTitle="deleteModel.title" :dialogText="deleteModel.text"
-      @close="confrimModalDelete(productIdOnDelete)" @confirm="closeModalDelete" />
+    <DeleteModal id="modal-delete" @close="closeModalDelete" @confirm="confrimModalDelete(productIdOnDelete)">
+      <template #modal-body-content-bottom>
+        <p class="modal-text-body-content-bottom-title">
+          <span style="font-weight: 500;">ลบตัวเลือกสินค้า</span>
+        </p>
+        <p class="modal-text-body-content-bottom">
+          ลบ <span style="font-weight: 500;">{{ deletedProductName }}</span> ใช่หรือไม่
+        </p>
+      </template>
+      <template #first-button>
+        <div class="modal-button">
+          <ssk-button class="cancel-button-stay" variant="outline" themeColor="gray" Size="md" fontWeight="medium"
+            Width="full" @click="closeModalDelete">
+            ยกเลิก
+          </ssk-button>
+        </div>
+      </template>
+
+      <template #second-button>
+        <div class="modal-button">
+          <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium" Width="full"
+            @click="confrimModalDelete(productIdOnDelete)">
+            ลบ
+          </ssk-button>
+        </div>
+      </template>
+    </DeleteModal>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick, computed } from 'vue'
+import { ref, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router';
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { useIframe } from "@/stores/Iframe/Iframe"
 import { isoToDate2, isoToTime2 } from '@/plugins/filters/date';
 import { truncateText } from '@/plugins/filters/text';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
-import BaseDialogConfirm from '@/components/basecomponents/BaseDialogConfirm.vue'
+
+import DeleteModal from "@/components/modals/DeleteModal.vue"
+
 import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams';
+import type { MenuEditItem } from '@/entity/Type/Product/ProductList';
+
 import { generateRandomProductCodeString } from "@/utils/generateRandomProductCode";
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 
@@ -159,6 +188,7 @@ const storeIframe = useIframe();
 const router = useRouter();
 const route = useRoute();
 
+const deletedProductName = ref("");
 const sort_dir = ref("");
 const sort_by = ref("")
 
@@ -217,7 +247,7 @@ const columnIndexArray = [
   "productVariantDetails"
 ]
 
-const menuEditItem = [
+const menuEditItem: MenuEditItem[] = [
   { name: 'แก้ไขสินค้า', productId: '' },
   { name: 'ลบสินค้า', productId: '' }
 ]
@@ -292,30 +322,39 @@ function navigateToAddProduct() {
   }
 }
 
-function onEditProduct(name: string, productID: string) {
-  productIdOnDelete.value = productID;
+function selectMenuEditProduct(type: "แก้ไขสินค้า" | "ลบสินค้า", productID: string, productName: string) {
+  switch (type) {
+    case "แก้ไขสินค้า":
+      navigateToEditProduct(productID)
+      break;
 
-  if (name === 'แก้ไขสินค้า') {
-    const route = {
-      name: 'edit-product',
-      params: {
-        id: productID,
-      },
-    };
-    router.push(route);
-  }
-
-  if (name === 'ลบสินค้า') {
-    const appName = storeIframe.appName
-    if (appName) {
-      openModalOther(productID)
-    } else {
-      openModalPIS()
-    }
+    case "ลบสินค้า":
+      openModalEditProduct(productID, productName)
+      break;
   }
 }
 
-function openModalOther(id: string) {
+function navigateToEditProduct(productID: string) {
+  const route = {
+    name: 'edit-product',
+    params: {
+      id: productID,
+    },
+  };
+  router.push(route);
+}
+
+function openModalEditProduct(productID: string, productName: string) {
+  const otherPlatform = storeIframe.appName !== ""
+
+  if (otherPlatform) {
+    openModalDeleteProductOtherPlatform(productID, productName);
+    return
+  }
+  openModalDeleteProductPIS(productID, productName);
+}
+
+function openModalDeleteProductOtherPlatform(id: string, productName: string) {
   window.parent.postMessage(JSON.stringify({
     topic: 'pis.product.list.remove',
     sender: 'pis.product',
@@ -326,16 +365,19 @@ function openModalOther(id: string) {
           "name": "warning",
           "color": "ssk-color-red"
         },
-        "data": {
-          "id": id
-        }
+        "data": { id, productName }
       }
     }
   }), '*');
 }
 
-window.addEventListener('message', (event) => {
+function openModalDeleteProductPIS(productID: string, productName: string) {
+  setDeleteProductId(productID)
+  setDeleteProductName(productName)
+  openModalDelete()
+}
 
+window.addEventListener('message', (event) => {
   const isValidEvent = validateEvent(event, whiteListArray)
 
   if (isValidEvent) {
@@ -346,18 +388,31 @@ window.addEventListener('message', (event) => {
   }
 });
 
-function openModalPIS() {
-  deleteModel.value.show = true;
+function setDeleteProductId(id: string) {
+  productIdOnDelete.value = id;
+}
+
+function setDeleteProductName(name: string) {
+  deletedProductName.value = name;
+}
+
+function openModalDelete() {
+  const modalDelete1 = document.getElementById("modal-delete")
+  const isShow = modalDelete1?.hasAttribute('show')
+  if (modalDelete1 && !isShow) modalDelete1?.setAttribute('show', '')
 }
 
 async function confrimModalDelete(id: string) {
   await productItemStore.deleteProductById(id)
   refreshRemoteProductItemData()
-  deleteModel.value.show = false
+  closeModalDelete()
 }
 
 function closeModalDelete() {
-  deleteModel.value.show = false
+  deletedProductName.value = ""
+
+  const modalDelete1 = document.getElementById("modal-delete")
+  modalDelete1?.removeAttribute("show")
 }
 
 async function refreshRemoteProductItemData() {
@@ -676,5 +731,35 @@ th:last-child {
   font-family: DB HeaventRounded;
   font-size: 24px;
   color: #6B7280;
+}
+
+.modal-text-body-content-bottom-title {
+  font-family: DB HeaventRounded;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 28px;
+  text-align: center;
+}
+
+.modal-text-body-content-bottom {
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 24px;
+  text-align: center;
+  padding-top: 16px;
+}
+
+.cancel-button-stay {
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: center;
+}
+
+.modal-button {
+  width: 168px;
+  height: 40px;
 }
 </style>
