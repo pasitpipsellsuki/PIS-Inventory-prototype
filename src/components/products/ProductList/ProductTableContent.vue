@@ -46,7 +46,7 @@
               </div>
               <div class="productPrice" v-if="columnIndex === 'productPrice'">
                 <div v-if="!item.productVariantDetails.length">
-                  {{ formatNumberWithComma(data.toString()) }}
+                  {{ formatNumberWithComma(convertNumberToString(data)) }}
 
                 </div>
                 <div v-if="item.productVariantDetails.length">

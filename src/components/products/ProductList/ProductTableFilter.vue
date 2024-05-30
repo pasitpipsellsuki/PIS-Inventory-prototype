@@ -20,8 +20,7 @@
       </div>
 
       <div id="input-container">
-        <input id="search-field" v-model="keyword" placeholder="ชื่อสินค้า, ตัวเลือกสินค้า, รหัสสินค้า"
-          @input="onInputKeyword" />
+        <input id="search-field" v-model="keyword" placeholder="ชื่อสินค้า, รหัสสินค้า" @input="onInputKeyword" />
         <img src="/MagnifyingGlass.svg" id="input-img" />
       </div>
     </div>

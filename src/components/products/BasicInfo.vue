@@ -28,7 +28,7 @@
     <div class="width-100">
       <label for="productDescription" class="font-size-24">คำอธิบายสินค้า <span style="color: red;">*</span></label><br>
       <textarea :class="{ 'text-input-area': true, 'text-input-area-danger': data.productDescriptionIsError }"
-        name="productDescription" id="productDescription" cols="30" rows="10" placeholder="คำอธิบายสินค้า"
+        name="productDescription" id="productDescription" cols="30" rows="10" placeholder="คำอธิบายสินค้า..."
         :maxlength="data.productDescriptionLength" v-model="data.productDescription"
         @input="setProductDescriptionCount"></textarea>
       <div class="flex-between">
