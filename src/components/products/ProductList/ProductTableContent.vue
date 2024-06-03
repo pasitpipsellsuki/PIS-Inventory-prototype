@@ -66,7 +66,7 @@
                   Size="md"></ssk-icon>
                 <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px;" name="solid-users"
                   Size="md"></ssk-icon>{{
-                    data }}
+            data }}
               </div>
               <span v-if="!columnIndexArray.includes(columnIndex)">{{ data }}</span>
               <div class="column-action" id="table-data-action" v-if="columnIndex === 'productAction'">
@@ -151,8 +151,8 @@
 
       <template #second-button>
         <div class="modal-button">
-          <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium" Width="full"
-            @click="confrimModalDelete(productIdOnDelete)">
+          <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium"
+            Width="full" @click="confrimModalDelete(productIdOnDelete)">
             ลบ
           </ssk-button>
         </div>
@@ -252,6 +252,11 @@ const menuEditItem: MenuEditItem[] = [
   { name: 'ลบสินค้า', productId: '' }
 ]
 
+enum ProductEditAction {
+  EDIT = 'แก้ไขสินค้า',
+  DELETE = 'ลบสินค้า'
+}
+
 const openedElementsIndex: any = ref([]);
 
 function toggleExpnadedRow(productCode: string) {
@@ -322,13 +327,13 @@ function navigateToAddProduct() {
   }
 }
 
-function selectMenuEditProduct(type: "แก้ไขสินค้า" | "ลบสินค้า", productID: string, productName: string) {
+function selectMenuEditProduct(type: ProductEditAction, productID: string, productName: string) {
   switch (type) {
-    case "แก้ไขสินค้า":
+    case ProductEditAction.EDIT:
       navigateToEditProduct(productID)
       break;
 
-    case "ลบสินค้า":
+    case ProductEditAction.DELETE:
       openModalEditProduct(productID, productName)
       break;
   }
