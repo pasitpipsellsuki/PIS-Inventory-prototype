@@ -265,13 +265,13 @@
     </div>
   </div>
 
-  <DeleteModal id="modal-delete-setting" @close="closeModalDelete" @confirm="confirmDeleteCustomerInput">
+  <DeleteModal id="modal-delete-setting" @close="closeModalDelete">
     <template #modal-body-content-bottom>
       <p class="modal-text-body-content-bottom-title">
         <span style="font-weight: 500;">ลบข้อมูลที่ต้องการจากลูกค้า</span>
       </p>
       <p class="modal-text-body-content-bottom">
-        ลบ <span style="font-weight: 500;">{{ deletedVariantName }}</span> ใช่หรือไม่
+        ลบ <span style="font-weight: 500;">{{ deleteCustomerInputName }}</span> ใช่หรือไม่
       </p>
     </template>
     <template #first-button>
@@ -286,7 +286,7 @@
     <template #second-button>
       <div class="modal-button">
         <ssk-button class="cancel-button" variant="solid" Width="full" themeColor="error" Size="md" fontWeight="medium"
-          @click="confirmDeleteCustomerInput">
+          @click="confirmDeleteCustomerInput(deleteCustomerInputIndex)">
           ลบ
         </ssk-button>
       </div>
@@ -318,7 +318,8 @@ const storeIframe = useIframe()
 const defaultCreateProductDeliveryMethod = productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS";
 let expandCustomerInput = ref(true)
 const isInteractSetting = ref(false)
-const deletedVariantName = ref("");
+const deleteCustomerInputName = ref("");
+const deleteCustomerInputIndex = ref(0);
 
 const limitCustomerInput = {
   inputLabel: 150,
@@ -396,7 +397,9 @@ function addCustomerInput() {
 }
 
 function closeModalDelete() {
-  deletedVariantName.value = ""
+  deleteCustomerInputName.value = "";
+  deleteCustomerInputIndex.value = 0;
+
   const modalDelete1 = document.getElementById("modal-delete-setting")
   modalDelete1?.removeAttribute("show")
 }
@@ -415,12 +418,17 @@ function openModalDeleteCustomerInput(index: number) {
     return
   }
 
-  setDeleteVariantName(index, name)
+  setDeleteCustomerInputIndex(index)
+  setDeleteCustomerInputName(index, name)
   openModalPIS()
 }
 
-function setDeleteVariantName(index: number, name: string) {
-  deletedVariantName.value = name === "" ? `คำถาม / หัวข้อที่ ${index + 1}` : name;
+function setDeleteCustomerInputIndex(index: number) {
+  deleteCustomerInputIndex.value = index;
+}
+
+function setDeleteCustomerInputName(index: number, name: string) {
+  deleteCustomerInputName.value = name === "" ? `คำถาม / หัวข้อที่ ${index + 1}` : name;
 }
 
 function openModalPIS() {

@@ -218,6 +218,8 @@ function closeModalCancle() {
 }
 
 function navigateToProductList() {
+  productListStore.RESET_PRODUCT_FILTER_KEYWORD()
+  productListStore.RESET_PRODUCT_FILTER_TYPE()
   resetPagination()
 
   cancelModelOnFilledForm.value.show = false;
@@ -306,6 +308,8 @@ function onSubmitFormSuccess() {
 
   resetPagination();
   storeAddProduct.SET_PRODUCT_IMAGE_ARRAY([])
+  productListStore.RESET_PRODUCT_FILTER_KEYWORD()
+  productListStore.RESET_PRODUCT_FILTER_TYPE()
 
   if (otherPlatform) {
     redicrectOtherPlatform(page_my_product as string);

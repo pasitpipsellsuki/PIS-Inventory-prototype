@@ -94,6 +94,7 @@ function navigateToProductListOtherPlatform() {
 
 function navigateToProductListPIS() {
   productListStore.RESET_PRODUCT_FILTER_KEYWORD()
+  productListStore.RESET_PRODUCT_FILTER_TYPE()
   router.push({ path: '/product-list', query: { page: productListStore.currentPage } });
 }
 

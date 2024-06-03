@@ -134,7 +134,7 @@
     <DeleteModal id="modal-delete" @close="closeModalDelete" @confirm="confrimModalDelete(productIdOnDelete)">
       <template #modal-body-content-bottom>
         <p class="modal-text-body-content-bottom-title">
-          <span style="font-weight: 500;">ลบตัวเลือกสินค้า</span>
+          <span style="font-weight: 500;">ลบสินค้า</span>
         </p>
         <p class="modal-text-body-content-bottom">
           ลบ <span style="font-weight: 500;">{{ deletedProductName }}</span> ใช่หรือไม่

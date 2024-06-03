@@ -17,7 +17,7 @@
           productCodeValidation.identicalProductCode ||
           productCodeValidation.lengthLessThan2
 
-      }" placeholder="ProductCode" v-model="productCode" @input="onInputProductCode('VaraintsComponentInteraction')"
+      }" placeholder="PC1029384756" v-model="productCode" @input="onInputProductCode('VaraintsComponentInteraction')"
         @blur="validateProductCode('VaraintsComponentInteraction')" style="width: 980px;" :disabled="onEdit">
       <div class="helper-text-variant-section" id="product-code-id-variant-section">
         <div class="validation-text">
@@ -145,8 +145,8 @@
                     </td>
 
                     <td id="table-data-barcode">
-                      <input class="table-data-barcode-input" placeholder="1234567890123" v-model="item[1].barcode"
-                        @input="validateProductBarcode(item)" style="width: 100%;">
+                      <input class="table-data-barcode-input barcode-single" placeholder="1234567890123"
+                        v-model="item[1].barcode" @input="validateProductBarcode(item)" style="width: 100%;">
                       <div class="helper-text" id="product-code-id"
                         v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
                       </div>
@@ -290,8 +290,8 @@
                     </td>
 
                     <td id="table-data-barcode">
-                      <input class="table-data-barcode-input" placeholder="1234567890123" v-model="item[1].barcode"
-                        @input="validateProductBarcode(item)">
+                      <input class="table-data-barcode-input barcode-multiple" placeholder="1234567890123"
+                        v-model="item[1].barcode" @input="validateProductBarcode(item)">
 
                     </td>
 
@@ -342,7 +342,7 @@
       :dialogText="imageSelectionModel.text" :img-url="imgUrlOnSelected" @close="closeModal"
       @confirm="confrimModalSelectImageModel" :on-edit="onEdit" />
 
-    <DeleteModal id="modal-delete" @close="closeModalDelete" @confirm="confirmDeleteProductVariant">
+    <DeleteModal id="modal-delete" @close="closeModalDelete">
       <template #modal-body-content-bottom>
         <p class="modal-text-body-content-bottom-title">
           <span style="font-weight: 500;">ลบตัวเลือกสินค้า</span>
@@ -363,7 +363,7 @@
       <template #second-button>
         <div class="modal-button">
           <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium" Width="full"
-            @click="confirmDeleteProductVariant">
+            @click="confirmDeleteProductVariant(deleteVariantItem)">
             ลบ
           </ssk-button>
         </div>
@@ -474,6 +474,7 @@ const openedhindenrow: any = ref([]);
 const isOnSingleVariantProduct = computed(() => variantOptions.value.length == 0)
 const arrayStatusInputTagHasTextLeft = ref<boolean[]>([])
 const deletedVariantName = ref("");
+const deleteVariantItem = ref<VariantItems>({ _id: 0, variant: "", subVariant: [], isErr: false });
 
 const singleSubVariantDetails = ref<Record<string, ProductVariantItem>>({
   "0": {
@@ -704,6 +705,10 @@ function setDeleteVariantName(index: number, variantName: string) {
   deletedVariantName.value = variantName === "" ? `ตัวเลือกสินค้าที่ ${index + 1}` : variantName;
 }
 
+function setDeleteVariantItem(item: any) {
+  deleteVariantItem.value = item;
+}
+
 function openModalDeleteVariant(item: any) {
   const index = variantOptions.value.indexOf(item);
   const variantName = item.variant
@@ -714,6 +719,7 @@ function openModalDeleteVariant(item: any) {
     return
   }
 
+  setDeleteVariantItem(item)
   setDeleteVariantName(index, variantName)
   openModalPIS()
 }
@@ -743,6 +749,8 @@ function openMoadalOtherPlatform(id: number, name: string) {
 
 function closeModalDelete() {
   deletedVariantName.value = "";
+  deleteVariantItem.value = { _id: 0, variant: "", subVariant: [], isErr: false };
+
   const modalDelete1 = document.getElementById("modal-delete")
   modalDelete1?.removeAttribute("show")
 }
@@ -1787,6 +1795,11 @@ defineExpose({
 
 .table-data-barcode-input {
   width: 100%;
+}
+
+.barcode-multiple {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .table-data-sku-input {

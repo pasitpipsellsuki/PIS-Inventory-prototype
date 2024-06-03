@@ -202,6 +202,9 @@ function onRedirect(page_add_product: string) {
 }
 
 function onConfirmCancelFormModel() {
+  productListStore.RESET_PRODUCT_FILTER_KEYWORD()
+  productListStore.RESET_PRODUCT_FILTER_TYPE()
+
   storeAddProduct.productName = "";
   storeAddProduct.productDescription = "";
   storeAddProduct.productTag = [];
@@ -283,6 +286,8 @@ async function onSubmitForm() {
 function onSubmitFormSuccess() {
   const otherPlatform = storeIframe.appName;
   resetPagination();
+  productListStore.RESET_PRODUCT_FILTER_KEYWORD()
+  productListStore.RESET_PRODUCT_FILTER_TYPE()
 
   if (otherPlatform) {
     onSaveEditProduct("บันทึกการเปลี่ยนแปลงสำเร็จ ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย")

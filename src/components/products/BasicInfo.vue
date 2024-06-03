@@ -54,8 +54,8 @@
       <div>
         <div class="section-info-input">
           <p class="topic-input-text">หน่วยของสินค้า</p>
-          <input type="text" class="text-input" placeholder="หน่วยการนับสินค้า" :maxlength="data.unitLength"
-            v-model="data.unit" @input="setUnitCount">
+          <input type="text" class="text-input" placeholder="หน่วย" :maxlength="data.unitLength" v-model="data.unit"
+            @input="setUnitCount">
           <p class="character-count-text-area">({{ data.unitCount }}/{{ data.unitLength }})</p>
         </div>
       </div>
