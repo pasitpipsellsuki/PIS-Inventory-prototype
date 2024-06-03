@@ -490,8 +490,8 @@ function formatNumberWithComma(number: string): string {
   return number.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
-function convertNumberToString(number: number) {
-  return Number.isInteger(number) ? number.toString() : number.toFixed(2)
+function convertNumberToString(number: number): string {
+  return Number.isInteger(number) ? number.toString() : number.toFixed(2);
 }
 
 function calculateMinMaxPrice(products: { price: number }[]): string {
@@ -506,7 +506,7 @@ function calculateMinMaxPrice(products: { price: number }[]): string {
   const formattedMinPrice = formatNumberWithComma(convertNumberToString(minPrice));
   const formattedMaxPrice = formatNumberWithComma(convertNumberToString(maxPrice));
 
-  return numProducts === 1 || minPrice === maxPrice ? formatNumberWithComma(minPrice.toString()) : `${formattedMinPrice} - ${formattedMaxPrice}`;
+  return numProducts === 1 || minPrice === maxPrice ? formattedMinPrice : `${formattedMinPrice} - ${formattedMaxPrice}`;
 }
 
 </script>
