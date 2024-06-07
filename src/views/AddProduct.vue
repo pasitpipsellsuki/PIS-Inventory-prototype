@@ -218,6 +218,16 @@ function closeModalCancle() {
 }
 
 function navigateToProductList() {
+  const isPIS = storeIframe.appName === ""
+  if (isPIS) {
+    navigateToProductListPIS()
+    return
+  }
+
+  navigateToProductListOtherPlatform()
+}
+
+function navigateToProductListPIS() {
   productListStore.RESET_PRODUCT_FILTER_KEYWORD()
   productListStore.RESET_PRODUCT_FILTER_TYPE()
   resetPagination()
@@ -234,6 +244,16 @@ function navigateToProductList() {
   storeAddProduct.productSetting = [] as any
 
   router.push('/product-list');
+}
+
+function navigateToProductListOtherPlatform() {
+  const url = new URL(storeIframe.page_my_product as string)
+  const data = {
+    topic: 'pis.product.redirect',
+    sender: 'pis.product',
+    payload: { origin: url.origin, path: url.pathname }
+  }
+  window.parent.postMessage(JSON.stringify(data), '*');
 }
 
 function OnCloseFormModel() {
