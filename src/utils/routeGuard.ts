@@ -8,7 +8,6 @@ export default function routeGuard(router: Router) {
     setQueryStringToStore(route)
     setCookie(route)
     try {
-      if (!document.cookie) throw new Error('No Cookie')
       await ProductListProvider.checkSession()
     } catch (error) {
       console.error('error on check session :>> ', error)
@@ -33,7 +32,7 @@ function setCookie(route: RouteLocationNormalized) {
   const onPIS = storeIframe.appName === ''
   const devOnLocal = window.location.hostname === 'localhost'
 
-  if (!onPIS && !devOnLocal) return
+  if (onPIS && !devOnLocal) return
 
   const cookieOptions = {
     name: 'sellsuki_session',
