@@ -24,9 +24,9 @@ export class EditProductProvider extends HttpRequest {
     return this.instance
   }
 
-  static async getProductById(id: string, companyId: string) {
+  static async getProductById(id: string, refId: string) {
     const instance = this.getInstance()
-    return instance.axios.get(`/products/${id}/company/${companyId}`)
+    return instance.axios.get(`/products/${id}/refID/${refId}`)
   }
 
   static async editProduct(body: any, id: string) {
@@ -34,9 +34,9 @@ export class EditProductProvider extends HttpRequest {
     return instance.axios.patch(`/products/${id}`, body)
   }
 
-  static async checkAvailableProductCode(productCode: string, companyId: string) {
+  static async checkAvailableProductCode(productCode: string, refId: string) {
     const instance = this.getInstance()
-    return instance.axios.get(`/products/code/${productCode}/company/${companyId}`)
+    return instance.axios.get(`/products/code/${productCode}/refID/${refId}`)
   }
 
   static async uploadProductImage(productimage: any, onUploadProgress: (progress: number) => void) {

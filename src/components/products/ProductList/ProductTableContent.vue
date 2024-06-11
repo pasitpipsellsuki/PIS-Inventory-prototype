@@ -66,7 +66,7 @@
                   Size="md"></ssk-icon>
                 <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px;" name="solid-users"
                   Size="md"></ssk-icon>{{
-            data }}
+                    data }}
               </div>
               <span v-if="!columnIndexArray.includes(columnIndex)">{{ data }}</span>
               <div class="column-action" id="table-data-action" v-if="columnIndex === 'productAction'">
@@ -74,7 +74,7 @@
                   <MenuButton class="icon-action"><ssk-icon name="solid-ellipsis-vertical"></ssk-icon></MenuButton>
                   <MenuItems class="modal">
                     <MenuItem v-for="obj in menuEditItem" :key="obj.name" as="div" class="edit-product-option"
-                      @click="selectMenuEditProduct(obj.name, item.id, item.productName)">
+                      @click="selectMenuEditProduct(obj.action, item.id, item.productName)">
                     {{ obj.name }}
                     </MenuItem>
                   </MenuItems>
@@ -151,8 +151,8 @@
 
       <template #second-button>
         <div class="modal-button">
-          <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium"
-            Width="full" @click="confrimModalDelete(productIdOnDelete)">
+          <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium" Width="full"
+            @click="confrimModalDelete(productIdOnDelete)">
             ลบ
           </ssk-button>
         </div>
@@ -173,7 +173,7 @@ import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
 import DeleteModal from "@/components/modals/DeleteModal.vue"
 
 import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams';
-import type { MenuEditItem } from '@/entity/Type/Product/ProductList';
+import type { MenuEditItem, MenuEditList } from '@/entity/Type/Product/ProductList';
 
 import { generateRandomProductCodeString } from "@/utils/generateRandomProductCode";
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
@@ -248,13 +248,13 @@ const columnIndexArray = [
 ]
 
 const menuEditItem: MenuEditItem[] = [
-  { name: 'แก้ไขสินค้า', productId: '' },
-  { name: 'ลบสินค้า', productId: '' }
+  { name: 'แก้ไขสินค้า', productId: '', action: "EDIT" },
+  { name: 'ลบสินค้า', productId: '', action: "DELETE" }
 ]
 
 enum ProductEditAction {
-  EDIT = 'แก้ไขสินค้า',
-  DELETE = 'ลบสินค้า'
+  EDIT = 'EDIT',
+  DELETE = 'DELETE'
 }
 
 const openedElementsIndex: any = ref([]);
@@ -283,8 +283,7 @@ const toggleIcon = (index: number) => {
     keyword: productItemStore.productFilter.keyword,
     type: productItemStore.productFilter.type,
     updated_at: '',
-    company_id: storeIframe.companyId ? storeIframe.companyId : 'PISCompanyID',
-    store_id: storeIframe.storeId ? storeIframe.storeId : 'PISStoreID'
+    refId: storeIframe.refId,
   }
   productItemStore.SET_PRODUCT_FILTER(query)
   productItemStore.SET_CURRENT_PAGE(1)
@@ -313,9 +312,9 @@ function navigateToAddProduct() {
   productItemStore.productItemById.productVariantOption = [{ _id: '', variant: '', subVariant: [], isErr: false }]
   productItemStore.productItemById.productVariantDetails = ['']
 
-  const { appName, page_add_product } = storeIframe
+  const { appName, pageAddProduct } = storeIframe
   if (appName) {
-    const url = new URL(page_add_product as string)
+    const url = new URL(pageAddProduct as string)
     const data = {
       topic: 'pis.product.redirect',
       sender: 'pis.product',
@@ -327,14 +326,14 @@ function navigateToAddProduct() {
   }
 }
 
-function selectMenuEditProduct(type: ProductEditAction, productID: string, productName: string) {
+function selectMenuEditProduct(type: MenuEditList, productID: string, productName: string) {
   switch (type) {
     case ProductEditAction.EDIT:
       navigateToEditProduct(productID)
       break;
 
     case ProductEditAction.DELETE:
-      openModalEditProduct(productID, productName)
+      openModalDeleteProduct(productID, productName)
       break;
   }
 }
@@ -349,7 +348,7 @@ function navigateToEditProduct(productID: string) {
   router.push(route);
 }
 
-function openModalEditProduct(productID: string, productName: string) {
+function openModalDeleteProduct(productID: string, productName: string) {
   const otherPlatform = storeIframe.appName !== ""
 
   if (otherPlatform) {
@@ -442,8 +441,7 @@ async function getProductItem() {
       keyword: productItemStore.productFilter.keyword,
       type: productItemStore.productFilter.type,
       updated_at: productItemStore.productFilter.updated_at,
-      company_id: storeIframe.companyId ? storeIframe.companyId : 'PISCompanyID',
-      store_id: storeIframe.storeId ? storeIframe.storeId : 'PISStoreID',
+      refId: storeIframe.refId,
     };
     if (productItemStore.currentPage > 0) {
       productItemStore.currentPage -= 1

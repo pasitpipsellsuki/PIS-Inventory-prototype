@@ -1,5 +1,6 @@
 export type MenuEditItem = {
-  name: menuEditList
+  name: string
   productId: string
+  action: MenuEditList
 }
-type menuEditList = 'แก้ไขสินค้า' | 'ลบสินค้า'
+export type MenuEditList = 'EDIT' | 'DELETE'

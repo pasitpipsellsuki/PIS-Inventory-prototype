@@ -1,9 +1,9 @@
-export interface ProductImage {
+export interface ReqProductImage {
   id: string
   image_url: string
 }
 
-export interface ProductVariantItem {
+export interface ReqProductVariantItem {
   name: string
   sku: string
   price: any
@@ -12,13 +12,12 @@ export interface ProductVariantItem {
     image_url: string
   }[]
 }
-export interface VariantItems {
+export interface ReqVariantItems {
   key: string
   values: string[]
-  type: string
 }
 
-export interface ProductRequestBody {
+export interface ReqProductRequestBody {
   name: string
   code: string
   description: string
@@ -27,16 +26,15 @@ export interface ProductRequestBody {
   price: number
   categoryId: string
   sku: string
-  stock: string
+  stock: number
   barcode: string
-  images: ProductImage[]
-  variant: ProductVariantItem[]
-  variant_option: VariantItems[]
+  images: ReqProductImage[]
+  variant: ReqProductVariantItem[]
+  variant_option: ReqVariantItems[]
   delivery_method: string
   customer_inputs: any[]
   metaData: {}
   type: string
-  company_id: string
-  store_id: string
+  ref_id: string
   sku_running_number: number
 }

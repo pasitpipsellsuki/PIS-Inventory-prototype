@@ -585,8 +585,7 @@ function generateVariantCombination() {
   const combinedVariantsArray: string[] = generateCombinations(transformedVariantData);
   const isSingleProductVariant = variantOptions.value.length == 0;
 
-  // Filter in case of infront or after "/" have no charecter will remove it. 
-  const combinationADD = combinedVariantsArray.map(str => str.replace(/^\/|\/$/g, '')).map(item => ' ' + item);
+  const combinationADD = combinedVariantsArray.filter(str => str.length > 0).map(str => str.replace(/^\/|\/$/g, '')).map(item => ' ' + item);
   const newObj = ref({}) as Record<string, any>;
 
   const skuRunningNumberOnEdit = storeProductOnEdit.skuRunningNumberTemp
@@ -1081,8 +1080,8 @@ function validateProductStockSubVariant(item?: any) {
 
   item[1].stock = filteredProductStock(item[1]?.stock);
 
-  storeAddProduct.SET_PRODUCT_STOCK(item[1].stock);
-  storeProductOnEdit.SET_PRODUCT_STOCK(item[1].stock);
+  storeAddProduct.SET_PRODUCT_STOCK(parseInt(item[1].stock));
+  storeProductOnEdit.SET_PRODUCT_STOCK(parseInt(item[1].stock));
 }
 
 const validateProductVariantPriceApplyAll = () => {
@@ -1166,32 +1165,28 @@ function checkAvailableProductCode() {
   }
   nameTimer.value = setTimeout(async () => {
     try {
-
-      const { appName } = storeIframe
       let result: any = {}
-      if (onEdit && !storeAddProduct.isOpenToastAddProduct) {
-        result = await storeAddProduct.checkAvailableProductCode(productCode.value, appName ? storeIframe.companyId : storeProductOnEdit.productItemById.companyId);
-
-      } else if (!storeAddProduct.isOpenToastAddProduct) {
-        result = await storeAddProduct.checkAvailableProductCode(productCode.value, appName ? storeIframe.companyId : 'PISCompanyID');
-      }
-
-      if (onEdit && result.code) {
-        if (result.id === productId.value && result.code === productCode.value) {
-          isProductCodeAvailable.value = true;
-        } else {
-          isProductCodeAvailable.value = false;
-        }
-      }
-
-      if (!onEdit && result.code) {
-        isProductCodeAvailable.value = false;
-      }
+      if (storeAddProduct.isOpenToastAddProduct) return
+      result = await storeAddProduct.checkAvailableProductCode(productCode.value, storeIframe.refId);
+      setProductCodeAvailable(result)
     } catch (e: any) {
       isProductCodeAvailable.value = true;
       return
     }
   }, 500);
+}
+
+function setProductCodeAvailable(result: any) {
+  if (result.code) {
+
+    if (onEdit) {
+      const isAvaliable = result.id === productId.value && result.code === productCode.value
+      isProductCodeAvailable.value = isAvaliable;
+      return
+    }
+
+    isProductCodeAvailable.value = false;
+  }
 }
 
 function checkAvailableProductCodeInDataTable(item: any) {

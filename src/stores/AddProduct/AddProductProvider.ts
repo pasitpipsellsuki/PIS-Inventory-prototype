@@ -34,9 +34,9 @@ export class AddProductProvider extends HttpRequest {
     return instance.axios.patch(`/products/${id}`, body)
   }
 
-  static async checkAvailableProductCode(productCode: string, companyId: string) {
+  static async checkAvailableProductCode(productCode: string, refId: string) {
     const instance = this.getInstance()
-    return instance.axios.get(`/products/code/${productCode}/company/${companyId}`)
+    return instance.axios.get(`/products/code/${productCode}/refID/${refId}`)
   }
 
   static async checkAvailableProductSkuVariant(productSkuVariant: string) {

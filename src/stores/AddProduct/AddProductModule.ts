@@ -12,7 +12,7 @@ export const useAddProduct = defineStore('add-product', {
     productTag: [] as string[],
     productUnit: '',
     productPrice: 0,
-    productStock: '',
+    productStock: 0,
     productBarCode: '',
     productSku: '',
     productDeliveryMethod: 'รับส่งหน้าร้าน',
@@ -43,9 +43,9 @@ export const useAddProduct = defineStore('add-product', {
         throw new Error(`unknown error: ${err}`)
       }
     },
-    async checkAvailableProductCode(productCode: string, companyId: string) {
+    async checkAvailableProductCode(productCode: string, refId: string) {
       try {
-        const resp = await AddProductProvider.checkAvailableProductCode(productCode, companyId)
+        const resp = await AddProductProvider.checkAvailableProductCode(productCode, refId)
         return resp.data
       } catch (err: any) {
         if (err.response?.data) {
@@ -102,7 +102,7 @@ export const useAddProduct = defineStore('add-product', {
     SET_PRODUCT_PRICE(value: string) {
       this.productPrice = parseFloat(value)
     },
-    SET_PRODUCT_STOCK(value: string) {
+    SET_PRODUCT_STOCK(value: number) {
       this.productStock = value
     },
     SET_PRODUCT_BARCODE(value: string) {

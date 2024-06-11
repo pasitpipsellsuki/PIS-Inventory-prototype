@@ -47,9 +47,9 @@ function navigateToAddProduct() {
   productStore.productItemById.productVariantOption = [{ _id: '', variant: '', subVariant: [], isErr: false }]
   productStore.productItemById.productVariantDetails = ['']
 
-  const { appName, page_add_product } = storeIframe
+  const { appName, pageAddProduct } = storeIframe
   if (appName) {
-    const url = new URL(page_add_product as string)
+    const url = new URL(pageAddProduct as string)
     const data = {
       topic: 'pis.product.redirect',
       sender: 'pis.product',

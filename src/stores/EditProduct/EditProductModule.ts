@@ -15,7 +15,7 @@ export const useEditProduct = defineStore('edit-product', {
     productSku: '',
     productTags: [],
     productUnit: '',
-    productStock: '',
+    productStock: 0,
     productBarCode: '',
     productImages: [] as ProductImage[],
     productMainVariant: [] as VariantItems[],
@@ -65,10 +65,10 @@ export const useEditProduct = defineStore('edit-product', {
         throw new Error(`unknown error: ${err}`)
       }
     },
-    async getProductItemById(id: string, companyId: string) {
+    async getProductItemById(id: string, refId: string) {
       try {
         this.SET_PRODUCT_ITEM_BY_ID([])
-        const resp = await EditProductProvider.getProductById(id, companyId)
+        const resp = await EditProductProvider.getProductById(id, refId)
 
         this.SET_SKU_RUNNING_NUMBER_TEMP(resp.data.sku_running_number)
 
@@ -113,8 +113,7 @@ export const useEditProduct = defineStore('edit-product', {
           productUnit: resp.data.unit,
           productStatus: resp.data.status,
           deliveryMethod: resp.data.delivery_method,
-          companyId: resp.data.company_id,
-          storeId: resp.data.store_id
+          refId: resp.data.ref_id
         }
         this.SET_PRODUCT_ITEM_BY_ID(results)
 
@@ -144,7 +143,7 @@ export const useEditProduct = defineStore('edit-product', {
     SET_PRODUCT_PRICE(value: string) {
       this.productPrice = parseFloat(value)
     },
-    SET_PRODUCT_STOCK(value: string) {
+    SET_PRODUCT_STOCK(value: number) {
       this.productStock = value
     },
     SET_PRODUCT_BARCODE(value: string) {
@@ -177,7 +176,7 @@ export const useEditProduct = defineStore('edit-product', {
     SET_IS_ON_UPLOAD_IMAGE(value: boolean) {
       this.isOnUploadImage = value
     },
-    DELETE_PRODUCT_IMAGE_ON_EDIT(image_url: any) { },
+    DELETE_PRODUCT_IMAGE_ON_EDIT(image_url: any) {},
     SET_PRODUCT_SETTING(value: any) {
       this.productSetting = value
     },
@@ -198,6 +197,6 @@ export const useEditProduct = defineStore('edit-product', {
     },
     SET_IS_OPEN_TOAST_EDIT_PRODUCT(value: boolean) {
       this.isOpenToastEditProduct = value
-    },
+    }
   }
 })

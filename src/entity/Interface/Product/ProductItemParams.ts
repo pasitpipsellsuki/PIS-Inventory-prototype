@@ -8,6 +8,5 @@ export interface ProductItemParams {
   keyword: string
   type: string
   updated_at: string
-  company_id: string
-  store_id: string
+  refId: string
 }
