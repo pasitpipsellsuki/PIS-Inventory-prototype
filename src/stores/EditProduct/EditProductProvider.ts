@@ -10,7 +10,8 @@ export class EditProductProvider extends HttpRequest {
     super()
     this.axios = axios.create({
       baseURL: BASE_API_URL,
-      timeout: HTTP_REQUEST_TIMEOUT
+      timeout: HTTP_REQUEST_TIMEOUT,
+      withCredentials: true
     })
 
     this.axios.defaults.headers = HttpRequest.getInstanceHeaders()
