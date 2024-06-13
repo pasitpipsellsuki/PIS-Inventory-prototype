@@ -50,6 +50,9 @@ async function setCookie(route: RouteLocationNormalized): Promise<void> {
       expireDate: 7
     }
 
+    console.error('domain :>> ', VITE_DOMAIN_NAME_SELL_SUKI)
+    console.log('devOnLocal :>> ', devOnLocal)
+
     const date = new Date()
     date.setTime(date.getTime() + cookieOptions.expireDate * 24 * 60 * 60 * 1000)
     const expires = 'expires=' + date.toUTCString()
@@ -61,7 +64,12 @@ async function setCookie(route: RouteLocationNormalized): Promise<void> {
       if (!devOnLocal) cookieString += `'Domain=${cookieOptions.domain}; `
       cookieString += `path=${cookieOptions.path}; SameSite=${cookieOptions.sameSite}; Secure`
 
+      const cookieString2 = `${'ory_kratos_session'}=${cookieValue}; ${expires}; `
+      if (!devOnLocal) cookieString += `'Domain=${cookieOptions.domain}; `
+      cookieString += `path=${cookieOptions.path}; SameSite=${cookieOptions.sameSite}; Secure`
+
       document.cookie = cookieString
+      document.cookie = cookieString2
     }
 
     resolve()
