@@ -22,7 +22,7 @@ function setQueryStringToStore(route: RouteLocationNormalized) {
 
   const { app_name, ref_id, page_add_product, page_my_product } = route.query
   if (app_name) storeIframe.SET_APP_NAME(app_name as string)
-  if (ref_id) storeIframe.SET_REF_ID(formatRefId(ref_id as string))
+  if (ref_id) storeIframe.SET_REF_ID(ref_id as string)
   if (page_add_product) storeIframe.SET_PAGE_ADD_PRODUCT(page_add_product as string)
   if (page_my_product) storeIframe.SET_PAGE_MY_PRODUCT(page_my_product as string)
 }
@@ -56,8 +56,4 @@ function setCookie(route: RouteLocationNormalized) {
 
     document.cookie = cookieString
   }
-}
-
-function formatRefId(refId: string): string {
-  return refId.replace(/:/g, '_')
 }
