@@ -62,12 +62,20 @@ async function setCookie(route: RouteLocationNormalized): Promise<void> {
       if (!devOnLocal) cookieString += `Domain=${cookieOptions.domain}; `
       cookieString += `path=${cookieOptions.path}; SameSite=${cookieOptions.sameSite}; Secure`
 
-      const cookieString2 = `ory_kratos_session=${cookieValue}; ${expires}; `
-      if (!devOnLocal) cookieString += `Domain=${cookieOptions.domain}; `
-      cookieString += `path=${cookieOptions.path}; SameSite=${cookieOptions.sameSite}; Secure`
+      let cookieString2 = `ory_kratos_session=${cookieValue}; ${expires}; `
+      if (!devOnLocal) cookieString2 += `Domain=${cookieOptions.domain}; `
+      cookieString2 += `path=${cookieOptions.path}; SameSite=${cookieOptions.sameSite}; Secure`
 
       document.cookie = cookieString
       document.cookie = cookieString2
+
+      document.cookie = 'ory_kratos_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
+      document.cookie = 'sellsuki_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
+
+      document.cookie = cookieString
+      document.cookie = cookieString2
+
+      document.cookie = `test=cookieValue; Domain=.dev.sellsuki.com; path=/; SameSite=None; Secure`
     }
 
     resolve()
