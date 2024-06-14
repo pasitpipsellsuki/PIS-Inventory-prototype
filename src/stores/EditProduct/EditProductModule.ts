@@ -20,7 +20,6 @@ export const useEditProduct = defineStore('edit-product', {
     productImages: [] as ProductImage[],
     productMainVariant: [] as VariantItems[],
     productVariant: [] as ProductVariantItem[],
-    productDeliveryMethod: 'รับส่งหน้าร้าน',
     productSetting: [] as storeSettingItems[],
     productItemById: {} as Product,
     productImageStatusPercents: [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -112,7 +111,6 @@ export const useEditProduct = defineStore('edit-product', {
           productTags: resp.data.tags,
           productUnit: resp.data.unit,
           productStatus: resp.data.status,
-          deliveryMethod: resp.data.delivery_method,
           refId: resp.data.ref_id
         }
         this.SET_PRODUCT_ITEM_BY_ID(results)
@@ -179,9 +177,6 @@ export const useEditProduct = defineStore('edit-product', {
     DELETE_PRODUCT_IMAGE_ON_EDIT(image_url: any) {},
     SET_PRODUCT_SETTING(value: any) {
       this.productSetting = value
-    },
-    SET_PRODUCT_DELIVERY_METHOD(value: string) {
-      this.productDeliveryMethod = value
     },
     SET_PRODUCT_TAG(value: any) {
       this.productTags = value

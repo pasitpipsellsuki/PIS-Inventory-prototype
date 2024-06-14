@@ -15,7 +15,6 @@ export const useAddProduct = defineStore('add-product', {
     productStock: 0,
     productBarCode: '',
     productSku: '',
-    productDeliveryMethod: 'รับส่งหน้าร้าน',
     productImages: [] as ProductImage[],
     productMainVariant: [] as VariantItems[],
     productVariant: [] as ProductVariantItem[],
@@ -140,9 +139,6 @@ export const useAddProduct = defineStore('add-product', {
     },
     SET_PRODUCT_UNIT(value: string) {
       this.productUnit = value
-    },
-    SET_PRODUCT_DELIVERY_METHOD(value: string) {
-      this.productDeliveryMethod = value
     },
     SET_PRODUCT_SETTING(value: any) {
       this.productSetting = value
