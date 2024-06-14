@@ -48,7 +48,7 @@ async function setCookie(route: RouteLocationNormalized): Promise<void> {
       expireDate: 7
     }
 
-    console.error('domain :>> ', VITE_DOMAIN_NAME_SELL_SUKI)
+    console.log('domain :>> ', VITE_DOMAIN_NAME_SELL_SUKI)
     console.log('devOnLocal :>> ', devOnLocal)
 
     const date = new Date()
