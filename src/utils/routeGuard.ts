@@ -6,19 +6,40 @@ import { IdentityProvider } from '@/stores/Identity/IdentityProvider'
 const VITE_DOMAIN_NAME_SELL_SUKI = import.meta.env.VITE_DOMAIN_NAME_SELL_SUKI
 const MAIN_PAGE = '/product-list'
 const SESSION_ERR_PAGE = '/session-expired'
+const UnAutorized = 401
+const PermissionDenined = 403
 
 export default function routeGuard(router: Router) {
   router.beforeResolve(async (route) => {
     const storeIframe = useIframe()
     await setQueryStringToStore(route)
+
     try {
-      await setCookie(route)
-      await IdentityProvider.checkSession(storeIframe.refId)
-      if (route.path === SESSION_ERR_PAGE) router.push(MAIN_PAGE)
-    } catch (error) {
-      if (route.path !== SESSION_ERR_PAGE) router.push(SESSION_ERR_PAGE)
+      await checkSession(router, route, storeIframe.refId)
+    } catch (error: any) {
+      handleSessionError(router, route, error)
     }
   })
+}
+
+async function checkSession(router: Router, route: RouteLocationNormalized, refId: string) {
+  await setCookie(route)
+  await IdentityProvider.checkSession(refId)
+  if (route.path === SESSION_ERR_PAGE) {
+    router.push(MAIN_PAGE)
+  }
+}
+
+function handleSessionError(router: Router, route: RouteLocationNormalized, error: any) {
+  const errorStatus: number = error.response?.status
+  const isNoSessionErrorPage = route.path !== SESSION_ERR_PAGE
+
+  if (
+    (errorStatus === UnAutorized && isNoSessionErrorPage) ||
+    (errorStatus === PermissionDenined && isNoSessionErrorPage)
+  ) {
+    router.push(SESSION_ERR_PAGE)
+  }
 }
 
 async function setQueryStringToStore(route: RouteLocationNormalized): Promise<void> {
