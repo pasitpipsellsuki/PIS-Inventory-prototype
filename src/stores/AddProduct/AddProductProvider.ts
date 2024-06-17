@@ -2,6 +2,7 @@ import axios from 'axios'
 import type { AxiosInstance } from 'axios'
 import { HTTP_REQUEST_TIMEOUT, BASE_API_URL, API_KEY } from '@/utils/constants'
 import HttpRequest from '../http_request'
+import router from '@/router'
 
 export class AddProductProvider extends HttpRequest {
   private static instance: AddProductProvider | null = null
@@ -20,10 +21,12 @@ export class AddProductProvider extends HttpRequest {
     this.axios.interceptors.response.use(
       (response) => response,
       (error) => {
-        if (error.response?.status) {
-          console.log('error :>> ', error)
+        if (error.response?.status === 403) {
+          console.log('navigate error')
+
+          router.push('/session-expired')
         }
-        return error
+        throw error
       }
     )
   }
