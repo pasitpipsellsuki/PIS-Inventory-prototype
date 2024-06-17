@@ -22,7 +22,6 @@ export class ProductListProvider extends HttpRequest {
       (response) => response,
       (error) => {
         if (error.response?.status === 403) {
-          console.log('navigate error')
           router.push('/session-expired')
         }
         throw error

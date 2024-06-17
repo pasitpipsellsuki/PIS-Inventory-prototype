@@ -13,8 +13,7 @@ export default function routeGuard(router: Router) {
     try {
       await setCookie(route)
       await IdentityProvider.checkSession()
-      console.log('check session pass')
-      if (route.path !== MAIN_PAGE) router.push(MAIN_PAGE)
+      if (route.path === SESSION_ERR_PAGE) router.push(MAIN_PAGE)
     } catch (error) {
       if (route.path !== SESSION_ERR_PAGE) router.push(SESSION_ERR_PAGE)
     }
