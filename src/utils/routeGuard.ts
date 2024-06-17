@@ -9,10 +9,11 @@ const SESSION_ERR_PAGE = '/session-expired'
 
 export default function routeGuard(router: Router) {
   router.beforeResolve(async (route) => {
+    const storeIframe = useIframe()
     await setQueryStringToStore(route)
     try {
       await setCookie(route)
-      await IdentityProvider.checkSession()
+      await IdentityProvider.checkSession(storeIframe.refId)
       if (route.path === SESSION_ERR_PAGE) router.push(MAIN_PAGE)
     } catch (error) {
       if (route.path !== SESSION_ERR_PAGE) router.push(SESSION_ERR_PAGE)
@@ -23,8 +24,6 @@ export default function routeGuard(router: Router) {
 async function setQueryStringToStore(route: RouteLocationNormalized): Promise<void> {
   return new Promise((resolve) => {
     const storeIframe = useIframe()
-    if (storeIframe.appName) return resolve()
-
     const { app_name, ref_id, page_add_product, page_my_product } = route.query
     if (app_name) storeIframe.SET_APP_NAME(app_name as string)
     if (ref_id) storeIframe.SET_REF_ID(ref_id as string)
@@ -36,12 +35,7 @@ async function setQueryStringToStore(route: RouteLocationNormalized): Promise<vo
 }
 
 async function setCookie(route: RouteLocationNormalized): Promise<void> {
-  const storeIframe = useIframe()
-  const onPIS = storeIframe.appName === ''
-  const devOnLocal = window.location.hostname === 'localhost'
-
   const cookieValue = route.query.cookie
-
   const body: BodyCookie = {
     value: cookieValue ? (cookieValue as string) : '',
     domain_name: VITE_DOMAIN_NAME_SELL_SUKI as DomainNameCookie
