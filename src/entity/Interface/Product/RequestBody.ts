@@ -24,7 +24,6 @@ export interface ReqProductRequestBody {
   tag: string[]
   unit: string
   price: number
-  categoryId: string
   sku: string
   stock: number
   barcode: string

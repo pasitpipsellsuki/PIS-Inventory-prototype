@@ -321,7 +321,6 @@ function createRequestBody() {
     tag: storeProductOnEdit.productTags,
     unit: storeProductOnEdit.productUnit,
     price: storeAddProduct.isOnSingleVariantProduct ? storeProductOnEdit.productPrice : 0,
-    categoryId: "",
     sku: storeAddProduct.isOnSingleVariantProduct ? storeProductOnEdit.productCode : "",
     barcode: storeAddProduct.isOnSingleVariantProduct ? storeProductOnEdit.productBarCode : "",
     stock: storeAddProduct.isOnSingleVariantProduct ? storeProductOnEdit.productStock : 0,
