@@ -8,6 +8,8 @@ const MAIN_PAGE = '/product-list'
 const SESSION_ERR_PAGE = '/session-expired'
 const UnAutorized = 401
 const PermissionDenined = 403
+const BadRequest = 400
+const MsgErrInvalidQureyString = 'invalid query parameter'
 
 export default function routeGuard(router: Router) {
   router.beforeResolve(async (route) => {
@@ -32,11 +34,15 @@ async function checkSession(router: Router, route: RouteLocationNormalized, refI
 
 function handleSessionError(router: Router, route: RouteLocationNormalized, error: any) {
   const errorStatus: number = error.response?.status
-  const isNoSessionErrorPage = route.path !== SESSION_ERR_PAGE
+  const errMessage: string = error.response?.data.error
+  const isSessionErrorPage = route.path == SESSION_ERR_PAGE
+
+  if (isSessionErrorPage) return
 
   if (
-    (errorStatus === UnAutorized && isNoSessionErrorPage) ||
-    (errorStatus === PermissionDenined && isNoSessionErrorPage)
+    errorStatus === UnAutorized ||
+    errorStatus === PermissionDenined ||
+    (errorStatus === BadRequest && errMessage === MsgErrInvalidQureyString)
   ) {
     router.push(SESSION_ERR_PAGE)
   }
