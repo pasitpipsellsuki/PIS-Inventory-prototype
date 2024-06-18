@@ -1,4 +1,4 @@
-import { type BodyCookie, type DomainNameCookie } from '@/entity/Type/Identity/CookieBody'
+import { type BodyCookie, type DomainNameCookie } from '@/entity/Type/Identity/IdentityBody'
 import type { RouteLocationNormalized, Router } from 'vue-router'
 import { useIframe } from '@/stores/Iframe/Iframe'
 import { IdentityProvider } from '@/stores/Identity/IdentityProvider'
