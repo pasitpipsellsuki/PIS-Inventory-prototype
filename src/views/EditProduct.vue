@@ -282,9 +282,7 @@ function onSubmitFormError(error: any) {
   const otherPlatform = storeIframe.appName;
   const isProductDeleted = error.status === 404
 
-  if (isProductDeleted) {
-    setToastErrorMessageProductdeleted()
-  }
+  setToastErrorMessageProductdeleted(error.status)
 
   if (otherPlatform) {
     const errorMessage = `${storeProductOnEdit.errMsgToastEditProduct.mainMsg} ${storeProductOnEdit.errMsgToastEditProduct.subMsg}`
@@ -423,8 +421,10 @@ async function openToastErrorPIS(isProductDeleted: boolean) {
   closeToastEditProduct()
 }
 
-function setToastErrorMessageProductdeleted() {
-  storeProductOnEdit.SET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT("ไม่สามารถบันทึกได้", "เนื่องจากสินค้าถูกลบออกจากระบบแล้ว")
+function setToastErrorMessageProductdeleted(errorStatus: number) {
+  if (errorStatus === 404) {
+    storeProductOnEdit.SET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT("ไม่สามารถบันทึกได้", "เนื่องจากสินค้าถูกลบออกจากระบบแล้ว")
+  }
 }
 
 function resetToastEditMsg() {
