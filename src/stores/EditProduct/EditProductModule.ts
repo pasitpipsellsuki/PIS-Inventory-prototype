@@ -5,6 +5,7 @@ import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import type { Product } from '../../entity//Type/Product/Product'
 import type { storeSettingItems } from '@/entity/Type/Product/SettingItems'
+import type { ErrMsgToastEditProduct } from '@/entity/Type/toast/editToast'
 
 export const useEditProduct = defineStore('edit-product', {
   state: () => ({
@@ -27,7 +28,12 @@ export const useEditProduct = defineStore('edit-product', {
     productType: '',
     skuRunningNumber: 0,
     skuRunningNumberTemp: 0,
-    isOpenToastEditProduct: false
+    isOpenToastEditProduct: false,
+    isToastEditProductError: false,
+    errMsgToastEditProduct: {
+      mainMsg: 'บันทึกการเปลี่ยนแปลงไม่สำเร็จ',
+      subMsg: 'ข้อมูลสินค้าไม่ได้รับการบันทึก'
+    } as ErrMsgToastEditProduct
   }),
   actions: {
     async editProduct(body: any, productId: string) {
@@ -35,11 +41,7 @@ export const useEditProduct = defineStore('edit-product', {
         const resp = await EditProductProvider.editProduct(body, productId)
         return resp.data
       } catch (err: any) {
-        if (err.response?.data) {
-          const message = err.response?.data.error
-          throw new Error(`unknown error: ${message}`)
-        }
-        throw new Error(`unknown error: ${err}`)
+        throw { data: err.response?.data, status: err.response?.status }
       }
     },
     async uploadProductImageOnEdit(productImage: any, index: number) {
@@ -192,6 +194,17 @@ export const useEditProduct = defineStore('edit-product', {
     },
     SET_IS_OPEN_TOAST_EDIT_PRODUCT(value: boolean) {
       this.isOpenToastEditProduct = value
+    },
+    SET_IS_ERROR_TOAST_EDIT_PRODUCT(value: boolean) {
+      this.isToastEditProductError = value
+    },
+    SET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT(mainMsg: string, subMsg: string) {
+      this.errMsgToastEditProduct.mainMsg = mainMsg
+      this.errMsgToastEditProduct.subMsg = subMsg
+    },
+    RESET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT() {
+      this.errMsgToastEditProduct.mainMsg = 'บันทึกการเปลี่ยนแปลงไม่สำเร็จ'
+      this.errMsgToastEditProduct.subMsg = 'ข้อมูลสินค้าไม่ได้รับการบันทึก'
     }
   }
 })

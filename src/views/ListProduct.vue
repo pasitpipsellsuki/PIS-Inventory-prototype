@@ -7,7 +7,9 @@
         <ProductTableContant />
         <ProductTablePagination />
         <AddProductToast :isOpenToast="storeAddProduct.isOpenToastAddProduct" />
-        <EditProductToast :isOpenToast="storeProductOnEdit.isOpenToastEditProduct" />
+        <EditProductToast :isOpenToast="storeProductOnEdit.isOpenToastEditProduct"
+          :is-error="storeProductOnEdit.isToastEditProductError"
+          :toastErrorMessage="storeProductOnEdit.errMsgToastEditProduct" />
       </CenterContainer>
     </div>
   </section>

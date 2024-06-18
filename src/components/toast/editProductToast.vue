@@ -11,8 +11,8 @@
         <div v-else>
           <ssk-icon name="outline-exclamation-circle" color="red" size="lg"></ssk-icon>
           <ssk-text class="toast-title" color="#6B7280" size="md">
-            <span style="font-weight: 500; color: #1F2937;">ไม่สามารถบันทึกได้</span>
-            เนื่องจากสินค้าถูกลบออกจากระบบแล้ว</ssk-text>
+            <span style="font-weight: 500; color: #1F2937;">{{ toastErrorMessage.mainMsg }}</span>
+            {{ toastErrorMessage.subMsg }}</ssk-text>
         </div>
       </div>
 
@@ -22,8 +22,10 @@
 </template>
 
 <script setup lang="ts">
+import type { ErrMsgToastEditProduct } from '@/entity/Type/toast/editToast'
 
-const { isOpenToast, isError } = defineProps({
+
+const { isOpenToast, isError, toastErrorMessage } = defineProps({
   isOpenToast: {
     type: Boolean,
     default: true,
@@ -31,6 +33,13 @@ const { isOpenToast, isError } = defineProps({
   isError: {
     type: Boolean,
     default: false
+  },
+  toastErrorMessage: {
+    type: Object as () => ErrMsgToastEditProduct, // Ensure proper type definition
+    default: () => ({
+      mainMsg: "บันทึกการเปลี่ยนแปลงไม่สำเร็จ",
+      subMsg: "ข้อมูลสินค้าไม่ได้รับการบันทึก"
+    })
   }
 });
 
