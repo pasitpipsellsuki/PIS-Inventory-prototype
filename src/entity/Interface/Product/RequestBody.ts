@@ -31,7 +31,6 @@ export interface ReqProductRequestBody {
   images: ReqProductImage[]
   variant: ReqProductVariantItem[]
   variant_option: ReqVariantItems[]
-  delivery_method: string
   customer_inputs: any[]
   metaData: {}
   type: string

@@ -58,10 +58,8 @@
       </div>
 
       <div ref="settingRef">
-        <product-setting ref="productSettingRef"
-          v-if="settingProp !== null && deliveryMethodProp !== '' && isPhysicalProduct !== null" :onEdit="true"
-          :productPhysical="isPhysicalProduct" :productDeliveryMethodProp="deliveryMethodProp"
-          :productSettingProp="settingProp" />
+        <product-setting ref="productSettingRef" v-if="settingProp !== null && isPhysicalProduct !== null" :onEdit="true"
+          :productPhysical="isPhysicalProduct" :productSettingProp="settingProp" />
       </div>
     </div>
 
@@ -161,8 +159,6 @@ const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null 
 
 const settingProp = ref<SettingItems[] | null>(null)
 const variantDetailsProp = ref<{} | null>(null)
-
-const deliveryMethodProp = ref("")
 
 const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
 const whiteListArray = WHITE_LIST_URL.split(',');
@@ -345,7 +341,6 @@ function createRequestBody() {
       values: value.subVariant,
       type: 'input-text'
     })),
-    delivery_method: storeProductOnEdit.productDeliveryMethod,
     customer_inputs: storeProductOnEdit.productSetting,
     metaData: {},
     type: storeProductOnEdit.productItemById.productType,
@@ -575,9 +570,6 @@ function createSettingArr() {
 function formatPropSetting() {
   const responseArrSetting = createSettingArr()
   settingProp.value = responseArrSetting;
-
-  const respDeliveryMethod = storeProductOnEdit.productItemById.deliveryMethod
-  deliveryMethodProp.value = respDeliveryMethod
 }
 
 function createkeyVariantDetail(variantCombination: { key: string, value: string }[]): string {

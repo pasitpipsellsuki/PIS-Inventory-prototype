@@ -46,7 +46,7 @@
 
       <div ref="settingRef">
         <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef" :onEdit="false"
-          :productSettingProp="[]" :productDeliveryMethodProp="''" />
+          :productSettingProp="[]" />
       </div>
 
       <AddProductToast :isOpenToast="isOpenToastError" :is-error="true" />
@@ -349,7 +349,6 @@ function createRequestBody() {
       key: value.variant,
       values: value.subVariant
     })),
-    delivery_method: storeAddProduct.productDeliveryMethod,
     customer_inputs: storeAddProduct.productSetting,
     metaData: {},
     type: productType.value as string,

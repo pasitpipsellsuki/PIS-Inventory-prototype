@@ -308,14 +308,13 @@ import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Typ
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 import { callEventProductList } from '@/utils/queryStringProductList'
 
-const { productPhysical, productSettingProp, productDeliveryMethodProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'productDeliveryMethodProp', 'onEdit']);
+const { productPhysical, productSettingProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'onEdit']);
 const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
 const whiteListArray = WHITE_LIST_URL.split(',');
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 const storeIframe = useIframe()
 
-const defaultCreateProductDeliveryMethod = productPhysical ? 'รับส่งหน้าร้าน' : "ส่งทางอีเมล/ SMS";
 let expandCustomerInput = ref(true)
 const isInteractSetting = ref(false)
 const deleteCustomerInputName = ref("");
@@ -1094,10 +1093,6 @@ watch(customerInputs.value, () => {
 })
 
 onMounted(() => {
-  onEdit ?
-    storeProductOnEdit.SET_PRODUCT_DELIVERY_METHOD(productDeliveryMethodProp)
-    : storeAddProduct.SET_PRODUCT_DELIVERY_METHOD(defaultCreateProductDeliveryMethod)
-
   resetSettingStore()
   resetsetStatusInteractionSetting()
   if (onEdit) setValueCustomerInputToStore();
