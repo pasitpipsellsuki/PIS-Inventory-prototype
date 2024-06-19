@@ -330,7 +330,6 @@ function createRequestBody() {
     tag: storeAddProduct.productTag,
     unit: storeAddProduct.productUnit,
     price: storeAddProduct.isOnSingleVariantProduct ? storeAddProduct.productPrice : 0,
-    categoryId: "",
     sku: storeAddProduct.isOnSingleVariantProduct ? storeAddProduct.productCode : "",
     barcode: storeAddProduct.isOnSingleVariantProduct ? storeAddProduct.productBarCode : "",
     stock: storeAddProduct.isOnSingleVariantProduct ? storeAddProduct.productStock : 0,
