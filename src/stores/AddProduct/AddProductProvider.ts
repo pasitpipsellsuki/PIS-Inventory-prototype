@@ -16,6 +16,16 @@ export class AddProductProvider extends HttpRequest {
 
     this.axios.defaults.headers = HttpRequest.getInstanceHeaders()
     this.setHeader('x-api-key', API_KEY)
+
+    this.axios.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (error.response?.status) {
+          console.log('error :>> ', error)
+        }
+        return error
+      }
+    )
   }
 
   static getInstance() {
