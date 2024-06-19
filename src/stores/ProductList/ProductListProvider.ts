@@ -10,7 +10,7 @@ function setCookie(name: string, value: string, days: number) {
     date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000)
     expires = '; expires=' + date.toUTCString()
   }
-  document.cookie = `${name}=${value || ''}${expires}; path=/; SameSite=Lax`
+  document.cookie = `${name}=${value || ''}${expires}; Domain=.dev.sellsuki.com; path=/;`
 }
 
 export class ProductListProvider extends HttpRequest {
@@ -38,8 +38,8 @@ export class ProductListProvider extends HttpRequest {
   static async getProducts(queryParams: any) {
     const instance = this.getInstance()
     setCookie(
-      'cookie_session',
-      'MTcxNzQ4NTY2NXxFN2kwcWxwdERBRTFwZHZMUElfcDQ2MGhxTU93N3lsT1J6V2dLZlJyNGV0M09KRjVnd3pwa01vMEl5R1JUbGRnWWFQck12ZkZXRUs3bGpnNXdieTByYWNQRTNKT2xCUGY4OExTbTdQbUJrWFRSNldqVk8xWXg4aTVLUTFoTGJNWE4wNTVVbkFOaDAxNERVZFEyM3ZIWUg1YV9BRDY2Zl9RQWVhcThXRW16N29NZ3UtVXBDNGVrQWxhRWpGcmRfSlZZZmVQaTc4NHZJUlJxU3FnWGZVcVRKcHlnWnRKTDBtbmM1WDdXc1loZEtiM3I0dDdDeXpyaUhuOWU4dUJycnEtSnpBN3RfVFBVYTF6dEhXTHIzb0hKdz09fHZBEV2ennsfiCTcUjlZOr5_QRGsAHKVN9m63-7t0Lwb',
+      'sellsuki_session',
+      'MTcxNzQ4OTQ4MHxyS0Y3VDl3dndEdFp1b3NLXy01cGJ2UnJXVWZKUW5vVHBrV183bjNnc2Y5dWZFdU5Cb2NhVllGdEJnTUZySjhIUW1fSGpYaGJlcGM3VXk0QmlmUFBrcmh5a1M2eF91Wk1XWDl5c3VkMG80R0pWS3FLSllZb0hiT09adFN2Wm1XRk1nYmRjcTJhMjRmcl9zZjJPcnBOeDRwTi1mTllHUDhiclRWRFB6MG9zWWRQcHY5V1d5UmxoM0ZuUWZ3M0FmYUFmeEpVUVpnbGZqbTBvVnpRNm5DWmtSVmJpR0NFNFlLYnVEczl2Nlp5Zm45OGxQOWNhZTJ5VDFNQ09RSnhleFp2bUFIZk5tWTBweGRPV1lvblI0VVJ8njJq_Y6iEdJsSA1W595vInTDp-DpIVxy7ldclSqp8gM=',
       1
     )
     return instance.axios.get('/products', { params: queryParams })
