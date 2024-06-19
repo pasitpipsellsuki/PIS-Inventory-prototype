@@ -2,7 +2,6 @@ import axios from 'axios'
 import type { AxiosInstance } from 'axios'
 import { HTTP_REQUEST_TIMEOUT, BASE_API_URL, API_KEY } from '@/utils/constants'
 import HttpRequest from '../http_request'
-import type { BodyCookie } from '@/entity/Type/Identity/IdentityBody'
 
 export class IdentityProvider extends HttpRequest {
   private static instance: IdentityProvider | null = null
@@ -24,11 +23,6 @@ export class IdentityProvider extends HttpRequest {
       this.instance = new IdentityProvider()
     }
     return this.instance
-  }
-
-  static async setCookie(body: BodyCookie) {
-    const instance = this.getInstance()
-    return instance.axios.post(`/setcookie`, body)
   }
 
   static async checkSession(refId: string) {
