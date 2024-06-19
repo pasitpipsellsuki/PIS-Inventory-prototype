@@ -42,8 +42,8 @@ export class IdentityProvider extends HttpRequest {
     return instance.axios.post(`/setcookie`, body)
   }
 
-  static async checkSession() {
+  static async checkSession(refId: string) {
     const instance = this.getInstance()
-    return instance.axios.get(`/session`)
+    return instance.axios.get(`/session/refID/${refId}`)
   }
 }
