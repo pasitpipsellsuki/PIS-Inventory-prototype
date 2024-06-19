@@ -2,7 +2,6 @@ import axios from 'axios'
 import type { AxiosInstance } from 'axios'
 import { HTTP_REQUEST_TIMEOUT, BASE_API_URL, API_KEY } from '@/utils/constants'
 import HttpRequest from '../http_request'
-import router from '@/router'
 import type { BodyCookie } from '@/entity/Type/Identity/CookieBody'
 
 export class IdentityProvider extends HttpRequest {
@@ -18,16 +17,6 @@ export class IdentityProvider extends HttpRequest {
 
     this.axios.defaults.headers = HttpRequest.getInstanceHeaders()
     this.setHeader('x-api-key', API_KEY)
-
-    this.axios.interceptors.response.use(
-      (response) => response,
-      (error) => {
-        if (error.response?.status === 403) {
-          router.push('/session-expired')
-        }
-        throw error
-      }
-    )
   }
 
   static getInstance() {
