@@ -149,7 +149,6 @@ const productSettingRef = ref<InstanceType<typeof ProductSetting> | null>(null)
 const isOpenToastError = ref(false)
 
 const scrollPosition = ref(window.scrollY)
-
 const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
   basicInfo: { name: "ข้อมูลทั่วไป", ref: basicInfoRef },
   assets: { name: "ภาพและไฟล์", ref: assetsRef },
@@ -268,8 +267,8 @@ async function onSubmitForm() {
     onSubmitFormSuccess()
   }
   catch (error) {
-    onSubmitFormError()
-    return error
+    onSubmitFormError(error)
+    return
   }
 }
 
@@ -279,15 +278,21 @@ function onSubmitFormSuccess() {
   openToastSuccess()
 }
 
-function onSubmitFormError() {
+function onSubmitFormError(error: any) {
   const otherPlatform = storeIframe.appName;
+  const isProductDeleted = error.status === 404
+
+  if (isProductDeleted) {
+    setToastErrorMessageProductdeleted()
+  }
 
   if (otherPlatform) {
-    openToastOtherPlatform("บันทึกการเปลี่ยนแปลงไม่สำเร็จข้อมูลสินค้าไม่ได้รับการบันทึก")
+    const errorMessage = `${storeProductOnEdit.errMsgToastEditProduct.mainMsg} ${storeProductOnEdit.errMsgToastEditProduct.subMsg}`
+    openToastOtherPlatform(errorMessage)
     return
   }
 
-  openToastErrorPIS()
+  openToastErrorPIS(isProductDeleted)
 }
 
 function openToastOtherPlatform(msg: string, isSuccess: boolean = true) {
@@ -379,8 +384,12 @@ const isButtonSubmitDisabled = computed(() => {
 });
 
 function closeToastEditProduct() {
-  isOpenToastError.value = false;
-  storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(false)
+  setTimeout(() => {
+    isOpenToastError.value = false;
+    storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(false)
+    storeProductOnEdit.SET_IS_ERROR_TOAST_EDIT_PRODUCT(false)
+    resetToastEditMsg()
+  }, 3000);
 }
 
 function openToastSuccess() {
@@ -398,18 +407,28 @@ function openToastSuccess() {
 async function openToastSuccessPIS() {
   router.push("/product-list")
   storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(true)
-
-  setTimeout(() => {
-    closeToastEditProduct()
-  }, 3000);
+  closeToastEditProduct()
 }
 
-async function openToastErrorPIS() {
-  isOpenToastError.value = true;
-
-  setTimeout(() => {
+async function openToastErrorPIS(isProductDeleted: boolean) {
+  if (isProductDeleted) {
+    storeProductOnEdit.SET_IS_ERROR_TOAST_EDIT_PRODUCT(true)
+    router.push("/product-list")
+    storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(true)
     closeToastEditProduct()
-  }, 3000);
+    return
+  }
+
+  isOpenToastError.value = true;
+  closeToastEditProduct()
+}
+
+function setToastErrorMessageProductdeleted() {
+  storeProductOnEdit.SET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT("ไม่สามารถบันทึกได้", "เนื่องจากสินค้าถูกลบออกจากระบบแล้ว")
+}
+
+function resetToastEditMsg() {
+  storeProductOnEdit.RESET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT()
 }
 
 function cancelForm() {
