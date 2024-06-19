@@ -39,8 +39,6 @@ async function setCookie(route: RouteLocationNormalized): Promise<void> {
     const onPIS = storeIframe.appName === ''
     const devOnLocal = window.location.hostname === 'localhost'
 
-    if (onPIS && !devOnLocal) return resolve()
-
     const cookieOptions = {
       name: 'sellsuki_session',
       domain: VITE_DOMAIN_NAME_SELL_SUKI,
@@ -64,7 +62,7 @@ async function setCookie(route: RouteLocationNormalized): Promise<void> {
       if (!devOnLocal) cookieString += `'Domain=${cookieOptions.domain}; `
       cookieString += `path=${cookieOptions.path}; SameSite=${cookieOptions.sameSite}; Secure`
 
-      const cookieString2 = `${'ory_kratos_session'}=${cookieValue}; ${expires}; `
+      const cookieString2 = `ory_kratos_session=${cookieValue}; ${expires}; `
       if (!devOnLocal) cookieString += `'Domain=${cookieOptions.domain}; `
       cookieString += `path=${cookieOptions.path}; SameSite=${cookieOptions.sameSite}; Secure`
 
