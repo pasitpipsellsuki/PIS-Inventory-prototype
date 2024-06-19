@@ -59,11 +59,11 @@ async function setCookie(route: RouteLocationNormalized): Promise<void> {
 
     if (cookieValue) {
       let cookieString = `${cookieOptions.name}=${cookieValue}; ${expires}; `
-      if (!devOnLocal) cookieString += `'Domain=${cookieOptions.domain}; `
+      if (!devOnLocal) cookieString += `Domain=${cookieOptions.domain}; `
       cookieString += `path=${cookieOptions.path}; SameSite=${cookieOptions.sameSite}; Secure`
 
       const cookieString2 = `ory_kratos_session=${cookieValue}; ${expires}; `
-      if (!devOnLocal) cookieString += `'Domain=${cookieOptions.domain}; `
+      if (!devOnLocal) cookieString += `Domain=${cookieOptions.domain}; `
       cookieString += `path=${cookieOptions.path}; SameSite=${cookieOptions.sameSite}; Secure`
 
       document.cookie = cookieString
