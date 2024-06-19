@@ -4,27 +4,23 @@ export const useIframe = defineStore('iframe', {
   state: () => {
     return {
       appName: '',
-      companyId: '',
-      storeId: '',
-      page_add_product: '',
-      page_my_product: ''
+      refId: '',
+      pageAddProduct: '',
+      pageMyProudct: ''
     }
   },
   actions: {
     SET_APP_NAME(name: string) {
       this.appName = name
     },
-    setCompanyId(id: string) {
-      this.companyId = id
+    SET_REF_ID(id: string) {
+      this.refId = id
     },
-    setStoreId(id: string) {
-      this.storeId = id
+    SET_PAGE_ADD_PRODUCT(page: string) {
+      this.pageAddProduct = page
     },
-    setPageAddProduct(page: string) {
-      this.page_add_product = page
-    },
-    setPageMyProduct(page: string) {
-      this.page_my_product = page
+    SET_PAGE_MY_PRODUCT(page: string) {
+      this.pageMyProudct = page
     }
   }
 })

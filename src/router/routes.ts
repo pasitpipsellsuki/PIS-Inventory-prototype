@@ -4,7 +4,8 @@ export const routes = [
     name: 'home',
     component: () => import('@/views/ListProduct.vue'),
     meta: {
-      header: 'Dashboard'
+      header: 'Dashboard',
+      requireAuth: true
     }
   },
   {
@@ -12,7 +13,8 @@ export const routes = [
     name: 'add-product',
     component: () => import('@/views/AddProduct.vue'),
     meta: {
-      header: 'AddProduct'
+      header: 'AddProduct',
+      requireAuth: true
     }
   },
   {
@@ -20,7 +22,8 @@ export const routes = [
     name: 'edit-product',
     component: () => import('@/views/EditProduct.vue'),
     meta: {
-      header: 'EditProduct'
+      header: 'EditProduct',
+      requireAuth: true
     }
   },
   {
@@ -28,7 +31,8 @@ export const routes = [
     name: 'product-list',
     component: () => import('@/views/ListProduct.vue'),
     meta: {
-      header: 'ListProduct'
+      header: 'ListProduct',
+      requireAuth: true
     }
   },
   {
@@ -36,7 +40,8 @@ export const routes = [
     name: 'select-product-type',
     component: () => import('@/views/SelectProductType.vue'),
     meta: {
-      header: 'SelectProductType'
+      header: 'SelectProductType',
+      requireAuth: true
     }
   },
   {
@@ -44,7 +49,16 @@ export const routes = [
     name: 'add-product',
     component: () => import('@/views/AddProduct.vue'),
     meta: {
-      header: 'AddProduct'
+      header: 'AddProduct',
+      requireAuth: true
+    }
+  },
+  {
+    path: '/session-expired',
+    name: 'session-expired',
+    component: () => import('@/views/SessionExpired.vue'),
+    meta: {
+      header: 'sessionExpired'
     }
   }
 ]

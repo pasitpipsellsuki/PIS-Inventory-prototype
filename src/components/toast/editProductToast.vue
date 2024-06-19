@@ -3,9 +3,12 @@
     <div class="toast-body">
       <div class="toast-body-content">
         <ssk-icon name="outline-check-circle" color="success" size="lg"></ssk-icon>
-        <ssk-text class="toast-title" color="#1F2937" size="md">
+        <ssk-text class="toast-title" color="#1F2937" size="md" v-if="!isError">
           <span style="font-weight: 500;">บันทึกการเปลี่ยนแปลงสำเร็จ</span>
           ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย</ssk-text>
+        <ssk-text class="toast-title" color="#red" size="md" v-else>
+          <span style="font-weight: 500;">บันทึกการเปลี่ยนแปลงไม่สำเร็จ</span>
+          ข้อมูลสินค้าไม่ได้รับการบันทึก</ssk-text>
       </div>
 
 
@@ -15,10 +18,14 @@
 
 <script setup lang="ts">
 
-const { isOpenToast } = defineProps({
+const { isOpenToast, isError } = defineProps({
   isOpenToast: {
     type: Boolean,
     default: true,
+  },
+  isError: {
+    type: Boolean,
+    default: false
   }
 });
 

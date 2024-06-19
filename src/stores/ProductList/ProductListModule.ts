@@ -34,8 +34,7 @@ export const useProductList = defineStore('productlist', {
       keyword: '',
       type: '',
       updated_at: '',
-      company_id: storeIframe.companyId ? storeIframe.companyId : 'PISCompanyID',
-      store_id: storeIframe.storeId ? storeIframe.storeId : 'PISStoreID'
+      refId: storeIframe.refId
     } as ProductItemParams,
     currentPage: 1
   }),
@@ -49,8 +48,7 @@ export const useProductList = defineStore('productlist', {
         keyword: params.keyword,
         type: params.type,
         updated_at: params.updated_at,
-        company_id: params.company_id,
-        store_id: params.store_id
+        ref_id: params.refId
       }
       try {
         const resp = await ProductListProvider.getProducts(query)
@@ -103,8 +101,7 @@ export const useProductList = defineStore('productlist', {
           })) as VariantItems[],
           productVariantDetails: resp.data.variant,
           productAction: '',
-          productCompanyId: resp.data.company_id,
-          productStoreId: resp.data.store_id
+          refId: resp.data.ref_id
         }
         this.SET_PRODUCT_ITEM_BY_ID(results)
       } catch (err) {
@@ -114,8 +111,7 @@ export const useProductList = defineStore('productlist', {
 
     async deleteProductById(id: string) {
       try {
-        const companyId = storeIframe.companyId ? storeIframe.companyId : 'PISCompanyID'
-        await ProductListProvider.deleteProductById(id, companyId)
+        await ProductListProvider.deleteProductById(id, storeIframe.refId)
       } catch (err) {
         throw new Error(`delete product item failed: ${err}`)
       }

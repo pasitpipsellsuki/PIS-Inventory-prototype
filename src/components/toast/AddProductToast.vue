@@ -3,7 +3,9 @@
     <div class="toast-body">
       <div class="toast-body-content">
         <ssk-icon name="solid-exclamation-circle" size="lg"></ssk-icon>
-        <ssk-text class="toast-title" color="#1F2937" size="md">บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ</ssk-text>
+        <ssk-text class="toast-title" color="#1F2937" size="md" v-if="!isError">บันทึกข้อมูลสินค้า /
+          บริการใหม่สำเร็จ</ssk-text>
+        <ssk-text class="toast-title" color="red" size="md" v-else>บันทึกข้อมูลสินค้า / บริการใหม่ไม่สำเร็จ</ssk-text>
       </div>
 
 
@@ -13,10 +15,14 @@
 
 <script setup lang="ts">
 
-const { isOpenToast } = defineProps({
+const { isOpenToast, isError } = defineProps({
   isOpenToast: {
     type: Boolean,
     default: true,
+  },
+  isError: {
+    type: Boolean,
+    default: false
   }
 });
 

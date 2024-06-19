@@ -236,7 +236,7 @@ function checkAvailableProductCode() {
   }
   nameTimer.value = setTimeout(async () => {
     try {
-      const result = await store.checkAvailableProductCode(productCode.value, storeIframe.companyId);
+      const result = await store.checkAvailableProductCode(productCode.value, storeIframe.refId);
 
 
       if (onEdit) {

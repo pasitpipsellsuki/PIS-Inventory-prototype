@@ -49,7 +49,7 @@
           :productSettingProp="[]" :productDeliveryMethodProp="''" />
       </div>
 
-      <AddProductToast :isOpenToast="isOpenToastAddProduct" />
+      <AddProductToast :isOpenToast="isOpenToastError" :is-error="true" />
 
     </div>
 
@@ -107,8 +107,7 @@ import { useIframe } from "@/stores/Iframe/Iframe"
 
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
-import type { ProductImage } from 'src/entity/Interface/Product/RequestBody'
-import type { ProductRequestBody } from 'src/entity/Interface/Product/RequestBody'
+import type { ReqProductRequestBody, ReqProductImage } from 'src/entity/Interface/Product/RequestBody'
 import { callEventProductList } from '@/utils/queryStringProductList';
 
 defineOptions({
@@ -145,7 +144,7 @@ const productVariantRef = ref<InstanceType<typeof ProductVariants> | null>(null)
 const productSettingRef = ref<InstanceType<typeof ProductSetting> | null>(null)
 
 const scrollPosition = ref(window.scrollY)
-const isOpenToastAddProduct = ref(false)
+const isOpenToastError = ref(false)
 
 const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
   basicInfo: { name: "ข้อมูลทั่วไป", ref: basicInfoRef },
@@ -153,14 +152,6 @@ const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null 
   variations: { name: "ตัวเลือกสินค้า", ref: variationsRef },
   setting: { name: "ตั้งค่าสินค้า", ref: settingRef }
 };
-
-const cancelModelOnFilledForm = ref({
-  show: false
-})
-
-const cancelModelOnEmptyForm = ref({
-  show: false
-})
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll);
@@ -231,23 +222,13 @@ function navigateToProductListPIS() {
   productListStore.RESET_PRODUCT_FILTER_KEYWORD()
   productListStore.RESET_PRODUCT_FILTER_TYPE()
   resetPagination()
-
-  cancelModelOnFilledForm.value.show = false;
-  cancelModelOnEmptyForm.value.show = false;
-
-  storeAddProduct.productName = "";
-  storeAddProduct.productDescription = "";
-  storeAddProduct.productTag = [];
-  storeAddProduct.productUnit = "";
-  storeAddProduct.productMainVariant = [] as VariantItems[]
-  storeAddProduct.productImages = [] as ProductImage[]
-  storeAddProduct.productSetting = [] as any
+  resetStoreAdd()
 
   router.push('/product-list');
 }
 
 function navigateToProductListOtherPlatform() {
-  const url = new URL(storeIframe.page_my_product as string)
+  const url = new URL(storeIframe.pageMyProudct as string)
   const data = {
     topic: 'pis.product.redirect',
     sender: 'pis.product',
@@ -257,9 +238,6 @@ function navigateToProductListOtherPlatform() {
 }
 
 function OnCloseFormModel() {
-  cancelModelOnFilledForm.value.show = false
-  cancelModelOnEmptyForm.value.show = false;
-
   const modalDelete1 = document.getElementById("modal-delete1")
   modalDelete1?.removeAttribute("show")
 }
@@ -314,42 +292,38 @@ async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
     await storeAddProduct.addProduct(requestBody);
-  } catch (error) {
-    openToastOtherPlatform("บันทึกข้อมูลสินค้า / บริการใหม่ไม่สำเร็จ", false);
-    return error;
-  } finally {
     onSubmitFormSuccess()
+  } catch (error) {
+    onSubmitFormError()
+    return error;
   }
 }
 
 function onSubmitFormSuccess() {
-  const otherPlatform = storeIframe.appName;
-  const page_my_product = storeIframe.page_my_product;
-
   resetPagination();
-  storeAddProduct.SET_PRODUCT_IMAGE_ARRAY([])
-  productListStore.RESET_PRODUCT_FILTER_KEYWORD()
-  productListStore.RESET_PRODUCT_FILTER_TYPE()
+  resetProductListStore();
+  resetDataInStore()
+  openToastSuccess()
+}
+
+function onSubmitFormError() {
+  const otherPlatform = storeIframe.appName;
 
   if (otherPlatform) {
-    redicrectOtherPlatform(page_my_product as string);
-    openToastOtherPlatform("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ");
+    openToastOtherPlatform("บันทึกข้อมูลสินค้า / บริการใหม่ไม่สำเร็จ", false);
     return
   }
 
-  onOpenToastAddProduct();
+  openToastErrorPIS();
 }
 
-
 function createRequestBody() {
-  const appName = storeIframe.appName
-
-  const images: ProductImage[] = storeAddProduct.productImages.map((image: any) => ({
+  const images: ReqProductImage[] = storeAddProduct.productImages.map((image: any) => ({
     id: image.id,
     image_url: image.image_url,
   }));
 
-  const requestBody: ProductRequestBody = {
+  const requestBody: ReqProductRequestBody = {
     name: storeAddProduct.productName,
     code: storeAddProduct.productCode,
     description: storeAddProduct.productDescription,
@@ -359,13 +333,13 @@ function createRequestBody() {
     categoryId: "",
     sku: storeAddProduct.isOnSingleVariantProduct ? storeAddProduct.productCode : "",
     barcode: storeAddProduct.isOnSingleVariantProduct ? storeAddProduct.productBarCode : "",
-    stock: storeAddProduct.isOnSingleVariantProduct ? storeAddProduct.productStock : "",
+    stock: storeAddProduct.isOnSingleVariantProduct ? storeAddProduct.productStock : 0,
     images: images,
     variant: Object.values(storeAddProduct.productVariant).map((variant) => ({
       name: variant.name,
       barcode: variant.barcode,
       sku: variant.sku,
-      stock: variant.stock,
+      stock: parseInt(variant.stock),
       price: parseFloat(variant.price),
       images: variant.images,
       available: variant.available,
@@ -373,15 +347,13 @@ function createRequestBody() {
     })),
     variant_option: Object.values(storeAddProduct.productMainVariant).map((value) => ({
       key: value.variant,
-      values: value.subVariant,
-      type: 'input-text'
+      values: value.subVariant
     })),
     delivery_method: storeAddProduct.productDeliveryMethod,
     customer_inputs: storeAddProduct.productSetting,
     metaData: {},
     type: productType.value as string,
-    company_id: appName ? storeIframe.companyId : 'PISCompanyID',
-    store_id: appName ? storeIframe.storeId : 'PISStoreID',
+    ref_id: storeIframe.refId,
     sku_running_number: storeAddProduct.skuRunningNumber,
   }
   if (
@@ -415,14 +387,27 @@ const isButtonSubmitDisabled = computed(() => {
 });
 
 function onCloseToastAddProduct() {
-  isOpenToastAddProduct.value = false;
+  isOpenToastError.value = false;
   storeAddProduct.SET_IS_OPEN_TOAST_ADD_PRODUCT(false)
 }
 
-async function onOpenToastAddProduct() {
+function openToastSuccess() {
+  const otherPlatform = storeIframe.appName;
+  const pageMyProudct = storeIframe.pageMyProudct;
+
+  if (otherPlatform) {
+    redicrectOtherPlatform(pageMyProudct as string);
+    openToastOtherPlatform("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ");
+    return
+  }
+
+  openToastSuccessPIS();
+}
+
+
+async function openToastSuccessPIS() {
   router.push("/product-list")
 
-  isOpenToastAddProduct.value = true
   storeAddProduct.SET_IS_OPEN_TOAST_ADD_PRODUCT(true)
 
   setTimeout(() => {
@@ -430,6 +415,13 @@ async function onOpenToastAddProduct() {
   }, 3000);
 }
 
+async function openToastErrorPIS() {
+  isOpenToastError.value = true;
+
+  setTimeout(() => {
+    onCloseToastAddProduct()
+  }, 3000);
+}
 
 const isFormNotFilled = computed(() => {
 
@@ -468,8 +460,8 @@ function openToastOtherPlatform(msg: string, isSuccess: boolean = true) {
   callEventProductList(topic, sender, payload)
 }
 
-function redicrectOtherPlatform(page_add_product: string) {
-  const url = new URL(page_add_product as string)
+function redicrectOtherPlatform(routeAddProduct: string) {
+  const url = new URL(routeAddProduct as string)
   const topic = 'pis.product.redirect';
   const sender = 'pis.product';
   const payload = { origin: url.origin, path: url.pathname }
@@ -482,15 +474,41 @@ function resetPagination() {
   productListStore.RESET_CURRENT_PAGE();
 }
 
-function resetDataInStore() {
-  storeAddProduct.productBarCode = "";
-  storeAddProduct.productStock = "";
-  storeAddProduct.productPrice = 0;
-  storeAddProduct.SET_IS_ON_SINGLE_VARIANTS(true)
+function resetProductListStore() {
+  productListStore.RESET_PRODUCT_FILTER_KEYWORD()
+  productListStore.RESET_PRODUCT_FILTER_TYPE()
+}
 
-  storeProductOnEdit.productBarCode = "";
-  storeProductOnEdit.productStock = "";
-  storeProductOnEdit.productPrice = 0;
+function resetDataInStore() {
+  resetStoreAdd()
+  resetStoreEdit()
+}
+
+function resetStoreAdd() {
+  storeAddProduct.SET_PRODUCT_NAME("")
+  storeAddProduct.SET_PRODUCT_DESCRIPTION("")
+  storeAddProduct.SET_PRODUCT_TAG([])
+  storeAddProduct.SET_PRODUCT_UNIT("")
+  storeAddProduct.SET_PRODUCT_IMAGE_ARRAY([])
+  storeAddProduct.SET_PRODUCT_MAIN_VARIANT([])
+  storeAddProduct.SET_PRODUCT_SETTING([])
+  storeAddProduct.SET_PRODUCT_BARCODE("")
+  storeAddProduct.SET_PRODUCT_STOCK(0)
+  storeAddProduct.SET_PRODUCT_PRICE("0")
+  storeAddProduct.SET_IS_ON_SINGLE_VARIANTS(true)
+}
+
+function resetStoreEdit() {
+  storeProductOnEdit.SET_PRODUCT_NAME("")
+  storeProductOnEdit.SET_PRODUCT_DESCRIPTION("")
+  storeProductOnEdit.SET_PRODUCT_TAG([])
+  storeProductOnEdit.SET_PRODUCT_UNIT("")
+  storeProductOnEdit.SET_PRODUCT_IMAGE_ARRAY([])
+  storeProductOnEdit.SET_PRODUCT_MAIN_VARIANT([])
+  storeProductOnEdit.SET_PRODUCT_SETTING([])
+  storeProductOnEdit.SET_PRODUCT_BARCODE("")
+  storeProductOnEdit.SET_PRODUCT_STOCK(0)
+  storeProductOnEdit.SET_PRODUCT_PRICE("0")
 }
 </script>
 

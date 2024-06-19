@@ -21,6 +21,5 @@ export type Product = {
   productTags: []
   productSetting: storeSettingItems[]
   deliveryMethod: string
-  companyId: string
-  storeId: string
+  refId: string
 }
