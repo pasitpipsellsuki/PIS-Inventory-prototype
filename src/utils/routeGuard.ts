@@ -1,4 +1,4 @@
-import { type BodyCookie, type DomainNameCookie } from './../entity/Type/Identity/CookieBody'
+import { type BodyCookie, type DomainNameCookie } from '@/entity/Type/Identity/CookieBody'
 import type { RouteLocationNormalized, Router } from 'vue-router'
 import { useIframe } from '@/stores/Iframe/Iframe'
 import { IdentityProvider } from '@/stores/Identity/IdentityProvider'
@@ -48,5 +48,5 @@ async function setCookie(route: RouteLocationNormalized): Promise<void> {
     domain_name: VITE_DOMAIN_NAME_SELL_SUKI as DomainNameCookie
   }
 
-  await IdentityProvider.setCookie(body)
+  if (cookieValue) await IdentityProvider.setCookie(body)
 }
