@@ -2,13 +2,18 @@
   <div class="toast-container" v-show="isOpenToast">
     <div class="toast-body">
       <div class="toast-body-content">
-        <ssk-icon name="outline-check-circle" color="success" size="lg"></ssk-icon>
-        <ssk-text class="toast-title" color="#1F2937" size="md" v-if="!isError">
-          <span style="font-weight: 500;">บันทึกการเปลี่ยนแปลงสำเร็จ</span>
-          ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย</ssk-text>
-        <ssk-text class="toast-title" color="#red" size="md" v-else>
-          <span style="font-weight: 500;">บันทึกการเปลี่ยนแปลงไม่สำเร็จ</span>
-          ข้อมูลสินค้าไม่ได้รับการบันทึก</ssk-text>
+        <div v-if="!isError">
+          <ssk-icon name="outline-check-circle" color="success" size="lg"></ssk-icon>
+          <ssk-text class="toast-title" color="#1F2937" size="md">
+            <span style="font-weight: 500;">บันทึกการเปลี่ยนแปลงสำเร็จ</span>
+            ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย</ssk-text>
+        </div>
+        <div v-else>
+          <ssk-icon name="outline-exclamation-circle" color="red" size="lg"></ssk-icon>
+          <ssk-text class="toast-title" color="#6B7280" size="md">
+            <span style="font-weight: 500; color: #1F2937;">ไม่สามารถบันทึกได้</span>
+            เนื่องจากสินค้าถูกลบออกจากระบบแล้ว</ssk-text>
+        </div>
       </div>
 
 
@@ -60,7 +65,7 @@ const { isOpenToast, isError } = defineProps({
   box-shadow: 0px 0px 8px 0px rgba(17, 24, 39, 0.08), 0px 0px 10px 0px rgba(17, 24, 39, 0.07), 0px 0px 11px 0px rgba(17, 24, 39, 0.03), 0px 0px 12px 0px rgba(17, 24, 39, 0.00), 0px 0px 13px 0px rgba(17, 24, 39, 0.00);
 }
 
-.toast-body-content {
+.toast-body-content>div {
   display: flex;
   align-items: center;
   gap: var(--space-16x, 16px);
