@@ -1,19 +1,22 @@
+import { type BodyCookie, type DomainNameCookie } from './../entity/Type/Identity/CookieBody'
 import type { RouteLocationNormalized, Router } from 'vue-router'
 import { useIframe } from '@/stores/Iframe/Iframe'
-import { ProductListProvider } from '@/stores/ProductList/ProductListProvider'
+import { IdentityProvider } from '@/stores/Identity/IdentityProvider'
+
 const VITE_DOMAIN_NAME_SELL_SUKI = import.meta.env.VITE_DOMAIN_NAME_SELL_SUKI
+const MAIN_PAGE = '/product-list'
+const SESSION_ERR_PAGE = '/session-expired'
 
 export default function routeGuard(router: Router) {
   router.beforeResolve(async (route) => {
     await setQueryStringToStore(route)
-    console.log('Before SET cookie :>> ', document.cookie)
-    await setCookie(route)
-    console.log('After SET cookie :>> ', document.cookie)
     try {
-      await ProductListProvider.checkSession()
+      await setCookie(route)
+      await IdentityProvider.checkSession()
+      console.log('check session pass')
+      if (route.path !== MAIN_PAGE) router.push(MAIN_PAGE)
     } catch (error) {
-      console.error('error on check session :>> ', error)
-      if (route.path !== '/session-expired') router.push('/session-expired')
+      if (route.path !== SESSION_ERR_PAGE) router.push(SESSION_ERR_PAGE)
     }
   })
 }
@@ -34,50 +37,16 @@ async function setQueryStringToStore(route: RouteLocationNormalized): Promise<vo
 }
 
 async function setCookie(route: RouteLocationNormalized): Promise<void> {
-  return new Promise((resolve) => {
-    const storeIframe = useIframe()
-    const onPIS = storeIframe.appName === ''
-    const devOnLocal = window.location.hostname === 'localhost'
+  const storeIframe = useIframe()
+  const onPIS = storeIframe.appName === ''
+  const devOnLocal = window.location.hostname === 'localhost'
 
-    const cookieOptions = {
-      name: 'sellsuki_session',
-      domain: VITE_DOMAIN_NAME_SELL_SUKI,
-      path: '/',
-      sameSite: 'None',
-      secure: true,
-      expireDate: 7
-    }
+  const cookieValue = route.query.cookie
 
-    console.log('domain :>> ', VITE_DOMAIN_NAME_SELL_SUKI)
-    console.log('devOnLocal :>> ', devOnLocal)
+  const body: BodyCookie = {
+    value: cookieValue ? (cookieValue as string) : '',
+    domain_name: VITE_DOMAIN_NAME_SELL_SUKI as DomainNameCookie
+  }
 
-    const date = new Date()
-    date.setTime(date.getTime() + cookieOptions.expireDate * 24 * 60 * 60 * 1000)
-    const expires = 'expires=' + date.toUTCString()
-
-    const cookieValue = route.query.cookie
-
-    if (cookieValue) {
-      let cookieString = `${cookieOptions.name}=${cookieValue}; ${expires}; `
-      if (!devOnLocal) cookieString += `Domain=${cookieOptions.domain}; `
-      cookieString += `path=${cookieOptions.path}; SameSite=${cookieOptions.sameSite}; Secure`
-
-      let cookieString2 = `ory_kratos_session=${cookieValue}; ${expires}; `
-      if (!devOnLocal) cookieString2 += `Domain=${cookieOptions.domain}; `
-      cookieString2 += `path=${cookieOptions.path}; SameSite=${cookieOptions.sameSite}; Secure`
-
-      document.cookie = cookieString
-      document.cookie = cookieString2
-
-      document.cookie = 'ory_kratos_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
-      document.cookie = 'sellsuki_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
-
-      document.cookie = cookieString
-      document.cookie = cookieString2
-
-      document.cookie = `test=cookieValue; Domain=.dev.sellsuki.com; path=/; SameSite=None; Secure`
-    }
-
-    resolve()
-  })
+  await IdentityProvider.setCookie(body)
 }

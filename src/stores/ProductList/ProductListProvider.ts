@@ -2,6 +2,7 @@ import axios from 'axios'
 import type { AxiosInstance } from 'axios'
 import { HTTP_REQUEST_TIMEOUT, BASE_API_URL, API_KEY } from '@/utils/constants'
 import HttpRequest from '../http_request'
+import router from '@/router'
 
 export class ProductListProvider extends HttpRequest {
   private static instance: ProductListProvider | null = null
@@ -20,10 +21,11 @@ export class ProductListProvider extends HttpRequest {
     this.axios.interceptors.response.use(
       (response) => response,
       (error) => {
-        if (error.response?.status) {
-          console.log('error :>> ', error)
+        if (error.response?.status === 403) {
+          console.log('navigate error')
+          router.push('/session-expired')
         }
-        return error
+        throw error
       }
     )
   }
@@ -48,10 +50,5 @@ export class ProductListProvider extends HttpRequest {
   static async deleteProductById(id: string, refId: string) {
     const instance = this.getInstance()
     return instance.axios.delete(`/products/delete/${id}/refID/${refId}`)
-  }
-
-  static async checkSession() {
-    const instance = this.getInstance()
-    return instance.axios.get(`/session`)
   }
 }

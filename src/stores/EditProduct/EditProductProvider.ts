@@ -2,6 +2,7 @@ import axios from 'axios'
 import type { AxiosInstance } from 'axios'
 import { HTTP_REQUEST_TIMEOUT, BASE_API_URL, API_KEY } from '@/utils/constants'
 import HttpRequest from '../http_request'
+import router from '@/router'
 
 export class EditProductProvider extends HttpRequest {
   private static instance: EditProductProvider | null = null
@@ -16,6 +17,17 @@ export class EditProductProvider extends HttpRequest {
 
     this.axios.defaults.headers = HttpRequest.getInstanceHeaders()
     this.setHeader('x-api-key', API_KEY)
+
+    this.axios.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (error.response?.status === 403) {
+          console.log('navigate error')
+          router.push('/session-expired')
+        }
+        throw error
+      }
+    )
   }
 
   static getInstance() {
