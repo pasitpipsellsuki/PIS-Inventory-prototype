@@ -1,8 +1,10 @@
 import axios from 'axios'
 import type { AxiosInstance } from 'axios'
+import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
 import { HTTP_REQUEST_TIMEOUT, BASE_API_URL, API_KEY } from '@/utils/constants'
 import HttpRequest from '../http_request'
 import router from '@/router'
+import { useIframe } from '@/stores/Iframe/Iframe'
 
 export class ProductListProvider extends HttpRequest {
   private static instance: ProductListProvider | null = null
@@ -22,7 +24,10 @@ export class ProductListProvider extends HttpRequest {
       (response) => response,
       (error) => {
         if (error.response?.status === 403 || error.response?.status === 401) {
-          router.push('/session-expired')
+          const storeIframe = useIframe()
+          const route: RouterQueryPath = { path: '/session-expired' }
+          if (storeIframe.refId) route.query = { ref_id: storeIframe.refId }
+          router.push(route)
         }
         throw error
       }

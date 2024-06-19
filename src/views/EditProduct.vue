@@ -118,6 +118,7 @@ import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ReqProductRequestBody, ReqProductImage } from 'src/entity/Interface/Product/RequestBody'
 import type { SettingItems, storeSettingItems } from '@/entity/Type/Product/SettingItems'
+import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
 
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 import { callEventProductList } from '@/utils/queryStringProductList';
@@ -208,7 +209,10 @@ function onConfirmCancelFormModel() {
 
 function navigateToProductList() {
   productListStore.RESET_PRODUCT_FILTER_KEYWORD()
-  router.push({ path: '/product-list', query: { page: productListStore.currentPage } });
+  const route: RouterQueryPath = { path: '/product-list' };
+  route.query = { page: String(productListStore.currentPage) }
+  if (storeIframe.refId) route.query = { ...route.query, ref_id: storeIframe.refId };
+  router.push(route);
 }
 
 function OnCloseFormModel() {
@@ -386,7 +390,7 @@ function closeToastEditProduct() {
     isOpenToastError.value = false;
     storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(false)
     storeProductOnEdit.SET_IS_ERROR_TOAST_EDIT_PRODUCT(false)
-    resetToastEditMsg()
+    storeProductOnEdit.RESET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT()
   }, 3000);
 }
 
@@ -403,7 +407,9 @@ function openToastSuccess() {
 }
 
 async function openToastSuccessPIS() {
-  router.push("/product-list")
+  const route: RouterQueryPath = { path: '/product-list' };
+  if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
+  router.push(route);
   storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(true)
   closeToastEditProduct()
 }
@@ -411,7 +417,9 @@ async function openToastSuccessPIS() {
 async function openToastErrorPIS(isProductDeleted: boolean) {
   if (isProductDeleted) {
     storeProductOnEdit.SET_IS_ERROR_TOAST_EDIT_PRODUCT(true)
-    router.push("/product-list")
+    const route: RouterQueryPath = { path: '/product-list' };
+    if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
+    router.push(route);
     storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(true)
     closeToastEditProduct()
     return
@@ -425,10 +433,6 @@ function setToastErrorMessageProductdeleted(errorStatus: number) {
   if (errorStatus === 404) {
     storeProductOnEdit.SET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT("ไม่สามารถบันทึกได้", "เนื่องจากสินค้าถูกลบออกจากระบบแล้ว")
   }
-}
-
-function resetToastEditMsg() {
-  storeProductOnEdit.RESET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT()
 }
 
 function cancelForm() {

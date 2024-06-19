@@ -1,10 +1,9 @@
-import { type BodyCookie, type DomainNameCookie } from '@/entity/Type/Identity/IdentityBody'
 import type { RouteLocationNormalized, Router } from 'vue-router'
+import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
 import { useIframe } from '@/stores/Iframe/Iframe'
 import { IdentityProvider } from '@/stores/Identity/IdentityProvider'
 
-const VITE_DOMAIN_NAME_SELL_SUKI = import.meta.env.VITE_DOMAIN_NAME_SELL_SUKI
-const MAIN_PAGE = '/product-list'
+const PRODUCT_LIST_PAGE = '/product-list'
 const SESSION_ERR_PAGE = '/session-expired'
 const UnAutorized = 401
 const PermissionDenined = 403
@@ -27,11 +26,14 @@ export default function routeGuard(router: Router) {
 async function checkSession(router: Router, route: RouteLocationNormalized, refId: string) {
   await IdentityProvider.checkSession(refId)
   if (route.path === SESSION_ERR_PAGE) {
-    router.push(MAIN_PAGE)
+    const route: RouterQueryPath = { path: PRODUCT_LIST_PAGE }
+    if (refId) route.query = { ref_id: refId }
+    router.push(route)
   }
 }
 
 function handleSessionError(router: Router, route: RouteLocationNormalized, error: any) {
+  const storeIframe = useIframe()
   const errorStatus: number = error.response?.status
   const errMessage: string = error.response?.data.error
   const isSessionErrorPage = route.path == SESSION_ERR_PAGE
@@ -43,7 +45,9 @@ function handleSessionError(router: Router, route: RouteLocationNormalized, erro
     errorStatus === PermissionDenined ||
     (errorStatus === BadRequest && errMessage === MsgErrInvalidQureyString)
   ) {
-    router.push(SESSION_ERR_PAGE)
+    const route: RouterQueryPath = { path: SESSION_ERR_PAGE }
+    if (storeIframe.refId) route.query = { ref_id: storeIframe.refId }
+    router.push(route)
   }
 }
 

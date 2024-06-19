@@ -108,6 +108,8 @@ import { useIframe } from "@/stores/Iframe/Iframe"
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ReqProductRequestBody, ReqProductImage } from 'src/entity/Interface/Product/RequestBody'
+import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
+
 import { callEventProductList } from '@/utils/queryStringProductList';
 
 defineOptions({
@@ -224,7 +226,9 @@ function navigateToProductListPIS() {
   resetPagination()
   resetStoreAdd()
 
-  router.push('/product-list');
+  const route: RouterQueryPath = { path: '/product-list' };
+  if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
+  router.push(route);
 }
 
 function navigateToProductListOtherPlatform() {
@@ -404,7 +408,9 @@ function openToastSuccess() {
 
 
 async function openToastSuccessPIS() {
-  router.push("/product-list")
+  const route: RouterQueryPath = { path: '/product-list' };
+  if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
+  router.push(route);
 
   storeAddProduct.SET_IS_OPEN_TOAST_ADD_PRODUCT(true)
 

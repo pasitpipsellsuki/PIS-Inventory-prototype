@@ -38,6 +38,7 @@ import { validateEvent } from '@/utils/IFrameEvent/dataEventPayloadValidation';
 import { useIframe } from '@/stores/Iframe/Iframe';
 import type { queryStringProductList } from '@/entity/Type/queryString/ProductListPage';
 import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams';
+import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery';
 const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
 
 const route = useRoute()
@@ -67,7 +68,11 @@ onMounted(() => {
 
 function setPathToProductList() {
   const { path } = route
-  if (path === "/") router.push("product-list")
+  if (path === "/") {
+    const route: RouterQueryPath = { path: '/product-list' };
+    if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
+    router.push(route);
+  }
 }
 
 function setProductType() {

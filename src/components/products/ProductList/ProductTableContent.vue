@@ -174,6 +174,7 @@ import DeleteModal from "@/components/modals/DeleteModal.vue"
 
 import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams';
 import type { MenuEditItem, MenuEditList } from '@/entity/Type/Product/ProductList';
+import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
 
 import { generateRandomProductCodeString } from "@/utils/generateRandomProductCode";
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
@@ -321,9 +322,12 @@ function navigateToAddProduct() {
       payload: { origin: url.origin, path: url.pathname }
     }
     window.parent.postMessage(JSON.stringify(data), '*');
-  } else {
-    router.push('/select-product-type');
+    return
   }
+
+  const route: RouterQueryPath = { path: '/select-product-type' };
+  if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
+  router.push(route);
 }
 
 function selectMenuEditProduct(type: MenuEditList, productID: string, productName: string) {
@@ -339,12 +343,11 @@ function selectMenuEditProduct(type: MenuEditList, productID: string, productNam
 }
 
 function navigateToEditProduct(productID: string) {
-  const route = {
+  const route: RouterQueryPath = {
     name: 'edit-product',
-    params: {
-      id: productID,
-    },
+    params: { id: productID, },
   };
+  if (storeIframe.refId) route.query = { ref_id: storeIframe.refId }
   router.push(route);
 }
 

@@ -58,6 +58,8 @@ import { useRouter } from 'vue-router';
 import { useIframe } from "@/stores/Iframe/Iframe"
 import { useProductList } from '@/stores/ProductList/ProductListModule';
 
+import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
+
 const router = useRouter();
 const storeIframe = useIframe();
 const productListStore = useProductList()
@@ -84,11 +86,16 @@ function navigateToProductListOtherPlatform() {
 function navigateToProductListPIS() {
   productListStore.RESET_PRODUCT_FILTER_KEYWORD()
   productListStore.RESET_PRODUCT_FILTER_TYPE()
-  router.push({ path: '/product-list', query: { page: productListStore.currentPage } });
+  const route: RouterQueryPath = { path: '/product-list' };
+  route.query = { page: String(productListStore.currentPage) }
+  if (storeIframe.refId) route.query = { ...route.query, ref_id: storeIframe.refId };
+  router.push(route);
 }
 
 function goToAddProduct(ProductType: string) {
-  router.push(`/${ProductType}`);
+  const route: RouterQueryPath = { path: `/${ProductType}` };
+  if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
+  router.push(route);
 }
 
 let isCardhovered = ref(Array(3).fill(false));

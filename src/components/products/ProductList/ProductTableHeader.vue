@@ -27,6 +27,8 @@ import { useProductList } from '@/stores/ProductList/ProductListModule';
 import { generateRandomProductCodeString } from "@/utils/generateRandomProductCode"
 import { useIframe } from '@/stores/Iframe/Iframe';
 
+import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
+
 const router = useRouter();
 const route = useRoute();
 const storeIframe = useIframe();
@@ -56,9 +58,13 @@ function navigateToAddProduct() {
       payload: { origin: url.origin, path: url.pathname }
     }
     window.parent.postMessage(JSON.stringify(data), '*');
-  } else {
-    router.push('/select-product-type');
+    return
   }
+
+  const route: RouterQueryPath = { path: '/select-product-type' };
+  if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
+  router.push(route);
+
 }
 
 
