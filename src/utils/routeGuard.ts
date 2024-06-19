@@ -25,7 +25,6 @@ export default function routeGuard(router: Router) {
 }
 
 async function checkSession(router: Router, route: RouteLocationNormalized, refId: string) {
-  await setCookie(route)
   await IdentityProvider.checkSession(refId)
   if (route.path === SESSION_ERR_PAGE) {
     router.push(MAIN_PAGE)
@@ -59,14 +58,4 @@ async function setQueryStringToStore(route: RouteLocationNormalized): Promise<vo
 
     resolve()
   })
-}
-
-async function setCookie(route: RouteLocationNormalized): Promise<void> {
-  const cookieValue = route.query.cookie
-  const body: BodyCookie = {
-    value: cookieValue ? (cookieValue as string) : '',
-    domain_name: VITE_DOMAIN_NAME_SELL_SUKI as DomainNameCookie
-  }
-
-  if (cookieValue) await IdentityProvider.setCookie(body)
 }
