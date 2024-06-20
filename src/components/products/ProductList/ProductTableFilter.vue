@@ -69,9 +69,7 @@ onMounted(() => {
 function setPathToProductList() {
   const { path } = route
   if (path === "/") {
-    const route: RouterQueryPath = { path: '/product-list' };
-    if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
-    router.push(route);
+    router.push({ path: '/product-list', query: { ref_id: storeIframe.refId } });
   }
 }
 

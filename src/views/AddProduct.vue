@@ -226,9 +226,7 @@ function navigateToProductListPIS() {
   resetPagination()
   resetStoreAdd()
 
-  const route: RouterQueryPath = { path: '/product-list' };
-  if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
-  router.push(route);
+  router.push({ path: '/product-list', query: { ref_id: storeIframe.refId } });
 }
 
 function navigateToProductListOtherPlatform() {
@@ -408,9 +406,7 @@ function openToastSuccess() {
 
 
 async function openToastSuccessPIS() {
-  const route: RouterQueryPath = { path: '/product-list' };
-  if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
-  router.push(route);
+  router.push({ path: '/product-list', query: { ref_id: storeIframe.refId } });
 
   storeAddProduct.SET_IS_OPEN_TOAST_ADD_PRODUCT(true)
 

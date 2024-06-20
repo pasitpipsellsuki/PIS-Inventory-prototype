@@ -61,10 +61,7 @@ function navigateToAddProduct() {
     return
   }
 
-  const route: RouterQueryPath = { path: '/select-product-type' };
-  if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
-  router.push(route);
-
+  router.push({ path: '/select-product-type', query: { ref_id: storeIframe.refId } });
 }
 
 

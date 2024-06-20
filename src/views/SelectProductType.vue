@@ -86,16 +86,11 @@ function navigateToProductListOtherPlatform() {
 function navigateToProductListPIS() {
   productListStore.RESET_PRODUCT_FILTER_KEYWORD()
   productListStore.RESET_PRODUCT_FILTER_TYPE()
-  const route: RouterQueryPath = { path: '/product-list' };
-  route.query = { page: String(productListStore.currentPage) }
-  if (storeIframe.refId) route.query = { ...route.query, ref_id: storeIframe.refId };
-  router.push(route);
+  router.push({ path: '/product-list', query: { page: productListStore.currentPage, ref_id: storeIframe.refId } });
 }
 
 function goToAddProduct(ProductType: string) {
-  const route: RouterQueryPath = { path: `/${ProductType}` };
-  if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
-  router.push(route);
+  router.push({ path: `/${ProductType}`, query: { ref_id: storeIframe.refId } });
 }
 
 let isCardhovered = ref(Array(3).fill(false));

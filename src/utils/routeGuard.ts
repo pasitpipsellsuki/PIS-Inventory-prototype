@@ -26,9 +26,7 @@ export default function routeGuard(router: Router) {
 async function checkSession(router: Router, route: RouteLocationNormalized, refId: string) {
   await IdentityProvider.checkSession(refId)
   if (route.path === SESSION_ERR_PAGE) {
-    const route: RouterQueryPath = { path: PRODUCT_LIST_PAGE }
-    if (refId) route.query = { ref_id: refId }
-    router.push(route)
+    router.push({ path: PRODUCT_LIST_PAGE, query: { ref_id: refId } })
   }
 }
 
@@ -37,14 +35,19 @@ function handleSessionError(router: Router, route: RouteLocationNormalized, erro
   const errorStatus: number = error.response?.status
   const errMessage: string = error.response?.data.error
   const isSessionErrorPage = route.path == SESSION_ERR_PAGE
+  const isRefIdEmpty = !storeIframe.refId && Object.keys(route.query).length
 
-  if (isSessionErrorPage) return
+  if (isSessionErrorPage) {
+    if (isRefIdEmpty) router.replace({ path: SESSION_ERR_PAGE, query: {} })
+    return
+  }
 
-  if (
+  const errorCaseNeedtoNavigate =
     errorStatus === UnAutorized ||
     errorStatus === PermissionDenined ||
     (errorStatus === BadRequest && errMessage === MsgErrInvalidQureyString)
-  ) {
+
+  if (errorCaseNeedtoNavigate) {
     const route: RouterQueryPath = { path: SESSION_ERR_PAGE }
     if (storeIframe.refId) route.query = { ref_id: storeIframe.refId }
     router.push(route)

@@ -325,9 +325,7 @@ function navigateToAddProduct() {
     return
   }
 
-  const route: RouterQueryPath = { path: '/select-product-type' };
-  if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
-  router.push(route);
+  router.push({ path: '/select-product-type', query: { ref_id: storeIframe.refId } });
 }
 
 function selectMenuEditProduct(type: MenuEditList, productID: string, productName: string) {
@@ -346,8 +344,9 @@ function navigateToEditProduct(productID: string) {
   const route: RouterQueryPath = {
     name: 'edit-product',
     params: { id: productID, },
+    query: { ref_id: storeIframe.refId }
   };
-  if (storeIframe.refId) route.query = { ref_id: storeIframe.refId }
+
   router.push(route);
 }
 

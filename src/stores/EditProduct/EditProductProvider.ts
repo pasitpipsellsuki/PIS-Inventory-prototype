@@ -25,9 +25,7 @@ export class EditProductProvider extends HttpRequest {
       (error) => {
         if (error.response?.status === 403 || error.response?.status === 401) {
           const storeIframe = useIframe()
-          const route: RouterQueryPath = { path: '/session-expired' }
-          if (storeIframe.refId) route.query = { ref_id: storeIframe.refId }
-          router.push(route)
+          router.push({ path: '/session-expired', query: { ref_id: storeIframe.refId } })
         }
         throw error
       }

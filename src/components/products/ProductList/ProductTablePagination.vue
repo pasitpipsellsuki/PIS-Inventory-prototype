@@ -208,7 +208,7 @@ async function getProductItem() {
 function setPagination() {
   const queryString = extractQueryStringProductList(route.query)
 
-  if (!route.query) return resetProductFilter()
+  if (!queryString.keyword && !queryString.filter) return resetProductFilter()
 
   if (queryString && queryString.page) {
     const pageNum = parseInt(queryString.page)

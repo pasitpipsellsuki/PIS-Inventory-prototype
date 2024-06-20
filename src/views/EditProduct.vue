@@ -209,10 +209,7 @@ function onConfirmCancelFormModel() {
 
 function navigateToProductList() {
   productListStore.RESET_PRODUCT_FILTER_KEYWORD()
-  const route: RouterQueryPath = { path: '/product-list' };
-  route.query = { page: String(productListStore.currentPage) }
-  if (storeIframe.refId) route.query = { ...route.query, ref_id: storeIframe.refId };
-  router.push(route);
+  router.push({ path: '/product-list', query: { page: productListStore.currentPage, ref_id: storeIframe.refId } });
 }
 
 function OnCloseFormModel() {
@@ -407,9 +404,7 @@ function openToastSuccess() {
 }
 
 async function openToastSuccessPIS() {
-  const route: RouterQueryPath = { path: '/product-list' };
-  if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
-  router.push(route);
+  router.push({ path: '/product-list', query: { ref_id: storeIframe.refId } });
   storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(true)
   closeToastEditProduct()
 }
@@ -417,9 +412,7 @@ async function openToastSuccessPIS() {
 async function openToastErrorPIS(isProductDeleted: boolean) {
   if (isProductDeleted) {
     storeProductOnEdit.SET_IS_ERROR_TOAST_EDIT_PRODUCT(true)
-    const route: RouterQueryPath = { path: '/product-list' };
-    if (storeIframe.refId) route.query = { ref_id: storeIframe.refId };
-    router.push(route);
+    router.push({ path: '/product-list', query: { ref_id: storeIframe.refId } });
     storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(true)
     closeToastEditProduct()
     return
