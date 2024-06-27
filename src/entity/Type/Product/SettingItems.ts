@@ -87,3 +87,56 @@ export type storeSettingItems = {
   amount?: number
   choices?: string[]
 }
+
+export type BodySettingText = {
+  label: string
+  type: 'text'
+  required: boolean
+  isLimit: boolean
+  limit: number | null
+}
+
+export type BodySettingEmail = {
+  label: string
+  type: 'email'
+  required: boolean
+}
+
+export type BodySettingMobile = {
+  label: string
+  type: 'mobile'
+  required: boolean
+}
+
+export type BodySettingNumber = {
+  label: string
+  type: 'number'
+  required: boolean
+  isDecimal: boolean
+  isMin: boolean
+  isMax: boolean
+  min: number | null
+  max: number | null
+}
+
+export type BodySettingDate = {
+  label: string
+  type: 'date'
+  required: boolean
+  isDate: boolean
+  amount: number | null
+}
+
+export type BodySettingSingleChoice = {
+  label: string
+  type: 'singleChoice'
+  required: boolean
+  choices: string[]
+}
+
+export type BodySettingMultiChoice = {
+  label: string
+  type: 'multiChoice'
+  required: boolean
+  choices: string[]
+}

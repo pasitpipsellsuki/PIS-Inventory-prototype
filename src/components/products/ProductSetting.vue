@@ -169,7 +169,7 @@
                         fontWeight="thin">กำหนดวันที่เร็วที่สุดที่สามารถเลือกได้</ssk-text>
                       <div v-if="customerInputs[i].date.isDate" style="display: flex; align-items: center;">
                         <div style="position: relative; margin-left: 20px; margin-right: 10px;">
-                          <input type="number" class="text-input-custom-date" v-model="customerInputs[i].date.amount"
+                          <input class="text-input-custom-date" v-model="customerInputs[i].date.amount"
                             placeholder="ค่า 1-3650" :style="styleErrInputSetting(customerInputs[i].date.isErr)"
                             @input="onInputSettingDate(i)" @blur="onBlurSettingDate(i)">
                           <ssk-text color="red" v-if="customerInputs[i].date.isErr && customerInputs[i].date.isDate"
@@ -303,7 +303,7 @@ import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import { useIframe } from "@/stores/Iframe/Iframe"
 
-import type { SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
+import type { BodySettingDate, BodySettingEmail, BodySettingMobile, BodySettingNumber, BodySettingText, SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
 
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 import { callEventProductList } from '@/utils/queryStringProductList'
@@ -343,7 +343,7 @@ const defaultOptionSelect = [
 ]
 
 function getDefaultCustomInput() {
-  const defaultCustomInput = {
+  const defaultCustomInput: SettingItems = {
     select: "text" as typeSelect,
     input: { value: "", isErr: false },
     showSettingSelect: false,
@@ -610,29 +610,36 @@ function onInputSettingText(index: number) {
   const errMsgLowerThanZero = "กรุณากรอกค่ามากกว่า 0"
   const errMsgOverLimitText = `กรุณากรอกค่าไม่เกิน ${limitCustomerInput.textMaximum}`
 
-  if (isLimit) {
-    if (limitCharecter !== null) {
-      if (limitCharecter >= limitCustomerInput.textMinimum) {
-        elementText.isErr = false;
-        elementText.errMsg = ""
-      }
 
-      if (limitCharecter <= 0) {
-        elementText.isErr = true;
-        elementText.errMsg = errMsgLowerThanZero
-      }
+  if (limitCharecter) {
+    const limitNumber = parseInt(limitCharecter?.toString().replace(/\D/g, ''));
+    elementText.limitCharecter = limitNumber ? limitNumber : null;
+  }
 
-      if (limitCharecter > limitCustomerInput.textMaximum) {
-        elementText.isErr = true;
-        elementText.errMsg = errMsgOverLimitText
-      }
-    }
-    else {
-      elementText.isErr = true;
-      elementText.errMsg = errMsgLowerThanZero
-    }
+  if (!isLimit) return
+
+  if (limitCharecter === null) {
+    elementText.isErr = true;
+    elementText.errMsg = errMsgLowerThanZero
+    return
+  }
+
+  if (limitCharecter >= limitCustomerInput.textMinimum) {
+    elementText.isErr = false;
+    elementText.errMsg = ""
+  }
+
+  if (limitCharecter <= 0) {
+    elementText.isErr = true;
+    elementText.errMsg = errMsgLowerThanZero
+  }
+
+  if (limitCharecter > limitCustomerInput.textMaximum) {
+    elementText.isErr = true;
+    elementText.errMsg = errMsgOverLimitText
   }
 }
+
 
 // onInput, onBlur customerinput NUMBER
 function convertToDecimal(text: string, isEditing: boolean) {
@@ -821,11 +828,17 @@ function onInputSettingDate(index: number) {
   setStatusHasInteractionSetting()
 
   const elementDate = customerInputs.value[index].date;
-  const { isDate, amount } = elementDate
-  const isNull = amount === null;
-  const isLowerThanLimit = !isNull && amount < limitCustomerInput.dateMinimum
-  const isOverThanLimit = !isNull && amount > limitCustomerInput.dateMaximum
-  const isAmountEmpty = amount?.toString().length === 0
+  const { isDate } = elementDate
+
+  if (elementDate.amount) {
+    const dateNumber = parseInt(elementDate.amount?.toString().replace(/\D/g, ''));
+    elementDate.amount = dateNumber ? dateNumber : null;
+  }
+
+  const isNull = elementDate.amount === null;
+  const isLowerThanLimit = elementDate.amount && elementDate.amount < limitCustomerInput.dateMinimum
+  const isOverThanLimit = elementDate.amount && elementDate.amount > limitCustomerInput.dateMaximum
+  const isAmountEmpty = elementDate.amount?.toString().length === 0
 
   if (isDate && (!isNull || !isLowerThanLimit || !isOverThanLimit || !isAmountEmpty)) {
     elementDate.isErr = false
@@ -1018,7 +1031,7 @@ function setValueCustomerInputToStore() {
         required: updatedElement.text.isRequire,
         isLimit: updatedElement.text.isLimit,
         limit,
-      })
+      } as BodySettingText)
     }
 
     if (element.select === 'email') {
@@ -1026,7 +1039,7 @@ function setValueCustomerInputToStore() {
         label: element.input.value,
         type: element.select,
         required: element.email.isRequire,
-      })
+      } as BodySettingEmail)
     }
 
     if (element.select === 'mobile') {
@@ -1034,7 +1047,7 @@ function setValueCustomerInputToStore() {
         label: element.input.value,
         type: element.select,
         required: element.mobile.isRequire,
-      })
+      } as BodySettingMobile)
     }
 
     if (element.select === 'number') {
@@ -1048,7 +1061,7 @@ function setValueCustomerInputToStore() {
         isMax: updatedElement.number.isMax,
         min,
         max,
-      })
+      } as BodySettingNumber)
     }
 
     if (element.select === 'date') {
@@ -1059,7 +1072,7 @@ function setValueCustomerInputToStore() {
         required: updatedElement.date.isRequire,
         isDate: updatedElement.date.isDate,
         amount: dateAmount,
-      })
+      } as BodySettingDate)
     }
 
     if (element.select === 'singleChoice') {
