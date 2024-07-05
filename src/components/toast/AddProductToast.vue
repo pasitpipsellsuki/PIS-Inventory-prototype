@@ -2,10 +2,19 @@
   <div class="toast-container" v-show="isOpenToast">
     <div class="toast-body">
       <div class="toast-body-content">
-        <ssk-icon name="solid-exclamation-circle" size="lg"></ssk-icon>
-        <ssk-text class="toast-title" color="#1F2937" size="md" v-if="!isError">บันทึกข้อมูลสินค้า /
-          บริการใหม่สำเร็จ</ssk-text>
-        <ssk-text class="toast-title" color="red" size="md" v-else>บันทึกข้อมูลสินค้า / บริการใหม่ไม่สำเร็จ</ssk-text>
+        <div v-if="!isError">
+          <ssk-icon name="outline-check-circle" color="success" size="lg"></ssk-icon>
+          <ssk-text class="toast-title" color="#6B7280" size="md">
+            <span style="font-weight: 500; color: #1F2937;">เพิ่มสินค้าสำเร็จ</span>
+            ข้อมูลสินค้าได้ถูกเพิ่มเข้าระบบเรียบร้อย
+          </ssk-text>
+        </div>
+        <div v-else>
+          <ssk-icon name="outline-exclamation-circle" color="red" size="lg"></ssk-icon>
+          <ssk-text class="toast-title" color="#6B7280" size="md">
+            <span style="font-weight: 500; color: #1F2937;">เพิ่มสินค้าไม่สำเร็จ</span> เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง
+          </ssk-text>
+        </div>
       </div>
 
 
@@ -57,7 +66,7 @@ const { isOpenToast, isError } = defineProps({
   box-shadow: 0px 0px 8px 0px rgba(17, 24, 39, 0.08), 0px 0px 10px 0px rgba(17, 24, 39, 0.07), 0px 0px 11px 0px rgba(17, 24, 39, 0.03), 0px 0px 12px 0px rgba(17, 24, 39, 0.00), 0px 0px 13px 0px rgba(17, 24, 39, 0.00);
 }
 
-.toast-body-content {
+.toast-body-content>div {
   display: flex;
   align-items: center;
   gap: var(--space-16x, 16px);

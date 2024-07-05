@@ -1,5 +1,5 @@
 <template>
-  <div class="center-main-container">
+  <div class="center-main-container" v-if="isHaveProduct">
     <div class="main-container">
       <div :class="scrollPosition == 0 ? 'navbar-on-top-position' : 'nav-bar'">
         <div class="top-nav-section">
@@ -66,6 +66,7 @@
     <EditProductToast :isOpenToast="isOpenToastError" :is-error="true" />
 
   </div>
+  <PageNotFoundVue v-else />
 
   <CancleModal id="modal-cancel" @close="closeModalCancle" @confirm="onConfirmCancelFormModel">
     <template #modal-body-content-bottom>
@@ -109,6 +110,7 @@ import ProductSetting from '@/components/products/ProductSetting.vue'
 import ProductVariants from '@/components/products/ProductVariant.vue'
 import CancleModal from "@/components/modals/CustomModal.vue"
 import EditProductToast from '@/components/toast/editProductToast.vue';
+import PageNotFoundVue from '@/views/PageNotFound.vue';
 
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useIframe } from "@/stores/Iframe/Iframe"
@@ -134,6 +136,7 @@ const productListStore = useProductList()
 
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
 const hoveredItem = ref<string | null>('basicInfo');
+const isHaveProduct = ref(true)
 
 const isPhysicalProduct = computed(() => storeProductOnEdit.productItemById.productType === "physical")
 const productTypeTitle = computed(() => storeProductOnEdit.productItemById.productType === "service" ? "แก้ไขบริการ " + storeProductOnEdit.productItemById.productType : "แก้ไขสินค้า " + storeProductOnEdit.productItemById.productType)
@@ -178,9 +181,23 @@ const productIdOnEdit = ref(route.params.id);
 async function initialize() {
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
   storeAddProduct.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
-  await storeProductOnEdit.getProductItemById(storeAddProduct.productItemIdOnEdit, storeIframe.refId)
+  await getProductById()
   formatVariantDetail()
   formatPropSetting()
+}
+
+async function getProductById() {
+  try {
+    await storeProductOnEdit.getProductItemById(storeAddProduct.productItemIdOnEdit, storeIframe.refId)
+  } catch (error: any) {
+    if (error.status === 404) {
+      isHaveProduct.value = false;
+    }
+
+    if (error.status === 409) {
+      onSubmitFormError(error)
+    }
+  }
 }
 
 window.addEventListener('message', (event) => {
@@ -281,9 +298,9 @@ function onSubmitFormSuccess() {
 
 function onSubmitFormError(error: any) {
   const otherPlatform = storeIframe.appName;
-  const isProductDeleted = error.status === 404
+  const isProductDeleted = error.status === 409
 
-  setToastErrorMessageProductdeleted(error.status)
+  if (isProductDeleted) setToastErrorMessageProductdeleted()
 
   if (otherPlatform) {
     const errorMessage = `${storeProductOnEdit.errMsgToastEditProduct.mainMsg} ${storeProductOnEdit.errMsgToastEditProduct.subMsg}`
@@ -395,8 +412,8 @@ function openToastSuccess() {
   const otherPlatform = storeIframe.appName;
 
   if (otherPlatform) {
-    openToastOtherPlatform("บันทึกการเปลี่ยนแปลงสำเร็จ ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย")
     onRedirect("/product-list")
+    openToastOtherPlatform("บันทึกการเปลี่ยนแปลงสำเร็จ ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย")
     return
   }
 
@@ -422,10 +439,8 @@ async function openToastErrorPIS(isProductDeleted: boolean) {
   closeToastEditProduct()
 }
 
-function setToastErrorMessageProductdeleted(errorStatus: number) {
-  if (errorStatus === 404) {
-    storeProductOnEdit.SET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT("ไม่สามารถบันทึกได้", "เนื่องจากสินค้าถูกลบออกจากระบบแล้ว")
-  }
+function setToastErrorMessageProductdeleted() {
+  storeProductOnEdit.SET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT("ไม่สามารถบันทึกการเปลี่ยนแปลง", "เนื่องจากสินค้าถูกลบออกจากระบบแล้ว")
 }
 
 function cancelForm() {

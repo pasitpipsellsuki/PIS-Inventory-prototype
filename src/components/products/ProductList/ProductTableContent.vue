@@ -283,7 +283,6 @@ const toggleIcon = (index: number) => {
     sortBy: sort_by.value,
     keyword: productItemStore.productFilter.keyword,
     type: productItemStore.productFilter.type,
-    updated_at: '',
     refId: storeIframe.refId,
   }
   productItemStore.SET_PRODUCT_FILTER(query)
@@ -442,7 +441,6 @@ async function getProductItem() {
       sortBy: productItemStore.productFilter.sortBy,
       keyword: productItemStore.productFilter.keyword,
       type: productItemStore.productFilter.type,
-      updated_at: productItemStore.productFilter.updated_at,
       refId: storeIframe.refId,
     };
     if (productItemStore.currentPage > 0) {

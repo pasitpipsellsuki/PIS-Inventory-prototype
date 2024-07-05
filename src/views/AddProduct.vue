@@ -312,7 +312,7 @@ function onSubmitFormError() {
   const otherPlatform = storeIframe.appName;
 
   if (otherPlatform) {
-    openToastOtherPlatform("บันทึกข้อมูลสินค้า / บริการใหม่ไม่สำเร็จ", false);
+    openToastOtherPlatform("เพิ่มสินค้าไม่สำเร็จ เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง", false);
     return
   }
 
@@ -397,7 +397,7 @@ function openToastSuccess() {
 
   if (otherPlatform) {
     redicrectOtherPlatform(pageMyProudct as string);
-    openToastOtherPlatform("บันทึกข้อมูลสินค้า / บริการใหม่สำเร็จ");
+    openToastOtherPlatform("เพิ่มสินนค้าสำเร็จ ข้อมูลสินค้าได้ถูกเพิ่มเข้าระบบเรียบร้อย");
     return
   }
 

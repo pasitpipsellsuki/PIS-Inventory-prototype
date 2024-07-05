@@ -6,7 +6,7 @@ import App from './App.vue'
 import router from './router'
 
 import ClickOutsideDirective from './utils/ClickOutsideDirective'
-import routeGuard from './utils/routeGuard'
+import routeGuard from './router/routeGuard'
 
 const app = createApp(App)
 

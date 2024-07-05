@@ -363,7 +363,7 @@
       <template #second-button>
         <div class="modal-button">
           <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium" Width="full"
-            @click="confirmDeleteProductVariant(deleteVariantItem)">
+            @click="confirmDeleteProductVariant(deleteVariantIndex)">
             ลบ
           </ssk-button>
         </div>
@@ -474,7 +474,7 @@ const openedhindenrow: any = ref([]);
 const isOnSingleVariantProduct = computed(() => variantOptions.value.length == 0)
 const arrayStatusInputTagHasTextLeft = ref<boolean[]>([])
 const deletedVariantName = ref("");
-const deleteVariantItem = ref<VariantItems>({ _id: 0, variant: "", subVariant: [], isErr: false });
+const deleteVariantIndex = ref<number>(-1);
 
 const singleSubVariantDetails = ref<Record<string, ProductVariantItem>>({
   "0": {
@@ -704,11 +704,11 @@ function setDeleteVariantName(index: number, variantName: string) {
   deletedVariantName.value = variantName === "" ? `ตัวเลือกสินค้าที่ ${index + 1}` : variantName;
 }
 
-function setDeleteVariantItem(item: any) {
-  deleteVariantItem.value = item;
+function setDeleteVariantItem(index: number) {
+  deleteVariantIndex.value = index;
 }
 
-function openModalDeleteVariant(item: any) {
+function openModalDeleteVariant(item: VariantItems) {
   const index = variantOptions.value.indexOf(item);
   const variantName = item.variant
   const otherPlatform = storeIframe.appName;
@@ -718,7 +718,7 @@ function openModalDeleteVariant(item: any) {
     return
   }
 
-  setDeleteVariantItem(item)
+  setDeleteVariantItem(item._id)
   setDeleteVariantName(index, variantName)
   openModalPIS()
 }
@@ -748,15 +748,15 @@ function openMoadalOtherPlatform(id: number, name: string) {
 
 function closeModalDelete() {
   deletedVariantName.value = "";
-  deleteVariantItem.value = { _id: 0, variant: "", subVariant: [], isErr: false };
+  deleteVariantIndex.value = -1;
 
   const modalDelete1 = document.getElementById("modal-delete")
   modalDelete1?.removeAttribute("show")
 }
 
-function deleteProductVariant(item: any) {
+function deleteProductVariant(item: VariantItems) {
   const isFieldEmpty = item.variant.length === 0 && item.subVariant.length === 0
-  isFieldEmpty ? confirmDeleteProductVariant(item) : openModalDeleteVariant(item);
+  isFieldEmpty ? confirmDeleteProductVariant(item._id) : openModalDeleteVariant(item);
 }
 
 window.addEventListener('message', (event) => {
@@ -769,10 +769,8 @@ window.addEventListener('message', (event) => {
   }
 });
 
-function confirmDeleteProductVariant(item: any) {
-  const index = variantOptions.value.indexOf(item);
-
-  if (index !== -1) {
+function confirmDeleteProductVariant(index: number) {
+  if (index >= 0) {
     variantOptions.value.splice(index, 1);
     productVariantAttributeErrorIdentical.value = false;
     generateVariantCombination()

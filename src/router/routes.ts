@@ -60,5 +60,13 @@ export const routes = [
     meta: {
       header: 'sessionExpired'
     }
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'page-not-found',
+    component: () => import('@/views/PageNotFound.vue'),
+    meta: {
+      header: 'pageNotFound'
+    }
   }
 ]

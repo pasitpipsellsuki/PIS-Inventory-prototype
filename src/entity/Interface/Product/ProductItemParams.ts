@@ -7,6 +7,5 @@ export interface ProductItemParams {
   sortBy: string
   keyword: string
   type: string
-  updated_at: string
   refId: string
 }

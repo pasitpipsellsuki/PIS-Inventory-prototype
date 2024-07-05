@@ -4,8 +4,8 @@
       <div class="toast-body-content">
         <div v-if="!isError">
           <ssk-icon name="outline-check-circle" color="success" size="lg"></ssk-icon>
-          <ssk-text class="toast-title" color="#1F2937" size="md">
-            <span style="font-weight: 500;">บันทึกการเปลี่ยนแปลงสำเร็จ</span>
+          <ssk-text class="toast-title" color="#6B7280" size="md">
+            <span style="font-weight: 500;  color: #1F2937;">บันทึกการเปลี่ยนแปลงสำเร็จ</span>
             ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย</ssk-text>
         </div>
         <div v-else>
@@ -22,10 +22,14 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { ErrMsgToastEditProduct } from '@/entity/Type/toast/editToast'
+import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 
+const storeEditProduct = useEditProduct();
+const toastErrorMessage = computed<ErrMsgToastEditProduct>(() => storeEditProduct.errMsgToastEditProduct)
 
-const { isOpenToast, isError, toastErrorMessage } = defineProps({
+const { isOpenToast, isError } = defineProps({
   isOpenToast: {
     type: Boolean,
     default: true,
@@ -34,16 +38,7 @@ const { isOpenToast, isError, toastErrorMessage } = defineProps({
     type: Boolean,
     default: false
   },
-  toastErrorMessage: {
-    type: Object as () => ErrMsgToastEditProduct, // Ensure proper type definition
-    default: () => ({
-      mainMsg: "บันทึกการเปลี่ยนแปลงไม่สำเร็จ",
-      subMsg: "ข้อมูลสินค้าไม่ได้รับการบันทึก"
-    })
-  }
 });
-
-
 
 </script>
 

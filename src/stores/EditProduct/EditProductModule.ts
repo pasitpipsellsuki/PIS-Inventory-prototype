@@ -31,8 +31,8 @@ export const useEditProduct = defineStore('edit-product', {
     isOpenToastEditProduct: false,
     isToastEditProductError: false,
     errMsgToastEditProduct: {
-      mainMsg: 'บันทึกการเปลี่ยนแปลงไม่สำเร็จ',
-      subMsg: 'ข้อมูลสินค้าไม่ได้รับการบันทึก'
+      mainMsg: 'ไม่สามารถบันทึกการเปลี่ยนแปลง',
+      subMsg: 'เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง'
     } as ErrMsgToastEditProduct
   }),
   actions: {
@@ -119,8 +119,8 @@ export const useEditProduct = defineStore('edit-product', {
 
         this.SET_PRODUCT_PRICE(resp.data.price.toString())
         this.SET_PRODUCT_BARCODE(resp.data.barcode)
-      } catch (err) {
-        throw new Error(`get product item failed: ${err}`)
+      } catch (err: any) {
+        throw { data: err.response?.data, status: err.response?.status }
       }
     },
     async deleteProductImageOnFileSystem(image_url: string) {
@@ -203,8 +203,8 @@ export const useEditProduct = defineStore('edit-product', {
       this.errMsgToastEditProduct.subMsg = subMsg
     },
     RESET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT() {
-      this.errMsgToastEditProduct.mainMsg = 'บันทึกการเปลี่ยนแปลงไม่สำเร็จ'
-      this.errMsgToastEditProduct.subMsg = 'ข้อมูลสินค้าไม่ได้รับการบันทึก'
+      this.errMsgToastEditProduct.mainMsg = 'ไม่สามารถบันทึกการเปลี่ยนแปลง'
+      this.errMsgToastEditProduct.subMsg = 'เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง'
     }
   }
 })

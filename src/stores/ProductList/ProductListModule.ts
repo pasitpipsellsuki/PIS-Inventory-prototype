@@ -33,7 +33,6 @@ export const useProductList = defineStore('productlist', {
       sortBy: '',
       keyword: '',
       type: '',
-      updated_at: '',
       refId: storeIframe.refId
     } as ProductItemParams,
     currentPage: 1
@@ -47,7 +46,6 @@ export const useProductList = defineStore('productlist', {
         sort_by: params.sortBy,
         keyword: params.keyword,
         type: params.type,
-        updated_at: params.updated_at,
         ref_id: params.refId
       }
       try {
