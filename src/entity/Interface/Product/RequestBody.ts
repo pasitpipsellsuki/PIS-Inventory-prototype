@@ -31,7 +31,6 @@ export interface ReqProductRequestBody {
   variant: ReqProductVariantItem[]
   variant_option: ReqVariantItems[]
   customer_inputs: any[]
-  metaData: {}
   type: string
   ref_id: string
   sku_running_number: number

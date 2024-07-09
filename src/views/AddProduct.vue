@@ -351,7 +351,6 @@ function createRequestBody() {
       values: value.subVariant
     })),
     customer_inputs: storeAddProduct.productSetting,
-    metaData: {},
     type: productType.value as string,
     ref_id: storeIframe.refId,
     sku_running_number: storeAddProduct.skuRunningNumber,
