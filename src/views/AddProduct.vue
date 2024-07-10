@@ -1,5 +1,5 @@
 <template>
-  <div class="center-main-container">
+  <div class="center-main-container" v-if="!isTypeError">
     <div class="main-container">
       <div :class="scrollPosition == 0 ? 'navbar-on-top-position' : 'nav-bar'">
         <div class="top-nav-section">
@@ -54,6 +54,7 @@
     </div>
 
   </div>
+  <PageNotFound v-else />
 
   <CancleModal id="modal-delete1" @close="closeModalCancle" @confirm="navigateToProductList">
     <template #modal-body-content-bottom>
@@ -99,6 +100,7 @@ import ProductSetting from '@/components/products/ProductSetting.vue'
 import ProductVariants from '@/components/products/ProductVariant.vue'
 import AddProductToast from '@/components/toast/AddProductToast.vue'
 import CancleModal from "@/components/modals/CustomModal.vue"
+import PageNotFound from "@/views/PageNotFound.vue"
 
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
@@ -106,6 +108,7 @@ import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { useIframe } from "@/stores/Iframe/Iframe"
 
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
+import type { ProductType } from '@/entity/Type/Product/Product'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ReqProductRequestBody, ReqProductImage } from 'src/entity/Interface/Product/RequestBody'
 import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
@@ -147,6 +150,7 @@ const productSettingRef = ref<InstanceType<typeof ProductSetting> | null>(null)
 
 const scrollPosition = ref(window.scrollY)
 const isOpenToastError = ref(false)
+const isTypeError = ref(false)
 
 const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
   basicInfo: { name: "ข้อมูลทั่วไป", ref: basicInfoRef },
@@ -165,12 +169,28 @@ onUnmounted(() => {
 });
 
 function initialize() {
+  resetTypeCheck()
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
   resetDataInStore()
+  checkParamType()
 }
 
 function cancelForm() {
   isFormNotFilled.value ? navigateToProductList() : openModalCancel();
+}
+
+function checkParamType() {
+  const type: unknown = route.params.type
+  const typeProductArr: Record<ProductType, true> = { "physical": true, "digital": true, "service": true }
+
+  if (!typeProductArr[type as ProductType]) {
+    isTypeError.value = true
+  }
+}
+
+function resetTypeCheck() {
+  isTypeError.value = false
+
 }
 
 function openModalCancel() {

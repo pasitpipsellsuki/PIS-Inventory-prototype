@@ -22,3 +22,5 @@ export type Product = {
   productSetting: storeSettingItems[]
   refId: string
 }
+
+export type ProductType = 'physical' | 'digital' | 'service'

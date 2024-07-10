@@ -303,7 +303,7 @@ import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import { useIframe } from "@/stores/Iframe/Iframe"
 
-import type { BodySettingDate, BodySettingEmail, BodySettingMobile, BodySettingNumber, BodySettingText, SettingItems, settingSelectOption, typeSelect } from "@/entity/Type/Product/SettingItems"
+import type { BodySettingDate, BodySettingEmail, BodySettingMobile, BodySettingNumber, BodySettingText, SettingItems, settingSelectOption, typeSelect, BodySettingSingleChoice, BodySettingMultiChoice } from "@/entity/Type/Product/SettingItems"
 
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 import { callEventProductList } from '@/utils/queryStringProductList'
@@ -1082,7 +1082,7 @@ function setValueCustomerInputToStore() {
         type: updatedElement.select,
         required: updatedElement.singleChoice.isRequire,
         choices,
-      })
+      } as BodySettingSingleChoice)
     }
 
     if (element.select === 'multiChoice') {
@@ -1092,7 +1092,7 @@ function setValueCustomerInputToStore() {
         type: updatedElement.select,
         required: updatedElement.multiChoice.isRequire,
         choices,
-      })
+      } as BodySettingMultiChoice)
     }
   }
 

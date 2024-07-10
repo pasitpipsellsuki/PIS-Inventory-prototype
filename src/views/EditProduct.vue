@@ -362,7 +362,6 @@ function createRequestBody() {
       type: 'input-text'
     })),
     customer_inputs: storeProductOnEdit.productSetting,
-    metaData: {},
     type: storeProductOnEdit.productItemById.productType,
     ref_id: storeIframe.refId,
     sku_running_number: storeProductOnEdit.skuRunningNumber
