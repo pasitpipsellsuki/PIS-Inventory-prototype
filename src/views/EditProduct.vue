@@ -182,15 +182,19 @@ async function initialize() {
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
   storeAddProduct.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
   await getProductById()
-  formatVariantDetail()
-  formatPropSetting()
 }
 
 async function getProductById() {
   try {
     await storeProductOnEdit.getProductItemById(storeAddProduct.productItemIdOnEdit, storeIframe.refId)
+    formatVariantDetail()
+    formatPropSetting()
+
   } catch (error: any) {
-    if (error.status === 404) {
+    const isNoProductId = error.status === 404
+    const isInvalidId = error.status === 400 && error.data.error_code === "invalid_id_format"
+
+    if (isNoProductId || isInvalidId) {
       isHaveProduct.value = false;
     }
 
