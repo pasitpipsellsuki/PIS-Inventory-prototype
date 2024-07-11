@@ -193,13 +193,10 @@ async function getProductById() {
   } catch (error: any) {
     const isNoProductId = error.status === 404
     const isInvalidId = error.status === 400 && error.data.error_code === "invalid_id_format"
+    const productHasDelted = error.status === 409
 
-    if (isNoProductId || isInvalidId) {
+    if (isNoProductId || isInvalidId || productHasDelted) {
       isHaveProduct.value = false;
-    }
-
-    if (error.status === 409) {
-      onSubmitFormError(error)
     }
   }
 }

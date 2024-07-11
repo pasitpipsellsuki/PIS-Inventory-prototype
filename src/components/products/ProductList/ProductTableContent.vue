@@ -435,7 +435,7 @@ async function getProductItem() {
   if ((productItemStore.productItemTotal - 1) % 10 === 0) {
     const offsetValue = productItemStore.productItemTotal - 11;
     const params = {
-      offset: offsetValue,
+      offset: offsetValue < 0 ? 0 : offsetValue,
       limit: 10,
       sortDir: productItemStore.productFilter.sortDir,
       sortBy: productItemStore.productFilter.sortBy,
