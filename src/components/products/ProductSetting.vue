@@ -976,8 +976,8 @@ function handleSettingNumber(element: SettingItems) {
     numberValue.errMaxMsg = "";
   }
 
-  let min: number | null = null;
-  let max: number | null = null;
+  let min: number | null = 0;
+  let max: number | null = 0;
 
   if (numberValue.isMin && numberValue.minValue.length > 0) {
     numberValue.minValue = formatSettingNumber(isDecimal, numberValue.minValue, element, 'minValue')
