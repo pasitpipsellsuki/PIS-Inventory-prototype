@@ -115,8 +115,8 @@ export type BodySettingNumber = {
   isDecimal: boolean
   isMin: boolean
   isMax: boolean
-  min: number | null
-  max: number | null
+  min: number
+  max: number
 }
 
 export type BodySettingDate = {
