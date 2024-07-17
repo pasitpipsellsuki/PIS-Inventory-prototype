@@ -714,7 +714,7 @@ function openModalDeleteVariant(item: VariantItems) {
   const otherPlatform = storeIframe.appName;
 
   if (otherPlatform) {
-    openMoadalOtherPlatform(index, variantName)
+    openMoadalOtherPlatform(item._id, variantName)
     return
   }
 
@@ -769,9 +769,9 @@ window.addEventListener('message', (event) => {
   }
 });
 
-function confirmDeleteProductVariant(index: number) {
-  if (index >= 0) {
-    variantOptions.value.splice(index, 1);
+function confirmDeleteProductVariant(id: number) {
+  if (id >= 0) {
+    variantOptions.value = variantOptions.value.filter((element)=>element._id != id)
     productVariantAttributeErrorIdentical.value = false;
     generateVariantCombination()
     setStatusHasInteractVariant()
