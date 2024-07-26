@@ -299,7 +299,7 @@ function onSubmitFormSuccess() {
 
 function onSubmitFormError(error: any) {
   const otherPlatform = storeIframe.appName;
-  const isProductDeleted = error.status === 409
+  const isProductDeleted = error.status === 409 && error.data.error_code === "product_has_been_deleted"
 
   if (isProductDeleted) setToastErrorMessageProductdeleted()
 
@@ -351,7 +351,7 @@ function createRequestBody() {
       name: variant.name,
       barcode: variant.barcode,
       sku: variant.sku,
-      stock: parseInt(variant.stock),
+      stock: variant.stock ? parseInt(variant.stock) : 0,
       price: parseFloat(variant.price),
       images: variant.images,
       available: variant.available,
@@ -360,14 +360,12 @@ function createRequestBody() {
     variant_option: Object.values(storeProductOnEdit.productMainVariant).map((value) => ({
       key: value.variant,
       values: value.subVariant,
-      type: 'input-text'
     })),
     customer_inputs: storeProductOnEdit.productSetting,
     type: storeProductOnEdit.productItemById.productType,
     ref_id: storeIframe.refId,
     sku_running_number: storeProductOnEdit.skuRunningNumber
   }
-
 
   if (
     requestBody.variant &&

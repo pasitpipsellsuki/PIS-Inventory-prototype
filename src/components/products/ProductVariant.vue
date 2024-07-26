@@ -12,12 +12,12 @@
         <p>รหัสสินค้า<span style="color: red;"> *</span></p>
       </div>
       <input class="text-input" :class="{
-          'on-error-validation-border':
-            productCodeValidation.require ||
-            productCodeValidation.identicalProductCode ||
-            productCodeValidation.lengthLessThan2
+        'on-error-validation-border':
+          productCodeValidation.require ||
+          productCodeValidation.identicalProductCode ||
+          productCodeValidation.lengthLessThan2
 
-        }" placeholder="PC1029384756" v-model="productCode" @input="onInputProductCode('VaraintsComponentInteraction')"
+      }" placeholder="PC1029384756" v-model="productCode" @input="onInputProductCode('VaraintsComponentInteraction')"
         @blur="validateProductCode('VaraintsComponentInteraction')" style="width: 980px;" :disabled="onEdit">
       <div class="helper-text-variant-section" id="product-code-id-variant-section">
         <div class="validation-text">
@@ -54,8 +54,8 @@
                   <div class="icon-input-container">
                     <div tabindex="0" @blur="validateVariantAttribute(item, index)">
                       <ssk-icon class="icon-chevron"
-                        :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'"
-                        color="#6B7280" @click="onInputSuggestionBarClick(item, index, true)"></ssk-icon>
+                        :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'" color="#6B7280"
+                        @click="onInputSuggestionBarClick(item, index, true)"></ssk-icon>
                     </div>
                     <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
                       @focus="onInputSuggestionBarFocus(index)" style="width: 360px;"
@@ -96,16 +96,16 @@
               </div>
 
               <div class="right-variant-container">
-                <button @click="deleteProductVariant(item)" class="button-delete-variant"><ssk-icon name="solid-trash"
-                    size="lg" style="padding: 8px;"></ssk-icon></button>
+                <button @click="deleteProductVariant(item, index)" class="button-delete-variant"><ssk-icon
+                    name="solid-trash" size="lg" style="padding: 8px;"></ssk-icon></button>
               </div>
             </div>
 
           </div>
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
-                name="solid-plus-small" themeColor="scondary"></ssk-icon>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
+                themeColor="scondary"></ssk-icon>
               เพิ่มตัวเลือกสินค้า</button>
           </div>
         </div>
@@ -239,26 +239,26 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
-          'background-repeat': 'no-repeat',
-          'background-size': '100% 100%',
-          'width': '50px',
-          'height': '50px',
-          'position': 'relative',
-        }">
+                          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '50px',
+                          'height': '50px',
+                          'position': 'relative',
+                        }">
                         </div>
                       </div>
                       <div v-if="onEdit" style="height: 50px; width: 50px; " class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
-          'background-repeat': 'no-repeat',
-          'background-size': '100% 100%',
-          'width': '50px',
-          'height': '50px',
-          'position': 'relative',
-        }">
+                          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '50px',
+                          'height': '50px',
+                          'position': 'relative',
+                        }">
                         </div>
                       </div>
                     </td>
@@ -362,8 +362,8 @@
 
       <template #second-button>
         <div class="modal-button">
-          <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium"
-            Width="full" @click="confirmDeleteProductVariant(deleteVariantIndex)">
+          <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium" Width="full"
+            @click="confirmDeleteProductVariant(deleteVariantIndex)">
             ลบ
           </ssk-button>
         </div>
@@ -692,7 +692,7 @@ function transformDataVariantCombination(data: VariantItems[]) {
 
 function addProductVariantOption(mainVariant: any, subVariant: any) {
   const id = variantOptions.value.length > 0 ? variantOptions.value[variantOptions.value.length - 1]._id + 1 : 1;
-  let newVariantOption = { _id: id, variant: mainVariant, subVariant: subVariant, isErr: false };
+  const newVariantOption: VariantItems = { _id: id, variant: mainVariant, subVariant: subVariant, isErr: false };
   variantOptions.value.push(newVariantOption);
 
   storeAddProduct.SET_PRODUCT_MAIN_VARIANT(variantOptions.value)
@@ -704,21 +704,20 @@ function setDeleteVariantName(index: number, variantName: string) {
   deletedVariantName.value = variantName === "" ? `ตัวเลือกสินค้าที่ ${index + 1}` : variantName;
 }
 
-function setDeleteVariantItem(index: number) {
+function setDeleteVariantIndex(index: number) {
   deleteVariantIndex.value = index;
 }
 
-function openModalDeleteVariant(item: VariantItems) {
-  const index = variantOptions.value.indexOf(item);
+function openModalDeleteVariant(item: VariantItems, index: number) {
   const variantName = item.variant
   const otherPlatform = storeIframe.appName;
 
   if (otherPlatform) {
-    openMoadalOtherPlatform(item._id, variantName)
+    openMoadalOtherPlatform(index, variantName)
     return
   }
 
-  setDeleteVariantItem(item._id)
+  setDeleteVariantIndex(index)
   setDeleteVariantName(index, variantName)
   openModalPIS()
 }
@@ -729,7 +728,7 @@ function openModalPIS() {
   if (modalDelete1 && !isShow) modalDelete1?.setAttribute('show', '')
 }
 
-function openMoadalOtherPlatform(id: number, name: string) {
+function openMoadalOtherPlatform(index: number, name: string) {
   const topic = 'pis.product.variant';
   const sender = 'pis.product';
   const payload = {
@@ -739,7 +738,7 @@ function openMoadalOtherPlatform(id: number, name: string) {
         "name": "warning",
         "color": "ssk-color-red"
       },
-      "data": { id, name }
+      "data": { id: index, name }
     }
   }
 
@@ -754,9 +753,9 @@ function closeModalDelete() {
   modalDelete1?.removeAttribute("show")
 }
 
-function deleteProductVariant(item: VariantItems) {
+function deleteProductVariant(item: VariantItems, index: number) {
   const isFieldEmpty = item.variant.length === 0 && item.subVariant.length === 0
-  isFieldEmpty ? confirmDeleteProductVariant(item._id) : openModalDeleteVariant(item);
+  isFieldEmpty ? confirmDeleteProductVariant(index) : openModalDeleteVariant(item, index);
 }
 
 window.addEventListener('message', (event) => {
@@ -769,9 +768,9 @@ window.addEventListener('message', (event) => {
   }
 });
 
-function confirmDeleteProductVariant(id: number) {
-  if (id >= 0) {
-    variantOptions.value = variantOptions.value.filter((element)=>element._id != id)
+function confirmDeleteProductVariant(index: number) {
+  if (index >= 0) {
+    variantOptions.value.splice(index, 1)
     productVariantAttributeErrorIdentical.value = false;
     generateVariantCombination()
     setStatusHasInteractVariant()

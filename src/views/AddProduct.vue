@@ -360,7 +360,7 @@ function createRequestBody() {
       name: variant.name,
       barcode: variant.barcode,
       sku: variant.sku,
-      stock: parseInt(variant.stock),
+      stock: variant.stock ? parseInt(variant.stock) : 0,
       price: parseFloat(variant.price),
       images: variant.images,
       available: variant.available,
@@ -382,8 +382,8 @@ function createRequestBody() {
   ) {
     requestBody.variant = [];
   }
-  return requestBody
 
+  return requestBody
 }
 
 const isButtonSubmitDisabled = computed(() => {

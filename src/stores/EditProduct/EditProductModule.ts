@@ -119,6 +119,7 @@ export const useEditProduct = defineStore('edit-product', {
 
         this.SET_PRODUCT_PRICE(resp.data.price.toString())
         this.SET_PRODUCT_BARCODE(resp.data.barcode)
+        this.SET_PRODUCT_STOCK(resp.data.stock)
       } catch (err: any) {
         throw { data: err.response?.data, status: err.response?.status }
       }
