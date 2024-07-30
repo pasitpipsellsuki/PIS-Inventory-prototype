@@ -1,7 +1,7 @@
 import axios from 'axios'
 import type { AxiosInstance } from 'axios'
 import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
-import { HTTP_REQUEST_TIMEOUT, BASE_API_URL, API_KEY } from '@/utils/constants'
+import { HTTP_REQUEST_TIMEOUT, BASE_API_URL } from '@/utils/constants'
 import HttpRequest from '../http_request'
 import router from '@/router'
 import { useIframe } from '@/stores/Iframe/Iframe'
@@ -18,7 +18,6 @@ export class ProductListProvider extends HttpRequest {
     })
 
     this.axios.defaults.headers = HttpRequest.getInstanceHeaders()
-    this.setHeader('x-api-key', API_KEY)
 
     this.axios.interceptors.response.use(
       (response) => response,

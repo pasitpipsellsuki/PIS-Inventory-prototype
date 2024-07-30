@@ -1,7 +1,11 @@
 import axios from 'axios'
 import type { AxiosInstance } from 'axios'
 import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
-import { HTTP_REQUEST_TIMEOUT, BASE_API_URL, API_KEY } from '@/utils/constants'
+import {
+  HTTP_REQUEST_TIMEOUT,
+  BASE_API_URL,
+  FILE_SERVICE_API_URL
+} from '@/utils/constants'
 import HttpRequest from '../http_request'
 import router from '@/router'
 import { useIframe } from '@/stores/Iframe/Iframe'
@@ -18,7 +22,6 @@ export class AddProductProvider extends HttpRequest {
     })
 
     this.axios.defaults.headers = HttpRequest.getInstanceHeaders()
-    this.setHeader('x-api-key', API_KEY)
 
     this.axios.interceptors.response.use(
       (response) => response,
@@ -30,6 +33,10 @@ export class AddProductProvider extends HttpRequest {
         throw error
       }
     )
+  }
+
+  setBaseURL(url: string) {
+    this.axios.defaults.baseURL = url
   }
 
   static getInstance() {
@@ -60,11 +67,10 @@ export class AddProductProvider extends HttpRequest {
   }
 
   static async uploadProductImage(productimage: any, onUploadProgress: (progress: number) => void) {
-    const instance = this.getInstance()
     const formData = new FormData()
     formData.append('image', productimage)
 
-    return instance.axios.post('/files', formData, {
+    return axios.post(FILE_SERVICE_API_URL + '/files', formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       },
