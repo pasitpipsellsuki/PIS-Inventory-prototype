@@ -1075,12 +1075,17 @@ function validateProductBarcode(item: any) {
 }
 
 function validateProductStockSubVariant(item?: any) {
-  setStatusHasInteractVariant()
+  setStatusHasInteractVariant();
+  const isValid = /^[0-9]*$/.test(item[1].stock);
 
-  item[1].stock = filteredProductStock(item[1]?.stock);
+  if (isValid) {
+    item[1].stock = filteredProductStock(item[1]?.stock);
 
-  storeAddProduct.SET_PRODUCT_STOCK(parseInt(item[1].stock));
-  storeProductOnEdit.SET_PRODUCT_STOCK(parseInt(item[1].stock));
+    storeAddProduct.SET_PRODUCT_STOCK(parseInt(item[1].stock));
+    storeProductOnEdit.SET_PRODUCT_STOCK(parseInt(item[1].stock));
+  } else {
+    item[1].stock = item[1].stock.replace(/[^0-9]/g, '');
+  }
 }
 
 const validateProductVariantPriceApplyAll = () => {
