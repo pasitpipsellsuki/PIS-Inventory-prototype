@@ -207,8 +207,7 @@ async function getProductItem() {
 
 function setPagination() {
   const queryString = extractQueryStringProductList(route.query)
-
-  if (!queryString.keyword && !queryString.filter) resetQueryFilterAndKeyword()
+  console.log('queryString :>> ', queryString);
 
   if (queryString && queryString.page) {
     const pageNum = parseInt(queryString.page)
@@ -218,11 +217,6 @@ function setPagination() {
       productListStore.SET_PRODUCT_FILTER_OFFSET(offset)
     }
   }
-}
-
-function resetQueryFilterAndKeyword() {
-  productListStore.RESET_PRODUCT_FILTER_KEYWORD()
-  productListStore.RESET_PRODUCT_FILTER_TYPE()
 }
 
 function setpageToQueryString() {
