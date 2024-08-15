@@ -1,34 +1,34 @@
 import { defineStore } from 'pinia'
 import { AddProductProvider } from './AddProductProvider'
-import type { ProductImage } from '../../entity/Type/Product/ProductImage'
-import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
-import type { VariantItems } from '../../entity/Type/Product/VariantItems'
+import type { AddProductState } from '@/entity/Interface/PiniaStore/AddProductState'
 
 export const useAddProduct = defineStore('add-product', {
-  state: () => ({
-    productName: '',
-    productCode: '',
-    productDescription: '',
-    productTag: [] as string[],
-    productUnit: '',
-    productPrice: 0,
-    productStock: 0,
-    productBarCode: '',
-    productSku: '',
-    productImages: [] as ProductImage[],
-    productMainVariant: [] as VariantItems[],
-    productVariant: [] as ProductVariantItem[],
-    productItemIdOnEdit: '',
-    productSetting: [] as any[],
-    isFormModeEdit: false,
-    isFormModeAdd: false,
-    productImagesOnEdit: [] as ProductImage[],
-    productImageStatusPercents: [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    isOnUploadImage: false,
-    isOnSingleVariantProduct: true,
-    isOpenToastAddProduct: false,
-    skuRunningNumber: 1
-  }),
+  state: (): AddProductState =>
+    ({
+      productName: '',
+      productCode: '',
+      productDescription: '',
+      productTag: [],
+      productUnit: '',
+      productPrice: 0,
+      productStock: 0,
+      productBarCode: '',
+      productSku: '',
+      productImages: [] ,
+      productMainVariant: [],
+      productVariant: [],
+      productItemIdOnEdit: '',
+      productSetting: [],
+      isFormModeEdit: false,
+      isFormModeAdd: false,
+      productImagesOnEdit: [],
+      productImageStatusPercents: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      isOnUploadImage: false,
+      isOnSingleVariantProduct: true,
+      isOpenToastAddProduct: false,
+      skuRunningNumber: 1,
+      thumbnailImageId: ''
+    }),
   actions: {
     async addProduct(body: any) {
       try {
@@ -78,7 +78,6 @@ export const useAddProduct = defineStore('add-product', {
           this.SET_PRODUCT_IMAGE_STATUS_PERCENTS(uploadProgress, index)
           this.SET_IS_ON_UPLOAD_IMAGE(true)
         })
-        this.SET_PRODUCT_IMAGE(resp.data)
         return resp.data
       } catch (err: any) {
         if (err.response?.data) {
@@ -111,7 +110,7 @@ export const useAddProduct = defineStore('add-product', {
       this.productSku = value
     },
     SET_PRODUCT_IMAGE(value: any) {
-      this.productImages.push(value)
+      this.productImages = value
     },
     SET_PRODUCT_IMAGE_ARRAY(value: any) {
       this.productImages = value
@@ -151,6 +150,9 @@ export const useAddProduct = defineStore('add-product', {
     },
     SET_SKU_RUNNING_NUMBER(value: number) {
       this.skuRunningNumber = value
+    },
+    SET_THUMBNAILIMAGEID(value: string) {
+      this.thumbnailImageId = value
     }
   }
 })

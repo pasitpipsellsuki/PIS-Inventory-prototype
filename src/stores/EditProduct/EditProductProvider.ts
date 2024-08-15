@@ -1,11 +1,7 @@
 import axios from 'axios'
 import type { AxiosInstance } from 'axios'
 import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
-import {
-  HTTP_REQUEST_TIMEOUT,
-  BASE_API_URL,
-  FILE_SERVICE_API_URL
-} from '@/utils/constants'
+import { HTTP_REQUEST_TIMEOUT, BASE_API_URL, FILE_SERVICE_API_URL } from '@/utils/constants'
 import HttpRequest from '../http_request'
 import router from '@/router'
 import { useIframe } from '@/stores/Iframe/Iframe'
@@ -20,7 +16,6 @@ export class EditProductProvider extends HttpRequest {
       timeout: HTTP_REQUEST_TIMEOUT,
       withCredentials: true
     })
-
     this.axios.defaults.headers = HttpRequest.getInstanceHeaders()
 
     this.axios.interceptors.response.use(

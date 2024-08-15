@@ -16,7 +16,6 @@ export class ProductListProvider extends HttpRequest {
       timeout: HTTP_REQUEST_TIMEOUT,
       withCredentials: true
     })
-
     this.axios.defaults.headers = HttpRequest.getInstanceHeaders()
 
     this.axios.interceptors.response.use(

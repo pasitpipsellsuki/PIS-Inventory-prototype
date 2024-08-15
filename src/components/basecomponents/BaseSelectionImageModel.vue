@@ -44,7 +44,7 @@
 </template>
 <script setup lang="ts">
 
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import { useProductVaraints } from "@/stores/ProductVariants/ProductVariantsModule"
@@ -79,11 +79,14 @@ const storeProductVariants = useProductVaraints();
 
 let itemsImages = computed(() => {
   if (onEdit) {
-    return storeProductOnEdit.productItemById.productImage.slice(1);
+    const images = storeProductOnEdit.productItemById.productImage;
+    return storeProductOnEdit.thumbnailImageId === '' ? images : images.slice(1);
   } else {
-    return storeAddProduct.productImages.slice(1);
+    const images = storeAddProduct.productImages;
+    return storeAddProduct.thumbnailImageId === '' ? images : images.slice(1);
   }
 });
+
 const emit = defineEmits(['close', 'confirm']);
 
 function closeDialog() {
@@ -91,6 +94,9 @@ function closeDialog() {
 }
 
 function confirmDialog(itemImageUrlIndex: number) {
+  if (itemImageUrlIndex < 0) {
+    return;
+  }
   const imageUrl = itemsImages.value[itemImageUrlIndex].image_url;
   const imageId = itemsImages.value[itemImageUrlIndex].id;
 

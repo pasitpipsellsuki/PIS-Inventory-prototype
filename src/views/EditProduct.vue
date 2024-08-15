@@ -31,10 +31,10 @@
 
       <div ref="basicInfoRef">
         <product-basic-info ref="basicInfoRefComponent" v-if="(
-          storeProductOnEdit.productItemById.productName &&
-          storeProductOnEdit.productItemById.productDescription
-        )
-          " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
+    storeProductOnEdit.productItemById.productName &&
+    storeProductOnEdit.productItemById.productDescription
+  )
+    " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
           :product-unit-prop="storeProductOnEdit.productItemById.productUnit"
           :product-description-prop="storeProductOnEdit.productItemById.productDescription"
           :product-tags-prop="storeProductOnEdit.productItemById.productTags" />
@@ -58,8 +58,8 @@
       </div>
 
       <div ref="settingRef">
-        <product-setting ref="productSettingRef" v-if="settingProp !== null && isPhysicalProduct !== null" :onEdit="true"
-          :productPhysical="isPhysicalProduct" :productSettingProp="settingProp" />
+        <product-setting ref="productSettingRef" v-if="settingProp !== null && isPhysicalProduct !== null"
+          :onEdit="true" :productPhysical="isPhysicalProduct" :productSettingProp="settingProp" />
       </div>
     </div>
 
@@ -91,8 +91,8 @@
 
     <template #second-button>
       <div class="modal-button">
-        <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" fontWeight="medium" Width="full"
-          @click="onConfirmCancelFormModel">
+        <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" fontWeight="medium"
+          Width="full" @click="onConfirmCancelFormModel">
           ยกเลิก
         </ssk-button>
       </div>
@@ -120,7 +120,7 @@ import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ReqProductRequestBody, ReqProductImage } from 'src/entity/Interface/Product/RequestBody'
 import type { SettingItems, storeSettingItems } from '@/entity/Type/Product/SettingItems'
-import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
+import type { ProductVariantDetails } from '@/entity/Type/Product/ProductVariantDetails'
 
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 import { callEventProductList } from '@/utils/queryStringProductList';
@@ -612,10 +612,41 @@ function createkeyVariantDetail(variantCombination: { key: string, value: string
   return key
 }
 
-function formatVariantDetail() {
-  const apiValue: Record<string, ProductVariantItem> = storeProductOnEdit.productItemById.productVariantDetails
-  const formattedVariantDetial = ref<Record<string, ProductVariantItem>>({})
+// Turn array of object to object of object
+function getProductVariantItem(): Record<string, ProductVariantItem> {
+  const result: Record<string, ProductVariantItem> = storeProductOnEdit.productItemById.productVariantDetails.reduce((acc: Record<string, ProductVariantItem>, variant: ProductVariantDetails) => {
+    acc[variant.sku] = {
+      name: variant.name,
+      sku: variant.sku,
+      barcode: variant.barcode,
+      price: variant.price,
+      stock: variant.stock.toString(),
+      images: variant.images.map(image => ({
+        id: image.id,
+        image_url: image.image_url
+      })),
+      skuError: false,
+      skuErrorlengthLessThan2: false,
+      skuErrorlengthMoreThan30: false,
+      skuErroridenticalProductCode: false,
+      skuErroridenticalProductCodeInTable: false,
+      priceError: false,
+      variant_combination: variant.variant_combination.map(combination => ({
+        key: combination.key,
+        value: combination.value
+      })),
+      isFromDB: variant.isFromDB,
+      available: variant.available,
+    };
+    return acc;
+  }, {});
 
+  return result;
+}
+
+function formatVariantDetail() {
+  const apiValue: Record<string, ProductVariantItem> = getProductVariantItem()
+  const formattedVariantDetial = ref<Record<string, ProductVariantItem>>({})
   for (const item of Object.values(apiValue)) {
     const key = createkeyVariantDetail(item.variant_combination)
     formattedVariantDetial.value[key] = item

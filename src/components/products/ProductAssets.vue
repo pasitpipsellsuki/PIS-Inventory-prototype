@@ -21,7 +21,7 @@
               @mouseover="setHoveredItem(index)" @mouseleave="setHoveredItem(null)">
 
               <button class="delete-button" v-show="shouldShowButton(item, index)"
-                @click="deleteImage(index, (item.image_url ?? ''), (item.id ?? ''))">
+                @click="deleteImage(index, (item.id ?? ''))">
                 <ssk-icon name="outline-trash" color="#E11D48" size="xs" backgroundColor="#ffffff"></ssk-icon>
               </button>
 
@@ -58,8 +58,8 @@
                     max="100"></progress>
                   <label for="progress-bar" class="label-progress-bar"
                     :class="{ 'label-progress-bar-first-item': index === 0 }">{{ onEdit === true
-                      ? storeEditProduct.productImageStatusPercents[index] :
-                      storeAddProduct.productImageStatusPercents[index]
+              ? storeEditProduct.productImageStatusPercents[index] :
+              storeAddProduct.productImageStatusPercents[index]
                     }}%</label>
                 </div>
               </div>
@@ -91,13 +91,20 @@
 import { ref, computed, type Ref, watch, onMounted } from 'vue'
 import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
+import { useVariantImages } from '@/composable/updateProductVariantImage'
 import type { Item } from '@/entity/Type/Product/ProductItem'
+import type { ProductImage } from '@/entity/Type/Product/ProductImage'
+
+import { findIndexByKey } from '@/utils/common'
+import { generateRandomNumberInRange } from '@/utils/ProductAssets/generateRandomThreeDigitNumber'
 
 const { imageItems, onEdit } = defineProps(['imageItems', 'onEdit']);
 const emit = defineEmits(['onDeleteImage']);
 
-const storeAddProduct = useAddProduct()
-const storeEditProduct = useEditProduct()
+type AddProductStore = ReturnType<typeof useAddProduct>;
+type EditProductStore = ReturnType<typeof useEditProduct>;
+const storeAddProduct: AddProductStore = useAddProduct()
+const storeEditProduct: EditProductStore = useEditProduct()
 
 let dragSrcEl: Ref<HTMLElement | { dataset: { itemId: string } }> = ref({} as HTMLElement);
 const fileInput = ref<HTMLInputElement | null>(null);
@@ -107,14 +114,17 @@ const items = ref<Item[]>(imageItems);
 let itemIndexUpload = ref(0)
 let itemIndexReUpload = ref(0)
 const numberOfItems = computed(() => items.value.length);
-const hoveredItem = ref(null);
+const hoveredItem = ref<number | null>(null);
 const isInteractAssets = ref(false)
+
+const { updateVariantImages } = useVariantImages();
 
 onMounted(() => {
   resetAssets()
+  setThumbnailImageId()
 })
 
-const setHoveredItem = (index: any) => {
+const setHoveredItem = (index: number | null) => {
   hoveredItem.value = index;
 };
 
@@ -136,156 +146,209 @@ const openFileDialogReUpload = (index: number) => {
   }
 };
 
-const handleFileUpload = async ($event: any, isReUpload: Boolean) => {
+async function handleFileUpload($event: Event, isReUpload: boolean) {
   const selectedFile = $event.target as HTMLInputElement;
+
   if (selectedFile && selectedFile.files) {
-    const isValidFileType = ['image/png', 'image/jpeg', 'image/jpg'].includes(selectedFile.files[0].type);
-    if (isValidFileType) {
-      try {
-        const uploadFunctionModule = onEdit ? storeEditProduct.uploadProductImageOnEdit : storeAddProduct.uploadProductImage;
-        const indexOnUpload = isReUpload ? itemIndexReUpload.value : itemIndexUpload.value;
-        const store = onEdit ? storeEditProduct : storeAddProduct;
-
-        let newId = generateUniqueIdIndex(items.value);
-
-        if (isReUpload) {
-          items.value[itemIndexReUpload.value] = { id_index: newId, id: 0, content: 'upload-in-progress-template', image_url: '' };
-        }
-        else {
-          items.value.splice(-1, 0, { id_index: newId, id: 0, content: 'upload-in-progress-template', image_url: '' });
-        }
-
-        if (items.value.length > 9) {
-          try {
-            const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
-            if (addImageTemplateIndex !== -1) {
-              items.value.splice(addImageTemplateIndex, 1);
-            }
-            const response = await uploadFunctionModule(selectedFile.files[0], itemIndexUpload.value);
-            store.SET_IS_ON_UPLOAD_IMAGE(false)
-
-            const progressBarTemplateIndex = findIndexByContent('upload-in-progress-template', items.value);
-            if (progressBarTemplateIndex !== -1) {
-              items.value[progressBarTemplateIndex] = { id_index: newId, id: response.id, content: 'item-image-template', image_url: response.image_url };
-            }
-          }
-          catch (error) {
-            const store = onEdit ? storeEditProduct : storeAddProduct;
-            handleUploadError(store, newId);
-          }
-        }
-
-        else {
-          try {
-
-            const response = await uploadFunctionModule(selectedFile.files[0], indexOnUpload);
-            store.SET_IS_ON_UPLOAD_IMAGE(false);
-
-            const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
-            if (addImageTemplateIndex !== -1) {
-              items.value.splice(addImageTemplateIndex, 1);
-            }
-
-            if (items.value.length < 9) {
-              items.value.push({ id_index: 999, id: 0, content: 'add-image-template', image_url: '' });
-            }
-
-            const progressBarTemplateIndex = findIndexByIdIndex(newId, items.value);
-            if (progressBarTemplateIndex !== -1) {
-              items.value[progressBarTemplateIndex] = { id_index: newId, id: response.id, content: 'item-image-template', image_url: response.image_url };
-            }
-          } catch (error) {
-            const store = onEdit ? storeEditProduct : storeAddProduct;
-            handleUploadError(store, newId);
-          }
-        }
-
-        setStatusHasInteractAssets()
-      }
-      catch (error) {
-        const store = onEdit ? storeEditProduct : storeAddProduct;
-        handleUploadError(store, itemIndexUpload.value);
-      }
-    }
-    else if (!isValidFileType) {
+    if (!validateSelectedFile(selectedFile)) {
       handleInvalidFileType(items.value);
+      setThumbnailImageId()
+      validateProductImages()
+      return;
     }
+
+    const uploadFunctionModule = onEdit ? storeEditProduct.uploadProductImageOnEdit : storeAddProduct.uploadProductImage;
+    const indexOnUpload = isReUpload ? itemIndexReUpload.value : itemIndexUpload.value;
+    const store = onEdit ? storeEditProduct : storeAddProduct;
+    let newId = generateUniqueIdIndex(items.value);
+
+    addUploadProgressTemplate(items, newId, isReUpload, itemIndexReUpload);
+    try {
+      const response = await uploadFunctionModule(selectedFile.files[0], indexOnUpload);
+      handleUploadSuccess(store, newId, response);
+    } catch (error) {
+      handleUploadError(store, newId);
+    }
+
+    setThumbnailImageId()
+    validateProductImages()
+  }
+  setStatusHasInteractAssets()
+}
+
+function removeTemplateByContent(content: string, items: Item[]) {
+  const templateIndex = findIndexByKey(items, "content", content)
+
+  if (templateIndex !== -1) {
+    items.splice(templateIndex, 1);
   }
 }
 
-const handleUploadError = (store: any, itemIndexUpload: number) => {
-  store.SET_IS_ON_UPLOAD_IMAGE(false);
-  if (items.value.length == 9) {
-    const progressBarTemplateIndex = findIndexByIdIndex(itemIndexUpload, items.value)
-    if (progressBarTemplateIndex !== -1) {
-      items.value[progressBarTemplateIndex] = { id_index: itemIndexUpload, id: 0, content: 'error-image-template', image_url: '' };
-    }
+function updateProgressBarTemplateToImageRespone(newId: number, response: any, items: Item[]) {
+  const progressBarTemplateIndex = findIndexByKey(items, "id_index", newId)
+
+  if (progressBarTemplateIndex !== -1) {
+    items[progressBarTemplateIndex] = {
+      id_index: newId,
+      id: response.id,
+      content: 'item-image-template',
+      image_url: response.image_url,
+    };
+  }
+}
+
+function addUploadProgressTemplate(
+  items: Ref<any[]>,
+  newId: number,
+  isReUpload: boolean,
+  itemIndexReUpload: Ref<number>
+) {
+  const uploadTemplate = {
+    id_index: newId,
+    id: '',
+    content: 'upload-in-progress-template',
+    image_url: '',
+  };
+
+  if (isReUpload) {
+    items.value[itemIndexReUpload.value] = uploadTemplate;
   } else {
-    const progressBarTemplateIndex = findIndexByIdIndex(itemIndexUpload, items.value)
-    if (progressBarTemplateIndex !== -1) {
-      items.value[progressBarTemplateIndex] = { id_index: itemIndexUpload, id: 0, content: 'error-image-template', image_url: '' };
+    items.value.splice(-1, 0, uploadTemplate);
+    if (items.value.length >= 9) {
+      removeTemplateByContent('add-image-template', items.value);
     }
   }
-
 }
 
+function validateSelectedFile(selectedFile: HTMLInputElement | null): boolean {
+  if (!selectedFile || !selectedFile.files || selectedFile.files.length === 0) {
+    return false;
+  }
+  const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg'].includes(selectedFile.files[0].type);
+  if (!allowedTypes) {
+    return false;
+  }
+  return true;
+}
 
-const handleInvalidFileType = (itemsValue: any) => {
+function getFilterImage(): ProductImage[] {
+  return items.value.filter(image => image.id != "").map(image => ({
+    id: image.id,
+    image_url: image.image_url as string
+  }))
+}
+
+function setImageToStore() {
+  const filterImage = getFilterImage()
+  if (onEdit) {
+    storeEditProduct.SET_PRODUCT_IMAGE_ON_EDIT(filterImage)
+    storeEditProduct.SET_PRODUCT_IMAGE(filterImage)
+    return
+  }
+
+  storeAddProduct.SET_PRODUCT_IMAGE(filterImage)
+}
+
+function handleUploadSuccess(store: AddProductStore | EditProductStore, newId: number, response: any) {
+  removeTemplateByContent('add-image-template', items.value);
+  store.SET_IS_ON_UPLOAD_IMAGE(false);
+  if (items.value.length < 9) {
+    items.value.push({ id_index: 999, id: '', content: 'add-image-template', image_url: '' });
+  }
+  updateProgressBarTemplateToImageRespone(newId, response, items.value);
+  setImageToStore()
+}
+
+const handleUploadError = (store: AddProductStore | EditProductStore, itemIndexUpload: number) => {
+  removeTemplateByContent('add-image-template', items.value);
+  store.SET_IS_ON_UPLOAD_IMAGE(false);
+  if (items.value.length < 9) {
+    const progressBarTemplateIndex = findIndexByKey(items.value, "id_index", itemIndexUpload)
+    if (progressBarTemplateIndex !== -1) {
+      items.value[progressBarTemplateIndex] = { id_index: itemIndexUpload, id: '', content: 'error-image-template', image_url: '' };
+    }
+    items.value.push({ id_index: 999, id: '', content: 'add-image-template', image_url: '' });
+  } else {
+    const progressBarTemplateIndex = findIndexByKey(items.value, "id_index", itemIndexUpload)
+    if (progressBarTemplateIndex !== -1) {
+      items.value[progressBarTemplateIndex] = { id_index: itemIndexUpload, id: '', content: 'error-image-template', image_url: '' };
+    }
+    const addImageTemplateIndex = findIndexByKey(items.value, "content", "add-image-template")
+    if (addImageTemplateIndex != -1) {
+      items.value.splice(addImageTemplateIndex, 1);
+    }
+  }
+}
+
+const handleInvalidFileType = (itemsValue: Item[]) => {
   if (itemsValue.length < 9) {
     const newId = generateUniqueIdIndex(itemsValue);
     itemsValue.splice(-1, 0, { id_index: newId, id: '', content: 'error-image-template', image_url: '' });
   }
   else {
-    const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
+    const addImageTemplateIndex = findIndexByKey(items.value, "content", "add-image-template")
     if (addImageTemplateIndex != -1) {
       itemsValue.splice(addImageTemplateIndex, 1);
     }
     const newId = generateUniqueIdIndex(itemsValue);
-    itemsValue.splice(addImageTemplateIndex, 0, { id_index: newId, id: '', content: 'error-image-template', image_url: '' });
+    if (addImageTemplateIndex != -1) {
+      itemsValue.splice(addImageTemplateIndex, 0, { id_index: newId, id: '', content: 'error-image-template', image_url: '' });
+    }
   }
 };
 
-async function deleteImage(index: number, image_url: string, id: number) {
+async function deleteImage(index: number, imageId: string) {
   const store = onEdit ? storeEditProduct : storeAddProduct;
-
+  let imageIndex;
+  if (onEdit) {
+    imageIndex = storeEditProduct.productItemById.productImage.findIndex(item => item.id === imageId);
+  } else {
+    storeAddProduct.productImages = storeAddProduct.productImages.filter(item => item.id !== imageId);
+  }
+  if (imageIndex === -1) {
+    return;
+  }
   if (items.value[index].content !== 'add-image-template' && items.value[index].content !== 'error-image-template') {
     if (store === storeAddProduct) {
-      storeAddProduct.productImages.splice(index, 1);
-      items.value.splice(index, 1);
+      storeAddProduct.productImages = storeAddProduct.productImages.filter(item => item.id !== imageId);
+      items.value = items.value.filter(item => item.id !== imageId);
     }
     else {
-      const imageIndex = storeEditProduct.productItemById.productImage.findIndex(item => item.image_url === image_url);
-      if (imageIndex !== -1) {
-        storeEditProduct.productItemById.productImage.splice(imageIndex, 1);
-        items.value.splice(index, 1);
-
-        emit('onDeleteImage', id)
-      }
+      storeEditProduct.productItemById.productImage = storeEditProduct.productItemById.productImage.filter(item => item.id !== imageId);
+      items.value = items.value.filter(item => item.id !== imageId);
+      emit('onDeleteImage', imageId)
     }
   }
+
   if (items.value.length < 9 && !items.value.some(item => item.content === 'add-image-template')) {
     const newId = generateUniqueIdIndex(items.value);
-    items.value.push({ id_index: newId, id: 0, content: 'add-image-template', image_url: '' });
+    items.value.push({ id_index: newId, id: '', content: 'add-image-template', image_url: '' });
   }
 
-  updateVariantImages()
+  updateVariantImagesOnDeleteImage(imageId)
+  updateVariantImagesOnSwapImage()
   setStatusHasInteractAssets()
+  validateProductImages()
 }
 
-function startDrag(evt: any, item: any) {
+function startDrag(evt: DragEvent, item: Item) {
   if (item.content === 'add-image-template' || item.content === 'error-image-template' || item.content === 'upload-in-progress-template') {
     return;
   }
 
-  dragSrcEl.value = evt.currentTarget;
+
+  const target = evt.currentTarget as HTMLElement;
+  dragSrcEl.value = target;
   dragSrcEl.value.dataset.itemId = item.id_index.toString();
 
-  evt.dataTransfer.dropEffect = 'move';
-  evt.dataTransfer.effectAllowed = 'move';
-  evt.dataTransfer.setData('text/html', evt.currentTarget.innerHTML);
+  if (evt.dataTransfer) {
+    evt.dataTransfer.dropEffect = 'move';
+    evt.dataTransfer.effectAllowed = 'move';
+    evt.dataTransfer.setData('text/html', target.innerHTML);
+  }
 }
 
-function handleDrop(evt: DragEvent, item: any) {
+function handleDrop(evt: DragEvent, item: Item) {
   evt.preventDefault();
   evt.stopPropagation();
   if (item.content === 'add-image-template' || item.content === 'error-image-template' || item.content === 'upload-in-progress-template') {
@@ -317,25 +380,26 @@ function handleDrop(evt: DragEvent, item: any) {
     storeAddProduct.SET_PRODUCT_IMAGE_ARRAY(filteredItems)
   }
 
-  updateVariantImages()
+  updateVariantImagesOnSwapImage()
   setStatusHasInteractAssets()
-
+  setThumbnailImageId()
+  validateProductImages()
   return false;
 }
 
-function updateVariantImages() {
-  const imageId = onEdit ? storeEditProduct.productItemById.productImage[0].id : storeAddProduct.productImages[0].id;
+function updateVariantImagesOnSwapImage() {
   const storeVarinat = onEdit ? storeEditProduct.productVariant : storeAddProduct.productVariant
-
-  for (const variant of Object.values(storeVarinat)) {
-    if (imageId === variant.images[0].id) {
-      variant.images[0].id = '';
-      variant.images[0].image_url = '';
-    }
-  }
+  const imageId = items.value[0].id
+  updateVariantImages(storeVarinat, imageId);
 }
 
-function getBackgroundStyle(item: any): any | undefined {
+function updateVariantImagesOnDeleteImage(imageId: string) {
+  const storeVarinat = onEdit ? storeEditProduct.productVariant : storeAddProduct.productVariant
+
+  updateVariantImages(storeVarinat, imageId);
+}
+
+function getBackgroundStyle(item: Item): any | undefined {
   return {
     position: 'relative',
     backgroundImage: `url('${item.image_url}')`,
@@ -346,7 +410,7 @@ function getBackgroundStyle(item: any): any | undefined {
   };
 }
 
-function getImageContainerClass(item: any, index: number) {
+function getImageContainerClass(item: Item, index: number) {
   return {
     'grid-thumbnail-item': index === 0,
     'gird-add-image-container': item.content === 'add-image-template',
@@ -361,46 +425,37 @@ function calculateNextIdIndex(array: Item[]): number {
   return maxIdIndex + 1;
 }
 
-function generateRandomThreeDigitNumber() {
-  return Math.floor(Math.random() * 900) + 100;
-}
-
 function generateUniqueIdIndex(array: Item[]): number {
   const existingIdIndexes = new Set(array.map(item => item.id_index));
-  let newIdIndex = generateRandomThreeDigitNumber();
+  let newIdIndex = generateRandomNumberInRange(900, 100);
 
   while (existingIdIndexes.has(newIdIndex)) {
-    newIdIndex = generateRandomThreeDigitNumber();
+    newIdIndex = generateRandomNumberInRange(900, 100);
   }
 
   return newIdIndex;
 }
 
-function findIndexByContent(content: string, array: Item[]): number {
-  return array.findIndex((item: any) => item.content === content);
-}
-
-function findIndexByIdIndex(idIndex: number, array: Item[]): number {
-  return array.findIndex((item: Item) => item.id_index === idIndex);
-}
-
-function shouldShowButton(element: any, index: number) {
+function shouldShowButton(element: Item, index: number) {
   return index === hoveredItem.value &&
     element.content !== 'add-image-template' &&
     element.content !== 'error-image-template' &&
     element.content !== 'upload-in-progress-template';
 }
 
-function onCloseReUploadImageTemplate(id_index: number) {
-  const errorImageTemplateIndex = findIndexByIdIndex(id_index, items.value);
+function onCloseReUploadImageTemplate(idIndex: number) {
+  const errorImageTemplateIndex = findIndexByKey(items.value, "id_index", idIndex)
   if (errorImageTemplateIndex !== -1) {
     items.value.splice(errorImageTemplateIndex, 1);
   }
-  const addImageTemplateIndex = findIndexByContent('add-image-template', items.value);
+  const addImageTemplateIndex = findIndexByKey(items.value, "content", "add-image-template")
   if (addImageTemplateIndex === -1) {
     const newId = calculateNextIdIndex(items.value);
-    items.value.push({ id_index: newId, id: 0, content: 'add-image-template', image_url: '' });
+    items.value.push({ id_index: newId, id: '', content: 'add-image-template', image_url: '' });
   }
+  setThumbnailImageId()
+  updateVariantImagesOnSwapImage()
+  validateProductImages()
 }
 
 let productImagesValidation = ref({
@@ -411,7 +466,6 @@ let productImagesValidation = ref({
 function validateProductImages() {
   productImagesValidation.value.isErrorTemplateExist = false;
   productImagesValidation.value.isOnUploadProgressTemplateExist = false;
-
   for (const item of items.value) {
     if (item.content === 'error-image-template') {
       productImagesValidation.value.isErrorTemplateExist = true;
@@ -421,7 +475,18 @@ function validateProductImages() {
   }
 }
 
-watch(items.value, validateProductImages);
+function setThumbnailImageId() {
+  if (onEdit) {
+    storeEditProduct.SET_THUMBNAILIMAGEID(items.value[0].id)
+  } else {
+    storeAddProduct.SET_THUMBNAILIMAGEID(items.value[0].id)
+  }
+}
+
+watch(items.value, () => {
+  validateProductImages()
+  setThumbnailImageId()
+}, { deep: true });
 
 function setStatusHasInteractAssets() {
   isInteractAssets.value = true;

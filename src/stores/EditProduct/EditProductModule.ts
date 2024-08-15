@@ -1,14 +1,10 @@
 import { defineStore } from 'pinia'
 import { EditProductProvider } from './EditProductProvider'
-import type { ProductImage } from '../../entity/Type/Product/ProductImage'
-import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
-import type { Product } from '../../entity//Type/Product/Product'
-import type { storeSettingItems } from '@/entity/Type/Product/SettingItems'
-import type { ErrMsgToastEditProduct } from '@/entity/Type/toast/editToast'
+import type { EditProductState } from '@/entity/Interface/PiniaStore/EditProductState'
 
 export const useEditProduct = defineStore('edit-product', {
-  state: () => ({
+  state: (): EditProductState => ({
     productName: '',
     productCode: '',
     productDescription: '',
@@ -18,11 +14,37 @@ export const useEditProduct = defineStore('edit-product', {
     productUnit: '',
     productStock: 0,
     productBarCode: '',
-    productImages: [] as ProductImage[],
-    productMainVariant: [] as VariantItems[],
-    productVariant: [] as ProductVariantItem[],
-    productSetting: [] as storeSettingItems[],
-    productItemById: {} as Product,
+    productImages: [],
+    productMainVariant: [],
+    productVariant: [],
+    productSetting: [],
+    productItemById: {
+      id: '',
+      productImage: [
+        {
+          id_index: 0,
+          id: '',
+          content: '',
+          image_url: ''
+        }
+      ],
+      productName: '',
+      productCode: '',
+      productDescription: '',
+      productPrice: '',
+      productType: '',
+      productBarcode: '',
+      productStock: '',
+      productDate: '',
+      productVariantOption: [],
+      productVariantDetails: [],
+      productAction: '',
+      productExpandAction: '',
+      productUnit: '',
+      productTags: [],
+      productSetting: [],
+      refId: ''
+    },
     productImageStatusPercents: [0, 0, 0, 0, 0, 0, 0, 0, 0],
     isOnUploadImage: false,
     productType: '',
@@ -33,7 +55,8 @@ export const useEditProduct = defineStore('edit-product', {
     errMsgToastEditProduct: {
       mainMsg: 'ไม่สามารถบันทึกการเปลี่ยนแปลง',
       subMsg: 'เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง'
-    } as ErrMsgToastEditProduct
+    },
+    thumbnailImageId: ''
   }),
   actions: {
     async editProduct(body: any, productId: string) {
@@ -54,8 +77,7 @@ export const useEditProduct = defineStore('edit-product', {
           this.SET_PRODUCT_IMAGE_STATUS_PERCENTS(uploadProgress, index)
           this.SET_IS_ON_UPLOAD_IMAGE(true)
         })
-        this.SET_PRODUCT_IMAGE_ON_EDIT(resp.data)
-        this.SET_PRODUCT_IMAGE(resp.data)
+
         return resp.data
       } catch (err: any) {
         if (err.response?.data) {
@@ -78,16 +100,6 @@ export const useEditProduct = defineStore('edit-product', {
           variant: data.key || '',
           subVariant: data.values || []
         })) as VariantItems[]
-
-        // // Check if all variants and sub-variants are empty
-        // const allEmpty = productVariantOption.every(
-        //   (option) => option.variant === '' && option.subVariant.length === 0
-        // )
-
-        // If all variants and sub-variants are empty, set productVariantOption to an empty array
-        // if (allEmpty) {
-        //   productVariantOption = []
-        // }
 
         const results = {
           id: resp.data.id,
@@ -154,7 +166,7 @@ export const useEditProduct = defineStore('edit-product', {
       this.productSku = value
     },
     SET_PRODUCT_IMAGE(value: any) {
-      this.productImages.push(value)
+      this.productImages = value
     },
     SET_PRODUCT_IMAGE_ARRAY(value: any) {
       this.productItemById.productImage = value
@@ -169,7 +181,7 @@ export const useEditProduct = defineStore('edit-product', {
       this.productItemById = data
     },
     SET_PRODUCT_IMAGE_ON_EDIT(value: any) {
-      this.productItemById.productImage.push(value)
+      this.productItemById.productImage = value
     },
     SET_PRODUCT_IMAGE_STATUS_PERCENTS(value: number, index: number) {
       this.productImageStatusPercents[index] = value
@@ -206,6 +218,9 @@ export const useEditProduct = defineStore('edit-product', {
     RESET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT() {
       this.errMsgToastEditProduct.mainMsg = 'ไม่สามารถบันทึกการเปลี่ยนแปลง'
       this.errMsgToastEditProduct.subMsg = 'เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง'
+    },
+    SET_THUMBNAILIMAGEID(value: string) {
+      this.thumbnailImageId = value
     }
   }
 })
