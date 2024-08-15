@@ -327,8 +327,10 @@ async function deleteImage(index: number, imageId: string) {
 
   updateVariantImagesOnDeleteImage(imageId)
   updateVariantImagesOnSwapImage()
-  setStatusHasInteractAssets()
+  setImageToStore()
+  setThumbnailImageId()
   validateProductImages()
+  setStatusHasInteractAssets()
 }
 
 function startDrag(evt: DragEvent, item: Item) {
