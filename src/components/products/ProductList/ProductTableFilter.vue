@@ -32,7 +32,8 @@ import { ref, onMounted } from 'vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { useCounterStore } from '@/stores/ProductList/counter';
 import { useRoute } from 'vue-router';
-import { extractQueryStringProductList, updatedQueryStringProductList, updatedQueryStringFilter, updatedQueryStringKeyword, callEventProductList } from '@/utils/queryStringProductList';
+import { extractQueryStringProductList, updatedQueryStringProductList, updatedQueryStringFilter, updatedQueryStringKeyword } from '@/utils/queryStringProductList';
+import { sentEventToParentBrowser } from '@/utils/common';
 import router from '@/router';
 import { validateEvent } from '@/utils/IFrameEvent/dataEventPayloadValidation';
 import { useIframe } from '@/stores/Iframe/Iframe';
@@ -236,7 +237,7 @@ function setQueryStringKeywordOtherPlatFrom(keyword: string) {
     }
   }
 
-  callEventProductList(topic, sender, payload)
+  sentEventToParentBrowser(topic, sender, payload)
 }
 
 function setQueryStringFilterOtherPlatFrom(filterTH: string) {
@@ -251,7 +252,7 @@ function setQueryStringFilterOtherPlatFrom(filterTH: string) {
     }
   }
 
-  callEventProductList(topic, sender, payload)
+  sentEventToParentBrowser(topic, sender, payload)
 }
 
 function setQueryStringOtherPlatForm(queryString: queryStringProductList) {

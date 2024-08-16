@@ -84,7 +84,7 @@
                           @blur="onInputSettingText(i)" :style="styleErrInputSetting(customerInputs[i].text.isErr)">
                         <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
                           size="xs">{{
-          customerInputs[i].text.errMsg }}</ssk-text>
+                            customerInputs[i].text.errMsg }}</ssk-text>
                       </div>
                     </div>
                     <div class="mt-8"
@@ -97,8 +97,7 @@
 
                   <!-- Customer Input Email -->
                   <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
-                    <div
-                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                    <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
                         v-model="customerInputs[i].email.isRequire" @click="setStatusHasInteractionSetting" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
@@ -107,8 +106,7 @@
 
                   <!-- Customer Input Mobile -->
                   <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
-                    <div
-                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                    <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
                         v-model="customerInputs[i].mobile.isRequire" @click="setStatusHasInteractionSetting" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
@@ -308,7 +306,7 @@ import { useIframe } from "@/stores/Iframe/Iframe"
 import type { BodySettingDate, BodySettingEmail, BodySettingMobile, BodySettingNumber, BodySettingText, SettingItems, settingSelectOption, typeSelect, BodySettingSingleChoice, BodySettingMultiChoice } from "@/entity/Type/Product/SettingItems"
 
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
-import { callEventProductList } from '@/utils/queryStringProductList'
+import { sentEventToParentBrowser } from '@/utils/common'
 
 const { productPhysical, productSettingProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'onEdit']);
 const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
@@ -452,7 +450,7 @@ function openModalOtherPlatform(id: number, name: string) {
     }
   }
 
-  callEventProductList(topic, sender, payload);
+  sentEventToParentBrowser(topic, sender, payload);
 }
 
 window.addEventListener('message', (event) => {

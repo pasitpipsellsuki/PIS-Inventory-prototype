@@ -53,7 +53,8 @@ import { ref, computed, onMounted } from 'vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { SortDirection } from '@/utils/constants'
 import { useRoute } from 'vue-router';
-import { callEventProductList, extractQueryStringProductList, updatedQueryStringPage } from '@/utils/queryStringProductList';
+import { extractQueryStringProductList, updatedQueryStringPage } from '@/utils/queryStringProductList';
+import { sentEventToParentBrowser } from '@/utils/common';
 import router from '@/router';
 import { useIframe } from '@/stores/Iframe/Iframe';
 
@@ -238,7 +239,7 @@ function setQueryStringPageOtherPlatform(page: string) {
     }
   }
 
-  callEventProductList(topic, sender, payload)
+  sentEventToParentBrowser(topic, sender, payload)
 }
 </script>
 

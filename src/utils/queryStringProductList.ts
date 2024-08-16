@@ -1,4 +1,3 @@
-import type { eventMessage } from '@/entity/Interface/Product/PayloadMessageIFrame'
 import type { queryStringProductList } from '@/entity/Type/queryString/ProductListPage'
 import type { LocationQuery, LocationQueryValue } from 'vue-router'
 
@@ -42,19 +41,4 @@ export function updatedQueryStringProductList(
     keyword: queryString.keyword,
     page: queryString.page
   }
-}
-
-export function callEventProductList(topic: string, sender: string, payload: object) {
-  const eventPayload: eventMessage = { topic, sender, payload }
-  if (validateEventProduct(eventPayload)) {
-    window.parent.postMessage(JSON.stringify(eventPayload), '*')
-  }
-}
-
-function validateEventProduct(event: eventMessage): boolean {
-  const isTopicEmpty = event.topic === ''
-  const isSenderEmpty = event.sender === ''
-  const isPayloadEmpty = Object.keys(event.payload).length === 0
-
-  return !(isTopicEmpty || isSenderEmpty || isPayloadEmpty)
 }

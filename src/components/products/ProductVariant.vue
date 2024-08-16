@@ -12,12 +12,12 @@
         <p>รหัสสินค้า<span style="color: red;"> *</span></p>
       </div>
       <input class="text-input" :class="{
-          'on-error-validation-border':
-            productCodeValidation.require ||
-            productCodeValidation.identicalProductCode ||
-            productCodeValidation.lengthLessThan2
+        'on-error-validation-border':
+          productCodeValidation.require ||
+          productCodeValidation.identicalProductCode ||
+          productCodeValidation.lengthLessThan2
 
-        }" placeholder="PC1029384756" v-model="productCode" @input="onInputProductCode('VaraintsComponentInteraction')"
+      }" placeholder="PC1029384756" v-model="productCode" @input="onInputProductCode('VaraintsComponentInteraction')"
         @blur="validateProductCode('VaraintsComponentInteraction')" style="width: 980px;" :disabled="onEdit">
       <div class="helper-text-variant-section" id="product-code-id-variant-section">
         <div class="validation-text">
@@ -54,8 +54,8 @@
                   <div class="icon-input-container">
                     <div tabindex="0" @blur="validateVariantAttribute(item, index)">
                       <ssk-icon class="icon-chevron"
-                        :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'"
-                        color="#6B7280" @click="onInputSuggestionBarClick(item, index, true)"></ssk-icon>
+                        :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'" color="#6B7280"
+                        @click="onInputSuggestionBarClick(item, index, true)"></ssk-icon>
                     </div>
                     <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
                       @focus="onInputSuggestionBarFocus(index)" style="width: 360px;"
@@ -104,8 +104,8 @@
           </div>
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
-                name="solid-plus-small" themeColor="scondary"></ssk-icon>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
+                themeColor="scondary"></ssk-icon>
               เพิ่มตัวเลือกสินค้า</button>
           </div>
         </div>
@@ -239,26 +239,26 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
-          'background-repeat': 'no-repeat',
-          'background-size': '100% 100%',
-          'width': '50px',
-          'height': '50px',
-          'position': 'relative',
-        }">
+                          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '50px',
+                          'height': '50px',
+                          'position': 'relative',
+                        }">
                         </div>
                       </div>
                       <div v-if="onEdit" style="height: 50px; width: 50px; " class="img-container-table-data"
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
-          'background-repeat': 'no-repeat',
-          'background-size': '100% 100%',
-          'width': '50px',
-          'height': '50px',
-          'position': 'relative',
-        }">
+                          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
+                          'background-repeat': 'no-repeat',
+                          'background-size': '100% 100%',
+                          'width': '50px',
+                          'height': '50px',
+                          'position': 'relative',
+                        }">
                         </div>
                       </div>
                     </td>
@@ -362,8 +362,8 @@
 
       <template #second-button>
         <div class="modal-button">
-          <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium"
-            Width="full" @click="confirmDeleteProductVariant(deleteVariantIndex)">
+          <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium" Width="full"
+            @click="confirmDeleteProductVariant(deleteVariantIndex)">
             ลบ
           </ssk-button>
         </div>
@@ -398,7 +398,7 @@ import { filteredProductStock } from '@/utils/ValidationRules/Product/StockValid
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 
-import { callEventProductList } from "@/utils/queryStringProductList"
+import { sentEventToParentBrowser } from "@/utils/common"
 
 const storeAddProduct = useAddProduct();
 const storeIframe = useIframe();
@@ -744,7 +744,7 @@ function openMoadalOtherPlatform(index: number, name: string) {
     }
   }
 
-  callEventProductList(topic, sender, payload)
+  sentEventToParentBrowser(topic, sender, payload)
 }
 
 function closeModalDelete() {

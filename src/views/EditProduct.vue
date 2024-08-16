@@ -124,7 +124,7 @@ import type { SettingItems, storeSettingItems } from '@/entity/Type/Product/Sett
 import type { ProductVariantDetails } from '@/entity/Type/Product/ProductVariantDetails'
 
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
-import { callEventProductList } from '@/utils/queryStringProductList';
+import { sentEventToParentBrowser } from '@/utils/common';
 
 defineOptions({ inheritAttrs: false })
 const router = useRouter();
@@ -281,6 +281,12 @@ function submitForm() {
   onSubmitForm();
 }
 
+function onSubmitFormSuccess() {
+  resetPagination();
+  resetProductListStore()
+  openToastSuccess()
+}
+
 async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
@@ -293,24 +299,61 @@ async function onSubmitForm() {
   }
 }
 
-function onSubmitFormSuccess() {
-  resetPagination();
-  resetProductListStore()
-  openToastSuccess()
-}
-
-function onSubmitFormError(error: any) {
-  const otherPlatform = storeIframe.appName;
+function onSubmitFormError2(error: any) {
   const isProductDeleted = error.status === 409 && error.data.error_code === "product_has_been_deleted"
+  const otherPlatform = storeIframe.appName;
 
-  if (isProductDeleted) setToastErrorMessageProductdeleted()
+  if (isProductDeleted) {
+    setErrorMessageAndNavigateToProductList()
+
+    if (otherPlatform) {
+      openToastOtherPlatform(toastStore.GET_TOAST_MESSAGE('editProduct', false), false)
+      return
+    }
+
+    openToastErrorPIS(true)
+    return
+  }
 
   if (otherPlatform) {
     openToastOtherPlatform(toastStore.GET_TOAST_MESSAGE('editProduct', false), false)
     return
   }
 
-  openToastErrorPIS(isProductDeleted)
+  openToastErrorPIS()
+}
+
+function onSubmitFormError(error: any) {
+  const isProductDeleted = error.status === 409 && error.data.error_code === "product_has_been_deleted"
+
+  if (isProductDeleted) {
+    handleProductDeleted()
+    return
+  }
+
+  handleNormalError()
+}
+
+function handleNormalError() {
+  const otherPlatform = storeIframe.appName;
+
+  if (otherPlatform) {
+    openToastOtherPlatform(toastStore.GET_TOAST_MESSAGE('editProduct', false), false)
+    return
+  }
+
+  openToastErrorPIS()
+}
+
+function handleProductDeleted() {
+
+}
+
+function setErrorMessageAndNavigateToProductList() {
+  setToastErrorMessageProductdeleted()
+  resetPagination()
+  resetProductListStore()
+  navigateToProductList()
 }
 
 function openToastOtherPlatform(msg: string, isSuccess: boolean = true) {
@@ -328,7 +371,7 @@ function openToastOtherPlatform(msg: string, isSuccess: boolean = true) {
     }
   }
 
-  callEventProductList(topic, sender, payload)
+  sentEventToParentBrowser(topic, sender, payload)
 }
 
 function createRequestBody() {
@@ -425,10 +468,9 @@ async function openToastSuccessPIS() {
   closeToastEditProduct()
 }
 
-async function openToastErrorPIS(isProductDeleted: boolean) {
-  if (isProductDeleted) {
+async function openToastErrorPIS(openOnProductListPage: boolean = false) {
+  if (openOnProductListPage) {
     storeProductOnEdit.SET_IS_ERROR_TOAST_EDIT_PRODUCT(true)
-    router.push({ path: '/product-list', query: { ref_id: storeIframe.refId } });
     storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(true)
     closeToastEditProduct()
     return
@@ -472,7 +514,7 @@ function openModalCancelOtherPlatform() {
     }
   }
 
-  callEventProductList(topic, sender, payload)
+  sentEventToParentBrowser(topic, sender, payload)
 }
 
 function openModalCancelPIS() {

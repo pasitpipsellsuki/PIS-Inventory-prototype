@@ -113,7 +113,7 @@ import type { ProductType } from '@/entity/Type/Product/Product'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ReqProductRequestBody, ReqProductImage } from 'src/entity/Interface/Product/RequestBody'
 
-import { callEventProductList } from '@/utils/queryStringProductList';
+import { sentEventToParentBrowser } from '@/utils/common';
 
 defineOptions({
   inheritAttrs: false
@@ -217,7 +217,7 @@ function openModalCancelOtherPlatform() {
     }
   }
 
-  callEventProductList(topic, sender, payload)
+  sentEventToParentBrowser(topic, sender, payload)
 }
 
 function openModalCancelPIS() {
@@ -477,7 +477,7 @@ function openToastOtherPlatform(msg: string, isSuccess: boolean = true) {
     }
   }
 
-  callEventProductList(topic, sender, payload)
+  sentEventToParentBrowser(topic, sender, payload)
 }
 
 function redicrectOtherPlatform(routeAddProduct: string) {
@@ -486,7 +486,7 @@ function redicrectOtherPlatform(routeAddProduct: string) {
   const sender = 'pis.product';
   const payload = { origin: url.origin, path: url.pathname }
 
-  callEventProductList(topic, sender, payload)
+  sentEventToParentBrowser(topic, sender, payload)
 }
 
 function resetPagination() {
