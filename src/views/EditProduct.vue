@@ -305,7 +305,7 @@ function onSubmitFormError(error: any) {
 
   if (otherPlatform) {
     const errorMessage = `${storeProductOnEdit.errMsgToastEditProduct.mainMsg} ${storeProductOnEdit.errMsgToastEditProduct.subMsg}`
-    openToastOtherPlatform(errorMessage)
+    openToastOtherPlatform(errorMessage, false)
     return
   }
 
