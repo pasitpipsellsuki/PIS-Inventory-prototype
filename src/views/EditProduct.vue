@@ -299,30 +299,6 @@ async function onSubmitForm() {
   }
 }
 
-function onSubmitFormError2(error: any) {
-  const isProductDeleted = error.status === 409 && error.data.error_code === "product_has_been_deleted"
-  const otherPlatform = storeIframe.appName;
-
-  if (isProductDeleted) {
-    setErrorMessageAndNavigateToProductList()
-
-    if (otherPlatform) {
-      openToastOtherPlatform(toastStore.GET_TOAST_MESSAGE('editProduct', false), false)
-      return
-    }
-
-    openToastErrorPIS(true)
-    return
-  }
-
-  if (otherPlatform) {
-    openToastOtherPlatform(toastStore.GET_TOAST_MESSAGE('editProduct', false), false)
-    return
-  }
-
-  openToastErrorPIS()
-}
-
 function onSubmitFormError(error: any) {
   const isProductDeleted = error.status === 409 && error.data.error_code === "product_has_been_deleted"
 
@@ -335,26 +311,12 @@ function onSubmitFormError(error: any) {
 }
 
 function handleNormalError() {
-  const otherPlatform = storeIframe.appName;
-
-  if (otherPlatform) {
-    openToastOtherPlatform(toastStore.GET_TOAST_MESSAGE('editProduct', false), false)
-    return
-  }
-
-  openToastErrorPIS()
+  openToastErrorOnPage("editProduct")
 }
 
 function handleProductDeleted() {
-  const otherPlatform = storeIframe.appName;
   setErrorMessageAndNavigateToProductList()
-
-  if (otherPlatform) {
-    openToastOtherPlatform(toastStore.GET_TOAST_MESSAGE('editProduct', false), false)
-    return
-  }
-
-  openToastErrorPIS(true)
+  openToastErrorOnPage("productList")
 }
 
 function setErrorMessageAndNavigateToProductList() {
@@ -470,14 +432,25 @@ function openToastSuccess() {
   openToastSuccessPIS()
 }
 
+function openToastErrorOnPage(page: "editProduct" | "productList") {
+  const otherPlatform = storeIframe.appName;
+
+  if (otherPlatform) {
+    openToastOtherPlatform(toastStore.GET_TOAST_MESSAGE('editProduct', false), false)
+    return
+  }
+
+  openToastError(page)
+}
+
 async function openToastSuccessPIS() {
   router.push({ path: '/product-list', query: { ref_id: storeIframe.refId } });
   storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(true)
   closeToastEditProduct()
 }
 
-async function openToastErrorPIS(openOnProductListPage: boolean = false) {
-  if (openOnProductListPage) {
+async function openToastError(page: "editProduct" | "productList") {
+  if (page === "productList") {
     storeProductOnEdit.SET_IS_ERROR_TOAST_EDIT_PRODUCT(true)
     storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(true)
     closeToastEditProduct()
