@@ -5,14 +5,15 @@
         <div v-if="!isError">
           <ssk-icon name="outline-check-circle" color="success" size="lg"></ssk-icon>
           <ssk-text class="toast-title" color="#6B7280" size="md">
-            <span style="font-weight: 500; color: #1F2937;">เพิ่มสินค้าสำเร็จ</span>
-            ข้อมูลสินค้าได้ถูกเพิ่มเข้าระบบเรียบร้อย
+            <span style="font-weight: 500; color: #1F2937;"> {{ successMessage.mainMsg }} </span>
+            {{ successMessage.subMsg }}
           </ssk-text>
         </div>
         <div v-else>
           <ssk-icon name="outline-exclamation-circle" color="red" size="lg"></ssk-icon>
           <ssk-text class="toast-title" color="#6B7280" size="md">
-            <span style="font-weight: 500; color: #1F2937;">เพิ่มสินค้าไม่สำเร็จ</span> เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง
+            <span style="font-weight: 500; color: #1F2937;">{{ errorMessage.mainMsg }}</span>
+            {{ errorMessage.subMsg }}
           </ssk-text>
         </div>
       </div>
@@ -23,6 +24,14 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useToast } from '@/stores/Toast/ToastModule'
+
+import type { MessageToastProduct } from '@/entity/Type/toast/editToast'
+
+const toastStore = useToast()
+const successMessage = computed<MessageToastProduct>(() => toastStore.addProduct.successMessage)
+const errorMessage = computed<MessageToastProduct>(() => toastStore.addProduct.errorMessage)
 
 const { isOpenToast, isError } = defineProps({
   isOpenToast: {

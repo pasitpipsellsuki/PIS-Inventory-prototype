@@ -1,4 +1,4 @@
-export type ErrMsgToastEditProduct = {
+export type MessageToastProduct = {
   mainMsg: string
   subMsg: string
 }

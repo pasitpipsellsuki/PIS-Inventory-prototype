@@ -106,6 +106,7 @@ import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { useIframe } from "@/stores/Iframe/Iframe"
+import { useToast } from "@/stores/Toast/ToastModule"
 
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import type { ProductType } from '@/entity/Type/Product/Product'
@@ -125,6 +126,7 @@ const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 const storeIframe = useIframe();
 const productListStore = useProductList()
+const toastStore = useToast()
 
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
 const hoveredItem = ref<string | null>('basicInfo');
@@ -331,7 +333,7 @@ function onSubmitFormError() {
   const otherPlatform = storeIframe.appName;
 
   if (otherPlatform) {
-    openToastOtherPlatform("เพิ่มสินค้าไม่สำเร็จ เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง", false);
+    openToastOtherPlatform(toastStore.GET_TOAST_MESSAGE('addProduct', false), false);
     return
   }
 
@@ -415,7 +417,7 @@ function openToastSuccess() {
 
   if (otherPlatform) {
     redicrectOtherPlatform(pageMyProudct as string);
-    openToastOtherPlatform("เพิ่มสินนค้าสำเร็จ ข้อมูลสินค้าได้ถูกเพิ่มเข้าระบบเรียบร้อย");
+    openToastOtherPlatform(toastStore.GET_TOAST_MESSAGE('addProduct', true));
     return
   }
 

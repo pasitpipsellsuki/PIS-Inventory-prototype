@@ -5,14 +5,15 @@
         <div v-if="!isError">
           <ssk-icon name="outline-check-circle" color="success" size="lg"></ssk-icon>
           <ssk-text class="toast-title" color="#6B7280" size="md">
-            <span style="font-weight: 500;  color: #1F2937;">บันทึกการเปลี่ยนแปลงสำเร็จ</span>
-            ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย</ssk-text>
+            <span style="font-weight: 500; color: #1F2937;"> {{ successMessage.mainMsg }} </span>
+            {{ successMessage.subMsg }}
+          </ssk-text>
         </div>
         <div v-else>
           <ssk-icon name="outline-exclamation-circle" color="red" size="lg"></ssk-icon>
           <ssk-text class="toast-title" color="#6B7280" size="md">
-            <span style="font-weight: 500; color: #1F2937;">{{ toastErrorMessage.mainMsg }}</span>
-            {{ toastErrorMessage.subMsg }}</ssk-text>
+            <span style="font-weight: 500; color: #1F2937;">{{ errorMessage.mainMsg }}</span>
+            {{ errorMessage.subMsg }}</ssk-text>
         </div>
       </div>
 
@@ -23,11 +24,13 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { ErrMsgToastEditProduct } from '@/entity/Type/toast/editToast'
-import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
+import { useToast } from '@/stores/Toast/ToastModule'
 
-const storeEditProduct = useEditProduct();
-const toastErrorMessage = computed<ErrMsgToastEditProduct>(() => storeEditProduct.errMsgToastEditProduct)
+import type { MessageToastProduct } from '@/entity/Type/toast/editToast'
+
+const toastStore = useToast()
+const successMessage = computed<MessageToastProduct>(() => toastStore.editProduct.successMessage)
+const errorMessage = computed<MessageToastProduct>(() => toastStore.editProduct.errorMessage)
 
 const { isOpenToast, isError } = defineProps({
   isOpenToast: {

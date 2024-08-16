@@ -52,10 +52,6 @@ export const useEditProduct = defineStore('edit-product', {
     skuRunningNumberTemp: 0,
     isOpenToastEditProduct: false,
     isToastEditProductError: false,
-    errMsgToastEditProduct: {
-      mainMsg: 'ไม่สามารถบันทึกการเปลี่ยนแปลง',
-      subMsg: 'เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง'
-    },
     thumbnailImageId: ''
   }),
   actions: {
@@ -211,14 +207,7 @@ export const useEditProduct = defineStore('edit-product', {
     SET_IS_ERROR_TOAST_EDIT_PRODUCT(value: boolean) {
       this.isToastEditProductError = value
     },
-    SET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT(mainMsg: string, subMsg: string) {
-      this.errMsgToastEditProduct.mainMsg = mainMsg
-      this.errMsgToastEditProduct.subMsg = subMsg
-    },
-    RESET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT() {
-      this.errMsgToastEditProduct.mainMsg = 'ไม่สามารถบันทึกการเปลี่ยนแปลง'
-      this.errMsgToastEditProduct.subMsg = 'เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง'
-    },
+
     SET_THUMBNAILIMAGEID(value: string) {
       this.thumbnailImageId = value
     }

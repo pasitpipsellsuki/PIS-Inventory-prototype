@@ -31,10 +31,10 @@
 
       <div ref="basicInfoRef">
         <product-basic-info ref="basicInfoRefComponent" v-if="(
-    storeProductOnEdit.productItemById.productName &&
-    storeProductOnEdit.productItemById.productDescription
-  )
-    " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
+          storeProductOnEdit.productItemById.productName &&
+          storeProductOnEdit.productItemById.productDescription
+        )
+          " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
           :product-unit-prop="storeProductOnEdit.productItemById.productUnit"
           :product-description-prop="storeProductOnEdit.productItemById.productDescription"
           :product-tags-prop="storeProductOnEdit.productItemById.productTags" />
@@ -58,8 +58,8 @@
       </div>
 
       <div ref="settingRef">
-        <product-setting ref="productSettingRef" v-if="settingProp !== null && isPhysicalProduct !== null"
-          :onEdit="true" :productPhysical="isPhysicalProduct" :productSettingProp="settingProp" />
+        <product-setting ref="productSettingRef" v-if="settingProp !== null && isPhysicalProduct !== null" :onEdit="true"
+          :productPhysical="isPhysicalProduct" :productSettingProp="settingProp" />
       </div>
     </div>
 
@@ -91,8 +91,8 @@
 
     <template #second-button>
       <div class="modal-button">
-        <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" fontWeight="medium"
-          Width="full" @click="onConfirmCancelFormModel">
+        <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" fontWeight="medium" Width="full"
+          @click="onConfirmCancelFormModel">
           ยกเลิก
         </ssk-button>
       </div>
@@ -116,6 +116,7 @@ import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useIframe } from "@/stores/Iframe/Iframe"
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
+import { useToast } from "@/stores/Toast/ToastModule"
 
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ReqProductRequestBody, ReqProductImage } from 'src/entity/Interface/Product/RequestBody'
@@ -133,6 +134,7 @@ const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 const storeIframe = useIframe();
 const productListStore = useProductList()
+const toastStore = useToast()
 
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
 const hoveredItem = ref<string | null>('basicInfo');
@@ -304,8 +306,7 @@ function onSubmitFormError(error: any) {
   if (isProductDeleted) setToastErrorMessageProductdeleted()
 
   if (otherPlatform) {
-    const errorMessage = `${storeProductOnEdit.errMsgToastEditProduct.mainMsg} ${storeProductOnEdit.errMsgToastEditProduct.subMsg}`
-    openToastOtherPlatform(errorMessage, false)
+    openToastOtherPlatform(toastStore.GET_TOAST_MESSAGE('editProduct', false), false)
     return
   }
 
@@ -402,7 +403,7 @@ function closeToastEditProduct() {
     isOpenToastError.value = false;
     storeProductOnEdit.SET_IS_OPEN_TOAST_EDIT_PRODUCT(false)
     storeProductOnEdit.SET_IS_ERROR_TOAST_EDIT_PRODUCT(false)
-    storeProductOnEdit.RESET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT()
+    toastStore.RESET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT()
   }, 3000);
 }
 
@@ -411,7 +412,7 @@ function openToastSuccess() {
 
   if (otherPlatform) {
     onRedirect("/product-list")
-    openToastOtherPlatform("บันทึกการเปลี่ยนแปลงสำเร็จ ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย")
+    openToastOtherPlatform(toastStore.GET_TOAST_MESSAGE('editProduct', true))
     return
   }
 
@@ -438,7 +439,7 @@ async function openToastErrorPIS(isProductDeleted: boolean) {
 }
 
 function setToastErrorMessageProductdeleted() {
-  storeProductOnEdit.SET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT("ไม่สามารถบันทึกการเปลี่ยนแปลง", "เนื่องจากสินค้าถูกลบออกจากระบบแล้ว")
+  toastStore.SET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT_HAS_DELETED()
 }
 
 function cancelForm() {

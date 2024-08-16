@@ -3,7 +3,6 @@ import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import type { storeSettingItems } from '@/entity/Type/Product/SettingItems'
 import type { Product } from '@/entity//Type/Product/Product'
-import type { ErrMsgToastEditProduct } from '@/entity/Type/toast/editToast'
 
 export interface EditProductState {
   productName: string
@@ -27,6 +26,5 @@ export interface EditProductState {
   skuRunningNumberTemp: number
   isOpenToastEditProduct: boolean
   isToastEditProductError: boolean
-  errMsgToastEditProduct: ErrMsgToastEditProduct
   thumbnailImageId: string
 }
