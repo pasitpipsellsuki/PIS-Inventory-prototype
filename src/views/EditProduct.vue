@@ -346,7 +346,15 @@ function handleNormalError() {
 }
 
 function handleProductDeleted() {
+  const otherPlatform = storeIframe.appName;
+  setErrorMessageAndNavigateToProductList()
 
+  if (otherPlatform) {
+    openToastOtherPlatform(toastStore.GET_TOAST_MESSAGE('editProduct', false), false)
+    return
+  }
+
+  openToastErrorPIS(true)
 }
 
 function setErrorMessageAndNavigateToProductList() {
