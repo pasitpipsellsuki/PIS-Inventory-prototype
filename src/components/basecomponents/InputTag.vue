@@ -41,7 +41,7 @@ interface Props {
 }
 
 // Props
-const emit = defineEmits(['modelValue', 'addTag', 'removeTag', 'removeTagIcon', 'addStatusHasTagLeft'])
+const emit = defineEmits(['modelValue', 'addTag', 'removeTag', 'removeTagIcon', 'setStatusHasTagLeft'])
 const { name, modelValue, options, allowCustom, showCount, onEdit, prodcutVariantDetailsProp, inputWidth, inputPlaceHolder, singleDeleteTag, isValidateEmpty, tagItem, variantIndex } = defineProps(['name', 'modelValue', 'options', 'allowCustom', 'showCount', 'onEdit', 'prodcutVariantDetailsProp', 'inputWidth', 'inputPlaceHolder', 'singleDeleteTag', 'isValidateEmpty', 'tagItem', 'variantIndex']);
 
 // Tags
@@ -62,7 +62,7 @@ function handleInput() {
   if (isValidateEmpty) {
     isInputHasTextRemain.value = false
     validateInputTag()
-    emit('addStatusHasTagLeft', variantIndex, false)
+    emit('setStatusHasTagLeft', variantIndex, false)
   }
 }
 
@@ -84,10 +84,10 @@ function validateInputTag() {
 function checkInputHasTextRemain() {
   if (newTag.value.length > 0) {
     isInputHasTextRemain.value = true;
-    emit('addStatusHasTagLeft', variantIndex, true)
+    emit('setStatusHasTagLeft', variantIndex, true)
   } else {
     isInputHasTextRemain.value = false
-    emit('addStatusHasTagLeft', variantIndex, false)
+    emit('setStatusHasTagLeft', variantIndex, false)
   }
 }
 
@@ -179,9 +179,6 @@ const availableOptions = computed(() => {
 });
 
 // Input Tag Expnad Functions and Variables// 
-function onAddTagExpnad() {
-  getWidthTagLI()
-}
 
 const tagsLI = ref<Array<HTMLLIElement | null>>([]);
 
