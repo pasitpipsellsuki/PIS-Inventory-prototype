@@ -568,7 +568,8 @@ function resetCustomerInput(index: number, oldTypeSelected: typeSelect) {
 
 function clearCustomerInputField(index: number) {
   setStatusHasInteractionSetting()
-
+  const inputElement = customerInputs.value[index].input;
+  inputElement.isErr = true
   customerInputs.value[index].input.value = ""
 }
 

@@ -13,9 +13,10 @@ export class AddProductProvider extends HttpRequest {
     this.axios = axios.create({
       baseURL: BASE_API_URL,
       timeout: HTTP_REQUEST_TIMEOUT,
-      withCredentials: true
+      // withCredentials: true
     })
     this.axios.defaults.headers = HttpRequest.getInstanceHeaders()
+    this.setHeader('X-USER-ID', "c76c8206-ed68-45f5-bff5-87a306ab54f2")
 
     this.axios.interceptors.response.use(
       (response) => response,
