@@ -307,6 +307,7 @@ import type { BodySettingDate, BodySettingEmail, BodySettingMobile, BodySettingN
 
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 import { sentEventToParentBrowser } from '@/utils/common'
+import { defaultCustomInput } from '@/utils/defaultValue';
 
 const { productPhysical, productSettingProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'onEdit']);
 const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
@@ -343,48 +344,6 @@ const defaultOptionSelect = [
 ]
 
 function getDefaultCustomInput() {
-  const defaultCustomInput: SettingItems = {
-    select: "text" as typeSelect,
-    input: { value: "", isErr: false },
-    showSettingSelect: false,
-    text: {
-      isLimit: false,
-      limitCharecter: null,
-      isErr: false,
-      errMsg: "",
-      isRequire: false
-    },
-    email: { isRequire: false },
-    mobile: { isRequire: false },
-    number: {
-      isDecimal: false,
-      isMin: false,
-      isMax: false,
-      isRequire: false,
-      errMin: false,
-      errMax: false,
-      isEditing: false,
-      minValue: "",
-      maxValue: "",
-      errMinMsg: "",
-      errMaxMsg: ""
-    },
-    date: {
-      isDate: false,
-      amount: null,
-      isErr: false,
-      errMsg: "",
-      isRequire: false
-    },
-    singleChoice: {
-      choices: [{ text: "", isErr: false }],
-      isRequire: false
-    },
-    multiChoice: {
-      choices: [{ text: "", isErr: false }],
-      isRequire: false
-    }
-  }
   return JSON.parse(JSON.stringify(defaultCustomInput))
 }
 

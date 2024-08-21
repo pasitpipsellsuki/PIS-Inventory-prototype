@@ -125,6 +125,7 @@ import type { ProductVariantDetails } from '@/entity/Type/Product/ProductVariant
 
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 import { sentEventToParentBrowser } from '@/utils/common';
+import { defaultCustomInput } from '@/utils/defaultValue';
 
 defineOptions({ inheritAttrs: false })
 const router = useRouter();
@@ -509,32 +510,7 @@ function closeModalCancle() {
   modalDelete1?.removeAttribute("show")
 }
 
-function processTypeSetting(data: storeSettingItems) {
-  const defaultCustomInput: SettingItems = {
-    select: 'text',
-    input: { value: '', isErr: false },
-    showSettingSelect: false,
-    text: { isLimit: true, limitCharecter: null, isErr: false, isRequire: true, errMsg: '' },
-    email: { isRequire: true },
-    mobile: { isRequire: true },
-    number: {
-      isDecimal: false,
-      isMin: false,
-      isMax: false,
-      isRequire: true,
-      errMin: false,
-      errMax: false,
-      isEditing: false,
-      minValue: '',
-      maxValue: '',
-      errMinMsg: '',
-      errMaxMsg: ''
-    },
-    date: { isDate: true, amount: null, isErr: false, isRequire: true, errMsg: '' },
-    singleChoice: { choices: [{ text: '', isErr: false }], isRequire: true },
-    multiChoice: { choices: [{ text: '', isErr: false }], isRequire: true },
-  };
-
+function getProductSettingData(data: storeSettingItems) {
   const setting: SettingItems = JSON.parse(JSON.stringify(defaultCustomInput))
   setting["select"] = data.type
   setting.input = { value: data.label, isErr: false }
@@ -616,7 +592,7 @@ function createSettingArr() {
   const productSettingStore = storeProductOnEdit.productItemById.productSetting
 
   if (!productSettingStore || productSettingStore.length === 0) return []
-  return productSettingStore.map((data: storeSettingItems) => processTypeSetting(data))
+  return productSettingStore.map((data: storeSettingItems) => getProductSettingData(data))
 }
 
 function formatPropSetting() {
