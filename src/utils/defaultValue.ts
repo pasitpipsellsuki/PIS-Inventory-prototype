@@ -5,7 +5,7 @@ export const defaultCustomInput: SettingItems = {
   input: { value: '', isErr: false },
   showSettingSelect: false,
   text: {
-    isLimit: true,
+    isLimit: false,
     limitCharecter: null,
     isErr: false,
     isRequire: false,
