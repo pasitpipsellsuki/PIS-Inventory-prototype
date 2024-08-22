@@ -34,8 +34,7 @@
       </div>
 
       <div ref="assetsRef">
-        <product-assets :image-items="[{ id_index: 0, id: 1, content: 'add-image-template', img_url: '' }]"
-          ref="assetsRefComponent" />
+        <product-assets :image-items="[{ ...defaultTemplateAddImage }]" ref="assetsRefComponent" />
       </div>
 
       <div ref="variationsRef">
@@ -114,6 +113,7 @@ import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ReqProductRequestBody, ReqProductImage } from 'src/entity/Interface/Product/RequestBody'
 
 import { sentEventToParentBrowser } from '@/utils/common';
+import { defaultTemplateAddImage } from '@/utils/defaultValue'
 
 defineOptions({
   inheritAttrs: false

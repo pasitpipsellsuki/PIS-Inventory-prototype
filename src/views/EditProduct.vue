@@ -42,7 +42,7 @@
 
       <div ref="assetsRef">
         <product-assets v-if="storeProductOnEdit.productItemById.productImage"
-          :image-items="storeProductOnEdit.productItemById.productImage.length === 9 ? [...storeProductOnEdit.productItemById.productImage] : [...storeProductOnEdit.productItemById.productImage, { id_index: 0, id: 1, content: 'add-image-template', image_url: '' }]"
+          :image-items="storeProductOnEdit.productItemById.productImage.length === 9 ? [...storeProductOnEdit.productItemById.productImage] : [...storeProductOnEdit.productItemById.productImage, { ...defaultTemplateAddImage }]"
           ref="assetsRefComponent" :onEdit="true" @on-delete-image="onDeleteImageInAssetsComponent" />
       </div>
 
@@ -125,7 +125,7 @@ import type { ProductVariantDetails } from '@/entity/Type/Product/ProductVariant
 
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 import { sentEventToParentBrowser } from '@/utils/common';
-import { defaultCustomInput } from '@/utils/defaultValue';
+import { defaultCustomInput, defaultTemplateAddImage } from '@/utils/defaultValue';
 
 defineOptions({ inheritAttrs: false })
 const router = useRouter();

@@ -1,4 +1,5 @@
 import type { SettingItems } from '@/entity/Type/Product/SettingItems'
+import type { ImageItem } from '@/entity/Type/Product/ProductItem'
 
 export const defaultCustomInput: SettingItems = {
   select: 'text',
@@ -41,4 +42,11 @@ export const defaultCustomInput: SettingItems = {
     choices: [{ text: '', isErr: false }],
     isRequire: false
   }
+}
+
+export const defaultTemplateAddImage: ImageItem = {
+  id_index: 0,
+  id: '',
+  content: 'add-image-template',
+  image_url: ''
 }

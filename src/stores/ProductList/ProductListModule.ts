@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ProductListProvider } from './ProductListProvider'
 import type { Product } from '../../entity//Type/Product/Product'
 import type { ProductItemParams } from '../../entity/Interface/Product/ProductItemParams'
-import type { Item } from '@/entity/Type/Product/ProductItem'
+import type { ImageItem } from '@/entity/Type/Product/ProductItem'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import { useIframe } from '@/stores/Iframe/Iframe'
 
@@ -74,7 +74,7 @@ export const useProductList = defineStore('productlist', {
         this.SET_PRODUCT_ITEM_BY_ID([])
         const resp = await ProductListProvider.getProductById(id)
 
-        const productImage: Item[] =
+        const productImage: ImageItem[] =
           resp.data.images.length < 9
             ? [...resp.data.images, { id: 1, content: 'add-image-template', img_url: '' }]
             : resp.data.images

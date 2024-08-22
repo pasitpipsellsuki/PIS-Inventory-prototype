@@ -1,4 +1,4 @@
-export type Item = {
+export type ImageItem = {
   id_index: number
   id: string
   content: string

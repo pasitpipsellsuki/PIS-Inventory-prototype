@@ -58,8 +58,8 @@
                     max="100"></progress>
                   <label for="progress-bar" class="label-progress-bar"
                     :class="{ 'label-progress-bar-first-item': index === 0 }">{{ onEdit === true
-              ? storeEditProduct.productImageStatusPercents[index] :
-              storeAddProduct.productImageStatusPercents[index]
+                      ? storeEditProduct.productImageStatusPercents[index] :
+                      storeAddProduct.productImageStatusPercents[index]
                     }}%</label>
                 </div>
               </div>
@@ -92,10 +92,11 @@ import { ref, computed, type Ref, watch, onMounted } from 'vue'
 import { useAddProduct } from '@/stores/AddProduct/AddProductModule'
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 import { useVariantImages } from '@/composable/updateProductVariantImage'
-import type { Item } from '@/entity/Type/Product/ProductItem'
+import type { ImageItem } from '@/entity/Type/Product/ProductItem'
 import type { ProductImage } from '@/entity/Type/Product/ProductImage'
 
 import { findIndexByKey } from '@/utils/common'
+import { defaultTemplateAddImage } from '@/utils/defaultValue'
 import { generateRandomNumberInRange } from '@/utils/ProductAssets/generateRandomThreeDigitNumber'
 
 const { imageItems, onEdit } = defineProps(['imageItems', 'onEdit']);
@@ -110,7 +111,7 @@ let dragSrcEl: Ref<HTMLElement | { dataset: { itemId: string } }> = ref({} as HT
 const fileInput = ref<HTMLInputElement | null>(null);
 const fileInputReUpload = ref<HTMLInputElement | null>(null);
 
-const items = ref<Item[]>(imageItems);
+const items = ref<ImageItem[]>(imageItems);
 let itemIndexUpload = ref(0)
 let itemIndexReUpload = ref(0)
 const numberOfItems = computed(() => items.value.length);
@@ -176,7 +177,7 @@ async function handleFileUpload($event: Event, isReUpload: boolean) {
   setStatusHasInteractAssets()
 }
 
-function removeTemplateByContent(content: string, items: Item[]) {
+function removeTemplateByContent(content: string, items: ImageItem[]) {
   const templateIndex = findIndexByKey(items, "content", content)
 
   if (templateIndex !== -1) {
@@ -184,7 +185,7 @@ function removeTemplateByContent(content: string, items: Item[]) {
   }
 }
 
-function updateProgressBarTemplateToImageRespone(newId: number, response: any, items: Item[]) {
+function updateProgressBarTemplateToImageRespone(newId: number, response: any, items: ImageItem[]) {
   const progressBarTemplateIndex = findIndexByKey(items, "id_index", newId)
 
   if (progressBarTemplateIndex !== -1) {
@@ -253,7 +254,7 @@ function handleUploadSuccess(store: AddProductStore | EditProductStore, newId: n
   removeTemplateByContent('add-image-template', items.value);
   store.SET_IS_ON_UPLOAD_IMAGE(false);
   if (items.value.length < 9) {
-    items.value.push({ id_index: 999, id: '', content: 'add-image-template', image_url: '' });
+    items.value.push({ ...defaultTemplateAddImage });
   }
   updateProgressBarTemplateToImageRespone(newId, response, items.value);
   setImageToStore()
@@ -267,7 +268,7 @@ const handleUploadError = (store: AddProductStore | EditProductStore, itemIndexU
     if (progressBarTemplateIndex !== -1) {
       items.value[progressBarTemplateIndex] = { id_index: itemIndexUpload, id: '', content: 'error-image-template', image_url: '' };
     }
-    items.value.push({ id_index: 999, id: '', content: 'add-image-template', image_url: '' });
+    items.value.push({ ...defaultTemplateAddImage });
   } else {
     const progressBarTemplateIndex = findIndexByKey(items.value, "id_index", itemIndexUpload)
     if (progressBarTemplateIndex !== -1) {
@@ -280,7 +281,7 @@ const handleUploadError = (store: AddProductStore | EditProductStore, itemIndexU
   }
 }
 
-const handleInvalidFileType = (itemsValue: Item[]) => {
+const handleInvalidFileType = (itemsValue: ImageItem[]) => {
   if (itemsValue.length < 9) {
     const newId = generateUniqueIdIndex(itemsValue);
     itemsValue.splice(-1, 0, { id_index: newId, id: '', content: 'error-image-template', image_url: '' });
@@ -333,7 +334,7 @@ async function deleteImage(index: number, imageId: string) {
   setStatusHasInteractAssets()
 }
 
-function startDrag(evt: DragEvent, item: Item) {
+function startDrag(evt: DragEvent, item: ImageItem) {
   if (item.content === 'add-image-template' || item.content === 'error-image-template' || item.content === 'upload-in-progress-template') {
     return;
   }
@@ -350,7 +351,7 @@ function startDrag(evt: DragEvent, item: Item) {
   }
 }
 
-function handleDrop(evt: DragEvent, item: Item) {
+function handleDrop(evt: DragEvent, item: ImageItem) {
   evt.preventDefault();
   evt.stopPropagation();
   if (item.content === 'add-image-template' || item.content === 'error-image-template' || item.content === 'upload-in-progress-template') {
@@ -401,7 +402,7 @@ function updateVariantImagesOnDeleteImage(imageId: string) {
   updateVariantImages(storeVarinat, imageId);
 }
 
-function getBackgroundStyle(item: Item): any | undefined {
+function getBackgroundStyle(item: ImageItem): any | undefined {
   return {
     position: 'relative',
     backgroundImage: `url('${item.image_url}')`,
@@ -412,7 +413,7 @@ function getBackgroundStyle(item: Item): any | undefined {
   };
 }
 
-function getImageContainerClass(item: Item, index: number) {
+function getImageContainerClass(item: ImageItem, index: number) {
   return {
     'grid-thumbnail-item': index === 0,
     'gird-add-image-container': item.content === 'add-image-template',
@@ -421,13 +422,13 @@ function getImageContainerClass(item: Item, index: number) {
   }
 }
 
-function calculateNextIdIndex(array: Item[]): number {
+function calculateNextIdIndex(array: ImageItem[]): number {
   const filteredItems = array.filter(item => item.content === 'item-image-template');
   const maxIdIndex = filteredItems.length > 0 ? Math.max(...filteredItems.map(item => item.id_index)) : -1;
   return maxIdIndex + 1;
 }
 
-function generateUniqueIdIndex(array: Item[]): number {
+function generateUniqueIdIndex(array: ImageItem[]): number {
   const existingIdIndexes = new Set(array.map(item => item.id_index));
   let newIdIndex = generateRandomNumberInRange(900, 100);
 
@@ -438,7 +439,7 @@ function generateUniqueIdIndex(array: Item[]): number {
   return newIdIndex;
 }
 
-function shouldShowButton(element: Item, index: number) {
+function shouldShowButton(element: ImageItem, index: number) {
   return index === hoveredItem.value &&
     element.content !== 'add-image-template' &&
     element.content !== 'error-image-template' &&
