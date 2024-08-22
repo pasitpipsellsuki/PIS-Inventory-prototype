@@ -97,8 +97,7 @@
 
                   <!-- Customer Input Email -->
                   <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
-                    <div
-                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                    <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
                         v-model="customerInputs[i].email.isRequire" @click="setStatusHasInteractionSetting" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
@@ -107,8 +106,7 @@
 
                   <!-- Customer Input Mobile -->
                   <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
-                    <div
-                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                    <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
                         v-model="customerInputs[i].mobile.isRequire" @click="setStatusHasInteractionSetting" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
@@ -685,6 +683,16 @@ function validateInputNumber(key: "minValue" | "maxValue", index: number) {
     elementNumber.errMax = false
     elementNumber.errMaxMsg = ""
 
+    if (minValue <= limitCustomerInput.numberMinimum) {
+      elementNumber.errMin = true
+      elementNumber.errMinMsg = `กรุณากรอกค่ามากกว่า ${isDecimal ? "0.00" : "0"}`
+    }
+
+    if (maxValue <= limitCustomerInput.numberMinimum) {
+      elementNumber.errMax = true
+      elementNumber.errMaxMsg = `กรุณากรอกค่ามากกว่า ${isDecimal ? "0.00" : "0"}`
+    }
+
     if (minValue > limitNumber) {
       elementNumber.errMin = true
       elementNumber.errMinMsg = `กรุณากรอกค่าไม่เกิน ${isDecimal ? "999,999,999.99" : "999,999,999"} `
@@ -773,16 +781,20 @@ function onInputSettingNumber(index: number, key: "minValue" | "maxValue") {
   const inputValue = elementNumber[key];
   const isDecimal = elementNumber.isDecimal;
 
-  validateInputNumber(key, index);
-
   const formattedValue = isDecimal ? convertToDecimal(inputValue, elementNumber.isEditing) : convertToInteger(inputValue);
   customerInputs.value[index].number[key] = formattedValue;
+
+  validateInputNumber(key, index);
 }
 
 function onBlurSettingNumber(index: number, key: "minValue" | "maxValue") {
   const elementNumber = customerInputs.value[index].number;
   elementNumber.isEditing = false;
   validateInputNumber(key, index);
+
+  const inputValue = elementNumber[key]
+  const settingItem = customerInputs.value[index]
+  formatSettingNumber(elementNumber.isDecimal, inputValue, settingItem, key)
 }
 
 // onInput, onBlur customerinput DATE
@@ -900,26 +912,22 @@ function handleSettingText(element: SettingItems) {
   return { element, limit }
 }
 
-function formatSettingNumber(isDecimal: boolean, text: string, item: SettingItems, type: 'minValue' | 'maxValue') {
-  if (text.length === 0) return ""
+function formatSettingNumber(isDecimal: boolean, value: string, item: SettingItems, type: 'minValue' | 'maxValue') {
+  if (value.length === 0) return ""
 
   if (isDecimal) {
-    if (item.number.errMin && parseFloat(item.number.minValue) > limitCustomerInput.numberIntgerMaximum) item.number.errMinMsg = "กรุณากรอกค่าไม่เกิน 999,999,999.99"
-    if (item.number.errMax && parseFloat(item.number.maxValue) > limitCustomerInput.numberIntgerMaximum) item.number.errMaxMsg = "กรุณากรอกค่าไม่เกิน 999,999,999.99"
     const isAlredyDecimal = item.number[type].split("").includes('.');
     if (!isAlredyDecimal && !item.number.isEditing) item.number[type] += ".00"
     return item.number[type]
   }
 
   if (!isDecimal) {
-    if (item.number.errMin && parseFloat(item.number.minValue) > limitCustomerInput.numberDecimalMaximum) item.number.errMinMsg = "กรุณากรอกค่าไม่เกิน 999,999,999"
-    if (item.number.errMax && parseFloat(item.number.maxValue) > limitCustomerInput.numberDecimalMaximum) item.number.errMaxMsg = "กรุณากรอกค่าไม่เกิน 999,999,999"
     const isAlredyDecimal = item.number[type].split("").includes('.');
     if (isAlredyDecimal) item.number[type] = item.number[type].split('.')[0];
     return item.number[type]
   }
 
-  return isDecimal ? text : text.split('.')[0];
+  return isDecimal ? value : value.split('.')[0];
 }
 
 function handleSettingNumber(element: SettingItems) {
