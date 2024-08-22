@@ -1623,10 +1623,12 @@ defineExpose({
 .table-header-row-multi,
 .table-data-row-multi {
   display: grid;
+  align-items: center;
 }
 
 .table-data-row-multi {
   min-height: 72px;
+  padding: 10px 0px;
 }
 
 #table-data-img,
@@ -1703,30 +1705,23 @@ defineExpose({
   line-height: 100%;
 }
 
-#table-data-img {
-  padding-top: 11px;
-}
-
 #table-data-variant-name {
   padding: 0 8px;
-  padding-top: 23px;
 }
 
 #table-data-sku,
 #table-data-stock {
   padding: 0 16px;
-  padding-top: 16px;
 }
 
 #table-data-price,
 #table-data-barcode {
   padding: 0 14px;
-  padding-top: 16px;
 
 }
 
 #table-data-status {
-  padding-top: 24px;
+  padding-top: 8px;
 }
 
 #table-data-img,

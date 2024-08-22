@@ -79,7 +79,7 @@
                       <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                         fontWeight="thin">จำกัดตัวอักษร</ssk-text>
                       <div style="position: relative; height: 40px;">
-                        <input class="text-input-custom" v-model="customerInputs[i].text.limitCharecter" placeholder="0"
+                        <input class="text-input-custom" v-model="customerInputs[i].text.limitCharecter" placeholder="1"
                           style="width: 100%;" v-if="customerInputs[i].text.isLimit" @input="onInputSettingText(i)"
                           @blur="onInputSettingText(i)" :style="styleErrInputSetting(customerInputs[i].text.isErr)">
                         <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
@@ -97,7 +97,8 @@
 
                   <!-- Customer Input Email -->
                   <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
-                    <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                    <div
+                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
                         v-model="customerInputs[i].email.isRequire" @click="setStatusHasInteractionSetting" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
@@ -106,7 +107,8 @@
 
                   <!-- Customer Input Mobile -->
                   <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
-                    <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                    <div
+                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
                         v-model="customerInputs[i].mobile.isRequire" @click="setStatusHasInteractionSetting" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
@@ -127,7 +129,7 @@
                       <div style="width: 100%;">
                         <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
                           v-model="customerInputs[i].number.minValue"
-                          :placeholder="customerInputs[i].number.isDecimal ? 'ค่า 0.00-999,999,999.99' : 'ค่า 0-999,999,999'"
+                          :placeholder="customerInputs[i].number.isDecimal ? 'ค่า 0.01-999,999,999.99' : 'ค่า 1-999,999,999'"
                           @click="() => customerInputs[i].number.isEditing = true"
                           @input="onInputSettingNumber(i, 'minValue')" @blur="onBlurSettingNumber(i, 'minValue')"
                           :style="styleErrInputSetting(customerInputs[i].number.errMin)">
@@ -143,7 +145,7 @@
                       <div style="width: 100%;">
                         <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
                           v-model="customerInputs[i].number.maxValue"
-                          :placeholder="customerInputs[i].number.isDecimal ? 'ค่า 0.00-999,999,999.99' : 'ค่า 0-999,999,999'"
+                          :placeholder="customerInputs[i].number.isDecimal ? 'ค่า 0.01-999,999,999.99' : 'ค่า 1-999,999,999'"
                           @click="() => customerInputs[i].number.isEditing = true"
                           @input="onInputSettingNumber(i, 'maxValue')" @blur="onBlurSettingNumber(i, 'maxValue')"
                           :style="styleErrInputSetting(customerInputs[i].number.errMax)">
@@ -567,7 +569,7 @@ function onInputSettingText(index: number) {
   const isLimit = elementText.isLimit;
   const limitCharecter = elementText.limitCharecter;
 
-  const errMsgLowerThanZero = "กรุณากรอกค่ามากกว่า 0"
+  const errMsgLowerThanZero = "กรุณากรอกค่ามากกว่า 1"
   const errMsgOverLimitText = `กรุณากรอกค่าไม่เกิน ${limitCustomerInput.textMaximum}`
 
 
