@@ -288,7 +288,7 @@
                         v-model="item[1].price" @input="validateProductPriceSubVariant(item)"
                         @blur="validateProductPriceSubVariant(item)">
 
-                      <div class="helper-text" id="product-code-id"
+                      <div class="helper-text"
                         v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode || item[1].skuErroridenticalProductCodeInTable">
                         <div class="validation-text">
                           <p v-if="item[1].priceError">กรุณากรอกราคา</p>
@@ -1726,14 +1726,8 @@ defineExpose({
   /* max-height: 92px; */
 }
 
-#table-data-price {
-  position: relative;
-}
-
-#table-data-price .helper-text {
-  position: absolute;
-  top: 40px;
-  left: 14px;
+.inner-container-table-multi-variant #table-data-price .table-data-price-input-on-error {
+  margin-top: 26px;
 }
 
 .table-data-price-input,
