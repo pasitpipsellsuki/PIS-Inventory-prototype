@@ -274,19 +274,6 @@
                           placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)"
                           @blur="validateProductCodeInVariant(item)" :disabled="true">
                       </div>
-
-                      <!-- <p v-if="item[1].skuError" style="font-size: 18px; align-self: self-start;">กรุณากรอกรหัส SKU</p> -->
-                      <div class="helper-text" id="product-code-id"
-                        v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode || item[1].skuErroridenticalProductCodeInTable">
-                        <div class="validation-text">
-                          <p v-if="item[1].skuError">กรุณากรอกรหัส SKU</p>
-                          <p v-else-if="item[1].skuErrorlengthLessThan2">กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร</p>
-                          <p v-else-if="item[1].skuErrorlengthMoreThan30">รหัสสินค้ารองรับสูงสุด 30 ตัวอักษร</p>
-                          <p
-                            v-else-if="item[1].skuErroridenticalProductCode || item[1].skuErroridenticalProductCodeInTable">
-                            รหัส SKU ซ้ำ</p>
-                        </div>
-                      </div>
                     </td>
 
                     <td id="table-data-barcode">
@@ -1667,6 +1654,7 @@ defineExpose({
 #variant-item-name {
   width: 100%;
   word-wrap: break-word;
+  word-break: break-all;
   min-width: 24px;
   padding: 0px 8px;
   gap: 4px;
@@ -1736,6 +1724,16 @@ defineExpose({
   align-items: center;
   /* justify-content: center; */
   /* max-height: 92px; */
+}
+
+#table-data-price {
+  position: relative;
+}
+
+#table-data-price .helper-text {
+  position: absolute;
+  top: 40px;
+  left: 14px;
 }
 
 .table-data-price-input,
