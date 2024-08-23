@@ -1727,7 +1727,7 @@ defineExpose({
 }
 
 .inner-container-table-multi-variant #table-data-price .table-data-price-input-on-error {
-  margin-top: 26px;
+  margin-top: 23px;
 }
 
 .table-data-price-input,
