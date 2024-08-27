@@ -117,7 +117,7 @@
                   <div style="width: 500px;" v-if="customerInputs[i].select === 'number'" class="customer-input-number">
                     <div>
                       <input class="input-checkbox" type="checkbox" name="custom-number-2digits"
-                        v-model="customerInputs[i].number.isDecimal" @click="setStatusHasInteractionSetting" />
+                        v-model="customerInputs[i].number.isDecimal" @change="onSelectIsDecimal(i)" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">ทศนิยม 2 หลัก</ssk-text>
                     </div>
                     <div>
@@ -133,7 +133,7 @@
                           :style="styleErrInputSetting(customerInputs[i].number.errMin)">
                         <ssk-text color="red" v-if="customerInputs[i].number.errMin && customerInputs[i].number.isMin"
                           size="xs">
-                          {{ customerInputs[i].number.errMinMsg }}</ssk-text>
+                          {{ errorMessageNumber[customerInputs[i].number.errMinMsg] }}</ssk-text>
                       </div>
                     </div>
                     <div>
@@ -149,7 +149,7 @@
                           :style="styleErrInputSetting(customerInputs[i].number.errMax)">
                         <ssk-text color="red" v-if="customerInputs[i].number.errMax && customerInputs[i].number.isMax"
                           size="xs">
-                          {{ customerInputs[i].number.errMaxMsg }}</ssk-text>
+                          {{ errorMessageNumber[customerInputs[i].number.errMaxMsg] }}</ssk-text>
                       </div>
                     </div>
                     <div>
@@ -303,7 +303,19 @@ import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import { useIframe } from "@/stores/Iframe/Iframe"
 
-import type { BodySettingDate, BodySettingEmail, BodySettingMobile, BodySettingNumber, BodySettingText, SettingItems, settingSelectOption, typeSelect, BodySettingSingleChoice, BodySettingMultiChoice } from "@/entity/Type/Product/SettingItems"
+import type {
+  BodySettingDate,
+  BodySettingEmail,
+  BodySettingMobile,
+  BodySettingNumber,
+  BodySettingText,
+  SettingItems,
+  settingSelectOption,
+  typeSelect,
+  BodySettingSingleChoice,
+  BodySettingMultiChoice,
+  errorMsgSettingNumber
+} from "@/entity/Type/Product/SettingItems"
 
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 import { sentEventToParentBrowser } from '@/utils/common'
@@ -332,6 +344,25 @@ const limitCustomerInput = {
   dateMaximum: 3650,
   choiceMaximum: 50,
 }
+
+const EMPTY_NUMBER = "EMPTY_NUMBER"
+const BELOW_MIN_INT = "BELOW_MIN_INT"
+const BELOW_MIN_FLOAT = "BELOW_MIN_FLOAT"
+const OVER_MAX_INT = "OVER_MAX_INT"
+const OVER_MAX_FLOAT = "OVER_MAX_FLOAT"
+const MIN_OVER_MAX = "MIN_OVER_MAX"
+const MAX_LOWER_MIN = "MAX_LOWER_MIN"
+
+const errorMessageNumber: { [key in errorMsgSettingNumber]: string } = {
+  "": "",
+  EMPTY_NUMBER: "กรุณากรอกตัวเลข",
+  BELOW_MIN_INT: "กรุณากรอกค่ามากกว่า 0",
+  BELOW_MIN_FLOAT: "กรุณากรอกค่ามากกว่า 0.00",
+  OVER_MAX_INT: "กรุณากรอกค่าไม่เกิน 999,999,999",
+  OVER_MAX_FLOAT: "กรุณากรอกค่าไม่เกิน 999,999,999.99",
+  MIN_OVER_MAX: "กรุณากรอกค่าน้อยกว่าตัวเลขสูงสุด",
+  MAX_LOWER_MIN: "กรุณากรอกค่ามากกว่าตัวเลขต่ำสุด"
+};
 
 const defaultOptionSelect = [
   { select: "text", text: 'ข้อความ' },
@@ -652,126 +683,94 @@ function convertToInteger(text: string) {
 
 function validateInputNumber(key: "minValue" | "maxValue", index: number) {
   const elementNumber = customerInputs.value[index].number;
-  const inputValue = elementNumber[key];
-  const minLength = elementNumber.minValue.length;
-  const maxLength = elementNumber.maxValue.length;
-  const errMin = elementNumber.errMin;
-  const errMax = elementNumber.errMax;
-  const minValue = elementNumber.minValue ? parseFloat(elementNumber.minValue) : 0;
-  const maxValue = elementNumber.maxValue ? parseFloat(elementNumber.maxValue) : 0;
-  const isDecimal = elementNumber.isDecimal;
-  const bothValue = minLength > 0 && maxLength > 0;
-  const typeAtMin = key === "minValue";
-  const typeAtMax = key === "maxValue";
-  const isTypingText = /[^0-9.]/.test(inputValue);
-  const limitNumber = isDecimal ? limitCustomerInput.numberDecimalMaximum : limitCustomerInput.numberIntgerMaximum
+  const { isDecimal, errMin, errMinMsg, errMax, errMaxMsg } = elementNumber;
 
-  // Reset Err
-  if (typeAtMin && (minValue > limitCustomerInput.numberMinimum || !isTypingText)) {
-    elementNumber.errMin = false
-    elementNumber.errMinMsg = ""
+  const minValue = elementNumber.minValue ? parseFloat(elementNumber.minValue) : null;
+  const maxValue = elementNumber.maxValue ? parseFloat(elementNumber.maxValue) : null;
+
+  const maximum = isDecimal ? limitCustomerInput.numberDecimalMaximum : limitCustomerInput.numberIntgerMaximum;
+  const minimum = limitCustomerInput.numberMinimum;
+
+  const overMaxMsg = isDecimal ? OVER_MAX_FLOAT : OVER_MAX_INT;
+  const belowMinMsg = isDecimal ? BELOW_MIN_FLOAT : BELOW_MIN_INT;
+  const emptyValue = EMPTY_NUMBER;
+
+  const typeOnMin = key === "minValue"
+  const typeOnMax = key === "maxValue"
+
+  const value = key === 'minValue' ? minValue : maxValue;
+  const oppositeValue = key === 'minValue' ? maxValue : minValue;
+  const oppositeKey = key === 'minValue' ? "maxValue" : "minValue";
+  const oppositeErrorType = key === 'minValue' ? MAX_LOWER_MIN : MIN_OVER_MAX;
+  const currentError = key === 'minValue' ? errMax : errMin;
+  const currentErrorMsg = key === 'minValue' ? errMaxMsg : errMinMsg;
+
+  if (value === null) {
+    setErrorNumber(index, key, emptyValue);
+    return;
   }
 
-  if (typeAtMax && (maxValue > limitCustomerInput.numberMinimum || !isTypingText)) {
-    elementNumber.errMax = false
-    elementNumber.errMaxMsg = ""
-  }
-
-  if (minValue < maxValue) {
-    elementNumber.errMin = false
-    elementNumber.errMinMsg = ""
-    elementNumber.errMax = false
-    elementNumber.errMaxMsg = ""
-
-    if (minValue <= limitCustomerInput.numberMinimum) {
-      elementNumber.errMin = true
-      elementNumber.errMinMsg = `กรุณากรอกค่ามากกว่า ${isDecimal ? "0.00" : "0"}`
+  if (value <= minimum) {
+    if (oppositeValue !== null && oppositeValue > minimum) {
+      removeErrorNumber(index, oppositeKey);
     }
 
-    if (maxValue <= limitCustomerInput.numberMinimum) {
-      elementNumber.errMax = true
-      elementNumber.errMaxMsg = `กรุณากรอกค่ามากกว่า ${isDecimal ? "0.00" : "0"}`
+    setErrorNumber(index, key, belowMinMsg);
+    return;
+  }
+
+  if (value > maximum) {
+    setErrorNumber(index, key, overMaxMsg);
+    return;
+  }
+
+  if (oppositeValue !== null) {
+    if (typeOnMin && value >= oppositeValue) {
+      setErrorNumber(index, key, MIN_OVER_MAX);
+      return;
     }
 
-    if (minValue > limitNumber) {
-      elementNumber.errMin = true
-      elementNumber.errMinMsg = `กรุณากรอกค่าไม่เกิน ${isDecimal ? "999,999,999.99" : "999,999,999"} `
+
+    if (typeOnMax && value <= oppositeValue) {
+      setErrorNumber(index, key, MAX_LOWER_MIN);
+      return;
     }
-    if (maxValue > limitNumber) {
-      elementNumber.errMax = true
-      elementNumber.errMaxMsg = `กรุณากรอกค่าไม่เกิน ${isDecimal ? "999,999,999.99" : "999,999,999"} `
+
+
+    if (currentError && currentErrorMsg === oppositeErrorType) {
+      removeBothErrorNumber(index);
+      return;
     }
   }
 
+  removeErrorNumber(index, key);
+}
 
-  // ERROR CASE
 
-  // typing text
-  if (typeAtMin && isTypingText) {
-    if (errMax) elementNumber.errMax = true
-    elementNumber.errMin = true
-    elementNumber.errMinMsg = "กรุณากรอกตัวเลข"
-  }
+function setErrorNumber(index: number, key: "minValue" | "maxValue", message: errorMsgSettingNumber) {
+  const elementNumber = customerInputs.value[index].number;
+  const errorOnKey = key === "minValue" ? "errMin" : "errMax"
+  const errorOnMessage = key === "minValue" ? "errMinMsg" : "errMaxMsg"
 
-  if (typeAtMax && isTypingText) {
-    if (errMin) elementNumber.errMin = true
-    elementNumber.errMax = true
-    elementNumber.errMaxMsg = "กรุณากรอกตัวเลข"
-  }
+  elementNumber[errorOnKey] = true
+  elementNumber[errorOnMessage] = message
+}
 
-  // Lower Than limit
-  if (typeAtMin && minValue <= limitCustomerInput.numberMinimum) {
-    if (errMax) elementNumber.errMax = true
-    elementNumber.errMin = true
-    elementNumber.errMinMsg = `กรุณากรอกค่ามากกว่า ${isDecimal ? "0.00" : "0"}`
-  }
+function removeErrorNumber(index: number, key: "minValue" | "maxValue") {
+  const elementNumber = customerInputs.value[index].number;
+  const errorOnKey = key === "minValue" ? "errMin" : "errMax"
+  const errorOnMessage = key === "minValue" ? "errMinMsg" : "errMaxMsg"
 
-  if (typeAtMax && maxValue <= limitCustomerInput.numberMinimum) {
-    if (errMin) elementNumber.errMin = true
-    elementNumber.errMax = true
-    elementNumber.errMaxMsg = `กรุณากรอกค่ามากกว่า ${isDecimal ? "0.00" : "0"}`
-  }
+  elementNumber[errorOnKey] = false
+  elementNumber[errorOnMessage] = ''
+}
 
-  // Over Than Limit
-  if (typeAtMin && minValue > limitNumber) {
-    if (errMax) elementNumber.errMax = true
-    elementNumber.errMin = true
-    elementNumber.errMinMsg = `กรุณากรอกค่าไม่เกิน ${isDecimal ? "999,999,999.99" : "999,999,999"} `
-  }
-
-  if (typeAtMax && maxValue > limitNumber) {
-    if (errMin) elementNumber.errMin = true
-    elementNumber.errMax = true
-    elementNumber.errMaxMsg = `กรุณากรอกค่าไม่เกิน ${isDecimal ? "999,999,999.99" : "999,999,999"} `
-  }
-
-  // Not fill Input MIN
-  if (typeAtMin && minLength === 0 && elementNumber.isMin) {
-    if (errMax) elementNumber.errMax = true
-    elementNumber.errMin = true
-    elementNumber.errMinMsg = "กรุณากรอกตัวเลข"
-  }
-
-  // Not fill Input MIN
-  if (typeAtMax && maxLength === 0 && elementNumber.isMax) {
-    if (errMin) elementNumber.errMin = true
-    elementNumber.errMax = true
-    elementNumber.errMaxMsg = "กรุณากรอกตัวเลข"
-  }
-
-  // Input MIN equal or more than MAX
-  if (typeAtMin && bothValue && minLength > 0 && minValue >= maxValue) {
-    if (errMax) elementNumber.errMax = true
-    customerInputs.value[index].number.errMin = true
-    elementNumber.errMinMsg = "กรุณากรอกค่าน้อยกว่า max"
-  }
-
-  // Input MAX less than MAX
-  if (typeAtMax && bothValue && maxLength > 0 && maxValue <= minValue) {
-    if (errMin) elementNumber.errMin = true
-    customerInputs.value[index].number.errMax = true
-    elementNumber.errMaxMsg = "กรุณากรอกค่ามากกว่า min"
-  }
+function removeBothErrorNumber(index: number) {
+  const elementNumber = customerInputs.value[index].number;
+  elementNumber.errMin = false
+  elementNumber.errMax = false
+  elementNumber.errMinMsg = ''
+  elementNumber.errMaxMsg = ''
 }
 
 function onInputSettingNumber(index: number, key: "minValue" | "maxValue") {
@@ -783,18 +782,72 @@ function onInputSettingNumber(index: number, key: "minValue" | "maxValue") {
 
   const formattedValue = isDecimal ? convertToDecimal(inputValue, elementNumber.isEditing) : convertToInteger(inputValue);
   customerInputs.value[index].number[key] = formattedValue;
+  elementNumber.isEditing = true;
 
   validateInputNumber(key, index);
+}
+
+function validateOnBlurNumber(key: "minValue" | "maxValue", index: number) {
+  const elementNumber = customerInputs.value[index].number;
+  const selectOnMin = key === 'minValue'
+  const selectOnMax = key === 'maxValue'
+
+  if (selectOnMin && elementNumber.minValue === "") {
+    setErrorNumber(index, "minValue", EMPTY_NUMBER)
+  }
+
+  if (selectOnMax && elementNumber.maxValue === "") {
+    setErrorNumber(index, "maxValue", EMPTY_NUMBER)
+  }
 }
 
 function onBlurSettingNumber(index: number, key: "minValue" | "maxValue") {
   const elementNumber = customerInputs.value[index].number;
   elementNumber.isEditing = false;
-  validateInputNumber(key, index);
 
   const inputValue = elementNumber[key]
   const settingItem = customerInputs.value[index]
   formatSettingNumber(elementNumber.isDecimal, inputValue, settingItem, key)
+  validateOnBlurNumber(key, index);
+}
+
+function onSelectIsDecimal(index: number) {
+  setStatusHasInteractionSetting()
+  validateSelectIsDecimal(index)
+}
+
+function validateSelectIsDecimal(index: number) {
+  const elementNumber = customerInputs.value[index].number
+
+  const minValue = elementNumber.minValue ? parseFloat(elementNumber.minValue) : null;
+  const maxValue = elementNumber.maxValue ? parseFloat(elementNumber.maxValue) : null;
+  const minimum = limitCustomerInput.numberMinimum
+
+  if (elementNumber.isDecimal) return
+
+  // For both input value are equal
+  if (((minValue && minValue > 0) && (maxValue && maxValue > 0))
+    && (minValue >= maxValue)) {
+
+    if (elementNumber.errMinMsg === MIN_OVER_MAX) return
+    if (elementNumber.errMaxMsg === OVER_MAX_FLOAT) return
+
+    elementNumber.errMax = true
+    elementNumber.errMaxMsg = MAX_LOWER_MIN
+    return
+
+  }
+
+  // For each input is zero
+  if (minValue !== null && minValue <= minimum) {
+    elementNumber.errMin = true
+    elementNumber.errMinMsg = BELOW_MIN_INT
+  }
+
+  if (maxValue !== null && maxValue <= minimum) {
+    elementNumber.errMax = true
+    elementNumber.errMaxMsg = BELOW_MIN_INT
+  }
 }
 
 // onInput, onBlur customerinput DATE
@@ -934,18 +987,6 @@ function handleSettingNumber(element: SettingItems) {
   const numberValue = element.number;
   const isDecimal = element.number.isDecimal;
 
-  // Reset Input field when uncheck
-  if (!numberValue.isMin) {
-    numberValue.minValue = "";
-    numberValue.errMin = false
-    numberValue.errMinMsg = "";
-  }
-  if (numberValue.isMax === false) {
-    numberValue.maxValue = "";
-    numberValue.errMax = false;
-    numberValue.errMaxMsg = "";
-  }
-
   let min: number = 0;
   let max: number = 0;
 
@@ -960,6 +1001,42 @@ function handleSettingNumber(element: SettingItems) {
   }
 
   return { element, min, max }
+}
+
+function processNumberSetting(element: SettingItems) {
+  const elementNumber = element.number;
+
+  // Reset Input field when uncheck
+  if (!elementNumber.isMin) resetValueSettingNumber(element, "minValue")
+  if (!elementNumber.isMax) resetValueSettingNumber(element, "maxValue")
+
+  // switch error message on decimal and intger
+  updateErrorMessageSettingNumber(element, "minValue")
+  updateErrorMessageSettingNumber(element, "maxValue")
+}
+
+function resetValueSettingNumber(element: SettingItems, type: "minValue" | "maxValue") {
+  const value = type === "minValue" ? "minValue" : "maxValue"
+  const errorfield = type === "minValue" ? "errMin" : "errMax"
+  const errorMessage = type === "minValue" ? "errMinMsg" : "errMaxMsg"
+
+  element.number[value] = ""
+  element.number[errorfield] = false
+  element.number[errorMessage] = ""
+}
+
+function updateErrorMessageSettingNumber(element: SettingItems, type: "minValue" | "maxValue") {
+  const elementNumber = element.number;
+  const currentMessage = type === "minValue" ? elementNumber.errMinMsg : elementNumber.errMaxMsg
+  const errorMessageField = type === "minValue" ? "errMinMsg" : "errMaxMsg"
+
+  if (currentMessage === BELOW_MIN_INT || currentMessage === BELOW_MIN_FLOAT) {
+    elementNumber[errorMessageField] = elementNumber.isDecimal ? BELOW_MIN_FLOAT : BELOW_MIN_INT
+  }
+
+  if (currentMessage === OVER_MAX_INT || currentMessage === OVER_MAX_FLOAT) {
+    elementNumber[errorMessageField] = elementNumber.isDecimal ? OVER_MAX_FLOAT : OVER_MAX_INT
+  }
 }
 
 function handleSettingDate(element: SettingItems) {
@@ -1032,6 +1109,7 @@ function setValueCustomerInputToStore() {
         min,
         max,
       } as BodySettingNumber)
+      processNumberSetting(element)
     }
 
     if (element.select === 'date') {

@@ -49,9 +49,19 @@ export type SettingNumber = {
   isEditing: boolean
   minValue: string
   maxValue: string
-  errMinMsg: string
-  errMaxMsg: string
+  errMinMsg: errorMsgSettingNumber
+  errMaxMsg: errorMsgSettingNumber
 }
+
+export type errorMsgSettingNumber =
+  | ''
+  | 'EMPTY_NUMBER'
+  | 'BELOW_MIN_INT'
+  | 'BELOW_MIN_FLOAT'
+  | 'OVER_MAX_INT'
+  | 'OVER_MAX_FLOAT'
+  | 'MIN_OVER_MAX'
+  | 'MAX_LOWER_MIN'
 
 export type SettingDate = {
   isDate: boolean
