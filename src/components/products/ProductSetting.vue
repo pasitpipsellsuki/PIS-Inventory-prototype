@@ -44,7 +44,7 @@
                         <span :style="{ color: customerInputs[i].showSettingSelect ? '#9CA3AF' : '#1F2937' }">
                           {{ getTextSelect(customerInputs[i].select) }}</span>
                         <ssk-icon
-                          :name="customerInputs[i].showSettingSelect ? 'outline-chevron-down' : 'outline-chevron-up'"
+                          :name="customerInputs[i].showSettingSelect ? 'outline-chevron-up' : 'outline-chevron-down'"
                           color="#6B7280"></ssk-icon>
                       </div>
 
