@@ -122,7 +122,7 @@
                     </div>
                     <div>
                       <input class="input-checkbox" type="checkbox" name="custom-number-min"
-                        v-model="customerInputs[i].number.isMin" @click="setStatusHasInteractionSetting" />
+                        v-model="customerInputs[i].number.isMin" @change="onSelectMinOrMaxValue(i, 'minValue')" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">กำหนดค่าตัวเลขต่ำสุด</ssk-text>
                       <div style="width: 100%;">
                         <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
@@ -138,7 +138,7 @@
                     </div>
                     <div>
                       <input class=" input-checkbox" type="checkbox" name="custom-number-max"
-                        v-model="customerInputs[i].number.isMax" @click="setStatusHasInteractionSetting" />
+                        v-model="customerInputs[i].number.isMax" @change="onSelectMinOrMaxValue(i, 'maxValue')" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">กำหนดค่าตัวเลขสูงสุด</ssk-text>
                       <div style="width: 100%;">
                         <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
@@ -814,6 +814,22 @@ function onBlurSettingNumber(index: number, key: "minValue" | "maxValue") {
 function onSelectIsDecimal(index: number) {
   setStatusHasInteractionSetting()
   validateSelectIsDecimal(index)
+}
+
+function onSelectMinOrMaxValue(index: number, key: "minValue" | "maxValue") {
+  setStatusHasInteractionSetting()
+
+  const elementNumber = customerInputs.value[index].number;
+  const uncheck = key === "minValue" ? !elementNumber.isMin : !elementNumber.isMax
+  const isErr = key === "minValue" ? elementNumber.errMax : elementNumber.errMin
+  const errMsg = key === "minValue" ? elementNumber.errMaxMsg : elementNumber.errMinMsg
+
+  if (uncheck) {
+    if ((isErr && errMsg === MIN_OVER_MAX) ||
+      (isErr && errMsg === MAX_LOWER_MIN)) {
+      removeBothErrorNumber(index)
+    }
+  }
 }
 
 function validateSelectIsDecimal(index: number) {
