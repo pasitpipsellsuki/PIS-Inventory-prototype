@@ -20,7 +20,7 @@
         <div class="buttom-nav-section">
           <div class="nav-tab-bar">
             <ul class="nav-tab-bar-ul">
-              <li class="nav-tab-bar-li" v-for="(item, index) in  listNavBar " :key="index"
+              <li class="nav-tab-bar-li" v-for="(item, index) in listNavBar " :key="index"
                 :class="{ 'nav-tab-bar-li-hovered': hoveredItem === listNavBar[index] }" @click="scrollToSection(item)">
                 {{ sectionRefs[item].name }}
               </li>
@@ -34,7 +34,7 @@
           storeProductOnEdit.productItemById.productName &&
           storeProductOnEdit.productItemById.productDescription
         )
-          " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
+        " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
           :product-unit-prop="storeProductOnEdit.productItemById.productUnit"
           :product-description-prop="storeProductOnEdit.productItemById.productDescription"
           :product-tags-prop="storeProductOnEdit.productItemById.productTags" />
@@ -58,8 +58,8 @@
       </div>
 
       <div ref="settingRef">
-        <product-setting ref="productSettingRef" v-if="settingProp !== null && isPhysicalProduct !== null" :onEdit="true"
-          :productPhysical="isPhysicalProduct" :productSettingProp="settingProp" />
+        <product-setting ref="productSettingRef" v-if="settingProp !== null && isPhysicalProduct !== null"
+          :onEdit="true" :productPhysical="isPhysicalProduct" :productSettingProp="settingProp" />
       </div>
     </div>
 
@@ -91,8 +91,8 @@
 
     <template #second-button>
       <div class="modal-button">
-        <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" fontWeight="medium" Width="full"
-          @click="onConfirmCancelFormModel">
+        <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" fontWeight="medium"
+          Width="full" @click="onConfirmCancelFormModel">
           ยกเลิก
         </ssk-button>
       </div>
@@ -124,7 +124,7 @@ import type { SettingItems, storeSettingItems } from '@/entity/Type/Product/Sett
 import type { ProductVariantDetails } from '@/entity/Type/Product/ProductVariantDetails'
 
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
-import { sentEventToParentBrowser } from '@/utils/common';
+import { getReqBodyVariantImage, sentEventToParentBrowser } from '@/utils/common';
 import { defaultCustomInput, defaultTemplateAddImage } from '@/utils/defaultValue';
 
 defineOptions({ inheritAttrs: false })
@@ -368,7 +368,7 @@ function createRequestBody() {
       sku: variant.sku,
       stock: variant.stock ? parseInt(variant.stock) : 0,
       price: parseFloat(variant.price),
-      images: variant.images,
+      images: getReqBodyVariantImage(variant.images),
       available: variant.available,
       variant_combination: variant.variant_combination,
     })),

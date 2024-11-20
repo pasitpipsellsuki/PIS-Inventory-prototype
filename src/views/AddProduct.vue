@@ -20,7 +20,7 @@
         <div class="buttom-nav-section">
           <div class="nav-tab-bar">
             <ul class="nav-tab-bar-ul">
-              <li class="nav-tab-bar-li" v-for="(item, index) in  listNavBar " :key="index"
+              <li class="nav-tab-bar-li" v-for="(item, index) in listNavBar " :key="index"
                 :class="{ 'nav-tab-bar-li-hovered': hoveredItem === listNavBar[index] }" @click="scrollToSection(item)">
                 {{ sectionRefs[item].name }}
               </li>
@@ -79,8 +79,8 @@
 
     <template #second-button>
       <div class="modal-button">
-        <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" fontWeight="medium" Width="full"
-          @click="navigateToProductList">
+        <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" fontWeight="medium"
+          Width="full" @click="navigateToProductList">
           ยกเลิก
         </ssk-button>
       </div>
@@ -112,7 +112,7 @@ import type { ProductType } from '@/entity/Type/Product/Product'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ReqProductRequestBody, ReqProductImage } from 'src/entity/Interface/Product/RequestBody'
 
-import { sentEventToParentBrowser } from '@/utils/common';
+import { getReqBodyVariantImage, sentEventToParentBrowser } from '@/utils/common';
 import { defaultTemplateAddImage } from '@/utils/defaultValue'
 
 defineOptions({
@@ -363,7 +363,7 @@ function createRequestBody() {
       sku: variant.sku,
       stock: variant.stock ? parseInt(variant.stock) : 0,
       price: parseFloat(variant.price),
-      images: variant.images,
+      images: getReqBodyVariantImage(variant.images),
       available: variant.available,
       variant_combination: variant.variant_combination,
     })),

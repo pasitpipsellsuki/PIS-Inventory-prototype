@@ -1,4 +1,5 @@
 import type { eventMessage } from '@/entity/Interface/Product/PayloadMessageIFrame'
+import type { ReqProductImage } from '@/entity/Interface/Product/RequestBody'
 
 export function findItemInArray<T>(
   array: T[],
@@ -28,4 +29,12 @@ function validateEvent(event: eventMessage): boolean {
   const isPayloadEmpty = Object.keys(event.payload).length === 0
 
   return !(isTopicEmpty || isSenderEmpty || isPayloadEmpty)
+}
+
+export function getReqBodyVariantImage(variantImage: ReqProductImage[]): ReqProductImage[] {
+  if (!variantImage[0].id || !variantImage[0].image_url) {
+    return []
+  }
+
+  return variantImage
 }
