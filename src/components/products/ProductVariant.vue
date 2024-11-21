@@ -54,8 +54,8 @@
                   <div class="icon-input-container">
                     <div tabindex="0" @blur="validateVariantAttribute(item, index)">
                       <ssk-icon class="icon-chevron"
-                        :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'" color="#6B7280"
-                        @click="onInputSuggestionBarClick(item, index, true)"></ssk-icon>
+                        :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'"
+                        color="#6B7280" @click="onInputSuggestionBarClick(item, index, true)"></ssk-icon>
                     </div>
                     <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
                       @focus="onInputSuggestionBarFocus(index)" style="width: 360px;"
@@ -104,8 +104,8 @@
           </div>
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon name="solid-plus-small"
-                themeColor="scondary"></ssk-icon>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
+                name="solid-plus-small" themeColor="scondary"></ssk-icon>
               เพิ่มตัวเลือกสินค้า</button>
           </div>
         </div>
@@ -252,7 +252,7 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${(item[1].images[0].image_url || '/UploadImage.png')})`,
+                          'background-image': `url(${(item[1].images[0]?.image_url || '/UploadImage.png')})`,
                           'background-repeat': 'no-repeat',
                           'background-size': '100% 100%',
                           'width': '50px',
@@ -349,8 +349,8 @@
 
       <template #second-button>
         <div class="modal-button">
-          <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium" Width="full"
-            @click="confirmDeleteProductVariant(deleteVariantIndex)">
+          <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium"
+            Width="full" @click="confirmDeleteProductVariant(deleteVariantIndex)">
             ลบ
           </ssk-button>
         </div>

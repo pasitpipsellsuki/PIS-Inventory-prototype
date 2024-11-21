@@ -93,7 +93,7 @@
 
               <div class="image-container" v-if="columnIndex === 'productImage'" style="padding-left: 10px;">
                 <IconVector450 style="margin-top: -25px; padding-right: 2px;" />
-                <img :src="itemInExpanderRow.images[0].image_url || '/UploadImage.png'" alt="Product Image"
+                <img :src="itemInExpanderRow.images[0]?.image_url || '/UploadImage.png'" alt="Product Image"
                   class="fit-image" />
               </div>
 
@@ -151,8 +151,8 @@
 
       <template #second-button>
         <div class="modal-button">
-          <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium" Width="full"
-            @click="confrimModalDelete(productIdOnDelete)">
+          <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium"
+            Width="full" @click="confrimModalDelete(productIdOnDelete)">
             ลบ
           </ssk-button>
         </div>
