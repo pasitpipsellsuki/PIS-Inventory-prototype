@@ -1,3 +1,4 @@
+import type { ProductVariantDetails } from './../../entity/Type/Product/ProductVariantDetails'
 import { defineStore } from 'pinia'
 import { EditProductProvider } from './EditProductProvider'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
@@ -98,6 +99,19 @@ export const useEditProduct = defineStore('edit-product', {
           subVariant: data.values || []
         })) as VariantItems[]
 
+        const ProductVariantDetail: ProductVariantDetails = resp.data.variant.map(
+          (variant: respVariant) => ({
+            ...variant,
+            images: [
+              {
+                id: variant.images[0]?.id ? variant.images[0].id : '',
+                image_url: variant.images[0]?.image_url ? variant.images[0].image_url : '',
+                images_index: variant.images[0]?.images_index ? variant.images[0].images_index : 0
+              }
+            ]
+          })
+        )
+
         const results = {
           id: resp.data.id,
           productImage: resp.data.images.map((data: any, index: number) => ({
@@ -114,16 +128,7 @@ export const useEditProduct = defineStore('edit-product', {
           productType: resp.data.type,
           productDate: resp.data.created_at,
           productVariantOption: productVariantOption,
-          productVariantDetails: resp.data.variant.map((variant: respVariant) => ({
-            ...variant,
-            images: [
-              {
-                id: variant.images[0]?.id ? variant.images[0].id : '',
-                image_url: variant.images[0]?.image_url ? variant.images[0].image_url : '',
-                images_index: variant.images[0]?.images_index ? variant.images[0].images_index : 0
-              }
-            ]
-          })),
+          productVariantDetails: ProductVariantDetail,
           productAction: '',
           productBarcode: resp.data.barcode,
           productStock: resp.data.stock,
