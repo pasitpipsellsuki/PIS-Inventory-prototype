@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { EditProductProvider } from './EditProductProvider'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import type { EditProductState } from '@/entity/Interface/PiniaStore/EditProductState'
+import type { respVariant } from '@/entity/Type/responseBody'
 
 export const useEditProduct = defineStore('edit-product', {
   state: (): EditProductState => ({
@@ -113,7 +114,16 @@ export const useEditProduct = defineStore('edit-product', {
           productType: resp.data.type,
           productDate: resp.data.created_at,
           productVariantOption: productVariantOption,
-          productVariantDetails: resp.data.variant,
+          productVariantDetails: resp.data.variant.map((variant: respVariant) => ({
+            ...variant,
+            images: [
+              {
+                id: variant.images[0]?.id ? variant.images[0].id : '',
+                image_url: variant.images[0]?.image_url ? variant.images[0].image_url : '',
+                images_index: variant.images[0]?.images_index ? variant.images[0].images_index : 0
+              }
+            ]
+          })),
           productAction: '',
           productBarcode: resp.data.barcode,
           productStock: resp.data.stock,
