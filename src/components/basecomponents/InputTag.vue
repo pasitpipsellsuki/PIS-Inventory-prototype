@@ -104,6 +104,7 @@ const addTag = (inputValue: string) => {
     newTag.value = "";
     return;
   } // prevent empty tag
+
   if (tagsOnEdit.value.length < 10) {
     // return early if duplicate
     if (tags.value.includes(tag)) {
