@@ -97,9 +97,13 @@ const setTagCount = () => {
   }
 }
 
-const addTag = (tag: string) => {
+const addTag = (inputValue: string) => {
   isInputHasTextRemain.value = false;
-  if (!tag) return; // prevent empty tag
+  const tag = inputValue.trim()
+  if (!tag) {
+    newTag.value = "";
+    return;
+  } // prevent empty tag
   if (tagsOnEdit.value.length < 10) {
     // return early if duplicate
     if (tags.value.includes(tag.trim())) {
