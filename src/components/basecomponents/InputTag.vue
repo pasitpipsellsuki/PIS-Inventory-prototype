@@ -106,11 +106,11 @@ const addTag = (inputValue: string) => {
   } // prevent empty tag
   if (tagsOnEdit.value.length < 10) {
     // return early if duplicate
-    if (tags.value.includes(tag.trim())) {
+    if (tags.value.includes(tag)) {
       handleDuplicate(tag);
       return;
     }
-    tags.value.push(tag.trim());
+    tags.value.push(tag);
     tagsOnEdit.value.push({ subVarinatName: tag, isEdit: false });
     newTag.value = ""; // reset newTag
     emit('addTag');
