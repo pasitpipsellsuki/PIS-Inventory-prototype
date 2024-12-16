@@ -988,9 +988,7 @@ function applyNewVariantCombinationKey(index: number) {
   if (Object.keys(multiSubVariantDetails.value).length > 0) {
     for (const variantKey of Object.keys(multiSubVariantDetails.value)) {
       const variantCombination = multiSubVariantDetails.value[variantKey].variant_combination;
-      if (currentKey !== variantCombination[0].key) {
-        variantCombination[index].key = currentKey
-      }
+      variantCombination[index].key = currentKey
     }
   }
 }
