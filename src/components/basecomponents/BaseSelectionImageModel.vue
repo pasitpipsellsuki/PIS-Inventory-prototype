@@ -12,8 +12,15 @@
             <div class="dialog-title">{{ dialogTitle }} <ssk-icon name="outline-x-mark" Size="lg" @click="closeDialog"
                 class="outline-x-mark-icon"></ssk-icon></div>
 
-            <div class="grid-image-container">
-
+            <div v-if="itemsImages.length === 0" class="table-image-container">
+              <img src="/Search.svg" style="height: 105px;">
+              <ssk-text size="sm" color="gray.500" align="center">
+                {{ BaseSelectionImageModal.noAssetsImage }}
+                <br>
+                {{ BaseSelectionImageModal.pleaseUploadImage }}
+              </ssk-text>
+            </div>
+            <div v-else class="grid-image-container">
               <div v-for="(item, index) in itemsImages" :key="index + '-'" :style="getBackgroundStyle(item)"
                 class="items-images" @click="selectItem(index)"
                 :class="{ 'selected': storeProductVariants.selectedIndexImageVariants === index, 'selected-first-item': storeProductVariants.selectedIndexImageVariants === 0 && index === 0, 'selected-first-item-hover': index === 0 }">
@@ -21,18 +28,18 @@
                   <ssk-icon name="solid-check-circle" Size="lg" themecolor="primary"></ssk-icon>
                 </div>
               </div>
-
             </div>
 
             <div class="confirm-cancel-section">
 
               <button type="button" class="button-confrim" @click="closeDialog">
-                ยกเลิก
+                {{ BaseSelectionImageModal.cancleButton }}
               </button>
 
               <button type="button" class="button-cancel"
-                @click="confirmDialog(storeProductVariants.selectedIndexImageVariants)">
-                ตกลง
+                @click="confirmDialog(storeProductVariants.selectedIndexImageVariants)"
+                :disabled="itemsImages.length === 0">
+                {{ BaseSelectionImageModal.okButton }}
               </button>
 
             </div>
@@ -48,7 +55,7 @@ import { computed } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import { useProductVaraints } from "@/stores/ProductVariants/ProductVariantsModule"
-
+import BaseSelectionImageModal from "@/locales/base-selection-image-modal.json"
 
 let { isOpenDialog, dialogTitle, dialogText, imgUrl, onEdit } = defineProps({
   isOpenDialog: {
@@ -301,6 +308,12 @@ function getBackgroundStyle(item: any): any | undefined {
   cursor: pointer;
 }
 
+.button-cancel:disabled {
+  color: #9CA3AF;
+  background-color: #D1D5DB;
+  cursor: not-allowed;
+}
+
 .grid-image-container {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -313,6 +326,21 @@ function getBackgroundStyle(item: any): any | undefined {
 
   margin-top: 16px;
   margin-bottom: 16px;
+  padding: var(--Measurement-0, 0px) var(--space-32x, 32px);
+
+}
+
+.table-image-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 16px;
+  height: 328px;
+  width: 688px;
+  min-height: 296px;
+
   padding: var(--Measurement-0, 0px) var(--space-32x, 32px);
 
 }
