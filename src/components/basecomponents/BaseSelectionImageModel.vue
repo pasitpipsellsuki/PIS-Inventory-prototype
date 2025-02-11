@@ -38,7 +38,7 @@
 
               <button type="button" class="button-cancel"
                 @click="confirmDialog(storeProductVariants.selectedIndexImageVariants)"
-                :disabled="itemsImages.length === 0">
+                :disabled="itemsImages.length === 0 || storeProductVariants.selectedIndexImageVariants < 0">
                 {{ BaseSelectionImageModal.okButton }}
               </button>
 
