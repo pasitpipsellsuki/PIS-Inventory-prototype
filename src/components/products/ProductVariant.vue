@@ -2,14 +2,14 @@
   <div class="product-variants-container" ref="traget">
     <!-- Variants -->
     <div>
-      <ssk-text size="lg" color="black.900" fontWeight="bold">ตัวเลือกสินค้า</ssk-text>
+      <ssk-text size="lg" color="black.900" fontWeight="bold">{{ ProductVariant.productOptions }}</ssk-text>
     </div>
     <div class="divider"></div>
 
     <!-- Productcode section -->
     <div class="product-code">
       <div class="topic-input-text">
-        <p>รหัสสินค้า<span style="color: red;"> *</span></p>
+        <p>{{ ProductVariant.productCode }}<span style="color: red;"> *</span></p>
       </div>
       <input class="text-input" :class="{
         'on-error-validation-border':
@@ -21,9 +21,10 @@
         @blur="validateProductCode('VaraintsComponentInteraction')" style="width: 980px;" :disabled="onEdit">
       <div class="helper-text-variant-section" id="product-code-id-variant-section">
         <div class="validation-text">
-          <p v-if="productCodeValidation.require">กรุณากรอกรหัสสินค้า</p>
-          <p v-else-if="productCodeValidation.lengthLessThan2">กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร</p>
-          <p v-else-if="productCodeValidation.identicalProductCode">รหัสสินค้าซ้ำ</p>
+          <p v-if="productCodeValidation.require">{{ ProductVariant.validateProductCode }}</p>
+          <p v-else-if="productCodeValidation.lengthLessThan2">{{ ProductVariant.validateProductCodeMoreThantwo }}</p>
+          <p v-else-if="productCodeValidation.identicalProductCode">{{ ProductVariant.validateProductCodeDuplicate }}
+          </p>
         </div>
       </div>
     </div>
@@ -32,7 +33,7 @@
     <div class="product-attribute">
       <div>
         <p class="product-attribute-topic-text">
-          มีตัวเลือกสินค้าอื่น ๆ ดังนี้
+          {{ ProductVariant.otherProductOptions }}
           <span style="color: #32A9FF; padding-left: 8px;" v-if="variantOptions.length > 0">
             {{ variantOptionsCount }}
           </span>
@@ -43,8 +44,9 @@
         <div class="inner-container" ref="innerContainerRef">
           <div v-for="(item, index) in variantOptions" :key="item._id" class="input-variant-container">
             <div class="topic-text-container">
-              <p class="topic-add-variant">ตัวเลือกสินค้าที่ {{ index + 1 }} <span style="color: red;"> *</span></p>
-              <p class="topic-add-variant">ตัวเลือกย่อย <span style="color: red;"> *</span></p>
+              <p class="topic-add-variant">{{ ProductVariant.productOptionsAt }} {{ index + 1 }} <span
+                  style="color: red;"> *</span></p>
+              <p class="topic-add-variant">{{ ProductVariant.subOptions }} <span style="color: red;"> *</span></p>
             </div>
 
             <div class="variant-detail-container">
@@ -80,8 +82,8 @@
                   v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index || item.isErr">
                   <div class="validation-text" style="z-index: 1;">
                     <p v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index">
-                      ชื่อตัวเลือกสินค้านี้มีอยู่แล้ว</p>
-                    <p v-if="item.isErr">กรุณากรอกตัวเลือกสินค้า</p>
+                      {{ ProductVariant.productOptionAlreadyExists }}</p>
+                    <p v-if="item.isErr">{{ ProductVariant.pleaseEnterProductOption }}</p>
                   </div>
                 </div>
 
@@ -106,7 +108,7 @@
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
             <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
                 name="solid-plus-small" themeColor="scondary"></ssk-icon>
-              เพิ่มตัวเลือกสินค้า</button>
+              {{ ProductVariant.addProductOption }}</button>
           </div>
         </div>
 
@@ -118,10 +120,10 @@
               <thead class="variant-table-header">
                 <tr class="table-header-row-single"
                   :style="{ gridTemplateColumns: productPhysical && !onEdit ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)' }">
-                  <th id="table-header-sku">SKU<span style="color: red;"> *</span></th>
-                  <th id="table-header-barcode">บาร์โค้ด</th>
+                  <th id="table-header-sku">{{ ProductVariant.sku }}<span style="color: red;"> *</span></th>
+                  <th id="table-header-barcode">{{ ProductVariant.barcode }}</th>
                   <th id="table-header-price">ราคา<span style="color: red;"> *</span></th>
-                  <th id="table-header-stock" v-if="productPhysical && !onEdit">สต็อกตั้งต้น</th>
+                  <th id="table-header-stock" v-if="productPhysical && !onEdit">{{ ProductVariant.initialStock }}</th>
                 </tr>
               </thead>
               <tbody class="variant-table-body" id="table-row-data">
@@ -136,10 +138,12 @@
                       <div class="helper-text" id="product-code-id"
                         v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
                         <div class="validation-text">
-                          <p v-if="item[1].skuError">กรุณากรอกรหัส SKU</p>
-                          <p v-else-if="item[1].skuErrorlengthLessThan2">กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร</p>
-                          <p v-else-if="item[1].skuErrorlengthMoreThan30">รหัสสินค้ารองรับสูงสุด 30 ตัวอักษร</p>
-                          <p v-else-if="item[1].skuErroridenticalProductCode">รหัส SKU ซ้ำ</p>
+                          <p v-if="item[1].skuError">{{ ProductVariant.pleaseEnterSku }}</p>
+                          <p v-else-if="item[1].skuErrorlengthLessThan2">{{
+                            ProductVariant.pleaseEnterAtLeastTwoCharactersForProductCode }}</p>
+                          <p v-else-if="item[1].skuErrorlengthMoreThan30">{{
+                            ProductVariant.productCodeSupportsUpToThirtyCharacters }}</p>
+                          <p v-else-if="item[1].skuErroridenticalProductCode">{{ ProductVariant.duplicateSku }}</p>
                         </div>
                       </div>
                     </td>
@@ -161,7 +165,7 @@
                       <div class="helper-text" id="product-code-id"
                         v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
                         <div class="validation-text">
-                          <p v-if="item[1].priceError">กรุณากรอกราคา</p>
+                          <p v-if="item[1].priceError">{{ ProductVariant.pleaseEnterPrice }}</p>
                         </div>
                       </div>
 
@@ -189,23 +193,23 @@
             <div class="variant-apply-all-container">
 
               <div>
-                <p class="topic-input-text">ตั้งราคาเดียวกันทั้งหมด</p>
+                <p class="topic-input-text">{{ ProductVariant.setSamePriceForAll }}</p>
                 <div class="variant-apply-all-inner-container">
                   <input class="price-variant-input" placeholder="กรอกราคาสินค้า" v-model="applyProductprice"
                     @input="validateProductVariantPriceApplyAll" />
                   <button class="price-variant-button" @click="applyPriceToAllProducts">
-                    ตกลง
+                    {{ ProductVariant.okButton }}
                   </button>
                 </div>
               </div>
 
               <div>
-                <p class="topic-input-text">ตั้ง Stock ตั้งต้นเท่ากันทั้งหมด</p>
+                <p class="topic-input-text">{{ ProductVariant.setSameInitialStockForAll }}</p>
                 <div class="variant-apply-all-inner-container">
                   <input class="price-variant-input" placeholder="กรอกจำนวนสินค้า" v-model="applyProductstock"
                     @input="validateProductVariantStockApplyAll" />
                   <button class="product-number-variant-button" @click="applyStockToAllProducts">
-                    ตกลง
+                    {{ ProductVariant.okButton }}
                   </button>
                 </div>
               </div>
@@ -220,12 +224,12 @@
                 <tr class="table-header-row-multi"
                   :style="{ gridTemplateColumns: productPhysical && !onEdit ? ' 82px repeat(5, 165px) minmax(72px, 1fr)' : '82px repeat(4, 1fr) 72px' }">
                   <th id="table-header-order"></th>
-                  <th id="table-header-variant-name">ตัวเลือกสินค้า</th>
-                  <th id="table-header-sku">SKU<span style="color: red;"> *</span></th>
-                  <th id="table-header-barcode">บาร์โค้ด</th>
-                  <th id="table-header-price">ราคา<span style="color: red;"> *</span></th>
-                  <th id="table-header-stock" v-if="productPhysical && !onEdit">สต็อกตั้งต้น</th>
-                  <th id="table-header-status">มีขาย</th>
+                  <th id="table-header-variant-name">{{ ProductVariant.productOptions }}</th>
+                  <th id="table-header-sku">{{ ProductVariant.sku }}<span style="color: red;"> *</span></th>
+                  <th id="table-header-barcode">{{ ProductVariant.barcode }}</th>
+                  <th id="table-header-price">{{ ProductVariant.price }}<span style="color: red;"> *</span></th>
+                  <th id="table-header-stock" v-if="productPhysical && !onEdit">{{ ProductVariant.initialStock }}</th>
+                  <th id="table-header-status">{{ ProductVariant.status }}</th>
                 </tr>
               </thead>
               <tbody class="variant-table-body" id="table-row-data">
@@ -291,7 +295,7 @@
                       <div class="helper-text"
                         v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode || item[1].skuErroridenticalProductCodeInTable">
                         <div class="validation-text">
-                          <p v-if="item[1].priceError">กรุณากรอกราคา</p>
+                          <p v-if="item[1].priceError">{{ ProductVariant.pleaseEnterPrice }}</p>
                         </div>
                       </div>
                     </td>
@@ -325,24 +329,25 @@
         </div>
       </div>
     </div>
-    <BaseSelectionImageModel :isOpenDialog="imageSelectionModel.show" :dialogTitle="imageSelectionModel.title"
-      :dialogText="imageSelectionModel.text" :img-url="imgUrlOnSelected" @close="closeModal"
+    <BaseSelectionImageModel :isOpenDialog="imageSelectionModel.show" :dialogTitle="ProductVariant.titleModal"
+      :dialogText="ProductVariant.confirmDeleteProduct" :img-url="imgUrlOnSelected" @close="closeModal"
       @confirm="confrimModalSelectImageModel" :on-edit="onEdit" />
 
     <DeleteModal id="modal-delete" @close="closeModalDelete">
       <template #modal-body-content-bottom>
         <p class="modal-text-body-content-bottom-title">
-          <span style="font-weight: 500;">ลบตัวเลือกสินค้า</span>
+          <span style="font-weight: 500;">{{ ProductVariant.deleteProductOption }}</span>
         </p>
         <p class="modal-text-body-content-bottom">
-          ลบ <span style="font-weight: 500;">{{ deletedVariantName }}</span> ใช่หรือไม่
+          {{ ProductVariant.delete }} <span style="font-weight: 500;">{{ deletedVariantName }}</span> {{
+            ProductVariant.isConfirmed }}
         </p>
       </template>
       <template #first-button>
         <div class="modal-button">
           <ssk-button class="cancel-button-stay" variant="outline" themeColor="gray" Size="md" fontWeight="medium"
             Width="full" @click="closeModalDelete">
-            ยกเลิก
+            {{ ProductVariant.cancel }}
           </ssk-button>
         </div>
       </template>
@@ -351,7 +356,7 @@
         <div class="modal-button">
           <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium"
             Width="full" @click="confirmDeleteProductVariant(deleteVariantIndex)">
-            ลบ
+            {{ ProductVariant.delete }}
           </ssk-button>
         </div>
       </template>
@@ -384,6 +389,7 @@ import { filteredProductBarCode } from '@/utils/ValidationRules/Product/BarCodeV
 import { filteredProductStock } from '@/utils/ValidationRules/Product/StockValidation'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
+import ProductVariant from "@/locales/product-variant.json"
 
 import { sentEventToParentBrowser } from "@/utils/common"
 
