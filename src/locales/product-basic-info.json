@@ -1,6 +1,17 @@
 {
-  "productDescription": "ชื่อสินค้า/บริการ",
-  "productDescriptionPlaceHolder": "ชื่อสินค้า/บริการ",
+  "title": "ข้อมูลทั่วไป",
 
-  "errMsgproductDescriptionEmpty": "กรุณากรอกชื่อสินค้า/บริการ"
+  "productName": "ชื่อสินค้า/บริการ",
+  "productNamePlaceHolder": "ชื่อสินค้า/บริการ",
+  "errMsgProductNameEmpty": "กรุณากรอกชื่อสินค้า/บริการ",
+
+  "productDescription": "คำอธิบายสินค้า",
+  "productDescriptionPlaceHolder": "คำอธิบายสินค้า...",
+  "errMsgproductDescriptionEmpty": "กรุณากรอกคำอธิบายสินค้า",
+
+  "productTag": "แท็กสินค้า",
+  "productTagPlaceHolder": "แท็ก",
+
+  "productUnit": "หน่วยของสินค้า",
+  "productUnitPlaceHolder": "หน่วย"
 }

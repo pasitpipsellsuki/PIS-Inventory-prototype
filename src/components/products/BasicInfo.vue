@@ -2,22 +2,22 @@
   <section class="basic-info-container">
     <!-- Topic Info -->
     <div class="topic-info">
-      <ssk-text size="lg" color="black.900" fontWeight="bold">ข้อมูลทั่วไป</ssk-text>
+      <ssk-text size="lg" color="black.900" fontWeight="bold">{{ productBasicInfo.title }}</ssk-text>
       <div class="divider"></div>
 
     </div>
 
     <!-- Product Name -->
     <div class="width-100">
-      <label for="productDescription" class="font-size-24">{{ productBasicInfo.productDescription }}<span
+      <label for="productDescription" class="font-size-24">{{ productBasicInfo.productName }}<span
           style="color: red;">*</span></label><br>
       <input :class="{ 'text-input': true, 'text-input-danger': data.productNameIsError }" type="text"
-        :placeholder="productBasicInfo.productDescription" v-model="data.productName" @input="setProductNameCount"
+        :placeholder="productBasicInfo.productNamePlaceHolder" v-model="data.productName" @input="setProductNameCount"
         :maxlength="data.productNameLength">
       <div class="flex-between">
         <div>
           <span v-if="data.productNameIsError" class="on-error-validation-text">{{
-            productBasicInfo.errMsgproductDescriptionEmpty }}</span>
+            productBasicInfo.errMsgProductNameEmpty }}</span>
         </div>
         <p class="character-count-text-area">
           ({{ data.productNameCount }}/{{ data.productNameLength }})</p>
@@ -27,14 +27,16 @@
 
     <!-- Product Description -->
     <div class="width-100">
-      <label for="productDescription" class="font-size-24">คำอธิบายสินค้า <span style="color: red;">*</span></label><br>
+      <label for="productDescription" class="font-size-24">{{ productBasicInfo.productDescription }} <span
+          style="color: red;">*</span></label><br>
       <textarea :class="{ 'text-input-area': true, 'text-input-area-danger': data.productDescriptionIsError }"
-        name="productDescription" id="productDescription" cols="30" rows="10" placeholder="คำอธิบายสินค้า..."
-        :maxlength="data.productDescriptionLength" v-model="data.productDescription"
-        @input="setProductDescriptionCount"></textarea>
+        name="productDescription" id="productDescription" cols="30" rows="10"
+        :placeholder="productBasicInfo.productDescriptionPlaceHolder" :maxlength="data.productDescriptionLength"
+        v-model="data.productDescription" @input="setProductDescriptionCount"></textarea>
       <div class="flex-between">
         <div>
-          <span v-if="data.productDescriptionIsError" class="on-error-validation-text">กรุณากรอกคำอธิบายสินค้า</span>
+          <span v-if="data.productDescriptionIsError" class="on-error-validation-text">{{
+            productBasicInfo.errMsgproductDescriptionEmpty }}</span>
         </div>
         <p class="character-count-text-area">
           ({{ data.productDescriptionCount }}/{{ data.productDescriptionLength }})</p>
@@ -45,18 +47,19 @@
     <div class="section-product-category">
       <div class="pr-18">
         <div class="section-info-input">
-          <p class="topic-input-text">แท็กสินค้า</p>
+          <p class="topic-input-text">{{ productBasicInfo.productTag }}</p>
           <InputTag v-model="data.tag" :onEdit="false" :prodcut-variant-details-prop="[]" input-width="366"
-            input-place-holder="แท็ก" @model-value="setTagProduct" @add-tag="setStatusHasInteractionInfo"
-            @remove-tag="setStatusHasInteractionInfo" :single-delete-tag="false" />
+            :input-place-holder="productBasicInfo.productTagPlaceHolder" @model-value="setTagProduct"
+            @add-tag="setStatusHasInteractionInfo" @remove-tag="setStatusHasInteractionInfo"
+            :single-delete-tag="false" />
         </div>
 
       </div>
       <div>
         <div class="section-info-input">
-          <p class="topic-input-text">หน่วยของสินค้า</p>
-          <input type="text" class="text-input" placeholder="หน่วย" :maxlength="data.unitLength" v-model="data.unit"
-            @input="setUnitCount">
+          <p class="topic-input-text">{{ productBasicInfo.productUnit }}</p>
+          <input type="text" class="text-input" :placeholder="productBasicInfo.productUnitPlaceHolder"
+            :maxlength="data.unitLength" v-model="data.unit" @input="setUnitCount">
           <p class="character-count-text-area">({{ data.unitCount }}/{{ data.unitLength }})</p>
         </div>
       </div>
