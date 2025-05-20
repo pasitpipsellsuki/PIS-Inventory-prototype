@@ -3,7 +3,9 @@
     <div class="top-section">
       <ssk-icon class="back-arrow-icon" name="solid-chevron-left" size="lg" @click="backToProductList"
         color="#6B7280"></ssk-icon>
-      <p class="text-back-arrow-icon">Product List</p>
+      <p class="text-back-arrow-icon" @click="backToProductList" style="cursor: pointer;">
+        {{ ComponentInfo.backToProductList }}
+      </p>
     </div>
 
     <div class="content-section">
@@ -57,6 +59,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useIframe } from "@/stores/Iframe/Iframe"
 import { useProductList } from '@/stores/ProductList/ProductListModule';
+import ComponentInfo from '@/views/locales/select-product-type.json'
 
 import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
 
