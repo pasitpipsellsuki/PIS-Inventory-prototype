@@ -9,14 +9,15 @@
 
     <!-- Product Name -->
     <div class="width-100">
-      <label for="productDescription" class="font-size-24">ชื่อผลิตภัณฑ์สินค้า <span
+      <label for="productDescription" class="font-size-24">{{ productBasicInfo.productDescription }}<span
           style="color: red;">*</span></label><br>
       <input :class="{ 'text-input': true, 'text-input-danger': data.productNameIsError }" type="text"
-        placeholder="ชื่อผลิตภัณฑ์สินค้า" v-model="data.productName" @input="setProductNameCount"
+        :placeholder="productBasicInfo.productDescription" v-model="data.productName" @input="setProductNameCount"
         :maxlength="data.productNameLength">
       <div class="flex-between">
         <div>
-          <span v-if="data.productNameIsError" class="on-error-validation-text">กรุณากรอกชื่อผลิตภัณฑ์สินค้า</span>
+          <span v-if="data.productNameIsError" class="on-error-validation-text">{{
+            productBasicInfo.errMsgproductDescriptionEmpty }}</span>
         </div>
         <p class="character-count-text-area">
           ({{ data.productNameCount }}/{{ data.productNameLength }})</p>
@@ -45,7 +46,7 @@
       <div class="pr-18">
         <div class="section-info-input">
           <p class="topic-input-text">แท็กสินค้า</p>
-          <Inputtag v-model="data.tag" :onEdit="false" :prodcut-variant-details-prop="[]" input-width="366"
+          <InputTag v-model="data.tag" :onEdit="false" :prodcut-variant-details-prop="[]" input-width="366"
             input-place-holder="แท็ก" @model-value="setTagProduct" @add-tag="setStatusHasInteractionInfo"
             @remove-tag="setStatusHasInteractionInfo" :single-delete-tag="false" />
         </div>
@@ -67,7 +68,9 @@
 import { ref, onMounted } from 'vue';
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
-import Inputtag from '@/components/basecomponents/InputTag.vue'
+import InputTag from '@/components/basecomponents/InputTag.vue'
+
+import productBasicInfo from '@/locales/product-basic-info.json'
 
 const { productNameProp, productUnitProp, productTagsProp, productDescriptionProp, onEdit } = defineProps(['productNameProp', 'productUnitProp', 'productTagsProp', 'productDescriptionProp', 'onEdit']);
 const store = useAddProduct();

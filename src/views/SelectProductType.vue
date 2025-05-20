@@ -59,9 +59,8 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useIframe } from "@/stores/Iframe/Iframe"
 import { useProductList } from '@/stores/ProductList/ProductListModule';
-import ComponentInfo from '@/views/locales/select-product-type.json'
+import ComponentInfo from '@/locales/select-product-type.json'
 
-import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
 
 const router = useRouter();
 const storeIframe = useIframe();
