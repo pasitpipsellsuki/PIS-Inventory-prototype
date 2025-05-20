@@ -16,7 +16,7 @@ export class AddProductProvider extends HttpRequest {
       withCredentials: true
     })
     this.axios.defaults.headers = HttpRequest.getInstanceHeaders()
-
+    
     this.axios.interceptors.response.use(
       (response) => response,
       (error) => {

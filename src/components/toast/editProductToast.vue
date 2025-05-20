@@ -1,4 +1,4 @@
-<template >
+<template>
   <div class="toast-container" v-show="isOpenToast">
     <div class="toast-body">
       <div class="toast-body-content">
@@ -48,6 +48,8 @@ const { isOpenToast, isError } = defineProps({
 
 <style scoped>
 .toast-container {
+  pointer-events: none;
+
   position: fixed;
   z-index: 10;
   top: 22px;
@@ -56,9 +58,13 @@ const { isOpenToast, isError } = defineProps({
   display: flex;
   justify-content: center;
   padding: 0;
+
+
 }
 
 .toast-body {
+  pointer-events: auto;
+
   width: 1040px;
   padding: 16px;
   display: flex;
