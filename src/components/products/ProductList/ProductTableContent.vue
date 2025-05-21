@@ -56,8 +56,12 @@
                 </div>
               </div>
               <div class="productDate" v-if="columnIndex === 'productDate'">
-                <div>{{ isoToDate2(data) }}</div>
-                <div class="f-18">{{ isoToTime2(data) }}</div>
+                <div class="productDate" v-if="columnIndex === 'productDate'">
+                  <div class="productDateText">
+                    <div>{{ getUpdatedDate(data) }}</div>
+                    <div class="f-18 ">{{ getUpdatedTime(data) }}</div>
+                  </div>
+                </div>
               </div>
               <div class="productType" v-if="columnIndex === 'productType'">
                 <ssk-icon v-if="data === 'ผลิตภัณฑ์'" style="margin-bottom: -12px;" name="solid-shopping-bag"
@@ -166,13 +170,14 @@ import { ref, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router';
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { useIframe } from "@/stores/Iframe/Iframe"
-import { isoToDate2, isoToTime2 } from '@/plugins/filters/date';
 import { truncateText } from '@/plugins/filters/text';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
+import { getConvertDateAndTime, toBasicISOString } from '@/utils/convertValue'
+
+import textProductTableList from '@/locales/product-table-list.json'
 
 import DeleteModal from "@/components/modals/DeleteModal.vue"
 
-import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams';
 import type { MenuEditItem, MenuEditList } from '@/entity/Type/Product/ProductList';
 import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
 
@@ -190,55 +195,25 @@ const productItemStore = useProductList()
 const storeIframe = useIframe();
 const router = useRouter();
 const toastStore = useToast()
-const route = useRoute();
 
 const deletedProductName = ref("");
-const sort_dir = ref("");
-const sort_by = ref("")
-
-const deleteModel = ref({
-  show: false,
-  title: "ลบสินค้า",
-  text: "คุณต้องการลบสินค้าหรือไม่",
-})
 
 let productIdOnDelete = ref("")
 
 const allSelected = ref(false)
 const itemIds = ref([])
 
-const iconName =
-  ref(
-    ["solid-bars-arrow-down",
-      "solid-bars-arrow-down",
-      "solid-bars-arrow-down",
-      "solid-bars-arrow-down",
-      "solid-bars-arrow-down",
-      "solid-bars-arrow-down",
-      "solid-bars-arrow-down",
-      "solid-bars-arrow-down"]);
-
 const headTable = [
-  "",
-  "",
-  "ชื่อสินค้า / บริการ",
-  "",
-  "รหัสสินค้า",
-  "ราคา",
-  "ประเภท",
-  "อัปเดตล่าสุด",
-  ""]
-
-const headersName = [
-  "id",
-  "productImage",
-  "name",
-  "actionExpand",
-  "code",
-  "price",
-  "type",
-  "updated_at",
-  "actioncolumn"]
+  textProductTableList.EmptyString,
+  textProductTableList.EmptyString,
+  textProductTableList.ProductandServiceName,
+  textProductTableList.EmptyString,
+  textProductTableList.ProductCsku,
+  textProductTableList.ProductPrice,
+  textProductTableList.ProductType,
+  textProductTableList.ProductUpdatedAt,
+  textProductTableList.EmptyString,
+]
 
 const columnIndexArray = [
   "productImage",
@@ -274,37 +249,9 @@ function toggleExpnadedRow(productCode: string) {
 
 }
 
-const toggleIcon = (index: number) => {
-
-  iconName.value[index] = (iconName.value[index] === "solid-bars-arrow-down") ? "solid-bars-arrow-up" : "solid-bars-arrow-down";
-  sort_by.value = headersName[index];
-  sort_dir.value = (iconName.value[index] === "solid-bars-arrow-down") ? "desc" : "asc";
-  const query: ProductItemParams = {
-    offset: 0,
-    limit: 10,
-    sortDir: sort_dir.value,
-    sortBy: sort_by.value,
-    keyword: productItemStore.productFilter.keyword,
-    type: productItemStore.productFilter.type,
-    refId: storeIframe.refId,
-  }
-  productItemStore.SET_PRODUCT_FILTER(query)
-  productItemStore.SET_CURRENT_PAGE(1)
-  productItemStore.getProductItem(productItemStore.productFilter)
-}
-
 const getTableDataClass = (columnIndex: string) => {
   return `table-${columnIndex}`;
 };
-
-async function onClickCopyProductCode(productCode: string) {
-  try {
-    const textToCopy = productCode;
-    await navigator.clipboard.writeText(textToCopy);
-  } catch (error) {
-    console.error('Error copying text to clipboard:', error);
-  }
-}
 
 function navigateToAddProduct() {
   productItemStore.productItemById.productName = ''
@@ -526,10 +473,6 @@ function select() {
   allSelected.value = false
 }
 
-const replaceSlashWithSpace = (text: string) => {
-  return text.replace(/\//g, ' ');
-};
-
 function formatNumberWithComma(number: string): string {
   return number.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
@@ -551,6 +494,18 @@ function calculateMinMaxPrice(products: { price: number }[]): string {
   const formattedMaxPrice = formatNumberWithComma(convertNumberToString(maxPrice));
 
   return numProducts === 1 || minPrice === maxPrice ? formattedMinPrice : `${formattedMinPrice} - ${formattedMaxPrice}`;
+}
+
+function getUpdatedDate(dateISO: string): string {
+  const basicDateISO = toBasicISOString(dateISO)
+  const { date } = getConvertDateAndTime(basicDateISO)
+  return date
+}
+
+function getUpdatedTime(dateISO: string): string {
+  const basicDateISO = toBasicISOString(dateISO)
+  const { time } = getConvertDateAndTime(basicDateISO)
+  return time
 }
 
 </script>
@@ -602,7 +557,6 @@ th:last-child {
 .column-header:nth-child(5) {
   width: 339px;
 }
-
 
 .fit-image {
   width: 48px;
@@ -737,7 +691,8 @@ th:last-child {
   align-items: center;
 }
 
-.productDate {
+.productDateText {
+  margin-left: 20px;
   text-align: center;
   align-items: center;
 }
@@ -754,7 +709,7 @@ th:last-child {
   font-style: normal;
   font-weight: 400;
   line-height: 100%;
-  text-align: center;
+  padding-right: 65px;
 }
 
 .product-expand-column {
