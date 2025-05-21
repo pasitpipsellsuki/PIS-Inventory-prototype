@@ -1,5 +1,7 @@
 import type { SettingItems } from '@/entity/Type/Product/SettingItems'
 import type { ImageItem } from '@/entity/Type/Product/ProductItem'
+import type { Product } from '@/entity/Type/Product/Product'
+import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams'
 
 export const defaultCustomInput: SettingItems = {
   select: 'text',
@@ -49,4 +51,42 @@ export const defaultTemplateAddImage: ImageItem = {
   id: '',
   content: 'add-image-template',
   image_url: ''
+}
+
+export const defaultProductItemById: Product = {
+  id: '',
+  productImage: [
+    {
+      id_index: 0,
+      id: '',
+      content: '',
+      image_url: ''
+    }
+  ],
+  productName: '',
+  productCode: '',
+  productDescription: '',
+  productPrice: '',
+  productType: '',
+  productBarcode: '',
+  productStock: '',
+  productDate: '',
+  productVariantOption: [],
+  productVariantDetails: [],
+  productAction: '',
+  productExpandAction: '',
+  productUnit: '',
+  productTags: [],
+  productSetting: [],
+  refId: ''
+}
+
+export const defaultProductListFilter: ProductItemParams = {
+  offset: 0,
+  limit: 10,
+  sortDir: '',
+  sortBy: '',
+  keyword: '',
+  type: '',
+  refId: ''
 }

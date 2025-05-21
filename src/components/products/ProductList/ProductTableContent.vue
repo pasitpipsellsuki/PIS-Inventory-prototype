@@ -183,10 +183,13 @@ import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
 const whiteListArray = WHITE_LIST_URL.split(',');
 import IconVector450 from '@/components/icons/IconVector450.vue'
+import { useToast } from '@/stores/Toast/ToastModule';
+import { sentEventToParentBrowser } from '@/utils/common';
 
 const productItemStore = useProductList()
 const storeIframe = useIframe();
 const router = useRouter();
+const toastStore = useToast()
 const route = useRoute();
 
 const deletedProductName = ref("");
@@ -407,10 +410,53 @@ function openModalDelete() {
   if (modalDelete1 && !isShow) modalDelete1?.setAttribute('show', '')
 }
 
+function openToastDeleteProduct(isSuccess: boolean) {
+  const otherPlatform = storeIframe.appName;
+
+  if (otherPlatform) {
+    const toastMessage = toastStore.GET_TOAST_MESSAGE('deleteProduct', isSuccess)
+    openToastOtherPlatform(toastMessage, isSuccess);
+    return
+  }
+
+  productItemStore.SET_IS_OPEN_TOAST_DELETE_PRODUCT(true)
+  closeToastDeleteProduct()
+}
+
+function openToastOtherPlatform(msg: string, isSuccess: boolean = true) {
+  const topic = "pis.product.remove";
+  const sender = 'pis.product';
+  const payload = {
+    "toast": {
+      "message": msg,
+      "type": isSuccess ? "success" : "error",
+      "icon": {
+        "style": "round",
+        "color": isSuccess ? "success" : "danger",
+        "icon": "solid-exclamation-circle"
+      }
+    }
+  }
+
+  sentEventToParentBrowser(topic, sender, payload)
+}
+
+function closeToastDeleteProduct() {
+  setTimeout(() => {
+    productItemStore.SET_IS_OPEN_TOAST_DELETE_PRODUCT(false)
+  }, 3000)
+}
+
 async function confrimModalDelete(id: string) {
-  await productItemStore.deleteProductById(id)
-  refreshRemoteProductItemData()
-  closeModalDelete()
+  try {
+    await productItemStore.deleteProductById(id)
+    openToastDeleteProduct(true)
+  } catch (error) {
+    console.error("error on delete product", error)
+  } finally {
+    refreshRemoteProductItemData()
+    closeModalDelete()
+  }
 }
 
 function closeModalDelete() {

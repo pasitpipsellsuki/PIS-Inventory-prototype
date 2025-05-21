@@ -1,0 +1,17 @@
+{
+  "successAddProductMainMsg": "เพิ่มสินค้าสำเร็จ",
+  "successAddProductSubMsg": "ข้อมูลสินค้าได้ถูกเพิ่มเข้าระบบเรียบร้อย",
+  "errorAddProductMainMsg": "เพิ่มสินค้าไม่สำเร็จ",
+  "errorAddProductSubMsg": "เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง",
+
+  "successEditProductMainMsg": "บันทึกการเปลี่ยนแปลงสำเร็จ",
+  "successEditProductSubMsg": "ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย",
+  "errorEditProductMainMsg": "ไม่สามารถบันทึกการเปลี่ยนแปลง",
+  "errorEditProductSubMsg": "เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง",
+
+  "errorEditProductHadDeleteMainMsg": "ไม่สามารถบันทึกการเปลี่ยนแปลง",
+  "errorEditProductHadDeletesubMsg": "เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง",
+
+  "successDeleteProductMainMsg": "ลบสินค้าสำเร็จ",
+  "successDeleteProductSubMsg": ""
+}

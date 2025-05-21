@@ -1,10 +1,11 @@
+import { defaultProductItemById, defaultProductListFilter } from '@/utils/defaultValue'
 import { defineStore } from 'pinia'
 import { ProductListProvider } from './ProductListProvider'
-import type { Product } from '../../entity//Type/Product/Product'
 import type { ProductItemParams } from '../../entity/Interface/Product/ProductItemParams'
 import type { ImageItem } from '@/entity/Type/Product/ProductItem'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import { useIframe } from '@/stores/Iframe/Iframe'
+import type { ListProductState } from '@/entity/Interface/PiniaStore/listProductState'
 
 const storeIframe = useIframe()
 
@@ -22,20 +23,17 @@ function convertProductType(type: string) {
 }
 
 export const useProductList = defineStore('productlist', {
-  state: () => ({
-    productItem: [] as Product[],
-    productItemById: {} as Product,
+  state: (): ListProductState => ({
+    productItem: [],
+    productItemById: JSON.parse(JSON.stringify(defaultProductItemById)),
     productItemTotal: 0,
     productFilter: {
-      offset: 0,
-      limit: 10,
-      sortDir: '',
-      sortBy: '',
-      keyword: '',
-      type: '',
+      ...defaultProductListFilter,
       refId: storeIframe.refId
-    } as ProductItemParams,
-    currentPage: 1
+    },
+    currentPage: 1,
+    isOpenToastDeleteProduct: false,
+    isToastErrorDeleteProduct: false
   }),
   actions: {
     async getProductItem(params: ProductItemParams) {
@@ -108,11 +106,7 @@ export const useProductList = defineStore('productlist', {
     },
 
     async deleteProductById(id: string) {
-      try {
-        await ProductListProvider.deleteProductById(id, storeIframe.refId)
-      } catch (err) {
-        throw new Error(`delete product item failed: ${err}`)
-      }
+      await ProductListProvider.deleteProductById(id, storeIframe.refId)
     },
 
     SET_PRODUCT_ITEM(data: any) {
@@ -151,6 +145,9 @@ export const useProductList = defineStore('productlist', {
     },
     RESET_CURRENT_PAGE() {
       this.currentPage = 1
+    },
+    SET_IS_OPEN_TOAST_DELETE_PRODUCT(isOpen: boolean) {
+      this.isOpenToastDeleteProduct = isOpen
     }
   }
 })

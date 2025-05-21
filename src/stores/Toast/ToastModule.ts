@@ -1,38 +1,52 @@
 import { defineStore } from 'pinia'
+import toastMessage from '@/locales/toast-message.json'
 
 export const useToast = defineStore('toast', {
   state: () => ({
     addProduct: {
       successMessage: {
-        mainMsg: 'เพิ่มสินค้าสำเร็จ',
-        subMsg: 'ข้อมูลสินค้าได้ถูกเพิ่มเข้าระบบเรียบร้อย'
+        mainMsg: toastMessage.successAddProductMainMsg,
+        subMsg: toastMessage.successAddProductSubMsg
       },
       errorMessage: {
-        mainMsg: 'เพิ่มสินค้าไม่สำเร็จ',
-        subMsg: 'เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง'
+        mainMsg: toastMessage.errorAddProductMainMsg,
+        subMsg: toastMessage.errorAddProductSubMsg
       }
     },
     editProduct: {
       successMessage: {
-        mainMsg: 'บันทึกการเปลี่ยนแปลงสำเร็จ',
-        subMsg: 'ข้อมูลสินค้าได้รับการบันทึกใหม่เรียบร้อย'
+        mainMsg: toastMessage.successEditProductMainMsg,
+        subMsg: toastMessage.successEditProductSubMsg
       },
       errorMessage: {
-        mainMsg: 'ไม่สามารถบันทึกการเปลี่ยนแปลง',
-        subMsg: 'เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง'
+        mainMsg: toastMessage.errorEditProductMainMsg,
+        subMsg: toastMessage.errorEditProductSubMsg
+      }
+    },
+    deleteProduct: {
+      successMessage: {
+        mainMsg: toastMessage.successDeleteProductMainMsg,
+        subMsg: toastMessage.successDeleteProductSubMsg
+      },
+      errorMessage: {
+        mainMsg: '',
+        subMsg: ''
       }
     }
   }),
   actions: {
     SET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT_HAS_DELETED() {
-      this.editProduct.errorMessage.mainMsg = 'ไม่สามารถบันทึกการเปลี่ยนแปลง'
-      this.editProduct.errorMessage.subMsg = 'เนื่องจากสินค้าถูกลบออกจากระบบแล้ว'
+      this.editProduct.errorMessage.mainMsg = toastMessage.errorEditProductHadDeleteMainMsg
+      this.editProduct.errorMessage.subMsg = toastMessage.errorEditProductHadDeletesubMsg
     },
     RESET_ERROR_MESSAGE_TOAST_EDIT_PRODUCT() {
-      this.editProduct.errorMessage.mainMsg = 'ไม่สามารถบันทึกการเปลี่ยนแปลง'
-      this.editProduct.errorMessage.subMsg = 'เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง'
+      this.editProduct.errorMessage.mainMsg = toastMessage.errorEditProductMainMsg
+      this.editProduct.errorMessage.subMsg = toastMessage.errorEditProductSubMsg
     },
-    GET_TOAST_MESSAGE(type: 'addProduct' | 'editProduct', isSuccess: boolean): string {
+    GET_TOAST_MESSAGE(
+      type: 'addProduct' | 'editProduct' | 'deleteProduct',
+      isSuccess: boolean
+    ): string {
       const message = isSuccess ? this[type].successMessage : this[type].errorMessage
       return `${message.mainMsg} ${message.subMsg}`
     }
