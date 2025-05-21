@@ -9,11 +9,10 @@
 
     <!-- Product Name -->
     <div class="width-100">
-      <label for="productDescription" class="font-size-24">{{ productBasicInfo.productName }}<span
-          style="color: red;">*</span></label><br>
+      <label class="font-size-24">{{ productBasicInfo.productName }}<span style="color: red;">*</span></label><br>
       <input :class="{ 'text-input': true, 'text-input-danger': data.productNameIsError }" type="text"
         :placeholder="productBasicInfo.productNamePlaceHolder" v-model="data.productName" @input="setProductNameCount"
-        :maxlength="data.productNameLength">
+        @blur="handleOnblurProductName" :maxlength="data.productNameLength">
       <div class="flex-between">
         <div>
           <span v-if="data.productNameIsError" class="on-error-validation-text">{{
@@ -59,7 +58,7 @@
         <div class="section-info-input">
           <p class="topic-input-text">{{ productBasicInfo.productUnit }}</p>
           <input type="text" class="text-input" :placeholder="productBasicInfo.productUnitPlaceHolder"
-            :maxlength="data.unitLength" v-model="data.unit" @input="setUnitCount">
+            :maxlength="data.unitLength" v-model="data.unit" @input="setUnitCount" @blur="handleOnblurUnit">
           <p class="character-count-text-area">({{ data.unitCount }}/{{ data.unitLength }})</p>
         </div>
       </div>
@@ -134,6 +133,27 @@ const setProductNameCount = () => {
     data.value.productNameIsError = true
     isvalidateBasicInfoEmpty()
   }
+}
+
+function handleOnblurProductName() {
+  data.value.productName = data.value.productName.trim()
+  data.value.productNameCount = data.value.productName.length
+
+  const storeProduct = onEdit ? storeEdit : store
+  storeProduct.SET_PRODUCT_NAME(data.value.productName)
+
+  if (data.value.productNameCount === 0) {
+    data.value.productNameIsError = true
+    isvalidateBasicInfoEmpty()
+  }
+}
+
+function handleOnblurUnit() {
+  data.value.unit = data.value.unit.trim()
+  data.value.unitCount = data.value.unit.length
+
+  const storeProduct = onEdit ? storeEdit : store
+  storeProduct.SET_PRODUCT_UNIT(data.value.unit)
 }
 
 const setProductDescriptionCount = () => {
