@@ -19,7 +19,7 @@
       </div>
 
       <div class="x-mark-icon">
-        <ssk-icon name="solid-x-mark" size="sm" color="gray, 500" @click="handleCloseToast"></ssk-icon>
+        <ssk-icon name="solid-x-mark" size="md" color="gray, 500" @click="handleCloseToast"></ssk-icon>
       </div>
     </div>
   </div>
@@ -75,7 +75,7 @@ function handleCloseToast() {
   padding: 16px;
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
 
   border-radius: var(--radius-rounded-8px, 8px);
   border: 1px solid var(--color-stroke-default, #e5e7eb);
@@ -96,6 +96,8 @@ function handleCloseToast() {
 }
 
 .x-mark-icon {
+  display: flex;
+  align-items: center;
   cursor: pointer;
 }
 </style>

@@ -23,7 +23,7 @@ import ProductTableFilter from '@/components/products/ProductList/ProductTableFi
 import ProductTableContant from '@/components/products/ProductList/ProductTableContent.vue';
 import ProductTablePagination from '@/components/products/ProductList/ProductTablePagination.vue';
 import { useAddProduct } from '@/stores/AddProduct/AddProductModule';
-import AddProductToast from '@/components/toast/DeleteProductToast.vue';
+import AddProductToast from '@/components/toast/AddProductToast.vue';
 import DeleteProductToast from '@/components/toast/DeleteProductToast.vue';
 import EditProductToast from '@/components/toast/editProductToast.vue';
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule';

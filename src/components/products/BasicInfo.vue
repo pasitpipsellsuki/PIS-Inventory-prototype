@@ -9,7 +9,7 @@
 
     <!-- Product Name -->
     <div class="width-100">
-      <label class="font-size-24">{{ productBasicInfo.productName }}<span style="color: red;">*</span></label><br>
+      <label class="font-size-24">{{ productBasicInfo.productName }}<span style="color: red;"> *</span></label><br>
       <input :class="{ 'text-input': true, 'text-input-danger': data.productNameIsError }" type="text"
         :placeholder="productBasicInfo.productNamePlaceHolder" v-model="data.productName" @input="setProductNameCount"
         @blur="handleOnblurProductName" :maxlength="data.productNameLength">
@@ -323,5 +323,9 @@ defineExpose({
 
 textarea {
   resize: none;
+}
+
+.on-error-validation-text {
+  font-size: 18px;
 }
 </style>

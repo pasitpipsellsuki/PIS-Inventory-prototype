@@ -693,7 +693,7 @@ th:last-child {
 
 .productDateText {
   margin-left: 20px;
-  text-align: center;
+  text-align: start;
   align-items: center;
 }
 
@@ -765,5 +765,9 @@ th:last-child {
 .modal-button {
   width: 168px;
   height: 40px;
+}
+
+.product-name {
+  white-space: pre;
 }
 </style>
