@@ -1,8 +1,7 @@
 import './assets/main.css'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
-import { loadGTMHead } from './utils/GoogleTagManager/gtmScriptHead'
-import { loadGTMBody } from './utils/GoogleTagManager/gtmScriptBody'
+import { loadGTMBody, loadGTMHead } from './utils/GoogleTagManager/gtmScriptLoad'
 
 import App from './App.vue'
 import router from './router'
