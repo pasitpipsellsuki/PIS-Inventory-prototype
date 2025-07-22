@@ -1,34 +1,35 @@
 import { defineStore } from 'pinia'
 import { AddProductProvider } from './AddProductProvider'
 import type { AddProductState } from '@/entity/Interface/PiniaStore/AddProductState'
+import { FileServiceProvider } from '../FileService/FileServiceProvider'
 
 export const useAddProduct = defineStore('add-product', {
   state: (): AddProductState =>
-    ({
-      productName: '',
-      productCode: '',
-      productDescription: '',
-      productTag: [],
-      productUnit: '',
-      productPrice: 0,
-      productStock: 0,
-      productBarCode: '',
-      productSku: '',
-      productImages: [] ,
-      productMainVariant: [],
-      productVariant: [],
-      productItemIdOnEdit: '',
-      productSetting: [],
-      isFormModeEdit: false,
-      isFormModeAdd: false,
-      productImagesOnEdit: [],
-      productImageStatusPercents: [0, 0, 0, 0, 0, 0, 0, 0, 0],
-      isOnUploadImage: false,
-      isOnSingleVariantProduct: true,
-      isOpenToastAddProduct: false,
-      skuRunningNumber: 1,
-      thumbnailImageId: ''
-    }),
+  ({
+    productName: '',
+    productCode: '',
+    productDescription: '',
+    productTag: [],
+    productUnit: '',
+    productPrice: 0,
+    productStock: 0,
+    productBarCode: '',
+    productSku: '',
+    productImages: [],
+    productMainVariant: [],
+    productVariant: [],
+    productItemIdOnEdit: '',
+    productSetting: [],
+    isFormModeEdit: false,
+    isFormModeAdd: false,
+    productImagesOnEdit: [],
+    productImageStatusPercents: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    isOnUploadImage: false,
+    isOnSingleVariantProduct: true,
+    isOpenToastAddProduct: false,
+    skuRunningNumber: 1,
+    thumbnailImageId: ''
+  }),
   actions: {
     async addProduct(body: any) {
       try {
@@ -68,11 +69,11 @@ export const useAddProduct = defineStore('add-product', {
         throw new Error(`unknown error: ${err}`)
       }
     },
-    async uploadProductImage(productImage: any, index: number) {
+    async uploadProductImage(productImage: File, refId: string, index: number) {
       try {
         let uploadProgress = 0
 
-        const resp = await AddProductProvider.uploadProductImage(productImage, (progress) => {
+        const resp = await FileServiceProvider.uploadProductImage(productImage, refId, (progress) => {
           // Callback function to update the progress
           uploadProgress = progress
           this.SET_PRODUCT_IMAGE_STATUS_PERCENTS(uploadProgress, index)

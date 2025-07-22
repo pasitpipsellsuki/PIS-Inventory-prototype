@@ -98,6 +98,7 @@ import type { ProductImage } from '@/entity/Type/Product/ProductImage'
 import { findIndexByKey } from '@/utils/common'
 import { defaultTemplateAddImage } from '@/utils/defaultValue'
 import { generateRandomNumberInRange } from '@/utils/ProductAssets/generateRandomThreeDigitNumber'
+import { useIframe } from '@/stores/Iframe/Iframe'
 
 const { imageItems, onEdit } = defineProps(['imageItems', 'onEdit']);
 const emit = defineEmits(['onDeleteImage']);
@@ -117,6 +118,7 @@ let itemIndexReUpload = ref(0)
 const numberOfItems = computed(() => items.value.length);
 const hoveredItem = ref<number | null>(null);
 const isInteractAssets = ref(false)
+const storeIframe = useIframe();
 
 const { updateVariantImages } = useVariantImages();
 
@@ -165,7 +167,7 @@ async function handleFileUpload($event: Event, isReUpload: boolean) {
 
     addUploadProgressTemplate(items, newId, isReUpload, itemIndexReUpload);
     try {
-      const response = await uploadFunctionModule(selectedFile.files[0], indexOnUpload);
+      const response = await uploadFunctionModule(selectedFile.files[0], storeIframe.refId, indexOnUpload);
       handleUploadSuccess(store, newId, response);
     } catch (error) {
       handleUploadError(store, newId);
@@ -191,9 +193,9 @@ function updateProgressBarTemplateToImageRespone(newId: number, response: any, i
   if (progressBarTemplateIndex !== -1) {
     items[progressBarTemplateIndex] = {
       id_index: newId,
-      id: response.id,
+      id: response.data.fileRecordId,
       content: 'item-image-template',
-      image_url: response.image_url,
+      image_url: `${response.data.fileAccessURL}&refID=${storeIframe.refId}`,
     };
   }
 }

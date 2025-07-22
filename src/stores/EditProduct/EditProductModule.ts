@@ -4,6 +4,7 @@ import { EditProductProvider } from './EditProductProvider'
 import type { VariantItems } from '../../entity/Type/Product/VariantItems'
 import type { EditProductState } from '@/entity/Interface/PiniaStore/EditProductState'
 import type { respVariant } from '@/entity/Type/responseBody'
+import { FileServiceProvider } from '../FileService/FileServiceProvider'
 
 export const useEditProduct = defineStore('edit-product', {
   state: (): EditProductState => ({
@@ -65,11 +66,11 @@ export const useEditProduct = defineStore('edit-product', {
         throw { data: err.response?.data, status: err.response?.status }
       }
     },
-    async uploadProductImageOnEdit(productImage: any, index: number) {
+    async uploadProductImageOnEdit(productImage: File, refId: string, index: number) {
       try {
         let uploadProgress = 0
 
-        const resp = await EditProductProvider.uploadProductImage(productImage, (progress) => {
+        const resp = await FileServiceProvider.uploadProductImage(productImage, refId, (progress) => {
           // Callback function to update the progress
           uploadProgress = progress
           this.SET_PRODUCT_IMAGE_STATUS_PERCENTS(uploadProgress, index)
@@ -147,13 +148,6 @@ export const useEditProduct = defineStore('edit-product', {
         throw { data: err.response?.data, status: err.response?.status }
       }
     },
-    async deleteProductImageOnFileSystem(image_url: string) {
-      try {
-        const resp = await EditProductProvider.deleteProductImageOnFileSystem(image_url)
-      } catch (err) {
-        throw new Error(`delete image item failed: ${err}`)
-      }
-    },
 
     SET_PRODUCT_NAME(value: string) {
       this.productName = value
@@ -200,7 +194,6 @@ export const useEditProduct = defineStore('edit-product', {
     SET_IS_ON_UPLOAD_IMAGE(value: boolean) {
       this.isOnUploadImage = value
     },
-    DELETE_PRODUCT_IMAGE_ON_EDIT(image_url: any) {},
     SET_PRODUCT_SETTING(value: any) {
       this.productSetting = value
     },
