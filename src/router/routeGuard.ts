@@ -19,22 +19,14 @@ export default function routeGuard(router: Router) {
     const storeIframe = useIframe()
     await setQueryStringToStore(route)
     try {
-      await checkSession(router, route, storeIframe.refId)
-      await checkViewPermission(storeIframe.refId)
+      await checkViewPermission(router, route, storeIframe.refId)
     } catch (error: any) {
       handleRouteGuardError(router, route, error)
     }
   })
 }
 
-async function checkSession(router: Router, route: RouteLocationNormalized, refId: string) {
-  await IdentityProvider.checkSession(refId)
-  if (route.path === SESSION_ERR_PAGE) {
-    router.push({ path: PRODUCT_LIST_PAGE, query: { ref_id: refId } })
-  }
-}
-
-async function checkViewPermission(refId: string) {
+async function checkViewPermission(router: Router, route: RouteLocationNormalized, refId: string) {
   try {
     const storePermission = usePermission()
     if (storePermission.permissions.length === 0) {
@@ -47,6 +39,10 @@ async function checkViewPermission(refId: string) {
     if (!viewPermission) {
       throw new Error(MsgErrPermissionDenied)
     }
+
+    if (route.path === SESSION_ERR_PAGE) {
+      router.push({ path: PRODUCT_LIST_PAGE, query: { ref_id: refId } })
+    }
   } catch (error) {
     throw error
   }
@@ -55,8 +51,9 @@ async function checkViewPermission(refId: string) {
 function handleRouteGuardError(router: Router, route: RouteLocationNormalized, error: any) {
   const storeIframe = useIframe()
   const errorStatus: number = error.response?.status
+  const interErrorStatus: boolean = error.response?.status == 500
   const errMessage: string = error.response?.data.error
-  const errPermissionDenied: string = MsgErrPermissionDenied
+  const errPermissionDenied: string = error.message
   const isSessionErrorPage = route.path == SESSION_ERR_PAGE
   const isRefIdEmpty = !storeIframe.refId && Object.keys(route.query).length
 
@@ -69,9 +66,10 @@ function handleRouteGuardError(router: Router, route: RouteLocationNormalized, e
     errorStatus === UnAuthorized ||
     errorStatus === PermissionDenied ||
     errMessage === errPermissionDenied ||
+    interErrorStatus ||
     (errorStatus === BadRequest && errMessage === MsgErrInvalidQueryString)
 
-  if (errorCaseNeedToNavigate) {
+  if (errorCaseNeedToNavigate && route.path !== SESSION_ERR_PAGE) {
     const route: RouterQueryPath = { path: SESSION_ERR_PAGE }
     if (storeIframe.refId) route.query = { ref_id: storeIframe.refId }
     router.push(route)

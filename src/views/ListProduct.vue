@@ -28,17 +28,9 @@ import DeleteProductToast from '@/components/toast/DeleteProductToast.vue'
 import EditProductToast from '@/components/toast/editProductToast.vue'
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
-import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
-import { onMounted } from 'vue'
-import { useIframe } from '@/stores/Iframe/Iframe'
+
 
 const storeAddProduct = useAddProduct()
 const storeProductOnEdit = useEditProduct()
 const storeProductList = useProductList()
-const storePermission = usePermission()
-const storeIframe = useIframe()
-
-onMounted(() => {
-  storePermission.getPermissionList(storeIframe.refId)
-})
 </script>
