@@ -1,24 +1,28 @@
 import type { RouteLocationNormalized, Router } from 'vue-router'
 import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
 import { useIframe } from '@/stores/Iframe/Iframe'
-import { IdentityProvider } from '@/stores/Identity/IdentityProvider'
+import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
+import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
+import { PermissionProvider } from '@/stores/roleAndPermission/PermissionProvider'
+import { IdentityProvider } from '../stores/Identity/IdentityProvider'
 
 const PRODUCT_LIST_PAGE = '/product-list'
 const SESSION_ERR_PAGE = '/session-expired'
-const UnAutorized = 401
-const PermissionDenined = 403
+const UnAuthorized = 401
+const PermissionDenied = 403
 const BadRequest = 400
-const MsgErrInvalidQureyString = 'invalid query parameter'
+const MsgErrPermissionDenied = 'permission denied'
+const MsgErrInvalidQueryString = 'invalid query parameter'
 
 export default function routeGuard(router: Router) {
   router.beforeResolve(async (route) => {
     const storeIframe = useIframe()
     await setQueryStringToStore(route)
-
     try {
       await checkSession(router, route, storeIframe.refId)
+      await checkViewPermission(storeIframe.refId)
     } catch (error: any) {
-      handleSessionError(router, route, error)
+      handleRouteGuardError(router, route, error)
     }
   })
 }
@@ -30,10 +34,29 @@ async function checkSession(router: Router, route: RouteLocationNormalized, refI
   }
 }
 
-function handleSessionError(router: Router, route: RouteLocationNormalized, error: any) {
+async function checkViewPermission(refId: string) {
+  try {
+    const storePermission = usePermission()
+    if (storePermission.permissions.length === 0) {
+      const response = await PermissionProvider.getPermissions(refId)
+      storePermission.SET_PERMISSION(response.data.permission_list)
+    }
+
+    const viewPermission = storePermission.GET_PERMISSION(PermissionListEnum.VIEW)
+
+    if (!viewPermission) {
+      throw new Error(MsgErrPermissionDenied)
+    }
+  } catch (error) {
+    throw error
+  }
+}
+
+function handleRouteGuardError(router: Router, route: RouteLocationNormalized, error: any) {
   const storeIframe = useIframe()
   const errorStatus: number = error.response?.status
   const errMessage: string = error.response?.data.error
+  const errPermissionDenied: string = MsgErrPermissionDenied
   const isSessionErrorPage = route.path == SESSION_ERR_PAGE
   const isRefIdEmpty = !storeIframe.refId && Object.keys(route.query).length
 
@@ -42,12 +65,13 @@ function handleSessionError(router: Router, route: RouteLocationNormalized, erro
     return
   }
 
-  const errorCaseNeedtoNavigate =
-    errorStatus === UnAutorized ||
-    errorStatus === PermissionDenined ||
-    (errorStatus === BadRequest && errMessage === MsgErrInvalidQureyString)
+  const errorCaseNeedToNavigate =
+    errorStatus === UnAuthorized ||
+    errorStatus === PermissionDenied ||
+    errMessage === errPermissionDenied ||
+    (errorStatus === BadRequest && errMessage === MsgErrInvalidQueryString)
 
-  if (errorCaseNeedtoNavigate) {
+  if (errorCaseNeedToNavigate) {
     const route: RouterQueryPath = { path: SESSION_ERR_PAGE }
     if (storeIframe.refId) route.query = { ref_id: storeIframe.refId }
     router.push(route)
