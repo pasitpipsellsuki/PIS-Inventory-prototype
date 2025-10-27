@@ -5,23 +5,23 @@
         <span class="product-type-selection-text">{{ productType }}</span>
       </div>
       <div class="items">
-        <li class="item" @click="onSelectFilter(PHYSICAL)">
+        <div class="item" @click="onSelectFilter(PHYSICAL)">
           <input v-model="physical" class="checkbox checkmark" type="checkbox" />
           <ssk-text size="md" color="black.900">ผลิตภัณฑ์</ssk-text>
-        </li>
-        <li class="item" @click="onSelectFilter(DIGITAL)">
+        </div>
+        <div class="item" @click="onSelectFilter(DIGITAL)">
           <input v-model="digital" class="checkbox" type="checkbox" />
           <ssk-text size="md" color="black.900">ดิจิทัล</ssk-text>
-        </li>
-        <li class="item" @click="onSelectFilter(SERVICE)">
+        </div>
+        <div class="item" @click="onSelectFilter(SERVICE)">
           <input v-model="service" class="checkbox" type="checkbox" />
           <ssk-text size="md" color="black.900">บริการ</ssk-text>
-        </li>
+        </div>
       </div>
 
       <div id="input-container">
         <input id="search-field" v-model="keyword" placeholder="ชื่อสินค้า, รหัสสินค้า" @input="onInputKeyword" />
-        <img src="/MagnifyingGlass.svg" id="input-img" />
+        <img src="/MagnifyingGlass.svg" id="input-img" alt="glass" />
       </div>
     </div>
   </div>
@@ -30,21 +30,26 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
-import { useCounterStore } from '@/stores/ProductList/counter';
-import { useRoute } from 'vue-router';
-import { extractQueryStringProductList, updatedQueryStringProductList, updatedQueryStringFilter, updatedQueryStringKeyword } from '@/utils/queryStringProductList';
-import { sentEventToParentBrowser } from '@/utils/common';
-import router from '@/router';
-import { validateEvent } from '@/utils/IFrameEvent/dataEventPayloadValidation';
-import { useIframe } from '@/stores/Iframe/Iframe';
-import type { queryStringProductList } from '@/entity/Type/queryString/ProductListPage';
-import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams';
-import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery';
+import { useCounterStore } from '@/stores/ProductList/counter'
+import { useRoute } from 'vue-router'
+import {
+  extractQueryStringProductList,
+  updatedQueryStringProductList,
+  updatedQueryStringFilter,
+  updatedQueryStringKeyword
+} from '@/utils/queryStringProductList'
+import { sentEventToParentBrowser } from '@/utils/common'
+import router from '@/router'
+import { validateEvent } from '@/utils/IFrameEvent/dataEventPayloadValidation'
+import { useIframe } from '@/stores/Iframe/Iframe'
+import type { queryStringProductList } from '@/entity/Type/queryString/ProductListPage'
+import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams'
+
 const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
 
 const route = useRoute()
 const productItemStore = useProductList()
-const counter = useCounterStore();
+const counter = useCounterStore()
 const storeIframe = useIframe()
 
 const keyword = ref('')
@@ -58,8 +63,8 @@ const ALL_PRODUCT_TYPE = 'ทุกประเภทสินค้า'
 const PHYSICAL = 'ผลิตภัณฑ์'
 const DIGITAL = 'ดิจิทัล'
 const SERVICE = 'บริการ'
-const whiteListArray = WHITE_LIST_URL.split(',');
-const isPis = storeIframe.appName === ""
+const whiteListArray = WHITE_LIST_URL.split(',')
+const isPis = storeIframe.appName === ''
 
 onMounted(() => {
   setPathToProductList()
@@ -69,8 +74,8 @@ onMounted(() => {
 
 function setPathToProductList() {
   const { path } = route
-  if (path === "/") {
-    router.push({ path: '/product-list', query: { ref_id: storeIframe.refId } });
+  if (path === '/') {
+    router.push({ path: '/product-list', query: { ref_id: storeIframe.refId } })
   }
 }
 
@@ -86,8 +91,8 @@ function setProductType() {
 function setKeyword() {
   const queryString = extractQueryStringProductList(route.query)
   if (queryString && queryString.keyword) {
-    keyword.value = queryString.keyword;
-    productItemStore.SET_PRODUCT_FILTER_KEYWORD(queryString.keyword);
+    keyword.value = queryString.keyword
+    productItemStore.SET_PRODUCT_FILTER_KEYWORD(queryString.keyword)
   }
 }
 
@@ -99,9 +104,9 @@ function setEachTypeFilter(filterTH: string) {
   updateProductTypeForSearch()
 }
 
-let timer: ReturnType<typeof setTimeout>;
+let timer: ReturnType<typeof setTimeout>
 const Search = () => {
-  clearTimeout(timer);
+  clearTimeout(timer)
   timer = setTimeout(() => {
     const query: any = {
       ...productItemStore.productFilter,
@@ -112,8 +117,8 @@ const Search = () => {
     productItemStore.SET_CURRENT_PAGE(1)
     productItemStore.SET_PRODUCT_FILTER(query)
     productItemStore.getProductItem(productItemStore.productFilter)
-  }, 500);
-};
+  }, 500)
+}
 
 function onSelectProductType() {
   counter.resetCounter()
@@ -129,12 +134,14 @@ function onSelectFilter(filterTH: string) {
   updateProductType(filterTH)
   updateProductTypeForSearch()
 
-  isPis ? setQueryStringFilterPIS(getFilterTH(productTypeForSearch.value)) : setQueryStringFilterOtherPlatFrom(getFilterTH(productTypeForSearch.value))
+  isPis
+    ? setQueryStringFilterPIS(getFilterTH(productTypeForSearch.value))
+    : setQueryStringFilterOtherPlatFrom(getFilterTH(productTypeForSearch.value))
   Search()
 }
 
 function setQueryStringFilterPIS(filterTH: string) {
-  router.push({ query: updatedQueryStringFilter(route.query, filterTH) });
+  router.push({ query: updatedQueryStringFilter(route.query, filterTH) })
 }
 
 function getFilterTH(filterEN: string): string {
@@ -165,8 +172,8 @@ function updateProductType(type: string) {
 }
 
 function resetProductType() {
-  physical.value = false;
-  digital.value = false;
+  physical.value = false
+  digital.value = false
   service.value = false
 }
 
@@ -217,23 +224,25 @@ function updateProductTypeForSearch() {
 }
 
 function onInputKeyword() {
-  isPis ? setQueryStringKeywordPIS(keyword.value) : setQueryStringKeywordOtherPlatFrom(keyword.value)
+  isPis
+    ? setQueryStringKeywordPIS(keyword.value)
+    : setQueryStringKeywordOtherPlatFrom(keyword.value)
   Search()
 }
 
 function setQueryStringKeywordPIS(keyword: string) {
-  router.push({ query: updatedQueryStringKeyword(route.query, keyword) });
+  router.push({ query: updatedQueryStringKeyword(route.query, keyword) })
 }
 
 function setQueryStringKeywordOtherPlatFrom(keyword: string) {
-  const { filter } = extractQueryStringProductList(route.query);
-  const topic = 'pis.product.setQueryString.keyword';
-  const sender = 'pis.product';
+  const { filter } = extractQueryStringProductList(route.query)
+  const topic = 'pis.product.setQueryString.keyword'
+  const sender = 'pis.product'
   const payload = {
-    "queryString": {
-      "keyword": keyword,
-      "filter": filter,
-      "page": ""
+    queryString: {
+      keyword: keyword,
+      filter: filter,
+      page: ''
     }
   }
 
@@ -242,13 +251,13 @@ function setQueryStringKeywordOtherPlatFrom(keyword: string) {
 
 function setQueryStringFilterOtherPlatFrom(filterTH: string) {
   const { keyword } = extractQueryStringProductList(route.query)
-  const topic = 'pis.product.setQueryString.filter';
-  const sender = 'pis.product';
+  const topic = 'pis.product.setQueryString.filter'
+  const sender = 'pis.product'
   const payload = {
-    "queryString": {
-      "keyword": keyword,
-      "filter": filterTH,
-      "page": ""
+    queryString: {
+      keyword: keyword,
+      filter: filterTH,
+      page: ''
     }
   }
 
@@ -256,7 +265,7 @@ function setQueryStringFilterOtherPlatFrom(filterTH: string) {
 }
 
 function setQueryStringOtherPlatForm(queryString: queryStringProductList) {
-  router.push({ query: updatedQueryStringProductList(route.query, queryString) });
+  router.push({ query: updatedQueryStringProductList(route.query, queryString) })
   updateComponentFilterAndKeyword(queryString)
   updateStoreAndGetProducts(queryString)
 }
@@ -265,7 +274,7 @@ function updateComponentFilterAndKeyword(queryString: queryStringProductList) {
   resetProductType()
   setProductTypeFromOtherPlatform(queryString.filter)
 
-  keyword.value = queryString.keyword;
+  keyword.value = queryString.keyword
   const pageNum = parseInt(queryString.page)
   productItemStore.SET_CURRENT_PAGE(pageNum ? pageNum : 1)
 }
@@ -296,14 +305,11 @@ function updateStoreAndGetProducts(queryString: queryStringProductList) {
 window.addEventListener('message', (event) => {
   if (validateEvent(event, whiteListArray)) {
     const jsonData = JSON.parse(event.data)
-    if (jsonData.topic === "sellercenter.product.queryString.productList") {
+    if (jsonData.topic === 'sellercenter.product.queryString.productList') {
       setQueryStringOtherPlatForm(jsonData.payload.queryString)
     }
   }
-});
-
-
-
+})
 </script>
 
 <style scoped>
@@ -519,7 +525,7 @@ window.addEventListener('message', (event) => {
 }
 
 li:hover {
-  background-color: #F0F9FF;
+  background-color: #f0f9ff;
 }
 
 li:hover .checkbox {

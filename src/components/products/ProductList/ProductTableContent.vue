@@ -4,9 +4,12 @@
       <thead>
         <tr id="table-row-header">
           <th class="column-header" v-for="(column, index) in headTable" :key="index">
-            <input class="input-checkbox" v-if="index === 0" type="checkbox" @click="selectAll" v-model="allSelected">
-            <div
-              :class="{ 'flex': true, 'flex-justify-center': column === 'ราคา' || column === 'ประเภท' || column === 'อัปเดตล่าสุด' }">
+            <input class="input-checkbox" v-if="index === 0" type="checkbox" @click="selectAll" v-model="allSelected" />
+            <div :class="{
+              flex: true,
+              'flex-justify-center':
+                column === 'ราคา' || column === 'ประเภท' || column === 'อัปเดตล่าสุด'
+            }">
               <span class="mr-8">{{ column }}</span>
             </div>
           </th>
@@ -18,18 +21,20 @@
             <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data"
               :class="getTableDataClass(columnIndex)">
               <div class="id-container" v-if="columnIndex === 'id'">
-                <input type="checkbox" v-model="itemIds" @click="select" :value="data">
+                <input type="checkbox" v-model="itemIds" @click="select" :value="data" />
               </div>
               <div class="image-container" v-if="columnIndex === 'productImage'">
                 <img :src="data || '/UploadImage.png'" alt="Product Image" class="fit-image" />
               </div>
               <div v-if="columnIndex === 'productExpandAction'" class="product-expand-column">
-                <ssk-icon class="icon-outline-chevron-down" name="outline-chevron-down" size="sm"
-                  v-if="!openedElementsIndex.includes(item.productCode) && item.productVariantDetails.length"
-                  @click="toggleExpnadedRow(item.productCode)"></ssk-icon>
-                <ssk-icon class="icon-outline-chevron-up" name="outline-chevron-up" size="sm"
-                  v-if="openedElementsIndex.includes(item.productCode) && item.productVariantDetails.length"
-                  @click="toggleExpnadedRow(item.productCode)"></ssk-icon>
+                <ssk-icon class="icon-outline-chevron-down" name="outline-chevron-down" size="sm" v-if="
+                  !openedElementsIndex.includes(item.productCode) &&
+                  item.productVariantDetails.length
+                " @click="toggleExpandedRow(item.productCode)"></ssk-icon>
+                <ssk-icon class="icon-outline-chevron-up" name="outline-chevron-up" size="sm" v-if="
+                  openedElementsIndex.includes(item.productCode) &&
+                  item.productVariantDetails.length
+                " @click="toggleExpandedRow(item.productCode)"></ssk-icon>
               </div>
               <div v-if="columnIndex === 'productCode'" class="product-code-column">
                 <span>{{ data }}</span>
@@ -38,51 +43,52 @@
                 <div class="product-name">
                   {{ truncateText(data) }}
                 </div>
-                <div v-if="item.productVariantDetails.length" style="font-size: 18px; color: #6B7280;">
+                <div v-if="item.productVariantDetails.length" style="font-size: 18px; color: #6b7280">
                   {{ item.productVariantDetails.length }} ตัวเลือกสินค้า
                 </div>
-
-
               </div>
               <div class="productPrice" v-if="columnIndex === 'productPrice'">
                 <div v-if="!item.productVariantDetails.length">
-                  {{ formatNumberWithComma(convertNumberToString(data)) }}
-
+                  <ssk-text color="background.900"><span style="color: #6b7280;">฿</span> {{
+                    formatNumberWithComma(convertNumberToString(data))
+                    }}</ssk-text>
                 </div>
                 <div v-if="item.productVariantDetails.length">
-                  <div>
-                    {{ calculateMinMaxPrice(item.productVariantDetails) }}
-                  </div>
+                  <ssk-text color="background.900"><span style="color: #6b7280;">฿</span> {{
+                    calculateMinMaxPrice(item.productVariantDetails)
+                    }}</ssk-text>
                 </div>
               </div>
               <div class="productDate" v-if="columnIndex === 'productDate'">
-                <div class="productDate" v-if="columnIndex === 'productDate'">
-                  <div class="productDateText">
-                    <div>{{ getUpdatedDate(data) }}</div>
-                    <div class="f-18 ">{{ getUpdatedTime(data) }}</div>
-                  </div>
+                <div class="productDateText">
+                  <div>{{ getUpdatedDate(data) }}</div>
+                  <div class="f-18">{{ getUpdatedTime(data) }}</div>
                 </div>
               </div>
               <div class="productType" v-if="columnIndex === 'productType'">
-                <ssk-icon v-if="data === 'ผลิตภัณฑ์'" style="margin-bottom: -12px;" name="solid-shopping-bag"
+                <ssk-icon v-if="data === 'ผลิตภัณฑ์'" style="margin-bottom: -12px" name="solid-shopping-bag"
                   Size="md"></ssk-icon>
-                <ssk-icon v-if="data === 'ดิจิทัล'" style="margin-bottom: -12px;" name="solid-qr-code"
+                <ssk-icon v-if="data === 'ดิจิทัล'" style="margin-bottom: -12px" name="solid-qr-code"
                   Size="md"></ssk-icon>
-                <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px;" name="solid-users"
-                  Size="md"></ssk-icon>{{
-                    data }}
+                <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px" name="solid-users"
+                  Size="md"></ssk-icon>{{ data }}
               </div>
               <span v-if="!columnIndexArray.includes(columnIndex)">{{ data }}</span>
-              <div class="column-action" id="table-data-action" v-if="columnIndex === 'productAction'">
-                <Menu>
-                  <MenuButton class="icon-action"><ssk-icon name="solid-ellipsis-vertical"></ssk-icon></MenuButton>
-                  <MenuItems class="modal">
-                    <MenuItem v-for="obj in menuEditItem" :key="obj.name" as="div" class="edit-product-option"
-                      @click="selectMenuEditProduct(obj.action, item.id, item.productName)">
-                    {{ obj.name }}
-                    </MenuItem>
-                  </MenuItems>
-                </Menu>
+              <div id="table-data-action" v-if="columnIndex === 'productAction'">
+                <div class="action-container" v-if="isAllowedUpdate || isAllowedDelete">
+                  <section class=" menu-icon-container" @click="setCurrentMenu(item.id)">
+                    <ssk-icon name="solid-ellipsis-vertical" color="gray, 900"></ssk-icon>
+                  </section>
+                  <section class="menu-content-container" v-if="trackMenu === item.id">
+                    <template v-for="obj in menuEditItem" :key="obj.name">
+                      <div class="menu" v-if="obj.isActive"
+                        @click="selectMenuEditProduct(obj.action, item.id, item.productName)">
+                        <ssk-icon :name="obj.iconName" color="background.600"></ssk-icon>
+                        <ssk-text color="background.900"> {{ obj.name }}</ssk-text>
+                      </div>
+                    </template>
+                  </section>
+                </div>
               </div>
             </td>
           </tr>
@@ -91,42 +97,43 @@
             v-for="(itemInExpanderRow, index1) in item.productVariantDetails" :key="index1">
             <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data"
               :class="getTableDataClass(columnIndex)">
+              <div class="id-container" v-if="columnIndex === 'id'"></div>
 
-              <div class="id-container" v-if="columnIndex === 'id'">
-              </div>
-
-              <div class="image-container" v-if="columnIndex === 'productImage'" style="padding-left: 10px;">
-                <IconVector450 style="margin-top: -25px; padding-right: 2px;" />
-                <img :src="itemInExpanderRow.images[0]?.image_url || '/UploadImage.png'" alt="Product Image"
+              <div class="image-container" v-if="columnIndex === 'productImage'" style="padding-left: 10px">
+                <IconVector450 style="margin-top: -25px; padding-right: 2px" />
+                <img :src="itemInExpanderRow.images[0]?.image_url || '/UploadImage.png'" alt="Product"
                   class="fit-image" />
               </div>
 
-              <div v-if="columnIndex === 'productExpandAction'" class="product-expand-column">
-              </div>
+              <div v-if="columnIndex === 'productExpandAction'" class="product-expand-column"></div>
 
               <div v-if="columnIndex === 'productCode'" class="product-code-column">
                 <span>{{ itemInExpanderRow.sku }}</span>
               </div>
 
-              <div v-if="columnIndex === 'productName'" style="color: #1F2937;">{{ itemInExpanderRow.name }}</div>
+              <div v-if="columnIndex === 'productName'" style="color: #1f2937">
+                {{ itemInExpanderRow.name }}
+              </div>
 
               <div class="productPrice" v-if="columnIndex === 'productPrice'">
-                {{ formatNumberWithComma(convertNumberToString(itemInExpanderRow.price)) }}
+                <ssk-text color="background.900"><span style="color: #6b7280;">฿</span> {{
+                  formatNumberWithComma(convertNumberToString(itemInExpanderRow.price))
+                  }}</ssk-text>
+
               </div>
-              <div class="productDate" v-if="columnIndex === 'productDate'">
-              </div>
+              <div class="productDate" v-if="columnIndex === 'productDate'"></div>
               <span v-if="!columnIndexArray.includes(columnIndex)">{{ data }}</span>
+
+
             </td>
           </tr>
-
         </template>
-
       </tbody>
     </table>
 
     <div v-if="!productItemStore.productItem.length" class="no-table-content">
       <div id="no-table-content-inner-box">
-        <img src="/Search.svg">
+        <img src="/Search.svg" />
         <p id="no-table-content-text">ไม่มีรายการสินค้า กรุณาเพิ่มสินค้าใหม่</p>
         <ssk-button themeColor="secondary" variant="outline" @click="navigateToAddProduct">
           <ssk-icon name="solid-plus-small"></ssk-icon>
@@ -135,13 +142,13 @@
       </div>
     </div>
 
-    <DeleteModal id="modal-delete" @close="closeModalDelete" @confirm="confrimModalDelete(productIdOnDelete)">
+    <DeleteModal id="modal-delete" @close="closeModalDelete" @confirm="confirmModalDelete(productIdOnDelete)">
       <template #modal-body-content-bottom>
         <p class="modal-text-body-content-bottom-title">
-          <span style="font-weight: 500;">ลบสินค้า</span>
+          <span style="font-weight: 500">ลบสินค้า</span>
         </p>
         <p class="modal-text-body-content-bottom">
-          ลบ <span style="font-weight: 500;">{{ deletedProductName }}</span> ใช่หรือไม่
+          ลบ <span style="font-weight: 500">{{ deletedProductName }}</span> ใช่หรือไม่
         </p>
       </template>
       <template #first-button>
@@ -156,7 +163,7 @@
       <template #second-button>
         <div class="modal-button">
           <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium"
-            Width="full" @click="confrimModalDelete(productIdOnDelete)">
+            Width="full" @click="confirmModalDelete(productIdOnDelete)">
             ลบ
           </ssk-button>
         </div>
@@ -166,101 +173,117 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from 'vue'
-import { useRouter, useRoute } from 'vue-router';
+import { ref, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
-import { useIframe } from "@/stores/Iframe/Iframe"
-import { truncateText } from '@/plugins/filters/text';
-import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
+import { useIframe } from '@/stores/Iframe/Iframe'
+import { truncateText } from '@/plugins/filters/text'
 import { getConvertDateAndTime, toBasicISOString } from '@/utils/convertValue'
-
 import textProductTableList from '@/locales/product-table-list.json'
 
-import DeleteModal from "@/components/modals/DeleteModal.vue"
+import DeleteModal from '@/components/modals/DeleteModal.vue'
 
-import type { MenuEditItem, MenuEditList } from '@/entity/Type/Product/ProductList';
+import type { MenuEditItem, MenuEditList } from '@/entity/Type/Product/ProductList'
 import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
 
-import { generateRandomProductCodeString } from "@/utils/generateRandomProductCode";
-import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
-
+import { generateRandomProductCodeString } from '@/utils/generateRandomProductCode'
+import { validateEvent } from '@/utils/IFrameEvent/dataEventPayloadValidation'
 
 const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
-const whiteListArray = WHITE_LIST_URL.split(',');
+const whiteListArray = WHITE_LIST_URL.split(',')
 import IconVector450 from '@/components/icons/IconVector450.vue'
-import { useToast } from '@/stores/Toast/ToastModule';
-import { sentEventToParentBrowser } from '@/utils/common';
+import { useToast } from '@/stores/Toast/ToastModule'
+import { sentEventToParentBrowser } from '@/utils/common'
+import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
+import { computed } from 'vue'
+import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
 
 const productItemStore = useProductList()
-const storeIframe = useIframe();
-const router = useRouter();
+const storeIframe = useIframe()
+const storePermission = usePermission()
+const router = useRouter()
 const toastStore = useToast()
 
-const deletedProductName = ref("");
+const deletedProductName = ref('')
 
-let productIdOnDelete = ref("")
+let productIdOnDelete = ref('')
 
 const allSelected = ref(false)
 const itemIds = ref([])
+const openedElementsIndex: any = ref([])
+const trackMenu = ref<string>("")
+
+const isAllowedUpdate = computed(() => {
+  return storePermission.GET_PERMISSION(PermissionListEnum.UPDATE)
+})
+const isAllowedDelete = computed(() => {
+  return storePermission.GET_PERMISSION(PermissionListEnum.DELETE)
+})
+
+
+const menuEditItem: MenuEditItem[] = [
+  { name: textProductTableList.EditMenuTitle, productId: '', iconName: 'outline-pencil-square', action: 'EDIT', isActive: !!isAllowedUpdate.value },
+  { name: textProductTableList.DeleteMenuEdit, productId: '', iconName: 'outline-trash', action: 'DELETE', isActive: !!isAllowedDelete.value }
+]
+
 
 const headTable = [
   textProductTableList.EmptyString,
   textProductTableList.EmptyString,
-  textProductTableList.ProductandServiceName,
+  textProductTableList.ProductAndServiceName,
   textProductTableList.EmptyString,
   textProductTableList.ProductCsku,
   textProductTableList.ProductPrice,
   textProductTableList.ProductType,
   textProductTableList.ProductUpdatedAt,
   textProductTableList.EmptyString,
+  textProductTableList.EmptyString
 ]
 
 const columnIndexArray = [
-  "productImage",
-  "productDate",
-  "productCode",
-  "id",
-  "productName",
-  "productPrice",
-  "productType",
-  "productVariantDetails"
+  'productImage',
+  'productDate',
+  'productCode',
+  'id',
+  'productName',
+  'productPrice',
+  'productType',
+  'productVariantDetails'
 ]
 
-const menuEditItem: MenuEditItem[] = [
-  { name: 'แก้ไขสินค้า', productId: '', action: "EDIT" },
-  { name: 'ลบสินค้า', productId: '', action: "DELETE" }
-]
+
 
 enum ProductEditAction {
   EDIT = 'EDIT',
   DELETE = 'DELETE'
 }
 
-const openedElementsIndex: any = ref([]);
-
-function toggleExpnadedRow(productCode: string) {
-  const indexOfProductCode = openedElementsIndex.value.indexOf(productCode);
+function toggleExpandedRow(productCode: string) {
+  const indexOfProductCode = openedElementsIndex.value.indexOf(productCode)
 
   if (indexOfProductCode !== -1) {
-    openedElementsIndex.value.splice(indexOfProductCode, 1);
+    openedElementsIndex.value.splice(indexOfProductCode, 1)
   } else {
-    openedElementsIndex.value.push(productCode);
+    openedElementsIndex.value.push(productCode)
   }
-
 }
 
-const getTableDataClass = (columnIndex: string) => {
-  return `table-${columnIndex}`;
-};
+function getTableDataClass(columnIndex: string) {
+  return `table-${columnIndex}`
+}
 
 function navigateToAddProduct() {
   productItemStore.productItemById.productName = ''
   productItemStore.productItemById.productDescription = ''
   productItemStore.productItemById.productCode = generateRandomProductCodeString(16)
-  productItemStore.productItemById.productImage = [{ id_index: 0, id: 1, content: 'add-image-template', image_url: '' }]
+  productItemStore.productItemById.productImage = [
+    { id_index: 0, id: "1", content: 'add-image-template', image_url: '' }
+  ]
   productItemStore.productItemById.productPrice = ''
-  productItemStore.productItemById.productVariantOption = [{ _id: '', variant: '', subVariant: [], isErr: false }]
-  productItemStore.productItemById.productVariantDetails = ['']
+  productItemStore.productItemById.productVariantOption = [
+    { _id: '', variant: '', subVariant: [], isErr: false }
+  ]
+  productItemStore.productItemById.productVariantDetails = []
 
   const { appName, pageAddProduct } = storeIframe
   if (appName) {
@@ -270,60 +293,63 @@ function navigateToAddProduct() {
       sender: 'pis.product',
       payload: { origin: url.origin, path: url.pathname }
     }
-    window.parent.postMessage(JSON.stringify(data), '*');
+    window.parent.postMessage(JSON.stringify(data), '*')
     return
   }
 
-  router.push({ path: '/select-product-type', query: { ref_id: storeIframe.refId } });
+  router.push({ path: '/select-product-type', query: { ref_id: storeIframe.refId } })
 }
 
 function selectMenuEditProduct(type: MenuEditList, productID: string, productName: string) {
   switch (type) {
     case ProductEditAction.EDIT:
       navigateToEditProduct(productID)
-      break;
+      break
 
     case ProductEditAction.DELETE:
       openModalDeleteProduct(productID, productName)
-      break;
+      break
   }
 }
 
 function navigateToEditProduct(productID: string) {
   const route: RouterQueryPath = {
     name: 'edit-product',
-    params: { id: productID, },
+    params: { id: productID },
     query: { ref_id: storeIframe.refId }
-  };
+  }
 
-  router.push(route);
+  router.push(route)
 }
 
 function openModalDeleteProduct(productID: string, productName: string) {
-  const otherPlatform = storeIframe.appName !== ""
+  const otherPlatform = storeIframe.appName !== ''
 
   if (otherPlatform) {
-    openModalDeleteProductOtherPlatform(productID, productName);
+    openModalDeleteProductOtherPlatform(productID, productName)
     return
   }
-  openModalDeleteProductPIS(productID, productName);
+  openModalDeleteProductPIS(productID, productName)
 }
 
 function openModalDeleteProductOtherPlatform(id: string, productName: string) {
-  window.parent.postMessage(JSON.stringify({
-    topic: 'pis.product.list.remove',
-    sender: 'pis.product',
-    payload: {
-      "modal": {
-        "message": "คุณต้องการลบสินค้าหรือไม่",
-        "icon": {
-          "name": "warning",
-          "color": "ssk-color-red"
-        },
-        "data": { id, productName }
+  window.parent.postMessage(
+    JSON.stringify({
+      topic: 'pis.product.list.remove',
+      sender: 'pis.product',
+      payload: {
+        modal: {
+          message: 'คุณต้องการลบสินค้าหรือไม่',
+          icon: {
+            name: 'warning',
+            color: 'ssk-color-red'
+          },
+          data: { id, productName }
+        }
       }
-    }
-  }), '*');
+    }),
+    '*'
+  )
 }
 
 function openModalDeleteProductPIS(productID: string, productName: string) {
@@ -337,32 +363,32 @@ window.addEventListener('message', (event) => {
 
   if (isValidEvent) {
     const jsonData = JSON.parse(event.data)
-    if (jsonData.topic === "sellercenter.product.list.remove.reply") {
-      confrimModalDelete(jsonData.payload.data.id)
+    if (jsonData.topic === 'sellercenter.product.list.remove.reply') {
+      confirmModalDelete(jsonData.payload.data.id)
     }
   }
-});
+})
 
 function setDeleteProductId(id: string) {
-  productIdOnDelete.value = id;
+  productIdOnDelete.value = id
 }
 
 function setDeleteProductName(name: string) {
-  deletedProductName.value = name;
+  deletedProductName.value = name
 }
 
 function openModalDelete() {
-  const modalDelete1 = document.getElementById("modal-delete")
+  const modalDelete1 = document.getElementById('modal-delete')
   const isShow = modalDelete1?.hasAttribute('show')
   if (modalDelete1 && !isShow) modalDelete1?.setAttribute('show', '')
 }
 
 function openToastDeleteProduct(isSuccess: boolean) {
-  const otherPlatform = storeIframe.appName;
+  const otherPlatform = storeIframe.appName
 
   if (otherPlatform) {
     const toastMessage = toastStore.GET_TOAST_MESSAGE('deleteProduct', isSuccess)
-    openToastOtherPlatform(toastMessage, isSuccess);
+    openToastOtherPlatform(toastMessage, isSuccess)
     return
   }
 
@@ -371,16 +397,16 @@ function openToastDeleteProduct(isSuccess: boolean) {
 }
 
 function openToastOtherPlatform(msg: string, isSuccess: boolean = true) {
-  const topic = "pis.product.remove";
-  const sender = 'pis.product';
+  const topic = 'pis.product.remove'
+  const sender = 'pis.product'
   const payload = {
-    "toast": {
-      "message": msg,
-      "type": isSuccess ? "success" : "error",
-      "icon": {
-        "style": "round",
-        "color": isSuccess ? "success" : "danger",
-        "icon": "solid-exclamation-circle"
+    toast: {
+      message: msg,
+      type: isSuccess ? 'success' : 'error',
+      icon: {
+        style: 'round',
+        color: isSuccess ? 'success' : 'danger',
+        icon: 'solid-exclamation-circle'
       }
     }
   }
@@ -394,12 +420,12 @@ function closeToastDeleteProduct() {
   }, 3000)
 }
 
-async function confrimModalDelete(id: string) {
+async function confirmModalDelete(id: string) {
   try {
     await productItemStore.deleteProductById(id)
     openToastDeleteProduct(true)
   } catch (error) {
-    console.error("error on delete product", error)
+    console.error('error on delete product', error)
   } finally {
     refreshRemoteProductItemData()
     closeModalDelete()
@@ -407,10 +433,10 @@ async function confrimModalDelete(id: string) {
 }
 
 function closeModalDelete() {
-  deletedProductName.value = ""
+  deletedProductName.value = ''
 
-  const modalDelete1 = document.getElementById("modal-delete")
-  modalDelete1?.removeAttribute("show")
+  const modalDelete1 = document.getElementById('modal-delete')
+  modalDelete1?.removeAttribute('show')
 }
 
 async function refreshRemoteProductItemData() {
@@ -424,9 +450,8 @@ async function refreshRemoteProductItemData() {
 }
 
 async function getProductItem() {
-
   if ((productItemStore.productItemTotal - 1) % 10 === 0) {
-    const offsetValue = productItemStore.productItemTotal - 11;
+    const offsetValue = productItemStore.productItemTotal - 11
     const params = {
       offset: offsetValue < 0 ? 0 : offsetValue,
       limit: 10,
@@ -434,16 +459,15 @@ async function getProductItem() {
       sortBy: productItemStore.productFilter.sortBy,
       keyword: productItemStore.productFilter.keyword,
       type: productItemStore.productFilter.type,
-      refId: storeIframe.refId,
-    };
+      refId: storeIframe.refId
+    }
     if (productItemStore.currentPage > 0) {
       productItemStore.currentPage -= 1
       if (productItemStore.currentPage == 0) {
         productItemStore.currentPage = 1
       }
     }
-    productItemStore.SET_PRODUCT_FILTER(params);
-
+    productItemStore.SET_PRODUCT_FILTER(params)
   }
 
   const params = productItemStore.productFilter
@@ -474,26 +498,28 @@ function select() {
 }
 
 function formatNumberWithComma(number: string): string {
-  return number.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return number.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 }
 
 function convertNumberToString(number: number): string {
-  return Number.isInteger(number) ? number.toString() : number.toFixed(2);
+  return Number.isInteger(number) ? number.toString() : number.toFixed(2)
 }
 
 function calculateMinMaxPrice(products: { price: number }[]): string {
-  const numProducts = products.length;
+  const numProducts = products.length
 
-  if (numProducts === 0) return "";
+  if (numProducts === 0) return ''
 
-  const prices: number[] = products.map(product => product.price);
-  const minPrice = Math.min(...prices);
-  const maxPrice = Math.max(...prices);
+  const prices: number[] = products.map((product) => product.price)
+  const minPrice = Math.min(...prices)
+  const maxPrice = Math.max(...prices)
 
-  const formattedMinPrice = formatNumberWithComma(convertNumberToString(minPrice));
-  const formattedMaxPrice = formatNumberWithComma(convertNumberToString(maxPrice));
+  const formattedMinPrice = formatNumberWithComma(convertNumberToString(minPrice))
+  const formattedMaxPrice = formatNumberWithComma(convertNumberToString(maxPrice))
 
-  return numProducts === 1 || minPrice === maxPrice ? formattedMinPrice : `${formattedMinPrice} - ${formattedMaxPrice}`;
+  return numProducts === 1 || minPrice === maxPrice
+    ? formattedMinPrice
+    : `${formattedMinPrice} - ${formattedMaxPrice}`
 }
 
 function getUpdatedDate(dateISO: string): string {
@@ -508,6 +534,45 @@ function getUpdatedTime(dateISO: string): string {
   return time
 }
 
+// handle menu
+function closeMenu() {
+  trackMenu.value = ''
+}
+
+function setCurrentMenu(item: string) {
+  const isAlreadyShowMenu = trackMenu.value.length > 0
+  if (isAlreadyShowMenu) {
+    closeMenu()
+    return
+  }
+
+  trackMenu.value = item
+}
+
+function handleGlobalClick(e: MouseEvent) {
+  const el = e.target as HTMLElement
+  const clickedInsideMenu = el.closest('.menu-content-container')
+  const clickedIcon = el.closest('.menu-icon-container')
+  if (!clickedInsideMenu && !clickedIcon) {
+    closeMenu()
+  }
+}
+
+function handleGlobalKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') {
+    closeMenu()
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('click', handleGlobalClick)
+  document.addEventListener('keydown', handleGlobalKeydown)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleGlobalClick)
+  document.removeEventListener('keydown', handleGlobalKeydown)
+})
 </script>
 
 <style scoped>
@@ -520,22 +585,22 @@ table {
 
 th {
   height: 48px;
-  color: var(--color-text-default, #1F2937);
+  color: var(--color-text-default, #1f2937);
   font-family: DB HeaventRounded;
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
   line-height: 100%;
-  border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
-  background-color: #F9FAFB;
+  border-bottom: 1px solid var(--color-stroke-divider, #e5e7eb);
+  background-color: #f9fafb;
 }
 
 th:first-child {
-  border-left: 1px solid var(--color-stroke-divider, #E5E7EB);
+  border-left: 1px solid var(--color-stroke-divider, #e5e7eb);
 }
 
 th:last-child {
-  border-right: 1px solid var(--color-stroke-divider, #E5E7EB);
+  border-right: 1px solid var(--color-stroke-divider, #e5e7eb);
 }
 
 .column-header:nth-child(1) {
@@ -563,8 +628,8 @@ th:last-child {
   height: 48px;
   object-fit: cover;
   border-radius: 4px;
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  color: #1F2937;
+  border: 1px solid var(--color-stroke-default, #e5e7eb);
+  color: #1f2937;
 }
 
 #table-row-data {
@@ -572,8 +637,7 @@ th:last-child {
   height: 76px;
   font-family: DB HeaventRounded;
   font-size: 24px;
-  color: #6B7280;
-  border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
+  border-bottom: 1px solid var(--color-stroke-divider, #e5e7eb);
 }
 
 .no-table-content {
@@ -592,12 +656,12 @@ th:last-child {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  color: var(--color-text-secondary, #6B7280);
+  color: var(--color-text-secondary, #6b7280);
   text-align: center;
 }
 
 #no-table-content-text {
-  color: var(--color-text-secondary, #6B7280);
+  color: var(--color-text-secondary, #6b7280);
   text-align: center;
   font-family: DB HeaventRounded;
   font-size: 24px;
@@ -607,6 +671,7 @@ th:last-child {
 }
 
 .product-code-column {
+  color: #6B7280;
   display: flex;
 }
 
@@ -626,17 +691,16 @@ th:last-child {
   display: flex;
   flex-direction: column;
   width: 102px;
-  height: 104px;
   align-items: center;
   justify-content: space-between;
   padding: 18px 14px;
   border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  background: var(--color-bg-default, #FFF);
+  border: 1px solid var(--color-stroke-default, #e5e7eb);
+  background: var(--color-bg-default, #fff);
   position: absolute;
   z-index: 1001;
   background: white;
-  color: var(--color-text-default, #1F2937);
+  color: var(--color-text-default, #1f2937);
   font-family: DB HeaventRounded;
   font-size: 24px;
   font-style: normal;
@@ -648,7 +712,6 @@ th:last-child {
 .edit-product-option {
   max-height: 48px;
   width: 100%;
-  margin-bottom: 5px;
   cursor: pointer;
 }
 
@@ -665,7 +728,6 @@ th:last-child {
 }
 
 .productPrice {
-  color: var(--color-text-secondary, #32A9FF);
   font-family: DB HeaventRounded;
   font-size: 24px;
   font-style: normal;
@@ -687,11 +749,13 @@ th:last-child {
 }
 
 .productType {
+  color: #6B7280;
   text-align: center;
   align-items: center;
 }
 
 .productDateText {
+  color: #6B7280;
   margin-left: 20px;
   text-align: start;
   align-items: center;
@@ -730,11 +794,11 @@ th:last-child {
   height: 76px;
   min-height: 140px;
   transform-origin: top;
-  background-color: #F9FAFB;
-  border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
+  background-color: #f9fafb;
+  border-bottom: 1px solid var(--color-stroke-divider, #e5e7eb);
   font-family: DB HeaventRounded;
   font-size: 24px;
-  color: #6B7280;
+  color: #6b7280;
 }
 
 .modal-text-body-content-bottom-title {
@@ -768,6 +832,37 @@ th:last-child {
 }
 
 .product-name {
+  color: #1F2937;
   white-space: pre;
+}
+
+.action-container {
+  position: relative;
+
+  .menu-content-container {
+    position: absolute;
+    top: 24px;
+    right: 0;
+    z-index: 10;
+
+    background-color: white;
+    border-radius: 8px;
+    padding: 4px 0;
+
+    border: 1px solid #E5E7EB;
+    box-shadow: 0px 0px 0px 0px #11182717, 0px 1px 2px 0px #11182712, 0px 3px 3px 0px #1118270D, 0px 7px 4px 0px #11182708, 0px 12px 5px 0px #11182703, 0px 19px 5px 0px #11182700;
+
+
+    .menu {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      gap: 8px;
+
+      white-space: nowrap;
+      padding: 12px 16px;
+      min-height: 48px;
+    }
+  }
 }
 </style>

@@ -1,5 +1,3 @@
-import type { type } from 'os'
-
 export interface ProductItemParams {
   offset: number
   limit: number
