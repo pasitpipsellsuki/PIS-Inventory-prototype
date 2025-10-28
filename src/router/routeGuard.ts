@@ -4,7 +4,6 @@ import { useIframe } from '@/stores/Iframe/Iframe'
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
 import { PermissionProvider } from '@/stores/roleAndPermission/PermissionProvider'
-import { IdentityProvider } from '../stores/Identity/IdentityProvider'
 
 const PRODUCT_LIST_PAGE = '/product-list'
 const SESSION_ERR_PAGE = '/session-expired'
@@ -27,24 +26,20 @@ export default function routeGuard(router: Router) {
 }
 
 async function checkViewPermission(router: Router, route: RouteLocationNormalized, refId: string) {
-  try {
-    const storePermission = usePermission()
-    if (storePermission.permissions.length === 0) {
-      const response = await PermissionProvider.getPermissions(refId)
-      storePermission.SET_PERMISSION(response.data.permission_list)
-    }
+  const storePermission = usePermission()
+  if (storePermission.permissions.length === 0) {
+    const response = await PermissionProvider.getPermissions(refId)
+    storePermission.SET_PERMISSION(response.data.permission_list)
+  }
 
-    const viewPermission = storePermission.GET_PERMISSION(PermissionListEnum.VIEW)
+  const viewPermission = storePermission.GET_PERMISSION(PermissionListEnum.VIEW)
 
-    if (!viewPermission) {
-      throw new Error(MsgErrPermissionDenied)
-    }
+  if (!viewPermission) {
+    throw new Error(MsgErrPermissionDenied)
+  }
 
-    if (route.path === SESSION_ERR_PAGE) {
-      router.push({ path: PRODUCT_LIST_PAGE, query: { ref_id: refId } })
-    }
-  } catch (error) {
-    throw error
+  if (route.path === SESSION_ERR_PAGE) {
+    router.push({ path: PRODUCT_LIST_PAGE, query: { ref_id: refId } })
   }
 }
 
