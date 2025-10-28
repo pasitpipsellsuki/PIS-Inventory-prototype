@@ -5,11 +5,12 @@
         <tr id="table-row-header">
           <th class="column-header" v-for="(column, index) in headTable" :key="index">
             <input class="input-checkbox" v-if="index === 0" type="checkbox" @click="selectAll" v-model="allSelected" />
-            <div :class="{
+            <!-- <div :class="{
               flex: true,
               'flex-justify-center':
                 column === 'ราคา' || column === 'ประเภท' || column === 'อัปเดตล่าสุด'
-            }">
+            }"> -->
+            <div v-else>
               <span class="mr-8">{{ column }}</span>
             </div>
           </th>
@@ -20,52 +21,53 @@
           <tr id="table-row-data">
             <td v-for="(data, columnIndex) in item" :key="columnIndex" id="table-data"
               :class="getTableDataClass(columnIndex)">
-              <div class="id-container" v-if="columnIndex === 'id'">
+
+              <div v-if="columnIndex === 'id'" class="id-container">
                 <input type="checkbox" v-model="itemIds" @click="select" :value="data" />
               </div>
-              <div class="image-container" v-if="columnIndex === 'productImage'">
+              <div v-if="columnIndex === 'productImage'" class="image-container">
                 <img :src="data || '/UploadImage.png'" alt="Product Image" class="fit-image" />
               </div>
-              <div v-if="columnIndex === 'productExpandAction'" class="product-expand-column">
-                <ssk-icon class="icon-outline-chevron-down" name="outline-chevron-down" size="sm" v-if="
-                  !openedElementsIndex.includes(item.productCode) &&
-                  item.productVariantDetails.length
-                " @click="toggleExpandedRow(item.productCode)"></ssk-icon>
-                <ssk-icon class="icon-outline-chevron-up" name="outline-chevron-up" size="sm" v-if="
-                  openedElementsIndex.includes(item.productCode) &&
-                  item.productVariantDetails.length
-                " @click="toggleExpandedRow(item.productCode)"></ssk-icon>
+              <div v-if="columnIndex === 'productName'" class="product-name-container">
+                <div class="product-detail-container">
+                  <div class="product-name">
+                    {{ truncateText(data) }}
+                  </div>
+                  <div v-if="item.productVariantDetails.length" style="font-size: 18px; color: #6b7280">
+                    {{ item.productVariantDetails.length }} ตัวเลือกสินค้า
+                  </div>
+                </div>
+
+                <div v-if="item.productVariantDetails.length" class="product-expand-column">
+                  <ssk-icon class="icon-outline-chevron-down" name="outline-chevron-down" size="sm" v-if="
+                    !openedElementsIndex.includes(item.productCode) &&
+                    item.productVariantDetails.length
+                  " @click="toggleExpandedRow(item.productCode)"></ssk-icon>
+                  <ssk-icon class="icon-outline-chevron-up" name="outline-chevron-up" size="sm" v-if="
+                    openedElementsIndex.includes(item.productCode) &&
+                    item.productVariantDetails.length
+                  " @click="toggleExpandedRow(item.productCode)"></ssk-icon>
+                </div>
               </div>
+
               <div v-if="columnIndex === 'productCode'" class="product-code-column">
                 <span>{{ data }}</span>
               </div>
-              <div v-if="columnIndex === 'productName'">
-                <div class="product-name">
-                  {{ truncateText(data) }}
-                </div>
-                <div v-if="item.productVariantDetails.length" style="font-size: 18px; color: #6b7280">
-                  {{ item.productVariantDetails.length }} ตัวเลือกสินค้า
-                </div>
-              </div>
-              <div class="productPrice" v-if="columnIndex === 'productPrice'">
+
+              <div v-if="columnIndex === 'productPrice'" class="productPrice">
                 <div v-if="!item.productVariantDetails.length">
                   <ssk-text color="background.900"><span style="color: #6b7280;">฿</span> {{
                     formatNumberWithComma(convertNumberToString(data))
-                    }}</ssk-text>
+                  }}</ssk-text>
                 </div>
                 <div v-if="item.productVariantDetails.length">
                   <ssk-text color="background.900"><span style="color: #6b7280;">฿</span> {{
                     calculateMinMaxPrice(item.productVariantDetails)
-                    }}</ssk-text>
+                  }}</ssk-text>
                 </div>
               </div>
-              <div class="productDate" v-if="columnIndex === 'productDate'">
-                <div class="productDateText">
-                  <div>{{ getUpdatedDate(data) }}</div>
-                  <div class="f-18">{{ getUpdatedTime(data) }}</div>
-                </div>
-              </div>
-              <div class="productType" v-if="columnIndex === 'productType'">
+
+              <div v-if="columnIndex === 'productType'" class="productType">
                 <ssk-icon v-if="data === 'ผลิตภัณฑ์'" style="margin-bottom: -12px" name="solid-shopping-bag"
                   Size="md"></ssk-icon>
                 <ssk-icon v-if="data === 'ดิจิทัล'" style="margin-bottom: -12px" name="solid-qr-code"
@@ -73,8 +75,13 @@
                 <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px" name="solid-users"
                   Size="md"></ssk-icon>{{ data }}
               </div>
-              <span v-if="!columnIndexArray.includes(columnIndex)">{{ data }}</span>
-              <div id="table-data-action" v-if="columnIndex === 'productAction'">
+              <div v-if="columnIndex === 'productDate'" class="productDate">
+                <div class="productDateText">
+                  <div>{{ getUpdatedDate(data) }}</div>
+                  <div class="f-18">{{ getUpdatedTime(data) }}</div>
+                </div>
+              </div>
+              <div v-if="columnIndex === 'productAction'" id="table-data-action">
                 <div class="action-container" v-if="isAllowedUpdate || isAllowedDelete">
                   <section class=" menu-icon-container" @click="setCurrentMenu(item.id)">
                     <ssk-icon name="solid-ellipsis-vertical" color="gray, 900"></ssk-icon>
@@ -90,6 +97,8 @@
                   </section>
                 </div>
               </div>
+
+              <div v-if="columnIndex === 'productVariantDetails'" style="display: none;"></div>
             </td>
           </tr>
 
@@ -100,30 +109,26 @@
               <div class="id-container" v-if="columnIndex === 'id'"></div>
 
               <div class="image-container" v-if="columnIndex === 'productImage'" style="padding-left: 10px">
-                <IconVector450 style="margin-top: -25px; padding-right: 2px" />
+                <IconVector450 style="margin-top: -25px; padding-right: 2px;" />
                 <img :src="itemInExpanderRow.images[0]?.image_url || '/UploadImage.png'" alt="Product"
                   class="fit-image" />
-              </div>
-
-              <div v-if="columnIndex === 'productExpandAction'" class="product-expand-column"></div>
-
-              <div v-if="columnIndex === 'productCode'" class="product-code-column">
-                <span>{{ itemInExpanderRow.sku }}</span>
               </div>
 
               <div v-if="columnIndex === 'productName'" style="color: #1f2937">
                 {{ itemInExpanderRow.name }}
               </div>
 
+              <div v-if="columnIndex === 'productCode'" class="product-code-column">
+                <span>{{ itemInExpanderRow.sku }}</span>
+              </div>
+
               <div class="productPrice" v-if="columnIndex === 'productPrice'">
                 <ssk-text color="background.900"><span style="color: #6b7280;">฿</span> {{
                   formatNumberWithComma(convertNumberToString(itemInExpanderRow.price))
-                  }}</ssk-text>
+                }}</ssk-text>
 
               </div>
               <div class="productDate" v-if="columnIndex === 'productDate'"></div>
-              <span v-if="!columnIndexArray.includes(columnIndex)">{{ data }}</span>
-
 
             </td>
           </tr>
@@ -231,27 +236,12 @@ const headTable = [
   textProductTableList.EmptyString,
   textProductTableList.EmptyString,
   textProductTableList.ProductAndServiceName,
-  textProductTableList.EmptyString,
   textProductTableList.ProductCsku,
   textProductTableList.ProductPrice,
   textProductTableList.ProductType,
   textProductTableList.ProductUpdatedAt,
   textProductTableList.EmptyString,
-  textProductTableList.EmptyString
 ]
-
-const columnIndexArray = [
-  'productImage',
-  'productDate',
-  'productCode',
-  'id',
-  'productName',
-  'productPrice',
-  'productType',
-  'productVariantDetails'
-]
-
-
 
 enum ProductEditAction {
   EDIT = 'EDIT',
@@ -558,6 +548,17 @@ function handleGlobalClick(e: MouseEvent) {
   }
 }
 
+function customSSKComponent() {
+  setTimeout(() => {
+    const sskProductTable = document.querySelector('table')
+    console.log(sskProductTable)
+
+    const sskProductTableBody = sskProductTable?.querySelector('tbody')
+    console.log(sskProductTableBody)
+
+  }, 0);
+}
+
 function handleGlobalKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape') {
     closeMenu()
@@ -567,6 +568,7 @@ function handleGlobalKeydown(e: KeyboardEvent) {
 onMounted(() => {
   document.addEventListener('click', handleGlobalClick)
   document.addEventListener('keydown', handleGlobalKeydown)
+  customSSKComponent()
 })
 
 onBeforeUnmount(() => {
@@ -593,6 +595,8 @@ th {
   line-height: 100%;
   border-bottom: 1px solid var(--color-stroke-divider, #e5e7eb);
   background-color: #f9fafb;
+  text-align: start;
+  padding: 0px 24px;
 }
 
 th:first-child {
@@ -601,6 +605,12 @@ th:first-child {
 
 th:last-child {
   border-right: 1px solid var(--color-stroke-divider, #e5e7eb);
+}
+
+td {
+  height: 80px;
+  min-height: 80px;
+  padding: 0px;
 }
 
 .column-header:nth-child(1) {
@@ -612,14 +622,17 @@ th:last-child {
 }
 
 .column-header:nth-child(3) {
+  /* padding: 0 24px; */
   width: 487px;
 }
 
 .column-header:nth-child(4) {
+  /* padding: 0 24px; */
   width: 74px;
 }
 
 .column-header:nth-child(5) {
+  /* padding: 0 24px; */
   width: 339px;
 }
 
@@ -727,13 +740,36 @@ th:last-child {
   cursor: pointer;
 }
 
+.product-name-container {
+  padding: 0px 24px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.product-detail-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.product-name {
+  color: #1F2937;
+  white-space: pre;
+}
+
+.table-productCode {
+  padding: 0px 24px;
+}
+
 .productPrice {
   font-family: DB HeaventRounded;
   font-size: 24px;
   font-style: normal;
   font-weight: 400;
   line-height: 100%;
-  text-align: center;
+  padding: 0px 24px;
 }
 
 .id-container {
@@ -743,9 +779,17 @@ th:last-child {
 }
 
 .image-container {
+  padding: 16px 24px;
   display: flex;
   align-items: center;
-  padding-left: 10px;
+  justify-content: center;
+}
+
+.table-productType {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
 }
 
 .productType {
@@ -831,18 +875,19 @@ th:last-child {
   height: 40px;
 }
 
-.product-name {
-  color: #1F2937;
-  white-space: pre;
-}
+
 
 .action-container {
   position: relative;
 
+  .menu-icon-container {
+    padding: 0 24px;
+  }
+
   .menu-content-container {
     position: absolute;
     top: 24px;
-    right: 0;
+    right: 22px;
     z-index: 10;
 
     background-color: white;

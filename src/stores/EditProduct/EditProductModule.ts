@@ -42,7 +42,6 @@ export const useEditProduct = defineStore('edit-product', {
       productVariantOption: [],
       productVariantDetails: [],
       productAction: '',
-      productExpandAction: '',
       productUnit: '',
       productTags: [],
       productSetting: [],
@@ -70,12 +69,16 @@ export const useEditProduct = defineStore('edit-product', {
       try {
         let uploadProgress = 0
 
-        const resp = await FileServiceProvider.uploadProductImage(productImage, refId, (progress) => {
-          // Callback function to update the progress
-          uploadProgress = progress
-          this.SET_PRODUCT_IMAGE_STATUS_PERCENTS(uploadProgress, index)
-          this.SET_IS_ON_UPLOAD_IMAGE(true)
-        })
+        const resp = await FileServiceProvider.uploadProductImage(
+          productImage,
+          refId,
+          (progress) => {
+            // Callback function to update the progress
+            uploadProgress = progress
+            this.SET_PRODUCT_IMAGE_STATUS_PERCENTS(uploadProgress, index)
+            this.SET_IS_ON_UPLOAD_IMAGE(true)
+          }
+        )
 
         return resp.data
       } catch (err: any) {

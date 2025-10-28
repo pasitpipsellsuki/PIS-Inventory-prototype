@@ -74,7 +74,6 @@ export const defaultProductItemById: Product = {
   productVariantOption: [],
   productVariantDetails: [],
   productAction: '',
-  productExpandAction: '',
   productUnit: '',
   productTags: [],
   productSetting: [],

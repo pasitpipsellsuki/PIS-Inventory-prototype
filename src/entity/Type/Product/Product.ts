@@ -17,7 +17,6 @@ export type Product = {
   productVariantOption: VariantItems[]
   productVariantDetails: ProductVariantDetails[]
   productAction: string
-  productExpandAction: string
   productUnit: string
   productTags: []
   productSetting: storeSettingItems[]
