@@ -5,11 +5,6 @@
         <tr id="table-row-header">
           <th class="column-header" v-for="(column, index) in headTable" :key="index">
             <input class="input-checkbox" v-if="index === 0" type="checkbox" @click="selectAll" v-model="allSelected" />
-            <!-- <div :class="{
-              flex: true,
-              'flex-justify-center':
-                column === 'ราคา' || column === 'ประเภท' || column === 'อัปเดตล่าสุด'
-            }"> -->
             <div v-else>
               <span class="mr-8">{{ column }}</span>
             </div>
