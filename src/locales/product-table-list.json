@@ -6,5 +6,11 @@
   "ProductType": "ประเภท",
   "ProductUpdatedAt": "อัปเดตล่าสุด",
   "EditMenuTitle": "แก้ไขสินค้า",
-  "DeleteMenuEdit": "ลบสินค้า"
+  "DeleteMenuEdit": "ลบสินค้า",
+  "YesOrNo": "ใช่หรือไม่",
+  "Cancel": "ยกเลิก",
+  "Delete": "ลบ",
+  "ProductEmptyStateTitle": "ไม่มีรายการสินค้า กรุณาเพิ่มสินค้าใหม่",
+  "AddProductButton": "เพิ่มสินค้า",
+  "ProductChoice": "ตัวเลือกสินค้า"
 }

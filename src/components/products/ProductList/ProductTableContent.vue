@@ -29,7 +29,7 @@
                     {{ truncateText(data) }}
                   </div>
                   <div v-if="item.productVariantDetails.length" style="font-size: 18px; color: #6b7280">
-                    {{ item.productVariantDetails.length }} ตัวเลือกสินค้า
+                    {{ item.productVariantDetails.length }} {{ textProductTableList.ProductChoice }}
                   </div>
                 </div>
 
@@ -53,21 +53,21 @@
                 <div v-if="!item.productVariantDetails.length">
                   <ssk-text color="background.900"><span style="color: #6b7280;">฿</span> {{
                     formatNumberWithComma(convertNumberToString(data))
-                  }}</ssk-text>
+                    }}</ssk-text>
                 </div>
                 <div v-if="item.productVariantDetails.length">
                   <ssk-text color="background.900"><span style="color: #6b7280;">฿</span> {{
                     calculateMinMaxPrice(item.productVariantDetails)
-                  }}</ssk-text>
+                    }}</ssk-text>
                 </div>
               </div>
 
               <div v-if="columnIndex === 'productType'" class="productType">
-                <ssk-icon v-if="data === 'ผลิตภัณฑ์'" style="margin-bottom: -12px" name="solid-shopping-bag"
+                <ssk-icon v-if="data === ProductPhysicalType" style="margin-bottom: -12px" name="solid-shopping-bag"
                   Size="md"></ssk-icon>
-                <ssk-icon v-if="data === 'ดิจิทัล'" style="margin-bottom: -12px" name="solid-qr-code"
+                <ssk-icon v-if="data === ProductDigitalType" style="margin-bottom: -12px" name="solid-qr-code"
                   Size="md"></ssk-icon>
-                <ssk-icon v-if="data === 'บริการ'" style="margin-bottom: -12px" name="solid-users"
+                <ssk-icon v-if="data === ProductServiceType" style="margin-bottom: -12px" name="solid-users"
                   Size="md"></ssk-icon>{{ data }}
               </div>
               <div v-if="columnIndex === 'productDate'" class="productDate">
@@ -120,7 +120,7 @@
               <div class="productPrice" v-if="columnIndex === 'productPrice'">
                 <ssk-text color="background.900"><span style="color: #6b7280;">฿</span> {{
                   formatNumberWithComma(convertNumberToString(itemInExpanderRow.price))
-                }}</ssk-text>
+                  }}</ssk-text>
 
               </div>
               <div class="productDate" v-if="columnIndex === 'productDate'"></div>
@@ -133,11 +133,11 @@
 
     <div v-if="!productItemStore.productItem.length" class="no-table-content">
       <div id="no-table-content-inner-box">
-        <img src="/Search.svg" />
-        <p id="no-table-content-text">ไม่มีรายการสินค้า กรุณาเพิ่มสินค้าใหม่</p>
+        <img src="/Search.svg" alt="search" />
+        <p id="no-table-content-text">{{ textProductTableList.ProductEmptyStateTitle }}</p>
         <ssk-button themeColor="secondary" variant="outline" @click="navigateToAddProduct">
           <ssk-icon name="solid-plus-small"></ssk-icon>
-          เพิ่มสินค้า
+          {{ textProductTableList.AddProductButton }}
         </ssk-button>
       </div>
     </div>
@@ -145,17 +145,18 @@
     <DeleteModal id="modal-delete" @close="closeModalDelete" @confirm="confirmModalDelete(productIdOnDelete)">
       <template #modal-body-content-bottom>
         <p class="modal-text-body-content-bottom-title">
-          <span style="font-weight: 500">ลบสินค้า</span>
+          <span style="font-weight: 500">{{ textProductTableList.DeleteMenuEdit }}</span>
         </p>
         <p class="modal-text-body-content-bottom">
-          ลบ <span style="font-weight: 500">{{ deletedProductName }}</span> ใช่หรือไม่
+          {{ textProductTableList.Delete }} <span style="font-weight: 500">{{ deletedProductName }}</span>{{
+            textProductTableList.YesOrNo }}
         </p>
       </template>
       <template #first-button>
         <div class="modal-button">
           <ssk-button class="cancel-button-stay" variant="outline" themeColor="gray" Size="md" fontWeight="medium"
             Width="full" @click="closeModalDelete">
-            ยกเลิก
+            {{ textProductTableList.Cancel }}
           </ssk-button>
         </div>
       </template>
@@ -164,7 +165,7 @@
         <div class="modal-button">
           <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium"
             Width="full" @click="confirmModalDelete(productIdOnDelete)">
-            ลบ
+            {{ textProductTableList.Delete }}
           </ssk-button>
         </div>
       </template>
@@ -242,6 +243,10 @@ enum ProductEditAction {
   EDIT = 'EDIT',
   DELETE = 'DELETE'
 }
+
+const ProductPhysicalType = 'ผลิตภัณฑ์'
+const ProductDigitalType = 'ดิจิทัล'
+const ProductServiceType = 'บริการ'
 
 function toggleExpandedRow(productCode: string) {
   const indexOfProductCode = openedElementsIndex.value.indexOf(productCode)
@@ -543,17 +548,6 @@ function handleGlobalClick(e: MouseEvent) {
   }
 }
 
-function customSSKComponent() {
-  setTimeout(() => {
-    const sskProductTable = document.querySelector('table')
-    console.log(sskProductTable)
-
-    const sskProductTableBody = sskProductTable?.querySelector('tbody')
-    console.log(sskProductTableBody)
-
-  }, 0);
-}
-
 function handleGlobalKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape') {
     closeMenu()
@@ -563,7 +557,6 @@ function handleGlobalKeydown(e: KeyboardEvent) {
 onMounted(() => {
   document.addEventListener('click', handleGlobalClick)
   document.addEventListener('keydown', handleGlobalKeydown)
-  customSSKComponent()
 })
 
 onBeforeUnmount(() => {
@@ -617,17 +610,14 @@ td {
 }
 
 .column-header:nth-child(3) {
-  /* padding: 0 24px; */
   width: 487px;
 }
 
 .column-header:nth-child(4) {
-  /* padding: 0 24px; */
   width: 74px;
 }
 
 .column-header:nth-child(5) {
-  /* padding: 0 24px; */
   width: 339px;
 }
 
