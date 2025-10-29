@@ -2,8 +2,6 @@ import axios from 'axios'
 import type { AxiosInstance } from 'axios'
 import { HTTP_REQUEST_TIMEOUT, FILE_SERVICE_API_URL } from '@/utils/constants'
 import HttpRequest from '../http_request'
-import router from '@/router'
-import { useIframe } from '@/stores/Iframe/Iframe'
 
 export class FileServiceProvider extends HttpRequest {
   private static instance: FileServiceProvider | null = null
@@ -16,17 +14,6 @@ export class FileServiceProvider extends HttpRequest {
       withCredentials: true
     })
     this.axios.defaults.headers = HttpRequest.getInstanceHeaders()
-
-    this.axios.interceptors.response.use(
-      (response) => response,
-      (error) => {
-        if (error.response?.status === 403 || error.response?.status === 401) {
-          const storeIframe = useIframe()
-          router.push({ path: '/session-expired', query: { ref_id: storeIframe.refId } })
-        }
-        throw error
-      }
-    )
   }
 
   setBaseURL(url: string) {
@@ -40,7 +27,11 @@ export class FileServiceProvider extends HttpRequest {
     return this.instance
   }
 
-  static async uploadProductImage(file: File, refID: string, onUploadProgress: (progress: number) => void) {
+  static async uploadProductImage(
+    file: File,
+    refID: string,
+    onUploadProgress: (progress: number) => void
+  ) {
     const instance = this.getInstance()
     const formData = new FormData()
     formData.append('file', file)
