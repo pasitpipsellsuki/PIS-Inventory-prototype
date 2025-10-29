@@ -28,9 +28,17 @@ import DeleteProductToast from '@/components/toast/DeleteProductToast.vue'
 import EditProductToast from '@/components/toast/editProductToast.vue'
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
+import { onMounted } from 'vue'
+import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
+import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
 
 
 const storeAddProduct = useAddProduct()
 const storeProductOnEdit = useEditProduct()
 const storeProductList = useProductList()
+const storePermission = usePermission()
+
+onMounted(() => {
+  storePermission.checkPermission(PermissionListEnum.VIEW)
+})
 </script>

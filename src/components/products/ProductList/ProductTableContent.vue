@@ -557,6 +557,7 @@ function handleGlobalKeydown(e: KeyboardEvent) {
 onMounted(() => {
   document.addEventListener('click', handleGlobalClick)
   document.addEventListener('keydown', handleGlobalKeydown)
+  storePermission.checkPermission(PermissionListEnum.VIEW)
 })
 
 onBeforeUnmount(() => {

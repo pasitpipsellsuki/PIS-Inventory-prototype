@@ -1,74 +1,10 @@
 import type { RouteLocationNormalized, Router } from 'vue-router'
-import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
 import { useIframe } from '@/stores/Iframe/Iframe'
-import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
-import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
-import { PermissionProvider } from '@/stores/roleAndPermission/PermissionProvider'
-
-const PRODUCT_LIST_PAGE = '/product-list'
-const SESSION_ERR_PAGE = '/session-expired'
-const UnAuthorized = 401
-const PermissionDenied = 403
-const BadRequest = 400
-const MsgErrPermissionDenied = 'permission denied'
-const MsgErrInvalidQueryString = 'invalid query parameter'
 
 export default function routeGuard(router: Router) {
   router.beforeResolve(async (route) => {
-    const storeIframe = useIframe()
     await setQueryStringToStore(route)
-    try {
-      await checkViewPermission(router, route, storeIframe.refId)
-    } catch (error: any) {
-      handleRouteGuardError(router, route, error)
-    }
   })
-}
-
-async function checkViewPermission(router: Router, route: RouteLocationNormalized, refId: string) {
-  const storePermission = usePermission()
-  if (storePermission.permissions.length === 0) {
-    const response = await PermissionProvider.getPermissions(refId)
-    storePermission.SET_PERMISSION(response.data.permission_list)
-  }
-
-  const viewPermission = storePermission.GET_PERMISSION(PermissionListEnum.VIEW)
-
-  if (!viewPermission) {
-    throw new Error(MsgErrPermissionDenied)
-  }
-
-  if (route.path === SESSION_ERR_PAGE) {
-    router.push({ path: PRODUCT_LIST_PAGE, query: { ref_id: refId } })
-  }
-}
-
-function handleRouteGuardError(router: Router, route: RouteLocationNormalized, error: any) {
-  const storeIframe = useIframe()
-  const errorStatus: number = error.response?.status
-  const interErrorStatus: boolean = error.response?.status == 500
-  const errMessage: string = error.response?.data.error
-  const errPermissionDenied: string = error.message
-  const isSessionErrorPage = route.path == SESSION_ERR_PAGE
-  const isRefIdEmpty = !storeIframe.refId && Object.keys(route.query).length
-
-  if (isSessionErrorPage) {
-    if (isRefIdEmpty) router.replace({ path: SESSION_ERR_PAGE, query: {} })
-    return
-  }
-
-  const errorCaseNeedToNavigate =
-    errorStatus === UnAuthorized ||
-    errorStatus === PermissionDenied ||
-    errMessage === errPermissionDenied ||
-    interErrorStatus ||
-    (errorStatus === BadRequest && errMessage === MsgErrInvalidQueryString)
-
-  if (errorCaseNeedToNavigate && route.path !== SESSION_ERR_PAGE) {
-    const route: RouterQueryPath = { path: SESSION_ERR_PAGE }
-    if (storeIframe.refId) route.query = { ref_id: storeIframe.refId }
-    router.push(route)
-  }
 }
 
 async function setQueryStringToStore(route: RouteLocationNormalized): Promise<void> {

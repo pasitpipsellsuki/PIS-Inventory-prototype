@@ -55,16 +55,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useIframe } from "@/stores/Iframe/Iframe"
 import { useProductList } from '@/stores/ProductList/ProductListModule';
 import ComponentInfo from '@/locales/select-product-type.json'
+import { usePermission } from '@/stores/roleAndPermission/PermissionModule';
+import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState';
 
 
 const router = useRouter();
 const storeIframe = useIframe();
 const productListStore = useProductList()
+const permissionStore = usePermission()
 
 function backToProductList() {
   const isPIS = storeIframe.appName === ""
@@ -76,7 +79,7 @@ function backToProductList() {
 }
 
 function navigateToProductListOtherPlatform() {
-  const url = new URL(storeIframe.pageMyProudct as string)
+  const url = new URL(storeIframe.pageMyProduct as string)
   const data = {
     topic: 'pis.product.redirect',
     sender: 'pis.product',
@@ -127,6 +130,10 @@ const cards = [
     productType: 'add-product-type/service'
   },
 ];
+
+onMounted(() => {
+  permissionStore.checkPermission(PermissionListEnum.CREATE)
+});
 
 </script>
 

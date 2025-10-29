@@ -20,7 +20,7 @@
         <div class="buttom-nav-section">
           <div class="nav-tab-bar">
             <ul class="nav-tab-bar-ul">
-              <li class="nav-tab-bar-li" v-for="(item, index) in listNavBar " :key="index"
+              <li class="nav-tab-bar-li" v-for="(item, index) in listNavBar" :key="index"
                 :class="{ 'nav-tab-bar-li-hovered': hoveredItem === listNavBar[index] }" @click="scrollToSection(item)">
                 {{ sectionRefs[item].name }}
               </li>
@@ -114,6 +114,8 @@ import type { ReqProductRequestBody, ReqProductImage } from 'src/entity/Interfac
 
 import { getReqBodyVariantImage, sentEventToParentBrowser } from '@/utils/common';
 import { defaultTemplateAddImage } from '@/utils/defaultValue'
+import { usePermission } from '@/stores/roleAndPermission/PermissionModule';
+import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState';
 
 defineOptions({
   inheritAttrs: false
@@ -126,6 +128,7 @@ const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 const storeIframe = useIframe();
 const productListStore = useProductList()
+const permissionStore = usePermission()
 const toastStore = useToast()
 
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
@@ -169,7 +172,8 @@ onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll);
 });
 
-function initialize() {
+async function initialize() {
+  await permissionStore.checkPermission(PermissionListEnum.CREATE)
   resetTypeCheck()
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
   resetDataInStore()
@@ -251,7 +255,7 @@ function navigateToProductListPIS() {
 }
 
 function navigateToProductListOtherPlatform() {
-  const url = new URL(storeIframe.pageMyProudct as string)
+  const url = new URL(storeIframe.pageMyProduct as string)
   const data = {
     topic: 'pis.product.redirect',
     sender: 'pis.product',
@@ -413,7 +417,7 @@ function onCloseToastAddProduct() {
 
 function openToastSuccess() {
   const otherPlatform = storeIframe.appName;
-  const pageMyProudct = storeIframe.pageMyProudct;
+  const pageMyProudct = storeIframe.pageMyProduct;
 
   if (otherPlatform) {
     redicrectOtherPlatform(pageMyProudct as string);

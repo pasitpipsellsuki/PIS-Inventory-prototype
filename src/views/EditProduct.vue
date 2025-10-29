@@ -20,7 +20,7 @@
         <div class="buttom-nav-section">
           <div class="nav-tab-bar">
             <ul class="nav-tab-bar-ul">
-              <li class="nav-tab-bar-li" v-for="(item, index) in listNavBar " :key="index"
+              <li class="nav-tab-bar-li" v-for="(item, index) in listNavBar" :key="index"
                 :class="{ 'nav-tab-bar-li-hovered': hoveredItem === listNavBar[index] }" @click="scrollToSection(item)">
                 {{ sectionRefs[item].name }}
               </li>
@@ -126,6 +126,8 @@ import type { ProductVariantDetails } from '@/entity/Type/Product/ProductVariant
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 import { getReqBodyVariantImage, sentEventToParentBrowser } from '@/utils/common';
 import { defaultCustomInput, defaultTemplateAddImage } from '@/utils/defaultValue';
+import { usePermission } from '@/stores/roleAndPermission/PermissionModule';
+import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState';
 
 defineOptions({ inheritAttrs: false })
 const router = useRouter();
@@ -135,6 +137,7 @@ const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 const storeIframe = useIframe();
 const productListStore = useProductList()
+const permissionStore = usePermission()
 const toastStore = useToast()
 
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
@@ -182,6 +185,7 @@ onUnmounted(() => {
 const productIdOnEdit = ref(route.params.id);
 
 async function initialize() {
+  await permissionStore.checkPermission(PermissionListEnum.UPDATE)
   basicInfoRefComponent.value?.isvalidateBasicInfoEmpty()
   storeAddProduct.SET_PRODUCT_ITEM_ID_ON_EDIT((Array.isArray(productIdOnEdit.value) ? productIdOnEdit.value[0] : productIdOnEdit.value));
   await getProductById()
@@ -196,9 +200,9 @@ async function getProductById() {
   } catch (error: any) {
     const isNoProductId = error.status === 404
     const isInvalidId = error.status === 400 && error.data.error_code === "invalid_id_format"
-    const productHasDelted = error.status === 409
+    const productHasDeleted = error.status === 409
 
-    if (isNoProductId || isInvalidId || productHasDelted) {
+    if (isNoProductId || isInvalidId || productHasDeleted) {
       isHaveProduct.value = false;
     }
   }

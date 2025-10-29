@@ -6,7 +6,7 @@ export const useIframe = defineStore('iframe', {
       appName: '',
       refId: '',
       pageAddProduct: '',
-      pageMyProudct: ''
+      pageMyProduct: ''
     }
   },
   actions: {
@@ -20,7 +20,7 @@ export const useIframe = defineStore('iframe', {
       this.pageAddProduct = page
     },
     SET_PAGE_MY_PRODUCT(page: string) {
-      this.pageMyProudct = page
+      this.pageMyProduct = page
     }
   }
 })

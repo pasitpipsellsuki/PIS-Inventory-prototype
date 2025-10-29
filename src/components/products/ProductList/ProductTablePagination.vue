@@ -1,13 +1,6 @@
 <template>
   <div class="table-pagination">
-    <div class="item-per-page">
-      <!-- <p id="item-per-page-text">แสดงต่อหน้า :</p>
-      <select disabled="true" class="item-per-page-selection" ref="limitItemPerPage" @change="onSelectLimitItemPerPage">
-        <option value="5">5</option>
-        <option default selected value="10">10</option>
-        <option value="15">15</option>
-      </select> -->
-    </div>
+
 
     <div class="pagination-section">
       <div class="back-navigation">
@@ -40,7 +33,8 @@
     <div class="go-to-page">
       <p id="go-to-page-text">ไปที่หน้า:</p>
 
-      <input type="text" id="go-to-page-input" v-model="goToPageInput" @keydown.enter.exact.prevent="goToPageFromInput" />
+      <input type="text" id="go-to-page-input" v-model="goToPageInput"
+        @keydown.enter.exact.prevent="goToPageFromInput" />
       <button class="go-to-page-button" @click="goToPageFromInput">
         <ssk-icon name="solid-arrow-right" id="arrow-icon"></ssk-icon>
       </button>
@@ -62,20 +56,7 @@ const productListStore = useProductList()
 const route = useRoute()
 const storeIframe = useIframe()
 
-onMounted(async () => {
-  await Initialize()
-})
 
-const Initialize = async () => {
-  setPagination()
-
-  // eslint-disable-next-line no-useless-catch
-  try {
-    await getProductItem()
-  } catch (e) {
-    throw e
-  }
-}
 
 const isPis = storeIframe.appName === ""
 const limit = ref(10)
@@ -182,10 +163,6 @@ const goToPageFromInput = () => {
   }
 }
 
-function onSelectLimitItemPerPage(event: any) {
-  const itemPerPage = parseInt(event.target.value, 10)
-  limitItemPerPage.value = itemPerPage
-}
 
 async function refreshRemoteProductItemData() {
   // eslint-disable-next-line no-useless-catch
