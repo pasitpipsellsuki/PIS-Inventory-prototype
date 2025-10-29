@@ -38,7 +38,19 @@ const storeProductOnEdit = useEditProduct()
 const storeProductList = useProductList()
 const storePermission = usePermission()
 
+async function init() {
+  try {
+    await storePermission.checkPermission(PermissionListEnum.VIEW)
+    await storeProductList.getProductItem(storeProductList.productFilter)
+
+  } catch (e: any) {
+    if (e.message !== 'canceled') {
+      throw e
+    }
+  }
+}
+
 onMounted(() => {
-  storePermission.checkPermission(PermissionListEnum.VIEW)
+  init()
 })
 </script>

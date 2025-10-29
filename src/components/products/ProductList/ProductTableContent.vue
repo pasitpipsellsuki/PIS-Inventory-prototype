@@ -148,7 +148,7 @@
           <span style="font-weight: 500">{{ textProductTableList.DeleteMenuEdit }}</span>
         </p>
         <p class="modal-text-body-content-bottom">
-          {{ textProductTableList.Delete }} <span style="font-weight: 500">{{ deletedProductName }}</span>{{
+          {{ textProductTableList.Delete }} <span style="font-weight: 500">{{ deletedProductName }}</span> {{
             textProductTableList.YesOrNo }}
         </p>
       </template>
@@ -174,7 +174,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { ref, nextTick, onMounted, onBeforeUnmount, onBeforeMount, watch, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { useIframe } from '@/stores/Iframe/Iframe'
@@ -214,6 +214,7 @@ const itemIds = ref([])
 const openedElementsIndex: any = ref([])
 const trackMenu = ref<string>("")
 
+
 const isAllowedUpdate = computed(() => {
   return storePermission.GET_PERMISSION(PermissionListEnum.UPDATE)
 })
@@ -221,12 +222,15 @@ const isAllowedDelete = computed(() => {
   return storePermission.GET_PERMISSION(PermissionListEnum.DELETE)
 })
 
+const menuEditItem = ref<MenuEditItem[]>([])
 
-const menuEditItem: MenuEditItem[] = [
-  { name: textProductTableList.EditMenuTitle, productId: '', iconName: 'outline-pencil-square', action: 'EDIT', isActive: !!isAllowedUpdate.value },
-  { name: textProductTableList.DeleteMenuEdit, productId: '', iconName: 'outline-trash', action: 'DELETE', isActive: !!isAllowedDelete.value }
-]
-
+watchEffect(() => {
+  console.log("EIEI")
+  menuEditItem.value = [
+    { name: textProductTableList.EditMenuTitle, productId: '', iconName: 'outline-pencil-square', action: 'EDIT', isActive: !!isAllowedUpdate.value },
+    { name: textProductTableList.DeleteMenuEdit, productId: '', iconName: 'outline-trash', action: 'DELETE', isActive: !!isAllowedDelete.value }
+  ]
+})
 
 const headTable = [
   textProductTableList.EmptyString,
@@ -439,16 +443,6 @@ async function refreshRemoteProductItemData() {
   }
 }
 
-async function getProducts() {
-  try {
-    await productItemStore.getProductItem(productItemStore.productFilter)
-  } catch (e: any) {
-    if (e.message !== 'canceled') {
-      throw e
-    }
-  }
-}
-
 async function getProductItem() {
   if ((productItemStore.productItemTotal - 1) % 10 === 0) {
     const offsetValue = productItemStore.productItemTotal - 11
@@ -564,11 +558,12 @@ function handleGlobalKeydown(e: KeyboardEvent) {
   }
 }
 
+
+
 onMounted(() => {
   document.addEventListener('click', handleGlobalClick)
   document.addEventListener('keydown', handleGlobalKeydown)
-  storePermission.checkPermission(PermissionListEnum.VIEW)
-  getProducts()
+
 })
 
 onBeforeUnmount(() => {
@@ -885,7 +880,7 @@ td {
     position: absolute;
     top: 24px;
     right: 22px;
-    z-index: 10;
+    z-index: 100;
 
     background-color: white;
     border-radius: 8px;
