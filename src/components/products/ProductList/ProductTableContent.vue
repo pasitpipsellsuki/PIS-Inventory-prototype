@@ -439,6 +439,16 @@ async function refreshRemoteProductItemData() {
   }
 }
 
+async function getProducts() {
+  try {
+    await productItemStore.getProductItem(productItemStore.productFilter)
+  } catch (e: any) {
+    if (e.message !== 'canceled') {
+      throw e
+    }
+  }
+}
+
 async function getProductItem() {
   if ((productItemStore.productItemTotal - 1) % 10 === 0) {
     const offsetValue = productItemStore.productItemTotal - 11
@@ -558,6 +568,7 @@ onMounted(() => {
   document.addEventListener('click', handleGlobalClick)
   document.addEventListener('keydown', handleGlobalKeydown)
   storePermission.checkPermission(PermissionListEnum.VIEW)
+  getProducts()
 })
 
 onBeforeUnmount(() => {
