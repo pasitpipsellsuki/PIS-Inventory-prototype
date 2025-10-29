@@ -1,6 +1,7 @@
 <template>
   <div class="table-pagination">
-
+    <div class="item-per-page">
+    </div>
 
     <div class="pagination-section">
       <div class="back-navigation">
