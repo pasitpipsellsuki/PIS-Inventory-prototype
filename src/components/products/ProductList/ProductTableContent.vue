@@ -174,7 +174,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick, onMounted, onBeforeUnmount, onBeforeMount, watch, watchEffect } from 'vue'
+import { ref, nextTick, onMounted, onBeforeUnmount, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { useIframe } from '@/stores/Iframe/Iframe'
@@ -224,13 +224,7 @@ const isAllowedDelete = computed(() => {
 
 const menuEditItem = ref<MenuEditItem[]>([])
 
-watchEffect(() => {
-  console.log("EIEI")
-  menuEditItem.value = [
-    { name: textProductTableList.EditMenuTitle, productId: '', iconName: 'outline-pencil-square', action: 'EDIT', isActive: !!isAllowedUpdate.value },
-    { name: textProductTableList.DeleteMenuEdit, productId: '', iconName: 'outline-trash', action: 'DELETE', isActive: !!isAllowedDelete.value }
-  ]
-})
+
 
 const headTable = [
   textProductTableList.EmptyString,
@@ -569,6 +563,13 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('click', handleGlobalClick)
   document.removeEventListener('keydown', handleGlobalKeydown)
+})
+
+watchEffect(() => {
+  menuEditItem.value = [
+    { name: textProductTableList.EditMenuTitle, productId: '', iconName: 'outline-pencil-square', action: 'EDIT', isActive: !!isAllowedUpdate.value },
+    { name: textProductTableList.DeleteMenuEdit, productId: '', iconName: 'outline-trash', action: 'DELETE', isActive: !!isAllowedDelete.value }
+  ]
 })
 </script>
 
