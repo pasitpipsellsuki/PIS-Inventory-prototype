@@ -29,7 +29,7 @@ export class FileServiceProvider extends HttpRequest {
 
   static async uploadProductImage(
     file: File,
-    refID: string,
+    ref_id: string,
     onUploadProgress: (progress: number) => void
   ) {
     const instance = this.getInstance()
@@ -42,7 +42,7 @@ export class FileServiceProvider extends HttpRequest {
         'Content-Type': 'multipart/form-data'
       },
       params: {
-        refID,
+        ref_id,
       },
       onUploadProgress: (progressEvent: any) => {
         // Calculate and call the callback with the upload progress
