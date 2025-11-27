@@ -1,6 +1,6 @@
 import axios from 'axios'
 import type { AxiosInstance } from 'axios'
-import { HTTP_REQUEST_TIMEOUT, FILE_SERVICE_API_URL } from '@/utils/constants'
+import { HTTP_REQUEST_TIMEOUT, BASE_API_URL } from '@/utils/constants'
 import HttpRequest from '../http_request'
 
 export class FileServiceProvider extends HttpRequest {
@@ -9,7 +9,7 @@ export class FileServiceProvider extends HttpRequest {
   constructor() {
     super()
     this.axios = axios.create({
-      baseURL: FILE_SERVICE_API_URL,
+      baseURL: BASE_API_URL,
       timeout: HTTP_REQUEST_TIMEOUT,
       withCredentials: true
     })
@@ -36,14 +36,13 @@ export class FileServiceProvider extends HttpRequest {
     const formData = new FormData()
     formData.append('file', file)
 
-    return instance.axios.post(`/upload/private`, formData, {
+    return instance.axios.post(`/upload_file`, formData, {
       headers: {
         ...Object.fromEntries(Object.entries(HttpRequest.getInstanceHeaders())),
         'Content-Type': 'multipart/form-data'
       },
       params: {
         refID,
-        accessMode: 'ACCESS_URL'
       },
       onUploadProgress: (progressEvent: any) => {
         // Calculate and call the callback with the upload progress

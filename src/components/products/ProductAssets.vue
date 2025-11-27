@@ -195,7 +195,7 @@ function updateProgressBarTemplateToImageRespone(newId: number, response: any, i
       id_index: newId,
       id: response.data.fileRecordId,
       content: 'item-image-template',
-      image_url: `${response.data.fileAccessURL}&refID=${storeIframe.refId}`,
+      image_url: `${response.data.fileAccessURL}`,
     };
   }
 }
