@@ -193,9 +193,9 @@ function updateProgressBarTemplateToImageRespone(newId: number, response: any, i
   if (progressBarTemplateIndex !== -1) {
     items[progressBarTemplateIndex] = {
       id_index: newId,
-      id: response.data.fileRecordId,
+      id: response.fileRecordId,
       content: 'item-image-template',
-      image_url: `${response.data.fileAccessURL}`,
+      image_url: `${response.fileAccessURL}`,
     };
   }
 }
@@ -258,7 +258,10 @@ function handleUploadSuccess(store: AddProductStore | EditProductStore, newId: n
   if (items.value.length < 9) {
     items.value.push({ ...defaultTemplateAddImage });
   }
-  updateProgressBarTemplateToImageRespone(newId, response, items.value);
+  updateProgressBarTemplateToImageRespone(newId, {
+    fileRecordId: response.fileRecordId,
+    fileAccessURL: response.fileAccessURL
+  }, items.value);
   setImageToStore()
 }
 
