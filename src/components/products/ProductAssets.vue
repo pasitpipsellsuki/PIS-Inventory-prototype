@@ -193,7 +193,7 @@ function updateProgressBarTemplateToImageRespone(newId: number, response: any, i
   if (progressBarTemplateIndex !== -1) {
     items[progressBarTemplateIndex] = {
       id_index: newId,
-      id: response.fileRecordId,
+      id: response.fileRecordId.toString(),
       content: 'item-image-template',
       image_url: `${response.fileAccessURL}`,
     };
