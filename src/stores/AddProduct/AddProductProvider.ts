@@ -40,9 +40,54 @@ export class AddProductProvider extends HttpRequest {
     return this.instance
   }
 
+  // static async addProduct(body: any) {
+  //   const instance = this.getInstance()
+  //   return instance.axios.post('/products', body)
+  // }
+
   static async addProduct(body: any) {
     const instance = this.getInstance()
-    return instance.axios.post('/products', body)
+
+    // ------------------------------
+    // 1) LOG BODY ก่อนยิง API
+    // ------------------------------
+    console.log("--------------------------------------------------------")
+    console.log("[ADD PRODUCT] START")
+    console.log("[ADD PRODUCT] URL =", instance.axios.defaults.baseURL + "/products")
+    console.log("[ADD PRODUCT] BODY =", JSON.stringify(body, null, 2))
+
+    // ------------------------------
+    // 2) LOG HEADERS ที่ใช้จริง
+    // ------------------------------
+    console.log("[ADD PRODUCT] HEADERS =", instance.axios.defaults.headers)
+
+    try {
+      const resp = await instance.axios.post('/products', body)
+
+      // ------------------------------
+      // 3) LOG RESPONSE RAW
+      // ------------------------------
+      console.log("[ADD PRODUCT] RESPONSE RAW =", resp)
+      console.log("[ADD PRODUCT] RESPONSE DATA =", resp.data)
+      console.log("--------------------------------------------------------")
+
+      return resp
+    } catch (error: any) {
+      console.log("--------------------------------------------------------")
+      console.error("[ADD PRODUCT] ERROR =", error)
+
+      if (error.response) {
+        console.error("[ADD PRODUCT] STATUS =", error.response.status)
+        console.error("[ADD PRODUCT] ERROR DATA =", error.response.data)
+      } else if (error.request) {
+        console.error("[ADD PRODUCT] NO RESPONSE", error.request)
+      } else {
+        console.error("[ADD PRODUCT] UNKNOWN ERROR", error.message)
+      }
+
+      console.log("--------------------------------------------------------")
+      throw error
+    }
   }
 
   static async editProduct(body: any, id: string) {

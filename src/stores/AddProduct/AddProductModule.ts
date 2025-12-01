@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { AddProductProvider } from './AddProductProvider'
 import type { AddProductState } from '@/entity/Interface/PiniaStore/AddProductState'
 import { FileServiceProvider } from '../FileService/FileServiceProvider'
+import HttpRequest from '../http_request'
 
 export const useAddProduct = defineStore('add-product', {
   state: (): AddProductState =>
@@ -32,6 +33,7 @@ export const useAddProduct = defineStore('add-product', {
   }),
   actions: {
     async addProduct(body: any) {
+      console.log("[ADD PRODUCT BODY]", JSON.stringify(body, null, 2))
       try {
         const resp = await AddProductProvider.addProduct(body)
         return resp.data
@@ -70,23 +72,73 @@ export const useAddProduct = defineStore('add-product', {
       }
     },
     async uploadProductImage(productImage: File, refId: string, index: number) {
-      try {
-        let uploadProgress = 0
+      console.log("----------------------------------------------------------");
+      console.log(`[UPLOAD] START index=${index}`);
+      console.log(`[UPLOAD] file=`, productImage);
+      console.log(`[UPLOAD] file.name= ${productImage.name}`);
+      console.log(`[UPLOAD] file.size= ${productImage.size}`);
+      console.log(`[UPLOAD] refId= ${refId}`);
+      console.log(`[UPLOAD] store.isOnUploadImage before=`, this.isOnUploadImage);
+      console.log("----------------------------------------------------------");
 
-        const resp = await FileServiceProvider.uploadProductImage(productImage, refId, (progress) => {
-          // Callback function to update the progress
-          uploadProgress = progress
-          this.SET_PRODUCT_IMAGE_STATUS_PERCENTS(uploadProgress, index)
-          this.SET_IS_ON_UPLOAD_IMAGE(true)
-        })
-        return resp.data
-      } catch (err: any) {
-        if (err.response?.data) {
-          const code = err.response?.data.error_code
-          const message = err.response?.data.error
-          throw new Error(`unknown error: ${message} code : ${code}`)
+      try {
+        let uploadProgress = 0;
+
+        // 1) Log Axios config ก่อนยิงจริง
+        const headers = Object.fromEntries(Object.entries(HttpRequest.getInstanceHeaders()));
+        console.log("[UPLOAD] Axios headers=", headers);
+        console.log("[UPLOAD] Axios baseURL=", FileServiceProvider.getInstance().axios.defaults.baseURL);
+
+        const resp = await FileServiceProvider.uploadProductImage(
+          productImage,
+          refId,
+          (progress) => {
+            uploadProgress = progress;
+            console.log(`[UPLOAD] PROGRESS index=${index}: ${uploadProgress}%`);
+
+            this.SET_PRODUCT_IMAGE_STATUS_PERCENTS(uploadProgress, index);
+            this.SET_IS_ON_UPLOAD_IMAGE(true);
+          }
+        );
+
+        // 2) RAW Response — ตอนนี้ resp คือ object ตรง ๆ
+        console.log("[UPLOAD] RAW response:", resp);
+
+        // 3) ตรวจสอบ field
+        if (!resp) {
+          console.error("[UPLOAD] ERROR: response = undefined !!!");
+        } else {
+          console.log("[UPLOAD] response.fileRecordId =", resp);
+          // console.log("[UPLOAD] response.fileAccessURL =", resp.fileAccessURL);
         }
-        throw new Error(`unknown error: ${err}`)
+
+        console.log(`[UPLOAD] SUCCESS index=${index}`);
+        console.log("----------------------------------------------------------");
+
+        return resp; // return object ตรง ๆ ไม่ต้อง .data อีกแล้ว
+
+      } catch (err: any) {
+        console.log("----------------------------------------------------------");
+        console.error(`[UPLOAD] ERROR index=${index}:`, err);
+
+        // log axios error ครบทุกแนว
+        if (err.response) {
+          console.error("[UPLOAD] ERROR: err.response =", err.response);
+          console.error("[UPLOAD] ERROR: err.response.data =", err.response.data);
+          console.error("[UPLOAD] ERROR: err.response.status =", err.response.status);
+        } else if (err.request) {
+          console.error("[UPLOAD] ERROR: No response from server");
+          console.error("[UPLOAD] ERROR: err.request =", err.request);
+        } else {
+          console.error("[UPLOAD] ERROR: message =", err.message);
+        }
+        console.log("----------------------------------------------------------");
+
+        if (err.response?.data) {
+          throw new Error(`unknown error: ${err.response.data.error} code : ${err.response.data.error_code}`);
+        }
+
+        throw new Error(`unknown error: ${err}`);
       }
     },
     SET_PRODUCT_NAME(value: string) {

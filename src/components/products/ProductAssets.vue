@@ -99,6 +99,7 @@ import { findIndexByKey } from '@/utils/common'
 import { defaultTemplateAddImage } from '@/utils/defaultValue'
 import { generateRandomNumberInRange } from '@/utils/ProductAssets/generateRandomThreeDigitNumber'
 import { useIframe } from '@/stores/Iframe/Iframe'
+import { CLOUD_FRONT_PATH } from '@/utils/constants'
 
 const { imageItems, onEdit } = defineProps(['imageItems', 'onEdit']);
 const emit = defineEmits(['onDeleteImage']);
@@ -149,35 +150,120 @@ const openFileDialogReUpload = (index: number) => {
   }
 };
 
+// async function handleFileUpload($event: Event, isReUpload: boolean) {
+//   const selectedFile = $event.target as HTMLInputElement;
+
+//   if (selectedFile && selectedFile.files) {
+//     if (!validateSelectedFile(selectedFile)) {
+//       handleInvalidFileType(items.value);
+//       setThumbnailImageId()
+//       validateProductImages()
+//       return;
+//     }
+
+//     const uploadFunctionModule = onEdit ? storeEditProduct.uploadProductImageOnEdit : storeAddProduct.uploadProductImage;
+//     const indexOnUpload = isReUpload ? itemIndexReUpload.value : itemIndexUpload.value;
+//     const store = onEdit ? storeEditProduct : storeAddProduct;
+//     let newId = generateUniqueIdIndex(items.value);
+
+//     addUploadProgressTemplate(items, newId, isReUpload, itemIndexReUpload);
+//     try {
+//       const response = await uploadFunctionModule(selectedFile.files[0], storeIframe.refId, indexOnUpload);
+//       handleUploadSuccess(store, newId, response);
+//     } catch (error) {
+//       handleUploadError(store, newId);
+//     }
+
+//     setThumbnailImageId()
+//     validateProductImages()
+//   }
+//   setStatusHasInteractAssets()
+// }
+
 async function handleFileUpload($event: Event, isReUpload: boolean) {
+  console.log("[FILE UPLOAD] ---------------- START ----------------");
+
   const selectedFile = $event.target as HTMLInputElement;
+  console.log("[FILE UPLOAD] selectedFile =", selectedFile);
 
   if (selectedFile && selectedFile.files) {
+    console.log("[FILE UPLOAD] Files detected =", selectedFile.files);
+
+    // Validate file
+    console.log("[FILE UPLOAD] Step 1: Validate selected file");
     if (!validateSelectedFile(selectedFile)) {
+      console.warn("[FILE UPLOAD] ❌ Invalid file type");
       handleInvalidFileType(items.value);
-      setThumbnailImageId()
-      validateProductImages()
+
+      console.log("[FILE UPLOAD] Reset thumbnail & validate images");
+      setThumbnailImageId();
+      validateProductImages();
       return;
     }
+    console.log("[FILE UPLOAD] ✅ File validated OK");
 
-    const uploadFunctionModule = onEdit ? storeEditProduct.uploadProductImageOnEdit : storeAddProduct.uploadProductImage;
+    // Determine which store function to use
+    const uploadFunctionModule = onEdit
+      ? storeEditProduct.uploadProductImageOnEdit
+      : storeAddProduct.uploadProductImage;
+    console.log("[FILE UPLOAD] uploadFunctionModule =", uploadFunctionModule.name);
+
     const indexOnUpload = isReUpload ? itemIndexReUpload.value : itemIndexUpload.value;
-    const store = onEdit ? storeEditProduct : storeAddProduct;
-    let newId = generateUniqueIdIndex(items.value);
+    console.log("[FILE UPLOAD] indexOnUpload =", indexOnUpload);
 
+    const store = onEdit ? storeEditProduct : storeAddProduct;
+    console.log("[FILE UPLOAD] store =", onEdit ? "EDIT MODE" : "CREATE MODE");
+
+    // Generate temp ID
+    let newId = generateUniqueIdIndex(items.value);
+    console.log("[FILE UPLOAD] new generated temp id =", newId);
+
+    // Add upload template
+    console.log("[FILE UPLOAD] Step 2: Add upload progress template");
     addUploadProgressTemplate(items, newId, isReUpload, itemIndexReUpload);
+    console.log("[FILE UPLOAD] Upload template added");
+
+    // Upload file
     try {
-      const response = await uploadFunctionModule(selectedFile.files[0], storeIframe.refId, indexOnUpload);
+      console.log("[FILE UPLOAD] Step 3: Uploading file...");
+
+      console.log("[FILE UPLOAD] Upload params:", {
+        file: selectedFile.files[0],
+        refId: storeIframe.refId,
+        indexOnUpload,
+      });
+
+      const response = await uploadFunctionModule(
+        selectedFile.files[0],
+        storeIframe.refId,
+        indexOnUpload
+      );
+
+      console.log("[FILE UPLOAD] ✅ UPLOAD SUCCESS:", response);
+
+      // Handle success
+      console.log("[FILE UPLOAD] Step 4: Handle upload success");
       handleUploadSuccess(store, newId, response);
+
     } catch (error) {
+      console.error("[FILE UPLOAD] ❌ UPLOAD FAILED:", error);
+
+      console.log("[FILE UPLOAD] Step 4: Handle upload error");
       handleUploadError(store, newId);
     }
 
-    setThumbnailImageId()
-    validateProductImages()
+    // Set thumbnail & validate
+    console.log("[FILE UPLOAD] Step 5: Updating thumbnail & validation");
+    setThumbnailImageId();
+    validateProductImages();
   }
-  setStatusHasInteractAssets()
+
+  console.log("[FILE UPLOAD] Step 6: Set interaction status");
+  setStatusHasInteractAssets();
+
+  console.log("[FILE UPLOAD] ---------------- END ----------------");
 }
+
 
 function removeTemplateByContent(content: string, items: ImageItem[]) {
   const templateIndex = findIndexByKey(items, "content", content)
@@ -187,18 +273,43 @@ function removeTemplateByContent(content: string, items: ImageItem[]) {
   }
 }
 
+// function updateProgressBarTemplateToImageRespone(newId: number, response: any, items: ImageItem[]) {
+//   const progressBarTemplateIndex = findIndexByKey(items, "id_index", newId)
+
+//   if (progressBarTemplateIndex !== -1) {
+//     items[progressBarTemplateIndex] = {
+//       id_index: newId,
+//       id: response.fileRecordId.toString(),
+//       content: 'item-image-template',
+//       image_url: `${response.fileAccessURL}`,
+//     };
+//   }
+// }
+
 function updateProgressBarTemplateToImageRespone(newId: number, response: any, items: ImageItem[]) {
-  const progressBarTemplateIndex = findIndexByKey(items, "id_index", newId)
+  console.log("[DEBUG] updateProgressBarTemplateToImageRespone response =", response);
+
+  const progressBarTemplateIndex = findIndexByKey(items, "id_index", newId);
 
   if (progressBarTemplateIndex !== -1) {
+    // รองรับหลายชั้นของ response
+    const fileRecordId = response?.fileRecordId ?? response?.response?.data?.fileRecordId;
+    const filePathURL = response?.filePathURL ?? response?.response?.data?.filePathURL;
+
+    console.log("[DEBUG] fileRecordId =", fileRecordId);
+    console.log("[DEBUG] filePathURL =", filePathURL);
+
     items[progressBarTemplateIndex] = {
       id_index: newId,
-      id: response.fileRecordId.toString(),
+      id: fileRecordId?.toString() ?? "",
       content: 'item-image-template',
-      image_url: `${response.fileAccessURL}`,
+      image_url: filePathURL ? `${CLOUD_FRONT_PATH}${filePathURL}` : "",
     };
+  } else {
+    console.warn("[DEBUG] progressBarTemplateIndex not found for newId =", newId);
   }
 }
+
 
 function addUploadProgressTemplate(
   items: Ref<any[]>,
@@ -252,18 +363,55 @@ function setImageToStore() {
   storeAddProduct.SET_PRODUCT_IMAGE(filterImage)
 }
 
+
+// function handleUploadSuccess(store: AddProductStore | EditProductStore, newId: number, response: any) {
+//   removeTemplateByContent('add-image-template', items.value);
+//   store.SET_IS_ON_UPLOAD_IMAGE(false);
+//   if (items.value.length < 9) {
+//     items.value.push({ ...defaultTemplateAddImage });
+//   }
+//   updateProgressBarTemplateToImageRespone(newId, {
+//     fileRecordId: response.fileRecordId,
+//     fileAccessURL: response.fileAccessURL
+//   }, items.value);
+//   setImageToStore()
+// }
+
 function handleUploadSuccess(store: AddProductStore | EditProductStore, newId: number, response: any) {
+  console.log("[SUCCESS] ---------------- handleUploadSuccess START ----------------");
+
+  console.log("[SUCCESS] newId =", newId);
+  console.log("[SUCCESS] response =", response);
+
+  console.log("[SUCCESS] Step 1: removeTemplateByContent");
   removeTemplateByContent('add-image-template', items.value);
+
+  console.log("[SUCCESS] Step 2: SET_IS_ON_UPLOAD_IMAGE = false");
   store.SET_IS_ON_UPLOAD_IMAGE(false);
+
+  console.log("[SUCCESS] Step 3: items length =", items.value.length);
   if (items.value.length < 9) {
+    console.log("[SUCCESS] Step 3.1: add defaultTemplateAddImage");
     items.value.push({ ...defaultTemplateAddImage });
   }
+
+  console.log("[SUCCESS] Step 4: Prepare update template params");
+  const { fileRecordId, filePathURL } = response.response.data;
+  console.log("[SUCCESS] fileRecordId =", fileRecordId);
+  console.log("[SUCCESS] filePathURL =", filePathURL);
+
+  console.log("[SUCCESS] Step 4: updateProgressBarTemplateToImageRespone");
   updateProgressBarTemplateToImageRespone(newId, {
-    fileRecordId: response.fileRecordId,
-    fileAccessURL: response.fileAccessURL
+    fileRecordId,
+    filePathURL
   }, items.value);
-  setImageToStore()
+
+  console.log("[SUCCESS] Step 5: setImageToStore()");
+  setImageToStore();
+
+  console.log("[SUCCESS] ---------------- handleUploadSuccess END ----------------");
 }
+
 
 const handleUploadError = (store: AddProductStore | EditProductStore, itemIndexUpload: number) => {
   removeTemplateByContent('add-image-template', items.value);
