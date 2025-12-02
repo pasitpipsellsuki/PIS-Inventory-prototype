@@ -28,7 +28,8 @@ export const useEditProduct = defineStore('edit-product', {
           id_index: 0,
           id: '',
           content: '',
-          image_url: ''
+          image_url: '',
+          rawPath: ''
         }
       ],
       productName: '',
@@ -60,6 +61,7 @@ export const useEditProduct = defineStore('edit-product', {
     async editProduct(body: any, productId: string) {
       try {
         const resp = await EditProductProvider.editProduct(body, productId)
+        console.log(`[EDIT PRODUCT][RESPONSE]:`, resp)
         return resp.data
       } catch (err: any) {
         throw { data: err.response?.data, status: err.response?.status }
@@ -79,8 +81,9 @@ export const useEditProduct = defineStore('edit-product', {
             this.SET_IS_ON_UPLOAD_IMAGE(true)
           }
         )
+        console.log(`[EDIT PRODUCT][UPLOAD]:`, resp)
 
-        return resp.data
+        return resp
       } catch (err: any) {
         if (err.response?.data) {
           const code = err.response?.data.error_code
@@ -90,40 +93,123 @@ export const useEditProduct = defineStore('edit-product', {
         throw new Error(`unknown error: ${err}`)
       }
     },
+    // async getProductItemById(id: string, refId: string) {
+    //   try {
+    //     this.SET_PRODUCT_ITEM_BY_ID([])
+    //     const resp = await EditProductProvider.getProductById(id, refId)
+
+    //     this.SET_SKU_RUNNING_NUMBER_TEMP(resp.data.sku_running_number)
+
+    //     const productVariantOption = resp.data.variant_option.map((data: any, index: number) => ({
+    //       _id: index,
+    //       variant: data.key || '',
+    //       subVariant: data.values || []
+    //     })) as VariantItems[]
+
+    //     const ProductVariantDetail: ProductVariantDetails = resp.data.variant.map(
+    //       (variant: respVariant) => ({
+    //         ...variant,
+    //         images: [
+    //           {
+    //             id: variant.images[0]?.id ? variant.images[0].id : '',
+    //             image_url: variant.images[0]?.image_url ? variant.images[0].image_url : '',
+    //             images_index: variant.images[0]?.images_index ? variant.images[0].images_index : 0
+    //           }
+    //         ]
+    //       })
+    //     )
+
+    //     const results = {
+    //       id: resp.data.id,
+    //       productImage: resp.data.images.map((data: any, index: number) => ({
+    //         id_index: index,
+    //         id: data.id,
+    //         content: 'item-image-template',
+    //         image_url: data.image_url
+    //       })),
+    //       productName: resp.data.name,
+    //       productCode: resp.data.code,
+    //       productSKU: resp.data.sku,
+    //       productDescription: resp.data.description,
+    //       productPrice: resp.data.price.toString(),
+    //       productType: resp.data.type,
+    //       productDate: resp.data.created_at,
+    //       productVariantOption: productVariantOption,
+    //       productVariantDetails: ProductVariantDetail,
+    //       productAction: '',
+    //       productBarcode: resp.data.barcode,
+    //       productStock: resp.data.stock,
+    //       productSetting: resp.data.customer_inputs,
+    //       productTags: resp.data.tags,
+    //       productUnit: resp.data.unit,
+    //       productStatus: resp.data.status,
+    //       refId: resp.data.ref_id
+    //     }
+    //     this.SET_PRODUCT_ITEM_BY_ID(results)
+
+    //     this.SET_PRODUCT_PRICE(resp.data.price.toString())
+    //     this.SET_PRODUCT_BARCODE(resp.data.barcode)
+    //     this.SET_PRODUCT_STOCK(resp.data.stock)
+    //   } catch (err: any) {
+    //     throw { data: err.response?.data, status: err.response?.status }
+    //   }
+    // },
+
     async getProductItemById(id: string, refId: string) {
       try {
+        console.log(`[GET PRODUCT] Start fetching product id=${id}, refId=${refId}`)
+
         this.SET_PRODUCT_ITEM_BY_ID([])
+
         const resp = await EditProductProvider.getProductById(id, refId)
+        console.log(`[GET PRODUCT] Response:`, resp.data)
 
         this.SET_SKU_RUNNING_NUMBER_TEMP(resp.data.sku_running_number)
+        console.log(`[GET PRODUCT] SKU running number temp set: ${resp.data.sku_running_number}`)
 
-        const productVariantOption = resp.data.variant_option.map((data: any, index: number) => ({
-          _id: index,
-          variant: data.key || '',
-          subVariant: data.values || []
-        })) as VariantItems[]
+        // Map variant option
+        const productVariantOption = resp.data.variant_option.map((data: any, index: number) => {
+          const option = {
+            _id: index,
+            variant: data.key || '',
+            subVariant: data.values || []
+          }
+          console.log(`[GET PRODUCT] Variant Option[${index}]:`, option)
+          return option
+        }) as VariantItems[]
 
-        const ProductVariantDetail: ProductVariantDetails = resp.data.variant.map(
-          (variant: respVariant) => ({
+        // Map variant details
+        const productVariantDetail: ProductVariantDetails = resp.data.variant.map((variant: respVariant, idx: number) => {
+          const detail = {
             ...variant,
             images: [
               {
-                id: variant.images[0]?.id ? variant.images[0].id : '',
-                image_url: variant.images[0]?.image_url ? variant.images[0].image_url : '',
-                images_index: variant.images[0]?.images_index ? variant.images[0].images_index : 0
+                id: variant.images[0]?.id || '',
+                image_url: variant.images[0]?.image_url || '',
+                images_index: variant.images[0]?.images_index || 0
               }
             ]
-          })
-        )
+          }
+          console.log(`[GET PRODUCT] Variant Detail[${idx}]:`, detail)
+          return detail
+        })
 
-        const results = {
-          id: resp.data.id,
-          productImage: resp.data.images.map((data: any, index: number) => ({
+        // Map product images
+        const productImages = resp.data.images.map((data: any, index: number) => {
+          const img = {
             id_index: index,
             id: data.id,
             content: 'item-image-template',
-            image_url: data.image_url
-          })),
+            image_url: data.image_url,
+            rawPath: data.image_url // เพิ่ม rawPath เพื่อไม่ให้ undefined
+          }
+          console.log(`[GET PRODUCT] Product Image[${index}]:`, img)
+          return img
+        })
+
+        const results = {
+          id: resp.data.id,
+          productImage: productImages,
           productName: resp.data.name,
           productCode: resp.data.code,
           productSKU: resp.data.sku,
@@ -132,7 +218,7 @@ export const useEditProduct = defineStore('edit-product', {
           productType: resp.data.type,
           productDate: resp.data.created_at,
           productVariantOption: productVariantOption,
-          productVariantDetails: ProductVariantDetail,
+          productVariantDetails: productVariantDetail,
           productAction: '',
           productBarcode: resp.data.barcode,
           productStock: resp.data.stock,
@@ -142,12 +228,19 @@ export const useEditProduct = defineStore('edit-product', {
           productStatus: resp.data.status,
           refId: resp.data.ref_id
         }
+
+        console.log(`[GET PRODUCT] Mapped Result:`, results)
+
         this.SET_PRODUCT_ITEM_BY_ID(results)
+        console.log(`[GET PRODUCT] productItemById state updated`)
 
         this.SET_PRODUCT_PRICE(resp.data.price.toString())
         this.SET_PRODUCT_BARCODE(resp.data.barcode)
         this.SET_PRODUCT_STOCK(resp.data.stock)
+        console.log(`[GET PRODUCT] Price, Barcode, Stock updated`)
+
       } catch (err: any) {
+        console.error(`[GET PRODUCT] Error fetching product id=${id}`, err)
         throw { data: err.response?.data, status: err.response?.status }
       }
     },

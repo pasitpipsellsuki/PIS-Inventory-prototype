@@ -99,7 +99,7 @@ import { findIndexByKey } from '@/utils/common'
 import { defaultTemplateAddImage } from '@/utils/defaultValue'
 import { generateRandomNumberInRange } from '@/utils/ProductAssets/generateRandomThreeDigitNumber'
 import { useIframe } from '@/stores/Iframe/Iframe'
-import { CLOUD_FRONT_PATH } from '@/utils/constants'
+import { mapFilePathToFullURL } from '@/utils/mappedFilePath'
 
 const { imageItems, onEdit } = defineProps(['imageItems', 'onEdit']);
 const emit = defineEmits(['onDeleteImage']);
@@ -239,11 +239,14 @@ async function handleFileUpload($event: Event, isReUpload: boolean) {
         indexOnUpload
       );
 
-      console.log("[FILE UPLOAD] ✅ UPLOAD SUCCESS:", response);
+      const { data } = response;
+      console.log("[FILE UPLOAD] ✅ UPLOAD SUCCESS 1:", data);
+
+      console.log("[FILE UPLOAD] ✅ UPLOAD SUCCESS 2:", response);
 
       // Handle success
       console.log("[FILE UPLOAD] Step 4: Handle upload success");
-      handleUploadSuccess(store, newId, response);
+      handleUploadSuccess(store, newId, data);
 
     } catch (error) {
       console.error("[FILE UPLOAD] ❌ UPLOAD FAILED:", error);
@@ -292,19 +295,14 @@ function updateProgressBarTemplateToImageRespone(newId: number, response: any, i
   const progressBarTemplateIndex = findIndexByKey(items, "id_index", newId);
 
   if (progressBarTemplateIndex !== -1) {
-    // รองรับหลายชั้นของ response
-    const fileRecordId = response?.fileRecordId ?? response?.response?.data?.fileRecordId;
-    const filePathURL = response?.filePathURL ?? response?.response?.data?.filePathURL;
-
-    console.log("[DEBUG] fileRecordId =", fileRecordId);
-    console.log("[DEBUG] filePathURL =", filePathURL);
-
     items[progressBarTemplateIndex] = {
       id_index: newId,
-      id: fileRecordId?.toString() ?? "",
+      id: response.fileRecordId.toString(),
       content: 'item-image-template',
-      image_url: filePathURL ? `${CLOUD_FRONT_PATH}${filePathURL}` : "",
+      rawPath: response.filePathURL,
+      image_url: mapFilePathToFullURL(response.filePathURL),
     };
+    console.log("[DEBUG] New item data =", items[progressBarTemplateIndex]);
   } else {
     console.warn("[DEBUG] progressBarTemplateIndex not found for newId =", newId);
   }
@@ -345,22 +343,52 @@ function validateSelectedFile(selectedFile: HTMLInputElement | null): boolean {
   return true;
 }
 
+// function getFilterImage(): ProductImage[] {
+//   return items.value.filter(image => image.id != "").map(image => ({
+//     id: image.id,
+//     image_url: (image.rawPath || image.image_url) as string
+//   }))
+// }
+
+// function setImageToStore() {
+//   const filterImage = getFilterImage()
+//   if (onEdit) {
+//     storeEditProduct.SET_PRODUCT_IMAGE_ON_EDIT(filterImage)
+//     storeEditProduct.SET_PRODUCT_IMAGE(filterImage)
+//     return
+//   }
+
+//   storeAddProduct.SET_PRODUCT_IMAGE(filterImage)
+// }
+
 function getFilterImage(): ProductImage[] {
-  return items.value.filter(image => image.id != "").map(image => ({
-    id: image.id,
-    image_url: image.image_url as string
-  }))
+  const filtered = items.value
+    .filter(image => image.id != "")
+    .map(image => ({
+      id: image.id,
+      image_url: (image.rawPath || image.image_url) as string
+    }));
+
+  console.log("[getFilterImage] items.value =", items.value);
+  console.log("[getFilterImage] filtered =", filtered);
+
+  return filtered;
 }
 
 function setImageToStore() {
-  const filterImage = getFilterImage()
+  const filterImage = getFilterImage();
+
+  console.log("[setImageToStore] filterImage =", filterImage);
+
   if (onEdit) {
-    storeEditProduct.SET_PRODUCT_IMAGE_ON_EDIT(filterImage)
-    storeEditProduct.SET_PRODUCT_IMAGE(filterImage)
-    return
+    console.log("[setImageToStore] EDIT MODE: updating storeEditProduct");
+    storeEditProduct.SET_PRODUCT_IMAGE_ON_EDIT(filterImage);
+    storeEditProduct.SET_PRODUCT_IMAGE(filterImage);
+    return;
   }
 
-  storeAddProduct.SET_PRODUCT_IMAGE(filterImage)
+  console.log("[setImageToStore] ADD MODE: updating storeAddProduct");
+  storeAddProduct.SET_PRODUCT_IMAGE(filterImage);
 }
 
 
@@ -396,7 +424,7 @@ function handleUploadSuccess(store: AddProductStore | EditProductStore, newId: n
   }
 
   console.log("[SUCCESS] Step 4: Prepare update template params");
-  const { fileRecordId, filePathURL } = response.response.data;
+  const { fileRecordId, filePathURL } = response;
   console.log("[SUCCESS] fileRecordId =", fileRecordId);
   console.log("[SUCCESS] filePathURL =", filePathURL);
 
@@ -419,13 +447,13 @@ const handleUploadError = (store: AddProductStore | EditProductStore, itemIndexU
   if (items.value.length < 9) {
     const progressBarTemplateIndex = findIndexByKey(items.value, "id_index", itemIndexUpload)
     if (progressBarTemplateIndex !== -1) {
-      items.value[progressBarTemplateIndex] = { id_index: itemIndexUpload, id: '', content: 'error-image-template', image_url: '' };
+      items.value[progressBarTemplateIndex] = { id_index: itemIndexUpload, id: '', content: 'error-image-template', image_url: '', rawPath: '' };
     }
     items.value.push({ ...defaultTemplateAddImage });
   } else {
     const progressBarTemplateIndex = findIndexByKey(items.value, "id_index", itemIndexUpload)
     if (progressBarTemplateIndex !== -1) {
-      items.value[progressBarTemplateIndex] = { id_index: itemIndexUpload, id: '', content: 'error-image-template', image_url: '' };
+      items.value[progressBarTemplateIndex] = { id_index: itemIndexUpload, id: '', content: 'error-image-template', image_url: '', rawPath: '' };
     }
     const addImageTemplateIndex = findIndexByKey(items.value, "content", "add-image-template")
     if (addImageTemplateIndex != -1) {
@@ -437,7 +465,7 @@ const handleUploadError = (store: AddProductStore | EditProductStore, itemIndexU
 const handleInvalidFileType = (itemsValue: ImageItem[]) => {
   if (itemsValue.length < 9) {
     const newId = generateUniqueIdIndex(itemsValue);
-    itemsValue.splice(-1, 0, { id_index: newId, id: '', content: 'error-image-template', image_url: '' });
+    itemsValue.splice(-1, 0, { id_index: newId, id: '', content: 'error-image-template', image_url: '', rawPath: '' });
   }
   else {
     const addImageTemplateIndex = findIndexByKey(items.value, "content", "add-image-template")
@@ -446,7 +474,7 @@ const handleInvalidFileType = (itemsValue: ImageItem[]) => {
     }
     const newId = generateUniqueIdIndex(itemsValue);
     if (addImageTemplateIndex != -1) {
-      itemsValue.splice(addImageTemplateIndex, 0, { id_index: newId, id: '', content: 'error-image-template', image_url: '' });
+      itemsValue.splice(addImageTemplateIndex, 0, { id_index: newId, id: '', content: 'error-image-template', image_url: '', rawPath: '' });
     }
   }
 };
@@ -476,7 +504,7 @@ async function deleteImage(index: number, imageId: string) {
 
   if (items.value.length < 9 && !items.value.some(item => item.content === 'add-image-template')) {
     const newId = generateUniqueIdIndex(items.value);
-    items.value.push({ id_index: newId, id: '', content: 'add-image-template', image_url: '' });
+    items.value.push({ id_index: newId, id: '', content: 'add-image-template', image_url: '', rawPath: '' });
   }
 
   updateVariantImagesOnDeleteImage(imageId)
@@ -555,16 +583,19 @@ function updateVariantImagesOnDeleteImage(imageId: string) {
   updateVariantImages(storeVarinat, imageId);
 }
 
-function getBackgroundStyle(item: ImageItem): any | undefined {
+function getBackgroundStyle(item: ImageItem): Record<string, string> {
+  const path = item.image_url || ''; // ใช้ empty string ถ้า undefined
+
   return {
     position: 'relative',
-    backgroundImage: `url('${item.image_url}')`,
+    backgroundImage: path ? `url('${mapFilePathToFullURL(path)}')` : 'none',
     backgroundRepeat: 'no-repeat',
-    backgroundSize: item.image_url ? '100% 100%' : '100% 100%',
+    backgroundSize: path ? '100% 100%' : 'auto',
     overflow: 'hidden',
-    zIndex: 1,
+    zIndex: '1',
   };
 }
+
 
 function getImageContainerClass(item: ImageItem, index: number) {
   return {
@@ -607,7 +638,7 @@ function onCloseReUploadImageTemplate(idIndex: number) {
   const addImageTemplateIndex = findIndexByKey(items.value, "content", "add-image-template")
   if (addImageTemplateIndex === -1) {
     const newId = calculateNextIdIndex(items.value);
-    items.value.push({ id_index: newId, id: '', content: 'add-image-template', image_url: '' });
+    items.value.push({ id_index: newId, id: '', content: 'add-image-template', image_url: '', rawPath: '' });
   }
   setThumbnailImageId()
   updateVariantImagesOnSwapImage()

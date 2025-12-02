@@ -25,7 +25,8 @@
                 <input type="checkbox" v-model="itemIds" @click="select" :value="data" />
               </div>
               <div v-if="columnIndex === 'productImage'" class="image-container">
-                <img :src="data || '/UploadImage.png'" alt="Product Image" class="fit-image" />
+                <img :src="data ? mapFilePathToFullURL(data) : '/UploadImage.png'" alt="Product Image"
+                  class="fit-image" />
               </div>
               <div v-if="columnIndex === 'productName'" class="product-name-container">
                 <div class="product-detail-container">
@@ -109,8 +110,9 @@
 
               <div class="image-container" v-if="columnIndex === 'productImage'" style="padding-left: 10px">
                 <IconVector450 style="margin-top: -25px; padding-right: 2px;" />
-                <img :src="itemInExpanderRow.images[0]?.image_url || '/UploadImage.png'" alt="Product"
-                  class="fit-image" />
+                <img :src="itemInExpanderRow.images[0]?.image_url
+                  ? mapFilePathToFullURL(itemInExpanderRow.images[0].image_url)
+                  : '/UploadImage.png'" alt="Product" class="fit-image" />
               </div>
 
               <div v-if="columnIndex === 'productName'" style="color: #1f2937">
@@ -185,6 +187,7 @@ import { useIframe } from '@/stores/Iframe/Iframe'
 import { truncateText } from '@/plugins/filters/text'
 import { getConvertDateAndTime, toBasicISOString } from '@/utils/convertValue'
 import textProductTableList from '@/locales/product-table-list.json'
+import { mapFilePathToFullURL } from '@/utils/mappedFilePath'
 
 import DeleteModal from '@/components/modals/DeleteModal.vue'
 

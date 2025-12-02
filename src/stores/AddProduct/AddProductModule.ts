@@ -115,7 +115,7 @@ export const useAddProduct = defineStore('add-product', {
         console.log(`[UPLOAD] SUCCESS index=${index}`);
         console.log("----------------------------------------------------------");
 
-        return resp; // return object ตรง ๆ ไม่ต้อง .data อีกแล้ว
+        return resp
 
       } catch (err: any) {
         console.log("----------------------------------------------------------");

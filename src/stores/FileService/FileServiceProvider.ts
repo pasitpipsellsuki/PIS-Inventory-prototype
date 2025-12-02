@@ -36,40 +36,18 @@ export class FileServiceProvider extends HttpRequest {
     const formData = new FormData();
     formData.append('file', file);
 
-    try {
-      const response = await instance.axios.post(`/upload_file`, formData, {
-        headers: {
-          ...Object.fromEntries(Object.entries(HttpRequest.getInstanceHeaders())),
-          'Content-Type': 'multipart/form-data'
-        },
-        params: { ref_id },
-        onUploadProgress: (progressEvent: any) => {
-          const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-          onUploadProgress(progress);
-        }
-      });
-
-      console.log("[UPLOAD] SUCCESS response =", response);
-
-      // const fileAccessURL = `${CLOUD_FRONT_PATH}${response.data.filePathURL}`;
-
-      return {
-        response
-        // fileRecordId: response.data.fileRecordId,
-        // fileAccessURL
-      };
-    } catch (err: any) {
-      console.error("[UPLOAD] ERROR in uploadProductImage:", err);
-
-      if (err.response) {
-        console.error("[UPLOAD] err.response =", err.response);
-        throw new Error(`Upload failed: ${err.response.data?.error || err.message}`);
-      } else if (err.request) {
-        console.error("[UPLOAD] No response from server:", err.request);
-        throw new Error(`Upload failed: no response from server`);
-      } else {
-        throw new Error(`Upload failed: ${err.message}`);
+    return instance.axios.post(`/upload_file`, formData, {
+      headers: {
+        ...Object.fromEntries(Object.entries(HttpRequest.getInstanceHeaders())),
+        'Content-Type': 'multipart/form-data'
+      },
+      params: {
+        ref_id,
+      },
+      onUploadProgress: (progressEvent: any) => {
+        const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total)
+        onUploadProgress(progress)
       }
-    }
+    })
   }
 }

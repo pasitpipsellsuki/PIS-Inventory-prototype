@@ -243,7 +243,10 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${item[1].images[0]?.image_url !== '' ? item[1].images[0]?.image_url : '/UploadImage.png'})`,
+                          'background-image': `url(${item[1].images[0]?.image_url
+                            ? mapFilePathToFullURL(item[1].images[0].image_url)
+                            : '/UploadImage.png'
+                            })`,
                           'background-repeat': 'no-repeat',
                           'background-size': '100% 100%',
                           'width': '50px',
@@ -256,7 +259,7 @@
                         :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
                         @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
                         <div class="img-table-data" :style="{
-                          'background-image': `url(${(item[1].images[0]?.image_url || '/UploadImage.png')})`,
+                          'background-image': `url(${mapFilePathToFullURL(item[1].images[0]?.image_url || '/UploadImage.png')})`,
                           'background-repeat': 'no-repeat',
                           'background-size': '100% 100%',
                           'width': '50px',
@@ -390,6 +393,7 @@ import { filteredProductStock } from '@/utils/ValidationRules/Product/StockValid
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 import ProductVariant from "@/locales/product-variant.json"
+import { mapFilePathToFullURL } from '@/utils/mappedFilePath'
 
 import { sentEventToParentBrowser } from "@/utils/common"
 

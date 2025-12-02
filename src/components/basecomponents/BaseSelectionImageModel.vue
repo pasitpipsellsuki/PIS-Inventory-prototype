@@ -56,6 +56,7 @@ import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
 import { useProductVaraints } from "@/stores/ProductVariants/ProductVariantsModule"
 import BaseSelectionImageModal from "@/locales/base-selection-image-modal.json"
+import { mapFilePathToFullURL } from '@/utils/mappedFilePath'
 
 let { isOpenDialog, dialogTitle, dialogText, imgUrl, onEdit } = defineProps({
   isOpenDialog: {
@@ -117,7 +118,7 @@ function selectItem(index: number) {
 function getBackgroundStyle(item: any): any | undefined {
   return {
     position: 'relative',
-    backgroundImage: `url('${item.image_url}')`,
+    backgroundImage: `url('${mapFilePathToFullURL(item.rawPath || item.image_url)}')`,
     backgroundRepeat: 'no-repeat',
     backgroundSize: item.image_url ? '100% 100%' : '100% 100%',
     overflow: 'hidden',
