@@ -169,13 +169,10 @@ async function handleFileUpload($event: Event, isReUpload: boolean) {
 
     const store = onEdit ? storeEditProduct : storeAddProduct;
 
-    // Generate temp ID
     let newId = generateUniqueIdIndex(items.value);
 
-    // Add upload template
     addUploadProgressTemplate(items, newId, isReUpload, itemIndexReUpload);
 
-    // Upload file
     try {
       const response = await uploadFunctionModule(
         selectedFile.files[0],
@@ -183,14 +180,12 @@ async function handleFileUpload($event: Event, isReUpload: boolean) {
         indexOnUpload
       );
       const { data } = response;
-      // Handle success
       handleUploadSuccess(store, newId, data);
 
     } catch (error) {
       handleUploadError(store, newId);
     }
 
-    // Set thumbnail & validate
     setThumbnailImageId();
     validateProductImages();
   }
@@ -437,7 +432,7 @@ function updateVariantImagesOnDeleteImage(imageId: string) {
 }
 
 function getBackgroundStyle(item: ImageItem): Record<string, string> {
-  const path = item.image_url || ''; // ใช้ empty string ถ้า undefined
+  const path = item.image_url || '';
 
   return {
     position: 'relative',

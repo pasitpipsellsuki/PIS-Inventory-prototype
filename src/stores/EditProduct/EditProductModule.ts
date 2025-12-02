@@ -96,7 +96,6 @@ export const useEditProduct = defineStore('edit-product', {
         const resp = await EditProductProvider.getProductById(id, refId)
         this.SET_SKU_RUNNING_NUMBER_TEMP(resp.data.sku_running_number)
 
-        // Map variant option
         const productVariantOption = resp.data.variant_option.map((data: any, index: number) => {
           const option = {
             _id: index,
@@ -106,7 +105,6 @@ export const useEditProduct = defineStore('edit-product', {
           return option
         }) as VariantItems[]
 
-        // Map variant details
         const productVariantDetail: ProductVariantDetails = resp.data.variant.map((variant: respVariant) => {
           const detail = {
             ...variant,
@@ -121,7 +119,6 @@ export const useEditProduct = defineStore('edit-product', {
           return detail
         })
 
-        // Map product images
         const productImages = resp.data.images.map((data: any, index: number) => {
           const img = {
             id_index: index,
