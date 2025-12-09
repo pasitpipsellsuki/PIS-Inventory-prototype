@@ -224,7 +224,7 @@ const trackMenu = ref<string>("")
 
 
 const isAollowedCreate = computed(() => {
-  return storePermission.GET_PERMISSION(PermissionListEnum.UPDATE)
+  return storePermission.GET_PERMISSION(PermissionListEnum.CREATE)
 })
 const isAllowedUpdate = computed(() => {
   return storePermission.GET_PERMISSION(PermissionListEnum.UPDATE)
