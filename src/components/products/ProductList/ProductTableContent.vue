@@ -141,7 +141,8 @@
       <div id="no-table-content-inner-box">
         <img src="/Search.svg" alt="search" />
         <p id="no-table-content-text">{{ textProductTableList.ProductEmptyStateTitle }}</p>
-        <ssk-button themeColor="secondary" variant="outline" @click="navigateToAddProduct">
+        <ssk-button themeColor="secondary" variant="outline" @click="navigateToAddProduct"
+          :disabled="!isAollowedCreate">
           <ssk-icon name="solid-plus-small"></ssk-icon>
           {{ textProductTableList.AddProductButton }}
         </ssk-button>
@@ -222,6 +223,9 @@ const openedElementsIndex: any = ref([])
 const trackMenu = ref<string>("")
 
 
+const isAollowedCreate = computed(() => {
+  return storePermission.GET_PERMISSION(PermissionListEnum.UPDATE)
+})
 const isAllowedUpdate = computed(() => {
   return storePermission.GET_PERMISSION(PermissionListEnum.UPDATE)
 })
