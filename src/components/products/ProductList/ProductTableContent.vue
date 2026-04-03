@@ -141,7 +141,7 @@
       <div id="no-table-content-inner-box">
         <img src="/Search.svg" alt="search" />
         <p id="no-table-content-text">{{ textProductTableList.ProductEmptyStateTitle }}</p>
-        <ssk-button themeColor="secondary" variant="outline" @click="navigateToAddProduct"
+        <ssk-button :themeColor="theme.buttonSSK" variant="outline" @click="navigateToAddProduct"
           :disabled="!isAollowedCreate">
           <ssk-icon name="solid-plus-small"></ssk-icon>
           {{ textProductTableList.AddProductButton }}
@@ -206,12 +206,14 @@ import { sentEventToParentBrowser } from '@/utils/common'
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
 import { computed } from 'vue'
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
+import { useTheme } from '@/stores/Iframe/theme'
 
 const productItemStore = useProductList()
 const storeIframe = useIframe()
 const storePermission = usePermission()
 const router = useRouter()
 const toastStore = useToast()
+const { theme } = useTheme()
 
 const deletedProductName = ref('')
 
@@ -276,7 +278,10 @@ function navigateToAddProduct() {
   productItemStore.productItemById.productDescription = ''
   productItemStore.productItemById.productCode = generateRandomProductCodeString(16)
   productItemStore.productItemById.productImage = [
-    { id_index: 0, id: "1", content: 'add-image-template', image_url: '' }
+    {
+      id_index: 0, id: "1", content: 'add-image-template', image_url: '',
+      rawPath: ''
+    }
   ]
   productItemStore.productItemById.productPrice = ''
   productItemStore.productItemById.productVariantOption = [
