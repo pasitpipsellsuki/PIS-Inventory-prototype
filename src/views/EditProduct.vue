@@ -9,9 +9,9 @@
             </p>
           </div>
           <div class="button-submit-section">
-            <ssk-button themecolor="secondary" size="md" variant="outline" @click="cancelForm">
+            <ssk-button :themecolor="theme.buttonSSK" size="md" variant="outline" @click="cancelForm">
               ยกเลิก</ssk-button>
-            <ssk-button themecolor="secondary" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
+            <ssk-button :themecolor="theme.buttonSSK" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
               บันทึกการแก้ไข</ssk-button>
             <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
           </div>
@@ -128,10 +128,12 @@ import { getReqBodyVariantImage, sentEventToParentBrowser } from '@/utils/common
 import { defaultCustomInput, defaultTemplateAddImage } from '@/utils/defaultValue';
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule';
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState';
+import { useTheme } from '@/stores/Iframe/theme';
 
 defineOptions({ inheritAttrs: false })
 const router = useRouter();
 const route = useRoute()
+const { theme } = useTheme()
 
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();

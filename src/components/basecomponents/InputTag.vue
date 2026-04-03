@@ -10,6 +10,7 @@
       @click="removeTagIcon" themeColor="gray"></ssk-icon>
     <ul class="tags" ref="tagsUl">
       <li ref="tagsLI" v-for="(tag, index) in tagsOnEdit" :key="tag" class="tag"
+        :style="{ backgroundColor: theme.tag.background, color: theme.tag.text }"
         :class="{ duplicate: tag === duplicate }">
         <div v-if="!tag.isEdit">
           {{ tag.subVarinatName }}
@@ -17,10 +18,13 @@
         <input v-if="tag.isEdit" class="edit-tag-input" v-model="tag.subVarinatName" @blur="onFinishEdit(tag, index)"
           @keydown.enter="onFinishEdit(tag, index)">
         <button v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0" class="delete-button"
-          @click="removeTag(index)"><ssk-icon size="12px" name="solid-x-mark" class="x-mark-icon"></ssk-icon></button>
+          @click="removeTag(index)" :style="{ color: theme.tag.text }">
+          <ssk-icon size="12px" name="solid-x-mark" class="x-mark-icon" />
+        </button>
         <button v-if="onEdit && prodcutVariantDetailsProp.length != 0" class="delete-button"
-          @click="EditTag(tag, index)"><ssk-icon size="12px" :name="tag.isEdit ? '' : 'solid-pencil-square'"
-            class="x-mark-icon"></ssk-icon></button>
+          @click="EditTag(tag, index)" :style="{ color: theme.tag.text }">
+          <ssk-icon size="12px" :name="tag.isEdit ? '' : 'solid-pencil-square'" class="x-mark-icon" />
+        </button>
       </li>
     </ul>
   </div>
@@ -30,6 +34,7 @@
   <p v-if="isInputHasTextRemain && isValidateEmpty" class="validation-text">กรุณากดปุ่ม enter เพื่อสร้างตัวเลือกย่อย</p>
 </template>
 <script setup lang="ts">
+import { useTheme } from "@/stores/Iframe/theme";
 import { ref, watch, nextTick, onMounted, computed } from "vue";
 
 interface Props {
@@ -39,6 +44,8 @@ interface Props {
   allowCustom: boolean;
   showCount: boolean;
 }
+
+const { theme } = useTheme()
 
 // Props
 const emit = defineEmits(['modelValue', 'addTag', 'removeTag', 'removeTagIcon', 'setStatusHasTagLeft'])
@@ -268,7 +275,6 @@ ul::-webkit-scrollbar-thumb {
 }
 
 .tag {
-  background: rgb(252, 239, 231);
   padding: 0px 8px;
   height: 24px;
 
@@ -277,7 +283,6 @@ ul::-webkit-scrollbar-thumb {
   align-items: center;
   gap: 4px;
   border-radius: 4px;
-  color: rgb(236, 94, 42);
   white-space: nowrap;
   transition: 0.1s ease background;
 

@@ -4,6 +4,7 @@ import 'sellsuki-components/style.css';
 import { RouterView } from 'vue-router';
 
 import { useCounterStore } from '@/stores/ProductList/counter';
+import { useTheme } from './stores/Iframe/theme';
 
 const counter = useCounterStore();
 
@@ -19,9 +20,11 @@ function handlerPage() {
   }
   counter.increment()
 }
+
+useTheme()
 </script>
 
-<template >
+<template>
   <ssk-theme-provider>
     <ssk-i18n-provider>
       <ssk-toast-provider>

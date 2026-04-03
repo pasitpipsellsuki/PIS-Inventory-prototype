@@ -9,7 +9,7 @@
     </div>
 
     <div class="right-container">
-      <ssk-button @click="navigateToAddProduct" themeColor="secondary" :disabled="!isAollowedCreate">
+      <ssk-button @click="navigateToAddProduct" :themeColor="theme.buttonSSK" :disabled="!isAollowedCreate">
         <ssk-icon name="solid-plus-small"></ssk-icon>
         เพิ่มสินค้า
       </ssk-button>
@@ -26,9 +26,11 @@ import { useIframe } from '@/stores/Iframe/Iframe'
 
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
+import { useTheme } from '@/stores/Iframe/theme'
 
 const router = useRouter()
 const storeIframe = useIframe()
+const { theme } = useTheme()
 
 const productStore = useProductList()
 const permissionStore = usePermission()
@@ -43,7 +45,10 @@ function navigateToAddProduct() {
   productStore.productItemById.productDescription = ''
   productStore.productItemById.productCode = generateRandomProductCodeString(16)
   productStore.productItemById.productImage = [
-    { id_index: 0, id: "1", content: 'add-image-template', image_url: '' }
+    {
+      id_index: 0, id: "1", content: 'add-image-template', image_url: '',
+      rawPath: ''
+    }
   ]
   productStore.productItemById.productPrice = ''
   productStore.productItemById.productVariantOption = [
