@@ -9,9 +9,10 @@
             </p>
           </div>
           <div class="button-submit-section">
-            <ssk-button :themecolor="theme.buttonSSK" size="md" variant="outline" @click="cancelForm">
+            <ssk-button :themecolor="theme.button.sskTheme" size="md" variant="outline" @click="cancelForm">
               ยกเลิก</ssk-button>
-            <ssk-button :themecolor="theme.buttonSSK" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
+            <ssk-button :themecolor="theme.button.sskTheme" size="md" @click="submitForm"
+              :disabled="isButtonSubmitDisabled">
               บันทึกการแก้ไข</ssk-button>
             <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
           </div>
@@ -128,12 +129,14 @@ import { getReqBodyVariantImage, sentEventToParentBrowser } from '@/utils/common
 import { defaultCustomInput, defaultTemplateAddImage } from '@/utils/defaultValue';
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule';
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState';
-import { useTheme } from '@/stores/Iframe/theme';
+import { useTheme } from '@/composable/theme';
+import { EditProductProvider } from '@/stores/EditProduct/EditProductProvider';
+import { sendConflictVersionEvent } from '@/entity/event/publisher';
 
 defineOptions({ inheritAttrs: false })
 const router = useRouter();
 const route = useRoute()
-const { theme } = useTheme()
+const theme = useTheme()
 
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
@@ -145,6 +148,7 @@ const toastStore = useToast()
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
 const hoveredItem = ref<string | null>('basicInfo');
 const isHaveProduct = ref(true)
+const isShowModalConfirmCancel = ref(false)
 
 const isPhysicalProduct = computed(() => storeProductOnEdit.productItemById.productType === "physical")
 const productTypeTitle = computed(() => storeProductOnEdit.productItemById.productType === "service" ? "แก้ไขบริการ " + storeProductOnEdit.productItemById.productType : "แก้ไขสินค้า " + storeProductOnEdit.productItemById.productType)
@@ -284,6 +288,22 @@ const handleScroll = () => {
   }
 };
 
+function openModalConflictVersion() {
+  isShowModalConfirmCancel.value = true
+}
+
+function handleConflictVersion(productId: string) {
+  const appName = storeIframe.appName
+  appName ? sendConflictVersionEvent({ id: productId }) : openModalConflictVersion()
+}
+
+async function checkIsProductVersionConflict(productId: string, refID: string, currentVersion: number) {
+  const resp = await EditProductProvider.getProductById(productId, refID)
+  if (resp.data.latest_version === currentVersion) {
+    handleConflictVersion(productId)
+  }
+}
+
 function submitForm() {
   onSubmitForm();
 }
@@ -297,6 +317,7 @@ function onSubmitFormSuccess() {
 async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
+    await checkIsProductVersionConflict(storeAddProduct.productItemIdOnEdit, requestBody.ref_id, storeProductOnEdit.version)
     await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
     onSubmitFormSuccess()
   }

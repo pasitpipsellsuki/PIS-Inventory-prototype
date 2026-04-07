@@ -10,7 +10,7 @@
       @click="removeTagIcon" themeColor="gray"></ssk-icon>
     <ul class="tags" ref="tagsUl">
       <li ref="tagsLI" v-for="(tag, index) in tagsOnEdit" :key="tag" class="tag"
-        :style="{ backgroundColor: theme.tag.background, color: theme.tag.text }"
+        :style="{ backgroundColor: theme.tagBackground.cssColor, color: theme.tagChar.cssColor }"
         :class="{ duplicate: tag === duplicate }">
         <div v-if="!tag.isEdit">
           {{ tag.subVarinatName }}
@@ -34,7 +34,7 @@
   <p v-if="isInputHasTextRemain && isValidateEmpty" class="validation-text">กรุณากดปุ่ม enter เพื่อสร้างตัวเลือกย่อย</p>
 </template>
 <script setup lang="ts">
-import { useTheme } from "@/stores/Iframe/theme";
+import { useTheme } from '@/composable/theme';
 import { ref, watch, nextTick, onMounted, computed } from "vue";
 
 interface Props {
@@ -45,7 +45,7 @@ interface Props {
   showCount: boolean;
 }
 
-const { theme } = useTheme()
+const theme = useTheme()
 
 // Props
 const emit = defineEmits(['modelValue', 'addTag', 'removeTag', 'removeTagIcon', 'setStatusHasTagLeft'])

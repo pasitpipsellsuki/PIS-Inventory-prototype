@@ -9,7 +9,7 @@
     </div>
 
     <div class="right-container">
-      <ssk-button @click="navigateToAddProduct" :themeColor="theme.buttonSSK" :disabled="!isAollowedCreate">
+      <ssk-button @click="navigateToAddProduct" :themeColor="theme.button.sskTheme" :disabled="!isAollowedCreate">
         <ssk-icon name="solid-plus-small"></ssk-icon>
         เพิ่มสินค้า
       </ssk-button>
@@ -26,11 +26,11 @@ import { useIframe } from '@/stores/Iframe/Iframe'
 
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
-import { useTheme } from '@/stores/Iframe/theme'
+import { useTheme } from '@/composable/theme'
 
 const router = useRouter()
 const storeIframe = useIframe()
-const { theme } = useTheme()
+const theme = useTheme()
 
 const productStore = useProductList()
 const permissionStore = usePermission()

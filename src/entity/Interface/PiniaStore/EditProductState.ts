@@ -27,4 +27,5 @@ export interface EditProductState {
   isOpenToastEditProduct: boolean
   isToastEditProductError: boolean
   thumbnailImageId: string
+  version: number
 }

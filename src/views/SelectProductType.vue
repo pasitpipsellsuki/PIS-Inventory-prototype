@@ -28,7 +28,7 @@
               </div>
               <div class="card-selection-right-container">
                 <ssk-icon size="xl" name="solid-arrow-right-circle"
-                  :themeColor="isCardhovered[index] ? 'white' : theme.buttonSSK" />
+                  :themeColor="isCardhovered[index] ? 'white' : theme.button.sskTheme" />
               </div>
             </div>
 
@@ -62,9 +62,9 @@ import { useProductList } from '@/stores/ProductList/ProductListModule';
 import ComponentInfo from '@/locales/select-product-type.json'
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule';
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState';
-import { useTheme } from '@/stores/Iframe/theme';
+import { useTheme } from '@/composable/theme';
 
-const { theme } = useTheme()
+const theme = useTheme()
 const router = useRouter();
 const storeIframe = useIframe();
 const productListStore = useProductList()

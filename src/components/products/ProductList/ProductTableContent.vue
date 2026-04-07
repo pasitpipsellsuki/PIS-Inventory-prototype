@@ -141,7 +141,7 @@
       <div id="no-table-content-inner-box">
         <img src="/Search.svg" alt="search" />
         <p id="no-table-content-text">{{ textProductTableList.ProductEmptyStateTitle }}</p>
-        <ssk-button :themeColor="theme.buttonSSK" variant="outline" @click="navigateToAddProduct"
+        <ssk-button :themeColor="theme.button.sskTheme" variant="outline" @click="navigateToAddProduct"
           :disabled="!isAollowedCreate">
           <ssk-icon name="solid-plus-small"></ssk-icon>
           {{ textProductTableList.AddProductButton }}
@@ -206,14 +206,14 @@ import { sentEventToParentBrowser } from '@/utils/common'
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
 import { computed } from 'vue'
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
-import { useTheme } from '@/stores/Iframe/theme'
+import { useTheme } from '@/composable/theme'
 
 const productItemStore = useProductList()
 const storeIframe = useIframe()
 const storePermission = usePermission()
 const router = useRouter()
 const toastStore = useToast()
-const { theme } = useTheme()
+const theme = useTheme()
 
 const deletedProductName = ref('')
 

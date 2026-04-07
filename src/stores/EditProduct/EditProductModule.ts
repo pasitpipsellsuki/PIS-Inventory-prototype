@@ -55,7 +55,8 @@ export const useEditProduct = defineStore('edit-product', {
     skuRunningNumberTemp: 0,
     isOpenToastEditProduct: false,
     isToastEditProductError: false,
-    thumbnailImageId: ''
+    thumbnailImageId: '',
+    version: 0
   }),
   actions: {
     async editProduct(body: any, productId: string) {
@@ -156,6 +157,7 @@ export const useEditProduct = defineStore('edit-product', {
         this.SET_PRODUCT_PRICE(resp.data.price.toString())
         this.SET_PRODUCT_BARCODE(resp.data.barcode)
         this.SET_PRODUCT_STOCK(resp.data.stock)
+        this.SET_PRODUCT_VERSION(resp.data.latest_version)
 
       } catch (err: any) {
         throw { data: err.response?.data, status: err.response?.status }
@@ -231,6 +233,9 @@ export const useEditProduct = defineStore('edit-product', {
 
     SET_THUMBNAILIMAGEID(value: string) {
       this.thumbnailImageId = value
+    },
+    SET_PRODUCT_VERSION(value: number) {
+      this.version = value
     }
   }
 })
