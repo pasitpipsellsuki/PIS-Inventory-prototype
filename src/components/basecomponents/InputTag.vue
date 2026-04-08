@@ -18,11 +18,11 @@
         <input v-if="tag.isEdit" class="edit-tag-input" v-model="tag.subVarinatName" @blur="onFinishEdit(tag, index)"
           @keydown.enter="onFinishEdit(tag, index)">
         <button v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0" class="delete-button"
-          @click="removeTag(index)" :style="{ color: theme.tag.text }">
+          @click="removeTag(index)" :style="{ color: theme.tagChar.cssColor }">
           <ssk-icon size="12px" name="solid-x-mark" class="x-mark-icon" />
         </button>
         <button v-if="onEdit && prodcutVariantDetailsProp.length != 0" class="delete-button"
-          @click="EditTag(tag, index)" :style="{ color: theme.tag.text }">
+          @click="EditTag(tag, index)" :style="{ color: theme.tagChar.cssColor }">
           <ssk-icon size="12px" :name="tag.isEdit ? '' : 'solid-pencil-square'" class="x-mark-icon" />
         </button>
       </li>

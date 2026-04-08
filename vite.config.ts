@@ -9,20 +9,7 @@ export default defineConfig({
     vue({
       template: {
         compilerOptions: {
-          isCustomElement: (tag) =>
-            [
-              'ssk-theme-provider',
-              'ssk-i18n-provider',
-              'ssk-toast-provider',
-              'ssk-image',
-              'ssk-input',
-              'ssk-button',
-              'ssk-icon',
-              'ssk-text',
-              'ssk-toast',
-              'ssk-toggle',
-              'ssk-modal'
-            ].includes(tag)
+          isCustomElement: (tag) => tag.startsWith('ssk-')
         }
       }
     })

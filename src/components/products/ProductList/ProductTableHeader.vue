@@ -1,19 +1,24 @@
 <template>
   <div class="table-header-container">
-    <div class="left-container">
+    <section class="left-container">
       <div class="topic-container">
-        <p class="topic-text">สินค้าของฉัน</p>
+        <ssk-text size="2xl" fontWeight="medium" color="gray.800">
+          {{ textProductList.header.title }}
+        </ssk-text>
+        <ssk-text size="xl" color="gray">
+          {{ textProductList.header.subTitle }}
+        </ssk-text>
       </div>
+    </section>
 
-      <p class="sub-topic-text">รายการสินค้าและบริการทั้งหมดของฉัน</p>
-    </div>
-
-    <div class="right-container">
+    <section class="right-container">
       <ssk-button @click="navigateToAddProduct" :themeColor="theme.button.sskTheme" :disabled="!isAollowedCreate">
         <ssk-icon name="solid-plus-small"></ssk-icon>
-        เพิ่มสินค้า
+        <ssk-text color="white">
+          {{ textProductList.AddProductButton }}
+        </ssk-text>
       </ssk-button>
-    </div>
+    </section>
   </div>
 </template>
 
@@ -27,6 +32,7 @@ import { useIframe } from '@/stores/Iframe/Iframe'
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
 import { useTheme } from '@/composable/theme'
+import textProductList from '@/locales/product-table-list.json'
 
 const router = useRouter()
 const storeIframe = useIframe()
@@ -34,7 +40,6 @@ const theme = useTheme()
 
 const productStore = useProductList()
 const permissionStore = usePermission()
-
 
 const isAollowedCreate = computed(() => permissionStore.GET_PERMISSION(PermissionListEnum.CREATE))
 
@@ -86,29 +91,8 @@ function navigateToAddProduct() {
   border-bottom: 1px solid var(--color-stroke-divider, #e5e7eb);
 }
 
-.topic-text {
-  font-family: DB HeaventRounded;
-  font-size: 36px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-  margin-right: 8px;
-}
-
-.sub-topic-text {
-  color: var(--color-text-secondary, #6b7280);
-
-  font-family: DB HeaventRounded;
-  font-size: 28px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-  /* 28px */
-}
-
 .topic-container {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
 }
 </style>

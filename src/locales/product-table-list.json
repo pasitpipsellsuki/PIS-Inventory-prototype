@@ -1,4 +1,8 @@
 {
+  "header": {
+    "title": "สินค้าของฉัน",
+    "subTitle": "รายการสินค้าและบริการทั้งหมดของฉัน"
+  },
   "EmptyString": "",
   "ProductAndServiceName": "ชื่อสินค้า / บริการ",
   "ProductCsku": "รหัสสินค้า",
