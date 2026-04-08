@@ -9,10 +9,9 @@
             </p>
           </div>
           <div class="button-submit-section">
-            <ssk-button :themecolor="theme.button.sskTheme" size="md" variant="outline" @click="cancelForm">
+            <ssk-button :themecolor="themeColorMain" size="md" variant="outline" @click="cancelForm">
               ยกเลิก</ssk-button>
-            <ssk-button :themecolor="theme.button.sskTheme" size="md" @click="submitForm"
-              :disabled="isButtonSubmitDisabled">
+            <ssk-button :themecolor="themeColorMain" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
               บันทึกการแก้ไข</ssk-button>
             <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
           </div>
@@ -136,7 +135,7 @@ import { sentEventModalConflictVersion, sentEventToParentBrowser } from '@/entit
 defineOptions({ inheritAttrs: false })
 const router = useRouter();
 const route = useRoute()
-const theme = useTheme()
+const { themeColorMain } = useTheme()
 
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();

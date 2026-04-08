@@ -1,33 +1,12 @@
-import { ref, watchEffect } from 'vue'
+// useTheme.ts
+import { ref, computed, watchEffect } from 'vue'
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
-import { THEME_KEYS, type ThemeColor } from '@/entity/event/type';
 import { EVENT_TOPICS } from '@/entity/event/topics';
+import type { ThemePayload } from '@/entity/event/type';
 
-const defaultTheme: ThemeColor = {
-  button: {
-    sskTheme: "aerospace-orange",
-    cssColor: "#EC5E2A"
-  },
-  tagChar: {
-    sskTheme: "aerospace-orange",
-    cssColor: "#EC5E2A"
-  },
-  tagBackground: {
-    sskTheme: "aerospace-orange.50",
-    cssColor: "#FCEFE7"
-  },
-  checkBox: {
-    sskTheme: "aerospace-orange",
-    cssColor: "#EC5E2A"
-  },
-  dropDownHover: {
-    sskTheme: "aerospace-orange.50",
-    cssColor: "#FCEFE7"
-  }
-}
+const themeName = ref<string>('aerospace-orange')
+const fallbackColors = ref<Record<string, string>>({})
 
-
-const theme = ref<ThemeColor>(defaultTheme)
 let initialized = false
 
 export function useTheme(whiteListArray: string[] = []) {
@@ -35,65 +14,47 @@ export function useTheme(whiteListArray: string[] = []) {
     setupThemeListener(whiteListArray)
 
     watchEffect(() => {
-      applyTheme(theme.value)
+      applyTheme()
     })
 
     initialized = true
   }
 
-  return theme
+  // Add theme preset heres
+  const themeColorMain = computed(() => themeName.value)
+  const themeColorSoft = computed(() => `${themeName.value}.50`)
+
+  //  theme variable plain css, if have new preset add here
+  const themeFallBack = computed(() => ({
+    main: getCssVar('--color-primary-500') || '#EC5E2A',
+    soft: getCssVar('--color-primary-50') || '#FCEFE7'
+  }))
+
+  return {
+    themeColorMain,    // Main theme color
+    themeColorSoft,    // Lighter theme color
+    themeFallBack     // CSS fallback
+  }
 }
 
-// compare payload if missing will use default theme
-function buildFinalTheme(
-  incoming: any,
-  defaultTheme: ThemeColor
-): {
-  isValid: boolean
-  missingKeys: string[]
-  result: ThemeColor
-} {
-  const result: ThemeColor = { ...defaultTheme }
-  const missingKeys: string[] = []
-
-  if (!incoming || typeof incoming !== 'object') {
-    return { isValid: false, missingKeys, result }
-  }
-
-  for (const key of THEME_KEYS) {
-    const value = incoming[key]
-
-    if (!value) {
-      missingKeys.push(key)
-      continue
-    }
-
-    if (
-      typeof value === 'object' &&
-      typeof value.sskTheme === 'string' &&
-      typeof value.cssColor === 'string'
-    ) {
-      result[key] = value
-    } else {
-      return { isValid: false, missingKeys: [], result: defaultTheme }
-    }
-  }
-
-  for (const key in incoming) {
-    if (!(key in defaultTheme)) {
-      return { isValid: false, missingKeys: [], result: defaultTheme }
-    }
-  }
-
-  return { isValid: true, missingKeys, result }
-}
-
-function applyTheme(theme: ThemeColor) {
+function applyTheme() {
   const root = document.documentElement
 
-  for (const key of THEME_KEYS) {
-    root.style.setProperty(`--${key}`, theme[key].cssColor)
-  }
+  applyLitTheme(themeName.value)
+
+  Object.entries(fallbackColors.value).forEach(([key, value]) => {
+    root.style.setProperty(`--${key}`, value)
+  })
+}
+
+function applyLitTheme(theme: string) {
+  document.documentElement.setAttribute('ssk-theme', theme)
+}
+
+function getCssVar(name: string) {
+  return getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim()
 }
 
 function setupThemeListener(whiteListArray: string[]) {
@@ -109,21 +70,15 @@ function setupThemeListener(whiteListArray: string[]) {
     }
 
     if (data.topic === EVENT_TOPICS.THEME_UPDATE) {
-      const incomingTheme = data.payload?.theme
+      const payload = data.payload as ThemePayload
 
-      const { isValid, missingKeys, result } =
-        buildFinalTheme(incomingTheme, defaultTheme)
-
-      if (!isValid) {
-        console.warn('[Theme] invalid payload')
+      if (!payload?.theme || typeof payload.theme !== 'string') {
+        console.warn('[Theme] invalid theme')
         return
       }
 
-      if (missingKeys.length > 0) {
-        console.warn(`[Theme] missing keys: ${missingKeys.join(', ')}`)
-      }
-
-      theme.value = result
+      themeName.value = payload.theme
+      fallbackColors.value = payload.fallback || {}
     }
   })
 }

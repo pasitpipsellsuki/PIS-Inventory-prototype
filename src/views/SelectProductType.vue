@@ -20,7 +20,9 @@
               @mouseenter="setHovered(true, index)" @mouseleave="setHovered(false, index)"
               @click="goToAddProduct(card.productType)">
               <div class="card-selection-left-container">
-                <div class="topic-product-type-text"><ssk-icon :name="card.icon" size="lg"></ssk-icon> {{ card.title }}
+                <div class="topic-product-type-text">
+                  <ssk-icon :name="card.icon" size="lg" />
+                  {{ card.title }}
                 </div>
                 <div class="details-product-type-text">
                   <p>{{ card.description }}</p>
@@ -28,7 +30,7 @@
               </div>
               <div class="card-selection-right-container">
                 <ssk-icon size="xl" name="solid-arrow-right-circle"
-                  :themeColor="isCardhovered[index] ? 'white' : theme.button.sskTheme" />
+                  :themeColor="isCardhovered[index] ? 'white' : themeColorMain" />
               </div>
             </div>
 
@@ -64,7 +66,7 @@ import { usePermission } from '@/stores/roleAndPermission/PermissionModule';
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState';
 import { useTheme } from '@/composable/theme';
 
-const theme = useTheme()
+const { themeColorMain } = useTheme()
 const router = useRouter();
 const storeIframe = useIframe();
 const productListStore = useProductList()
@@ -224,9 +226,9 @@ onMounted(() => {
 
 .card-selection-product-type-1:hover {
   cursor: pointer;
-  background-color: var(--color-brand-secondary-6, #F97316);
+  background-color: var(--button, #F97316);
   border-radius: 12px;
-  border: 1px solid var(--color-brand-secondary-6, #F97316);
+  border: 1px solid var(--button, #F97316);
   box-shadow: 0px 0px 0px 0px rgba(17, 24, 39, 0.09), 0px 1px 2px 0px rgba(17, 24, 39, 0.09), 0px 4px 4px 0px rgba(17, 24, 39, 0.08), 0px 10px 6px 0px rgba(17, 24, 39, 0.04), 0px 18px 7px 0px rgba(17, 24, 39, 0.00), 0px 27px 8px 0px rgba(17, 24, 39, 0.00);
 
 }
@@ -250,7 +252,7 @@ onMounted(() => {
 }
 
 .topic-product-type-text {
-  color: var(--color-brand-secondary-6, #F97316);
+  color: var(--character, #F97316);
 
   font-family: "DB HeaventRounded";
   font-size: 28px;

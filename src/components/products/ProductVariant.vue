@@ -106,9 +106,10 @@
           </div>
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
-            <button @click="addProductVariantOption('', [])" class="button-add-variant"> <ssk-icon
-                name="solid-plus-small" themeColor="scondary"></ssk-icon>
-              {{ ProductVariant.addProductOption }}</button>
+            <button @click="addProductVariantOption('', [])" class="button-add-variant">
+              <ssk-icon name="solid-plus-small" themeColor="scondary" />
+              {{ ProductVariant.addProductOption }}
+            </button>
           </div>
         </div>
 
@@ -1880,14 +1881,14 @@ defineExpose({
   padding-bottom: 8px;
 
   border-radius: 8px;
-  border: 1px #1B8BF5 solid;
+  border: 1px var(--button, #EC5E2A) solid;
 
   background: white;
 
   font-size: 24px;
   font-family: DB HeaventRounded;
   font-style: normal;
-  color: #1B8BF5;
+  color: var(--button, #EC5E2A);
   font-weight: 400;
   line-height: 100%;
 
@@ -1895,7 +1896,6 @@ defineExpose({
 
 .button-add-variant:hover {
   cursor: pointer;
-  color: #1a77ce;
 }
 
 .button-delete-variant {

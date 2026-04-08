@@ -12,7 +12,8 @@ export type ThemeColor = {
 }
 
 export type ThemePayload = {
-  theme: ThemeColor
+  theme: string // aerospace, sky, etc.
+  fallback?: Record<string, string> // flexible
 }
 
 export type ConflictVersionInput = {

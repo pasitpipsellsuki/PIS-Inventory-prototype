@@ -1458,6 +1458,11 @@ li {
   max-width: 445px;
 }
 
+.button-add {
+  color: var(--button, #EC5E2A);
+  border-color: var(--button, #EC5E2A);
+}
+
 .button-add-choice {
   display: flex;
   justify-content: center;

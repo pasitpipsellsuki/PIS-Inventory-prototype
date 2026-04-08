@@ -87,7 +87,7 @@
               </template>
 
               <template v-else>
-                <ssk-tooltip themeColor="gray.900" trigger="click" :placement="index === 0 ? 'topright' : 'bottomright'"
+                <ssk-tooltip themeColor="gray.900" :placement="index === 0 ? 'topright' : 'bottomright'"
                   hideCloseButton>
                   <div class="menu disabled-menu">
                     <ssk-icon :name="menu.iconName" color="gray.400"></ssk-icon>
@@ -115,7 +115,7 @@
     <div id="no-table-content-inner-box">
       <img src="/Search.svg" alt="search" />
       <p id="no-table-content-text">{{ textProductTableList.ProductEmptyStateTitle }}</p>
-      <ssk-button :themeColor="theme.button.sskTheme" variant="outline" @click="navigateToAddProduct"
+      <ssk-button :themeColor="themeColorMain" variant="outline" @click="navigateToAddProduct"
         :disabled="!isAollowedCreate">
         <ssk-icon name="solid-plus-small"></ssk-icon>
         {{ textProductTableList.AddProductButton }}
@@ -193,7 +193,7 @@ const storeIframe = useIframe()
 const storePermission = usePermission()
 const router = useRouter()
 const toastStore = useToast()
-const theme = useTheme()
+const { themeColorMain } = useTheme()
 
 const deletedProductName = ref('')
 let productIdOnDelete = ref('')
@@ -684,12 +684,16 @@ ssk-table-cell {
       white-space: nowrap;
       padding: 8px 16px;
       min-height: 48px;
+
     }
 
     .disabled-menu {
-      background-color: #F9FAFB;
       cursor: not-allowed;
     }
+  }
+
+  .menu-content-container :hover {
+    background-color: #F9FAFB;
   }
 }
 

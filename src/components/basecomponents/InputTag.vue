@@ -10,7 +10,7 @@
       @click="removeTagIcon" themeColor="gray"></ssk-icon>
     <ul class="tags" ref="tagsUl">
       <li ref="tagsLI" v-for="(tag, index) in tagsOnEdit" :key="tag" class="tag"
-        :style="{ backgroundColor: theme.tagBackground.cssColor, color: theme.tagChar.cssColor }"
+        :style="{ backgroundColor: themeFallBack.soft, color: themeFallBack.main }"
         :class="{ duplicate: tag === duplicate }">
         <div v-if="!tag.isEdit">
           {{ tag.subVarinatName }}
@@ -18,11 +18,11 @@
         <input v-if="tag.isEdit" class="edit-tag-input" v-model="tag.subVarinatName" @blur="onFinishEdit(tag, index)"
           @keydown.enter="onFinishEdit(tag, index)">
         <button v-if="!onEdit || onEdit && prodcutVariantDetailsProp.length == 0" class="delete-button"
-          @click="removeTag(index)" :style="{ color: theme.tagChar.cssColor }">
+          @click="removeTag(index)" :style="{ color: themeFallBack.main }">
           <ssk-icon size="12px" name="solid-x-mark" class="x-mark-icon" />
         </button>
         <button v-if="onEdit && prodcutVariantDetailsProp.length != 0" class="delete-button"
-          @click="EditTag(tag, index)" :style="{ color: theme.tagChar.cssColor }">
+          @click="EditTag(tag, index)" :style="{ color: themeFallBack.main }">
           <ssk-icon size="12px" :name="tag.isEdit ? '' : 'solid-pencil-square'" class="x-mark-icon" />
         </button>
       </li>
@@ -45,7 +45,7 @@ interface Props {
   showCount: boolean;
 }
 
-const theme = useTheme()
+const { themeFallBack } = useTheme()
 
 // Props
 const emit = defineEmits(['modelValue', 'addTag', 'removeTag', 'removeTagIcon', 'setStatusHasTagLeft'])

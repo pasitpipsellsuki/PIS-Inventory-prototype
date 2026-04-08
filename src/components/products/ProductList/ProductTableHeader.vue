@@ -12,7 +12,7 @@
     </section>
 
     <section class="right-container">
-      <ssk-button @click="navigateToAddProduct" :themeColor="theme.button.sskTheme" :disabled="!isAollowedCreate">
+      <ssk-button @click="navigateToAddProduct" :themeColor="themeColorMain" :disabled="!isAollowedCreate">
         <ssk-icon name="solid-plus-small"></ssk-icon>
         <ssk-text color="white">
           {{ textProductList.AddProductButton }}
@@ -36,7 +36,7 @@ import textProductList from '@/locales/product-table-list.json'
 
 const router = useRouter()
 const storeIframe = useIframe()
-const theme = useTheme()
+const { themeColorMain } = useTheme()
 
 const productStore = useProductList()
 const permissionStore = usePermission()
