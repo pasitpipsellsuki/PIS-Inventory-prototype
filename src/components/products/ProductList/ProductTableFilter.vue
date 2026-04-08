@@ -474,7 +474,7 @@ window.addEventListener('message', (event) => {
   width: 300px;
   height: 40px;
   border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid var(--color-stroke-hover, #d1d5db);
+  border: 1px solid var(--color-stroke-hover, #E5E7EB);
   background: var(--color-bg-default, #fff);
 
   /* custom arrow icon*/
@@ -507,7 +507,7 @@ window.addEventListener('message', (event) => {
   position: absolute;
   margin-top: 48px;
   border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid var(--color-stroke-hover, #d1d5db);
+  border: 1px solid var(--color-stroke-hover, #E5E7EB);
   background: var(--color-bg-default, #fff);
   box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
   list-style: none;
@@ -524,11 +524,17 @@ window.addEventListener('message', (event) => {
   gap: 8px;
 }
 
-li:hover {
+.item:hover {
   background-color: #f0f9ff;
 }
 
-li:hover .checkbox {
-  border: 1px solid #32a9ff;
+.item:hover .checkbox {
+  border: 1px solid var(--checkBox, #EC5E2A);
+}
+
+input[type='checkbox'].checkbox:checked,
+input[type='checkbox'].checkbox:indeterminate {
+  background-color: var(--checkBox, #EC5E2A);
+  border-color: var(--checkBox, #EC5E2A);
 }
 </style>

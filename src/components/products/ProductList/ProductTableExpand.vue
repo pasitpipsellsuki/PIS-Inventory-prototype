@@ -4,48 +4,52 @@
       :stripedBackgroundColor="backgroundColor">
       <template v-for="(itemInExpanderRow, variantIndex) in productVariantDetails"
         :key="`${rowKey}-variant-${variantIndex}`">
-        <ssk-table-cell align="center">
+
+        <!-- expand  -->
+        <ssk-table-cell align="center" class="col-cell-expand">
           <div class="expand-cell"></div>
         </ssk-table-cell>
 
+        <!-- name -->
         <ssk-table-cell align="left">
-          <div class="product-name-container expanded-product-name-row">
-            <div class="image-container expanded-image-container">
+          <div class="product-name-container">
+            <section class="image-container product-name-image">
               <img :src="itemInExpanderRow.images[0]?.image_url
                 ? mapFilePathToFullURL(itemInExpanderRow.images[0].image_url)
                 : '/UploadImage.png'
                 " alt="Product" class="fit-image" />
-            </div>
-            <div class="expanded-product-name">
-              {{ itemInExpanderRow.name }}
-            </div>
+            </section>
+            <section class="product-detail-container">
+              <ssk-text color="gray.800">
+                {{ itemInExpanderRow.name }}
+              </ssk-text>
+            </section>
           </div>
         </ssk-table-cell>
 
+        <!-- sku -->
         <ssk-table-cell align="left">
-          <div class="product-code-column">
-            <span>{{ itemInExpanderRow.sku }}</span>
-          </div>
+          <ssk-text color="gray">
+            {{ itemInExpanderRow.sku }}
+          </ssk-text>
         </ssk-table-cell>
 
+        <!-- price -->
         <ssk-table-cell align="left">
-          <div class="productPrice">
-            <ssk-text color="background.900"><span style="color: #6b7280">฿</span>
-              {{ formatNumberWithComma(convertNumberToString(itemInExpanderRow.price)) }}</ssk-text>
-          </div>
+          <ssk-text color="gray.800">
+            <span style="color: #6b7280">฿</span>
+            {{ formatNumberWithComma(convertNumberToString(itemInExpanderRow.price)) }}
+          </ssk-text>
         </ssk-table-cell>
 
-        <ssk-table-cell align="center">
-          <div class="expanded-row-placeholder"></div>
-        </ssk-table-cell>
+        <!-- product type -->
+        <ssk-table-cell />
 
-        <ssk-table-cell align="left">
-          <div class="expanded-row-placeholder"></div>
-        </ssk-table-cell>
+        <!-- latest update -->
+        <ssk-table-cell />
 
-        <ssk-table-cell align="right">
-          <div class="expanded-row-placeholder"></div>
-        </ssk-table-cell>
+        <!-- kebab -->
+        <ssk-table-cell />
       </template>
     </ssk-dynamic-table>
   </ssk-table-row>
@@ -84,7 +88,7 @@ defineProps<{
 
 .product-name-container {
   display: flex;
-  gap: 8px;
+  gap: 16px;
   align-items: center;
   width: 100%;
 }
@@ -123,8 +127,16 @@ defineProps<{
   align-items: center;
 }
 
-.expanded-row-placeholder {
-  min-height: 48px;
-  width: 100%;
+
+ssk-table-cell {
+  --table-padding: 16px;
+}
+
+.col-cell-expand {
+  --table-padding: 16px 24px;
+}
+
+.col-cell-product-type {
+  --table-padding: 8px 24px;
 }
 </style>

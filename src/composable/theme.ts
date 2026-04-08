@@ -1,20 +1,24 @@
 import { ref, watchEffect } from 'vue'
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
-import { THEME_KEYS, type ThemeColor, type ThemeKeys } from '@/entity/event/type';
+import { THEME_KEYS, type ThemeColor } from '@/entity/event/type';
 import { EVENT_TOPICS } from '@/entity/event/topics';
 
 const defaultTheme: ThemeColor = {
   button: {
-    sskTheme: "secondary",
-    cssColor: "rgb(236, 94, 42)"
+    sskTheme: "aerospace-orange.500",
+    cssColor: "#EC5E2A"
   },
   tagChar: {
-    sskTheme: "secondary",
-    cssColor: "rgb(236, 94, 42)"
+    sskTheme: "aerospace-orange.500",
+    cssColor: "#EC5E2A"
   },
   tagBackground: {
-    sskTheme: "secondary.600",
-    cssColor: "rgb(252, 239, 231)"
+    sskTheme: "aerospace-orange.500",
+    cssColor: "#FCEFE7"
+  },
+  checkBox: {
+    sskTheme: "aerospace-orange.500",
+    cssColor: "#EC5E2A"
   }
 }
 

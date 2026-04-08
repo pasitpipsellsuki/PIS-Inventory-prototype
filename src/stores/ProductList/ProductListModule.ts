@@ -9,19 +9,6 @@ import type { ListProductState } from '@/entity/Interface/PiniaStore/listProduct
 
 const storeIframe = useIframe()
 
-function convertProductType(type: string) {
-  switch (type) {
-    case 'physical':
-      return 'ผลิตภัณฑ์'
-    case 'digital':
-      return 'ดิจิทัล'
-    case 'service':
-      return 'บริการ'
-    default:
-      return ''
-  }
-}
-
 export const useProductList = defineStore('productlist', {
   state: (): ListProductState => ({
     productItem: [],
@@ -51,11 +38,11 @@ export const useProductList = defineStore('productlist', {
 
         const results = resp.data.results.map((item: any) => ({
           id: item.id,
-          productImage: item.images.length > 0 ? item.images[0].image_url : '',
+          productImage: item.images.length > 0 ? item.images : '',
           productName: item.name,
           productCode: item.code,
           productPrice: item.price,
-          productType: convertProductType(item.type),
+          productType: item.type,
           productDate: item.updated_at,
           productAction: '',
           productVariantDetails: item.variant

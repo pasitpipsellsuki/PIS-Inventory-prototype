@@ -312,7 +312,7 @@ function setQueryStringPageOtherPlatform(page: string) {
   font-family: DB HeaventRounded;
   font-size: 20px;
   font-style: normal;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 100%;
   margin-right: 8px;
 }
@@ -378,10 +378,11 @@ function setQueryStringPageOtherPlatform(page: string) {
 }
 
 .page-navigation-button {
+  box-sizing: border-box;
   margin-right: 4px;
   height: 44px;
 
-  padding: 12px 16px;
+  padding: 8px 16px;
   justify-content: center;
   align-items: center;
   gap: 10px;
@@ -389,11 +390,12 @@ function setQueryStringPageOtherPlatform(page: string) {
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid var(--color-stroke-default, #e5e7eb);
   background: var(--color-bg-default, #fff);
+  font-family: DB HeaventRounded;
 
-  color: var(--color-text-default, #1f2937);
-  font-size: 14px;
+  color: var(--color-text-default, #6b7280);
+  font-size: 20px;
   font-style: normal;
-  font-weight: 600;
+  font-weight: 500;
 
   cursor: pointer;
 }

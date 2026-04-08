@@ -1,5 +1,5 @@
 // Theme
-export const THEME_KEYS = ['button', 'tagChar', 'tagBackground'] as const
+export const THEME_KEYS = ['button', 'tagChar', 'tagBackground', 'checkBox'] as const
 export type ThemeKeys = typeof THEME_KEYS[number]
 
 export type ThemeColorPair = {

@@ -397,8 +397,8 @@ import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVari
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 import ProductVariant from "@/locales/product-variant.json"
 import { mapFilePathToFullURL } from '@/utils/mappedFilePath'
+import { sentEventToParentBrowser } from '@/entity/event/publisher'
 
-import { sentEventToParentBrowser } from "@/utils/common"
 
 const storeAddProduct = useAddProduct();
 const storeIframe = useIframe();

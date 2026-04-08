@@ -10,7 +10,7 @@ export type Product = {
   productCode: string
   productDescription: string
   productPrice: string
-  productType: string
+  productType: ProductType
   productBarcode: string
   productStock: string
   productDate: string

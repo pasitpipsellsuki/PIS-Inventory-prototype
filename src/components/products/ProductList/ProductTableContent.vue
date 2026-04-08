@@ -11,79 +11,67 @@
 
     <template v-for="(item, index) in productItemStore.productItem" :key="item.id || index">
       <!-- expand  -->
-      <ssk-table-cell align="center">
-        <div class="expand-cell">
-          <ssk-icon v-if="item.productVariantDetails.length" size="sm" @click="toggleExpandedRow(item.productCode)"
-            :name="isExpanded(item.productCode) ? 'outline-chevron-up' : 'outline-chevron-down'"
-            :class="isExpanded(item.productCode) ? 'icon-outline-chevron-up' : 'icon-outline-chevron-down'" />
-        </div>
+      <ssk-table-cell align="center" class="col-cell-expand">
+        <ssk-icon v-if="item.productVariantDetails.length" size="sm" @click="toggleExpandedRow(item.productCode)"
+          :name="isExpanded(item.productCode) ? 'outline-chevron-up' : 'outline-chevron-down'"
+          :class="isExpanded(item.productCode) ? 'icon-outline-chevron-up' : 'icon-outline-chevron-down'" />
       </ssk-table-cell>
 
       <!-- name -->
       <ssk-table-cell align="left">
         <div class="product-name-container">
-          <div class="image-container product-name-image">
+          <section class="image-container product-name-image">
             <img :src="item.productImage[0]?.image_url
               ? mapFilePathToFullURL(item.productImage[0].image_url)
               : '/UploadImage.png'
               " alt="Product Image" class="fit-image" />
-          </div>
-          <div class="product-detail-container">
-            <div class="product-name">
+          </section>
+          <section class="product-detail-container">
+            <ssk-text color="gray.800">
               {{ truncateText(item.productName) }}
-            </div>
-            <div v-if="item.productVariantDetails.length" class="product-choice-text">
-              {{ item.productVariantDetails.length }} {{ textProductTableList.ProductChoice }}
-            </div>
-          </div>
+            </ssk-text>
+            <template v-if="item.productVariantDetails.length">
+              <ssk-text size="xs" color="gray">
+                {{ item.productVariantDetails.length }} {{ textProductTableList.ProductChoice }}
+              </ssk-text>
+            </template>
+          </section>
         </div>
       </ssk-table-cell>
 
       <!-- sku -->
       <ssk-table-cell align="left">
-        <div class="product-code-column">
-          <span>{{ item.productCode }}</span>
-        </div>
+        <ssk-text color="gray">
+          {{ item.productCode }}
+        </ssk-text>
       </ssk-table-cell>
 
       <!-- price -->
       <ssk-table-cell align="left">
-        <div class="productPrice">
-          <div v-if="!item.productVariantDetails.length">
-            <ssk-text color="background.900"><span style="color: #6b7280">฿</span>
-              {{
-                formatNumberWithComma(convertNumberToString(Number(item.productPrice)))
-              }}</ssk-text>
-          </div>
-          <div v-else>
-            <ssk-text color="background.900"><span style="color: #6b7280">฿</span>
-              {{ calculateMinMaxPrice(item.productVariantDetails) }}</ssk-text>
-          </div>
-        </div>
+        <ssk-text color="gray.800">
+          <span style="color: #6b7280">฿</span>
+          {{ getDisplayPrice(item) }}
+        </ssk-text>
       </ssk-table-cell>
 
       <!-- product type -->
-      <ssk-table-cell align="center">
-        <div class="productType">
-          <ssk-icon v-if="item.productType === ProductPhysicalType" style="margin-bottom: -12px"
-            name="solid-shopping-bag" Size="md"></ssk-icon>
-          <ssk-icon v-if="item.productType === ProductDigitalType" style="margin-bottom: -12px" name="solid-qr-code"
-            Size="md"></ssk-icon>
-          <ssk-icon v-if="item.productType === ProductServiceType" style="margin-bottom: -12px" name="solid-users"
-            Size="md"></ssk-icon>{{ item.productType }}
+      <ssk-table-cell align="center" class="col-cell-product-type">
+        <div class="product-type">
+          <ssk-icon :name="productTypeMap[item.productType].icon" size="lg" color="gray" style="padding: 8px;" />
+          <ssk-text color="gray" size="xs">{{ productTypeMap[item.productType].value }}</ssk-text>
         </div>
       </ssk-table-cell>
 
       <!-- latest update -->
       <ssk-table-cell align="left">
-        <div class="productDateText">
-          <div>{{ getUpdatedDate(item.productDate) }}</div>
-          <div class="f-18">{{ getUpdatedTime(item.productDate) }}</div>
+        <div class="latest-update-container">
+          <ssk-text>{{ getUpdatedDate(item.productDate) }}</ssk-text>
+          <ssk-text color="gray" size="xs">{{ getUpdatedTime(item.productDate) }}</ssk-text>
         </div>
       </ssk-table-cell>
 
       <!-- kebab -->
-      <ssk-table-cell align="right">
+      <ssk-table-cell align="center">
         <div v-if="isAllowedUpdate || isAllowedDelete" class="action-container">
           <section class="menu-icon-container" @click="setCurrentMenu(item.id)">
             <ssk-icon name="solid-ellipsis-vertical" color="gray, 900"></ssk-icon>
@@ -92,8 +80,8 @@
             <template v-for="obj in menuEditItem" :key="obj.name">
               <div class="menu" v-if="obj.isActive"
                 @click="selectMenuEditProduct(obj.action, item.id, item.productName)">
-                <ssk-icon :name="obj.iconName" color="background.600"></ssk-icon>
-                <ssk-text color="background.900"> {{ obj.name }}</ssk-text>
+                <ssk-icon :name="obj.iconName" color="gray"></ssk-icon>
+                <ssk-text color="gray.800"> {{ obj.name }}</ssk-text>
               </div>
             </template>
           </section>
@@ -181,6 +169,7 @@ import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionStat
 import { useTheme } from '@/composable/theme'
 import { EVENT_TOPICS } from '@/entity/event/topics'
 import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReciver'
+import type { Product, ProductType } from '@/entity/Type/Product/Product'
 
 const productItemStore = useProductList()
 const storeIframe = useIframe()
@@ -206,7 +195,7 @@ const isAllowedDelete = computed(() => {
 })
 
 const menuEditItem = ref<MenuEditItem[]>([])
-const columnMinWidth = [68, 365, 200, 200, 99, 144, 68]
+const columnMinWidth = [68, 363, 200, 200, 99, 144, 68]
 const smallestColumnWidth = Math.min(...columnMinWidth)
 const columnWidth = columnMinWidth.map((width) => {
   const ratio = Number((width / smallestColumnWidth).toFixed(3))
@@ -227,9 +216,25 @@ enum ProductEditAction {
   DELETE = 'DELETE'
 }
 
-const ProductPhysicalType = 'ผลิตภัณฑ์'
-const ProductDigitalType = 'ดิจิทัล'
-const ProductServiceType = 'บริการ'
+type valueProductTypeMap = {
+  icon: string,
+  value: string
+}
+
+const productTypeMap: Record<ProductType, valueProductTypeMap> = {
+  physical: {
+    icon: "solid-shopping-bag",
+    value: textProductTableList.productTypePhysical
+  },
+  digital: {
+    icon: "solid-qr-code",
+    value: textProductTableList.productTypeDigital
+  },
+  service: {
+    icon: "solid-users",
+    value: textProductTableList.productTypeService
+  },
+}
 
 function isExpanded(productCode: string) {
   return openedElementsIndex.value.includes(productCode)
@@ -243,6 +248,16 @@ function toggleExpandedRow(productCode: string) {
   } else {
     openedElementsIndex.value.push(productCode)
   }
+}
+
+function getDisplayPrice(item: Product) {
+  if (!item.productVariantDetails.length) {
+    return formatNumberWithComma(
+      convertNumberToString(Number(item.productPrice))
+    )
+  }
+
+  return calculateMinMaxPrice(item.productVariantDetails)
 }
 
 function navigateToAddProduct() {
@@ -311,15 +326,11 @@ function openModalDeleteProduct(productID: string, productName: string) {
   openModalDeleteProductPIS(productID, productName)
 }
 
-
-
 function openModalDeleteProductPIS(productID: string, productName: string) {
   setDeleteProductId(productID)
   setDeleteProductName(productName)
   openModalDelete()
 }
-
-
 
 function setDeleteProductId(id: string) {
   productIdOnDelete.value = id
@@ -530,14 +541,21 @@ watchEffect(() => {
   line-height: 100%;
 }
 
-.product-code-column {
-  color: #6b7280;
-  display: flex;
+ssk-table-cell {
+  --table-padding: 16px;
+}
+
+.col-cell-expand {
+  --table-padding: 16px 24px;
+}
+
+.col-cell-product-type {
+  --table-padding: 8px 24px;
 }
 
 .product-name-container {
   display: flex;
-  gap: 8px;
+  gap: 16px;
   align-items: center;
   width: 100%;
 }
@@ -554,27 +572,6 @@ watchEffect(() => {
   color: #6b7280;
 }
 
-.product-name {
-  color: #1f2937;
-  white-space: pre;
-}
-
-.productPrice {
-  font-family: DB HeaventRounded;
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-  padding: 0px 24px;
-}
-
-.expand-cell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-
 .image-container {
   display: flex;
   align-items: center;
@@ -585,28 +582,16 @@ watchEffect(() => {
   flex-shrink: 0;
 }
 
-.productType {
-  color: #6b7280;
-  text-align: center;
+.product-type {
   display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.productDateText {
-  color: #6b7280;
-  margin-left: 20px;
-  text-align: start;
+  flex-direction: column;
   align-items: center;
 }
 
-.f-18 {
-  font-family: DB HeaventRounded;
-  font-size: 18px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-  padding-right: 65px;
+.latest-update-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
 }
 
 .icon-outline-chevron-up:hover {
@@ -680,7 +665,7 @@ watchEffect(() => {
       gap: 8px;
 
       white-space: nowrap;
-      padding: 12px 16px;
+      padding: 8px 16px;
       min-height: 48px;
     }
   }
