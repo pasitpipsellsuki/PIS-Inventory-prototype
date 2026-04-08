@@ -525,10 +525,10 @@ window.addEventListener('message', (event) => {
 }
 
 .item:hover {
-  background-color: #f0f9ff;
+  background-color: var(--dropDownHover, #FCEFE7);
 }
 
-.item:hover .checkbox {
+.item:hover input.checkbox {
   border: 1px solid var(--checkBox, #EC5E2A);
 }
 

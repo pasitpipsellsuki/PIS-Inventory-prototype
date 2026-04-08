@@ -5,20 +5,24 @@ import { EVENT_TOPICS } from '@/entity/event/topics';
 
 const defaultTheme: ThemeColor = {
   button: {
-    sskTheme: "aerospace-orange.500",
+    sskTheme: "aerospace-orange",
     cssColor: "#EC5E2A"
   },
   tagChar: {
-    sskTheme: "aerospace-orange.500",
+    sskTheme: "aerospace-orange",
     cssColor: "#EC5E2A"
   },
   tagBackground: {
-    sskTheme: "aerospace-orange.500",
+    sskTheme: "aerospace-orange.50",
     cssColor: "#FCEFE7"
   },
   checkBox: {
-    sskTheme: "aerospace-orange.500",
+    sskTheme: "aerospace-orange",
     cssColor: "#EC5E2A"
+  },
+  dropDownHover: {
+    sskTheme: "aerospace-orange.50",
+    cssColor: "#FCEFE7"
   }
 }
 
