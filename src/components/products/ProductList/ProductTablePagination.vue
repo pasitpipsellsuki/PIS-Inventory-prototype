@@ -402,14 +402,14 @@ function setQueryStringPageOtherPlatform(page: string) {
 
 .page-navigation-button:hover {
   color: #ffffff;
-  background: var(--button, #EC5E2A);
+  background: var(--color-primary-500, #EC5E2A);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
 }
 
 .current-page-navigation-button {
   color: #ffffff;
-  background: var(--button, #EC5E2A);
+  background: var(--color-primary-500, #EC5E2A);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
 }
@@ -446,7 +446,7 @@ function setQueryStringPageOtherPlatform(page: string) {
 
 #next-button:hover {
   color: #ffffff;
-  background: var(--button, #EC5E2A);
+  background: var(--color-primary-500, #EC5E2A);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
 }
@@ -470,7 +470,7 @@ function setQueryStringPageOtherPlatform(page: string) {
 
 #double-next-button:hover {
   color: #ffffff;
-  background: var(--button, #EC5E2A);
+  background: var(--color-primary-500, #EC5E2A);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
 }
@@ -494,7 +494,7 @@ function setQueryStringPageOtherPlatform(page: string) {
 
 #back-button:hover {
   color: #ffffff;
-  background: var(--button, #EC5E2A);
+  background: var(--color-primary-500, #EC5E2A);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
 }
@@ -518,7 +518,7 @@ function setQueryStringPageOtherPlatform(page: string) {
 
 #double-back-button:hover {
   color: #ffffff;
-  background: var(--button, #EC5E2A);
+  background: var(--color-primary-500, #EC5E2A);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
 }
@@ -526,7 +526,7 @@ function setQueryStringPageOtherPlatform(page: string) {
 .current-page {
   /* Styles for the current page when not hovered */
   color: #ffffff;
-  background: var(--button, #EC5E2A);
+  background: var(--color-primary-500, #EC5E2A);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid transparent;
 }

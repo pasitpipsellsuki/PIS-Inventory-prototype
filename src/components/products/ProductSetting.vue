@@ -1459,8 +1459,8 @@ li {
 }
 
 .button-add {
-  color: var(--button, #EC5E2A);
-  border-color: var(--button, #EC5E2A);
+  color: var(--color-primary-500, #EC5E2A);
+  border-color: var(--color-primary-500, #EC5E2A);
 }
 
 .button-add-choice {

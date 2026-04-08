@@ -1881,14 +1881,14 @@ defineExpose({
   padding-bottom: 8px;
 
   border-radius: 8px;
-  border: 1px var(--button, #EC5E2A) solid;
+  border: 1px var(--color-primary-500, #EC5E2A) solid;
 
   background: white;
 
   font-size: 24px;
   font-family: DB HeaventRounded;
   font-style: normal;
-  color: var(--button, #EC5E2A);
+  color: var(--color-primary-500, #EC5E2A);
   font-weight: 400;
   line-height: 100%;
 
