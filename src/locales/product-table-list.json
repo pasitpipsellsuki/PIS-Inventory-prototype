@@ -19,5 +19,6 @@
   "ProductChoice": "ตัวเลือกสินค้า",
   "productTypePhysical": "ผลิตภัณฑ์",
   "productTypeDigital": "ดิจิทัล",
-  "productTypeService": "บริการ"
+  "productTypeService": "บริการ",
+  "tooltipNoPermission": "คุณไม่มีสิทธิใช้งาน"
 }

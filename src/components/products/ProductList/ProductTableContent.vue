@@ -72,17 +72,34 @@
 
       <!-- kebab -->
       <ssk-table-cell align="center">
-        <div v-if="isAllowedUpdate || isAllowedDelete" class="action-container">
+        <div class="action-container">
           <section class="menu-icon-container" @click="setCurrentMenu(item.id)">
             <ssk-icon name="solid-ellipsis-vertical" color="gray, 900"></ssk-icon>
           </section>
+
           <section class="menu-content-container" v-if="trackMenu === item.id">
-            <template v-for="obj in menuEditItem" :key="obj.name">
-              <div class="menu" v-if="obj.isActive"
-                @click="selectMenuEditProduct(obj.action, item.id, item.productName)">
-                <ssk-icon :name="obj.iconName" color="gray"></ssk-icon>
-                <ssk-text color="gray.800"> {{ obj.name }}</ssk-text>
-              </div>
+            <template v-for="menu, index in menuEditItem" :key="menu.name">
+              <template v-if="menu.isActive">
+                <div class="menu" @click="selectMenuEditProduct(menu.action, item.id, item.productName)">
+                  <ssk-icon :name="menu.iconName" color="gray"></ssk-icon>
+                  <ssk-text color="gray.800"> {{ menu.name }}</ssk-text>
+                </div>
+              </template>
+
+              <template v-else>
+                <ssk-tooltip themeColor="gray.900" trigger="click" :placement="index === 0 ? 'topright' : 'bottomright'"
+                  hideCloseButton>
+                  <div class="menu disabled-menu">
+                    <ssk-icon :name="menu.iconName" color="gray.400"></ssk-icon>
+                    <ssk-text color="gray.400"> {{ menu.name }}</ssk-text>
+                  </div>
+                  <div class="tooltip-content" slot="content">
+                    <ssk-text size="xs" color="white">
+                      {{ textProductTableList.tooltipNoPermission }}
+                    </ssk-text>
+                  </div>
+                </ssk-tooltip>
+              </template>
             </template>
           </section>
         </div>
@@ -668,6 +685,15 @@ ssk-table-cell {
       padding: 8px 16px;
       min-height: 48px;
     }
+
+    .disabled-menu {
+      background-color: #F9FAFB;
+      cursor: not-allowed;
+    }
   }
+}
+
+.tooltip-content {
+  padding: 4px;
 }
 </style>
