@@ -3,23 +3,19 @@
   <ssk-dynamic-table height="100%" :columnsWidth="columnWidth">
     <template v-for="(col, index) in tableHeader" v-bind:key="`column-${index}`">
       <ssk-header-cell slot="headers" color="gray" align="left">
-        <ssk-text size="sm" color="background.600">
+        <ssk-text size="sm" color="background.600" fontWeight="medium">
           {{ col }}
         </ssk-text>
       </ssk-header-cell>
     </template>
 
     <template v-for="(item, index) in productItemStore.productItem" :key="item.id || index">
+      <!-- expand  -->
       <ssk-table-cell align="center">
         <div class="expand-cell">
-          <ssk-icon v-if="
-            item.productVariantDetails.length && !openedElementsIndex.includes(item.productCode)
-          " class="icon-outline-chevron-down" name="outline-chevron-down" size="sm"
-            @click="toggleExpandedRow(item.productCode)"></ssk-icon>
-          <ssk-icon v-if="
-            item.productVariantDetails.length && openedElementsIndex.includes(item.productCode)
-          " class="icon-outline-chevron-up" name="outline-chevron-up" size="sm"
-            @click="toggleExpandedRow(item.productCode)"></ssk-icon>
+          <ssk-icon v-if="item.productVariantDetails.length" size="sm" @click="toggleExpandedRow(item.productCode)"
+            :name="isExpanded(item.productCode) ? 'outline-chevron-up' : 'outline-chevron-down'"
+            :class="isExpanded(item.productCode) ? 'icon-outline-chevron-up' : 'icon-outline-chevron-down'" />
         </div>
       </ssk-table-cell>
 
@@ -169,12 +165,9 @@ import type { MenuEditItem, MenuEditList } from '@/entity/Type/Product/ProductLi
 import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
 
 import { generateRandomProductCodeString } from '@/utils/generateRandomProductCode'
-import { validateEvent } from '@/utils/IFrameEvent/dataEventPayloadValidation'
 
-const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
-const whiteListArray = WHITE_LIST_URL.split(',')
 import { useToast } from '@/stores/Toast/ToastModule'
-import { sentEventToParentBrowser } from '@/utils/common'
+import { sentEventModalDeleteProduct, sentEventToastDeleteProduct } from '@/entity/event/publisher'
 import {
   calculateMinMaxPrice,
   convertNumberToString,
@@ -186,6 +179,8 @@ import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
 import { computed } from 'vue'
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
 import { useTheme } from '@/composable/theme'
+import { EVENT_TOPICS } from '@/entity/event/topics'
+import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReciver'
 
 const productItemStore = useProductList()
 const storeIframe = useIframe()
@@ -195,7 +190,6 @@ const toastStore = useToast()
 const theme = useTheme()
 
 const deletedProductName = ref('')
-
 let productIdOnDelete = ref('')
 
 const openedElementsIndex: any = ref([])
@@ -212,7 +206,6 @@ const isAllowedDelete = computed(() => {
 })
 
 const menuEditItem = ref<MenuEditItem[]>([])
-
 const columnMinWidth = [68, 365, 200, 200, 99, 144, 68]
 const smallestColumnWidth = Math.min(...columnMinWidth)
 const columnWidth = columnMinWidth.map((width) => {
@@ -237,6 +230,10 @@ enum ProductEditAction {
 const ProductPhysicalType = 'ผลิตภัณฑ์'
 const ProductDigitalType = 'ดิจิทัล'
 const ProductServiceType = 'บริการ'
+
+function isExpanded(productCode: string) {
+  return openedElementsIndex.value.includes(productCode)
+}
 
 function toggleExpandedRow(productCode: string) {
   const indexOfProductCode = openedElementsIndex.value.indexOf(productCode)
@@ -308,31 +305,13 @@ function openModalDeleteProduct(productID: string, productName: string) {
   const otherPlatform = storeIframe.appName !== ''
 
   if (otherPlatform) {
-    openModalDeleteProductOtherPlatform(productID, productName)
+    sentEventModalDeleteProduct(productID, productName)
     return
   }
   openModalDeleteProductPIS(productID, productName)
 }
 
-function openModalDeleteProductOtherPlatform(id: string, productName: string) {
-  window.parent.postMessage(
-    JSON.stringify({
-      topic: 'pis.product.list.remove',
-      sender: 'pis.product',
-      payload: {
-        modal: {
-          message: 'คุณต้องการลบสินค้าหรือไม่',
-          icon: {
-            name: 'warning',
-            color: 'ssk-color-red'
-          },
-          data: { id, productName }
-        }
-      }
-    }),
-    '*'
-  )
-}
+
 
 function openModalDeleteProductPIS(productID: string, productName: string) {
   setDeleteProductId(productID)
@@ -340,16 +319,7 @@ function openModalDeleteProductPIS(productID: string, productName: string) {
   openModalDelete()
 }
 
-window.addEventListener('message', (event) => {
-  const isValidEvent = validateEvent(event, whiteListArray)
 
-  if (isValidEvent) {
-    const jsonData = JSON.parse(event.data)
-    if (jsonData.topic === 'sellercenter.product.list.remove.reply') {
-      confirmModalDelete(jsonData.payload.data.id)
-    }
-  }
-})
 
 function setDeleteProductId(id: string) {
   productIdOnDelete.value = id
@@ -370,7 +340,7 @@ function openToastDeleteProduct(isSuccess: boolean) {
 
   if (otherPlatform) {
     const toastMessage = toastStore.GET_TOAST_MESSAGE('deleteProduct', isSuccess)
-    openToastOtherPlatform(toastMessage, isSuccess)
+    sentEventToastDeleteProduct(toastMessage, isSuccess)
     return
   }
 
@@ -378,23 +348,6 @@ function openToastDeleteProduct(isSuccess: boolean) {
   closeToastDeleteProduct()
 }
 
-function openToastOtherPlatform(msg: string, isSuccess: boolean = true) {
-  const topic = 'pis.product.remove'
-  const sender = 'pis.product'
-  const payload = {
-    toast: {
-      message: msg,
-      type: isSuccess ? 'success' : 'error',
-      icon: {
-        style: 'round',
-        color: isSuccess ? 'success' : 'danger',
-        icon: 'solid-exclamation-circle'
-      }
-    }
-  }
-
-  sentEventToParentBrowser(topic, sender, payload)
-}
 
 function closeToastDeleteProduct() {
   setTimeout(() => {
@@ -493,12 +446,24 @@ function handleGlobalKeydown(e: KeyboardEvent) {
   }
 }
 
+function handleProductRemoveReply(payload: any) {
+  confirmModalDelete(payload.data.id)
+}
+
 onMounted(() => {
+  addEventIframeListener(
+    EVENT_TOPICS.PRODUCT_REMOVE_REPLY,
+    handleProductRemoveReply
+  )
   document.addEventListener('click', handleGlobalClick)
   document.addEventListener('keydown', handleGlobalKeydown)
 })
 
 onBeforeUnmount(() => {
+  removeEventIframeListener(
+    EVENT_TOPICS.PRODUCT_REMOVE_REPLY,
+    handleProductRemoveReply
+  )
   document.removeEventListener('click', handleGlobalClick)
   document.removeEventListener('keydown', handleGlobalKeydown)
 })

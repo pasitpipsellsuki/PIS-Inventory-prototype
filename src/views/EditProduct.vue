@@ -125,13 +125,13 @@ import type { SettingItems, storeSettingItems } from '@/entity/Type/Product/Sett
 import type { ProductVariantDetails } from '@/entity/Type/Product/ProductVariantDetails'
 
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
-import { getReqBodyVariantImage, sentEventToParentBrowser } from '@/utils/common';
+import { getReqBodyVariantImage } from '@/utils/common';
 import { defaultCustomInput, defaultTemplateAddImage } from '@/utils/defaultValue';
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule';
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState';
 import { useTheme } from '@/composable/theme';
 import { EditProductProvider } from '@/stores/EditProduct/EditProductProvider';
-import { sendConflictVersionEvent } from '@/entity/event/publisher';
+import { sentEventModalConflictVersion, sentEventToParentBrowser } from '@/entity/event/publisher';
 
 defineOptions({ inheritAttrs: false })
 const router = useRouter();
@@ -294,7 +294,7 @@ function openModalConflictVersion() {
 
 function handleConflictVersion(productId: string) {
   const appName = storeIframe.appName
-  appName ? sendConflictVersionEvent({ id: productId }) : openModalConflictVersion()
+  appName ? sentEventModalConflictVersion({ id: productId }) : openModalConflictVersion()
 }
 
 async function checkIsProductVersionConflict(productId: string, refID: string, currentVersion: number) {

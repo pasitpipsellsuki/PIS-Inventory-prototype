@@ -113,11 +113,12 @@ import type { ProductType } from '@/entity/Type/Product/Product'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ReqProductRequestBody, ReqProductImage } from 'src/entity/Interface/Product/RequestBody'
 
-import { getReqBodyVariantImage, sentEventToParentBrowser } from '@/utils/common';
+import { sentEventToParentBrowser } from '@/entity/event/publisher';
 import { defaultTemplateAddImage } from '@/utils/defaultValue'
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule';
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState';
 import { useTheme } from '@/composable/theme';
+import { getReqBodyVariantImage } from '@/utils/common';
 
 defineOptions({
   inheritAttrs: false

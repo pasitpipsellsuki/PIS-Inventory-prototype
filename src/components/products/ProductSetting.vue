@@ -20,7 +20,7 @@
         <div v-show="expandCustomerInput">
           <div class="setting-divider"></div>
           <div class="customer-Input-container" style="width: 100%;">
-            <div class="mb-24" v-for="(c, i) in customerInputs " :key="i">
+            <div class="mb-24" v-for="(c, i) in customerInputs" :key="i">
               <div class="label-customer-input">
                 <span>คำถาม / หัวข้อที่ {{ i + 1 }} </span>
                 <span style="color: #E11D48;"> *</span>
@@ -97,7 +97,8 @@
 
                   <!-- Customer Input Email -->
                   <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
-                    <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                    <div
+                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
                         v-model="customerInputs[i].email.isRequire" @click="setStatusHasInteractionSetting" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
@@ -106,7 +107,8 @@
 
                   <!-- Customer Input Mobile -->
                   <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
-                    <div style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
+                    <div
+                      style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
                         v-model="customerInputs[i].mobile.isRequire" @click="setStatusHasInteractionSetting" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">คำถาม/หัวข้อ ที่ต้องกรอก</ssk-text>
@@ -318,7 +320,7 @@ import type {
 } from "@/entity/Type/Product/SettingItems"
 
 import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
-import { sentEventToParentBrowser } from '@/utils/common'
+import { sentEventToParentBrowser } from '@/entity/event/publisher'
 import { defaultCustomInput } from '@/utils/defaultValue';
 
 const { productPhysical, productSettingProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'onEdit']);

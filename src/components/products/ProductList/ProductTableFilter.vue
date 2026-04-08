@@ -38,7 +38,7 @@ import {
   updatedQueryStringFilter,
   updatedQueryStringKeyword
 } from '@/utils/queryStringProductList'
-import { sentEventToParentBrowser } from '@/utils/common'
+import { sentEventToParentBrowser } from '@/entity/event/publisher'
 import router from '@/router'
 import { validateEvent } from '@/utils/IFrameEvent/dataEventPayloadValidation'
 import { useIframe } from '@/stores/Iframe/Iframe'

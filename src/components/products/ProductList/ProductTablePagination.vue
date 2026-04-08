@@ -49,7 +49,7 @@ import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { SortDirection } from '@/utils/constants'
 import { useRoute } from 'vue-router';
 import { extractQueryStringProductList, updatedQueryStringPage } from '@/utils/queryStringProductList';
-import { sentEventToParentBrowser } from '@/utils/common';
+import { sentEventToParentBrowser } from '@/entity/event/publisher';
 import router from '@/router';
 import { useIframe } from '@/stores/Iframe/Iframe';
 
