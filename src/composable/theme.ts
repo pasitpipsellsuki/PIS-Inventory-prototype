@@ -5,6 +5,7 @@ import type { ThemePayload } from '@/entity/event/type'
 
 const themeName = ref<string>(isEmbedded() ? '' : 'aerospace-orange')
 const fallbackColors = ref<Record<string, string>>({})
+const delayTimeApplyThemeFallBack = 500
 
 let initialized = false
 let themeMessageHandler: ((event: MessageEvent) => void) | null = null
@@ -49,6 +50,9 @@ export function cleanupTheme() {
   if (themeMessageHandler) {
     window.removeEventListener('message', themeMessageHandler)
     themeMessageHandler = null
+    initialized = false
+    themeName.value = isEmbedded() ? '' : 'aerospace-orange'
+    fallbackColors.value = {}
   }
 }
 
@@ -73,10 +77,10 @@ function getCssVar(name: string) {
 function setupThemeListener(whiteListArray: string[]) {
   if (!isEmbedded()) return
 
-  const fallbackTimer = setTimeout(() => {
+  const applyThemeFallbackTimer = setTimeout(() => {
     themeName.value = 'aerospace-orange'
     document.documentElement.style.visibility = 'visible'
-  }, 500)
+  }, delayTimeApplyThemeFallBack)
 
   themeMessageHandler = (event: MessageEvent) => {
     const data = validateEvent(event, whiteListArray)
@@ -93,7 +97,7 @@ function setupThemeListener(whiteListArray: string[]) {
       themeName.value = payload.theme
       fallbackColors.value = payload.fallback || {}
 
-      clearTimeout(fallbackTimer)
+      clearTimeout(applyThemeFallbackTimer)
       document.documentElement.style.visibility = 'visible'
     }
   }
