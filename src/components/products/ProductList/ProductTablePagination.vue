@@ -57,7 +57,7 @@ const productListStore = useProductList()
 const route = useRoute()
 const storeIframe = useIframe()
 
-const isPis = storeIframe.appName === ""
+const isPis = computed(() => storeIframe.appName === '')
 const limit = ref(10)
 const limitItemPerPage = ref(5)
 const goToPageInput = ref('1')
@@ -196,7 +196,7 @@ function setPagination() {
 
 function setpageToQueryString() {
   const pageStr = String(productListStore.currentPage)
-  isPis ? setQueryStringPagePIS(pageStr) : setQueryStringPageOtherPlatform(pageStr);
+  isPis.value ? setQueryStringPagePIS(pageStr) : setQueryStringPageOtherPlatform(pageStr);
 }
 
 function setQueryStringPagePIS(page: string) {

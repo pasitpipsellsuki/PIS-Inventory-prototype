@@ -57,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useIframe } from "@/stores/Iframe/Iframe"
 import { useProductList } from '@/stores/ProductList/ProductListModule';
@@ -73,9 +73,9 @@ const storeIframe = useIframe();
 const productListStore = useProductList()
 const permissionStore = usePermission()
 
+const isPis = computed(() => storeIframe.appName === '')
 function backToProductList() {
-  const isPIS = storeIframe.appName === ""
-  if (isPIS) {
+  if (isPis.value) {
     navigateToProductListPIS()
   } else {
     sentEventRedirectParent("pageProductList")

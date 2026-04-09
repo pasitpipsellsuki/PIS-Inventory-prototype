@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { useCounterStore } from '@/stores/ProductList/counter'
 import { useRoute } from 'vue-router'
@@ -62,7 +62,7 @@ const ALL_PRODUCT_TYPE = 'ทุกประเภทสินค้า'
 const PHYSICAL = 'ผลิตภัณฑ์'
 const DIGITAL = 'ดิจิทัล'
 const SERVICE = 'บริการ'
-const isPis = storeIframe.appName === ''
+const isPis = computed(() => storeIframe.appName === '')
 
 function handleEventSetQueryStringProductList(payload: any) {
   setQueryStringOtherPlatForm(payload.queryString)
@@ -140,7 +140,7 @@ function onSelectFilter(filterTH: string) {
   updateProductType(filterTH)
   updateProductTypeForSearch()
 
-  isPis
+  isPis.value
     ? setQueryStringFilterPIS(getFilterTH(productTypeForSearch.value))
     : setQueryStringFilterOtherPlatFrom(getFilterTH(productTypeForSearch.value))
   Search()
@@ -230,7 +230,7 @@ function updateProductTypeForSearch() {
 }
 
 function onInputKeyword() {
-  isPis
+  isPis.value
     ? setQueryStringKeywordPIS(keyword.value)
     : setQueryStringKeywordOtherPlatFrom(keyword.value)
   Search()

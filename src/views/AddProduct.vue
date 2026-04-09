@@ -166,6 +166,8 @@ const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null 
   setting: { name: "ตั้งค่าสินค้า", ref: settingRef }
 };
 
+const isPis = computed(() => storeIframe.appName === '')
+
 onMounted(() => {
   window.addEventListener('scroll', handleScroll);
   initialize()
@@ -219,8 +221,7 @@ function closeModalCancle() {
 }
 
 function navigateToProductList() {
-  const isPIS = storeIframe.appName === ""
-  if (isPIS) {
+  if (isPis.value) {
     navigateToProductListPIS()
     return
   }
