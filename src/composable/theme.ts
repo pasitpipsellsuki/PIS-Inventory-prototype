@@ -61,6 +61,11 @@ function getCssVar(name: string) {
 function setupThemeListener(whiteListArray: string[]) {
   if (!isEmbedded()) return
 
+  const fallbackTimer = setTimeout(() => {
+    themeName.value = 'aerospace-orange'
+    document.documentElement.style.visibility = 'visible'
+  }, 500)
+
   window.addEventListener('message', (event) => {
     const isValidEvent = validateEvent(event, whiteListArray)
     if (!isValidEvent) return
@@ -83,6 +88,7 @@ function setupThemeListener(whiteListArray: string[]) {
       themeName.value = payload.theme
       fallbackColors.value = payload.fallback || {}
 
+      clearTimeout(fallbackTimer)
       document.documentElement.style.visibility = 'visible'
     }
   })
