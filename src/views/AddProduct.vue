@@ -672,19 +672,6 @@ function resetStoreEdit() {
   font-size: 24px;
   font-weight: 500;
   line-height: 24px;
-  font-family: DB HeaventRounded;
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 24px;
-  text-align: center;
-  padding-top: 16px;
-}
-
-.cancel-button-stay {
-  font-family: DB HeaventRounded;
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 24px;
   text-align: center;
 }
 

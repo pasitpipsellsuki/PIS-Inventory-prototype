@@ -1,11 +1,17 @@
 <script setup lang="ts">
+import { onUnmounted } from 'vue';
 import 'sellsuki-components';
 import 'sellsuki-components/style.css';
 import { RouterView } from 'vue-router';
 
 import { useCounterStore } from '@/stores/ProductList/counter';
+import { cleanupTheme } from '@/composable/theme';
 
 const counter = useCounterStore();
+
+onUnmounted(() => {
+  cleanupTheme();
+});
 
 const closeDropdown = () => {
   const items = document.querySelector('.items') as HTMLElement

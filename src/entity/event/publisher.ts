@@ -2,6 +2,32 @@ import { useIframe } from '@/stores/Iframe/Iframe'
 import type { eventMessage } from '../Interface/Product/PayloadMessageIFrame'
 import { EVENT_TOPICS } from './topics'
 import type { ConflictVersionInput } from './type'
+import { WHITE_LIST_ARRAY } from '@/utils/constants'
+
+// Cache parent origin check - do it once
+let parentOrigin: string | null = null
+
+function getParentOrigin(): string | null {
+  if (parentOrigin !== null) {
+    return parentOrigin
+  }
+
+  try {
+    const origin = window.parent.location.origin
+    if (origin && WHITE_LIST_ARRAY.includes(origin)) {
+      parentOrigin = origin
+      return origin
+    } else {
+      console.warn('[Publisher] Parent origin not in whitelist, will skip events:', origin)
+      parentOrigin = '' // Empty means skip
+      return ''
+    }
+  } catch (e) {
+    console.warn('[Publisher] Cannot access parent origin due to cross-origin restriction, will skip events')
+    parentOrigin = '' // Empty means skip
+    return ''
+  }
+}
 
 // Event Redirect
 export function sentEventRedirectParent(page: "pageAddProduct" | "pageProductList") {
@@ -134,7 +160,10 @@ function validateEvent(event: eventMessage): boolean {
 export function sentEventToParentBrowser(topic: string, sender: string, payload: object) {
   const eventPayload: eventMessage = { topic, sender, payload }
   if (validateEvent(eventPayload)) {
-    window.parent.postMessage(JSON.stringify(eventPayload), '*')
+    const targetOrigin = getParentOrigin()
+    if (targetOrigin) {
+      window.parent.postMessage(JSON.stringify(eventPayload), targetOrigin)
+    }
   }
 }
 

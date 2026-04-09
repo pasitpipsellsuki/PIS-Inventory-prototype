@@ -1,21 +1,23 @@
 import { type eventMessage } from '@/entity/Interface/Product/PayloadMessageIFrame'
 import { isInWhiteListUrl } from '@/utils/IFrameEvent/whiteListValidation'
 
-export function validateEvent(event: any, whiteListArray: string[]): boolean {
+export function validateEvent(event: any, whiteListArray: string[]): eventMessage | null {
   const isJSON = isValidJSON(event.data);
   let isEventOriginInWhiteList = false;
-  let isDataValidWithInterface = false;
 
-  if (isJSON) {
-    const jsonData = JSON.parse(event.data);
-    isDataValidWithInterface = isValidInterfaceEventMessage(jsonData);
-  }
+  if (!isJSON) return null
+
+  const jsonData = JSON.parse(event.data);
+
+  if (!isValidInterfaceEventMessage(jsonData)) return null
 
   if (event.origin) {
     isEventOriginInWhiteList = isInWhiteListUrl(event.origin, whiteListArray);
   }
 
-  return isDataValidWithInterface && isEventOriginInWhiteList;
+  if (!isEventOriginInWhiteList) return null
+
+  return jsonData
 }
 
 export function isValidInterfaceEventMessage(data: any): data is eventMessage {

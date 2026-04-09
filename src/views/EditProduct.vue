@@ -255,7 +255,6 @@ function onRedirect(route: string) {
 }
 
 function onConfirmCancelFormModel() {
-  productListStore.RESET_PRODUCT_FILTER_KEYWORD()
   productListStore.RESET_PRODUCT_FILTER_TYPE()
 
   resetStoreAdd()

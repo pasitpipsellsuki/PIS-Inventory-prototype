@@ -1,4 +1,4 @@
-import { ref, computed, watchEffect } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { validateEvent } from '@/utils/IFrameEvent/dataEventPayloadValidation'
 import { EVENT_TOPICS } from '@/entity/event/topics'
 import type { ThemePayload } from '@/entity/event/type'
@@ -7,6 +7,7 @@ const themeName = ref<string>(isEmbedded() ? '' : 'aerospace-orange')
 const fallbackColors = ref<Record<string, string>>({})
 
 let initialized = false
+let themeMessageHandler: ((event: MessageEvent) => void) | null = null
 
 export function useTheme(whiteListArray: string[] = []) {
   if (!initialized) {
@@ -16,7 +17,11 @@ export function useTheme(whiteListArray: string[] = []) {
 
     setupThemeListener(whiteListArray)
 
-    watchEffect(() => {
+    // Apply initial theme
+    applyTheme()
+
+    // Watch for theme changes
+    watch([themeName, fallbackColors], () => {
       applyTheme()
     })
 
@@ -37,6 +42,13 @@ export function useTheme(whiteListArray: string[] = []) {
     themeColorMain, // Main theme color
     themeColorSoft, // Lighter theme color
     themeFallBack // CSS fallback
+  }
+}
+
+export function cleanupTheme() {
+  if (themeMessageHandler) {
+    window.removeEventListener('message', themeMessageHandler)
+    themeMessageHandler = null
   }
 }
 
@@ -66,16 +78,9 @@ function setupThemeListener(whiteListArray: string[]) {
     document.documentElement.style.visibility = 'visible'
   }, 500)
 
-  window.addEventListener('message', (event) => {
-    const isValidEvent = validateEvent(event, whiteListArray)
-    if (!isValidEvent) return
-
-    let data
-    try {
-      data = JSON.parse(event.data)
-    } catch {
-      return
-    }
+  themeMessageHandler = (event: MessageEvent) => {
+    const data = validateEvent(event, whiteListArray)
+    if (!data) return
 
     if (data.topic === EVENT_TOPICS.THEME_UPDATE) {
       const payload = data.payload as ThemePayload
@@ -91,7 +96,9 @@ function setupThemeListener(whiteListArray: string[]) {
       clearTimeout(fallbackTimer)
       document.documentElement.style.visibility = 'visible'
     }
-  })
+  }
+
+  window.addEventListener('message', themeMessageHandler)
 }
 
 function isEmbedded(): boolean {

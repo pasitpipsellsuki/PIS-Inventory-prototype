@@ -17,9 +17,7 @@ let isListening = false
 // HANDLER EVENT
 function handleMessage(event: MessageEvent) {
   try {
-    if (!validateEvent(event, WHITE_LIST_ARRAY)) return
-
-    const data: ReceiverEventMessage = JSON.parse(event.data)
+    const data = validateEvent(event, WHITE_LIST_ARRAY)
     if (!data?.topic) return
 
     const handlers = listeners.get(data.topic)
