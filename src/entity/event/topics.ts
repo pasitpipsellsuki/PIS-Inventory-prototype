@@ -13,6 +13,7 @@ export const EVENT_TOPICS = {
   // TOAST
   TOAST_DELETE_PRODUCT: 'pis.product.remove',
   TOAST_CREATE_PRODUCT: 'pis.product.create',
+  TOAST_UPDATE_PRODUCT: 'pis.product.create', // Requirement using same topic to open toast
 
   // REDIRECT
   REDIRECT_PARENT: 'pis.product.redirect',

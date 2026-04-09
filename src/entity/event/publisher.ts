@@ -4,8 +4,8 @@ import { EVENT_TOPICS } from './topics'
 import type { ConflictVersionInput } from './type'
 
 // Event Redirect
-const storeIframe = useIframe()
 export function sentEventRedirectParent(page: "pageAddProduct" | "pageProductList") {
+  const storeIframe = useIframe()
   const { pageAddProduct, pageMyProduct } = storeIframe
   const targetPage = page === 'pageAddProduct' ? pageAddProduct : pageMyProduct
   if (!targetPage) {
@@ -67,10 +67,21 @@ export function sentEventModalDeleteVariant(index: number, name: string) {
 }
 
 export function sentEventModalCancelForm(page: "create" | "update") {
-  const event = page === "create" ? EVENT_TOPICS.MODAL_CANCEL_ADD_PRODUCT : EVENT_TOPICS.MODAL_CANCEL_EDIT_PRODUCT
+  const messageMap = {
+    create: "ยกเลิกการเพิ่มสินค้า \n ยกเลิกและกลับไปหน้า สินค้าของฉันใช่หรือไม่",
+    update: "คุณต้องการ ยกเลิก การแก้ไข\nเพื่อกลับไปหน้า สินค้าของฉัน หรือไม่"
+  }
+  const message = messageMap[page]
+
+  const eventMap = {
+    create: EVENT_TOPICS.MODAL_CANCEL_ADD_PRODUCT,
+    update: EVENT_TOPICS.MODAL_CANCEL_EDIT_PRODUCT
+  } as const
+  const event = eventMap[page]
+
   publishEvent(event, {
     modal: {
-      message: "ยกเลิกการเพิ่มสินค้า \n ยกเลิกและกลับไปหน้า สินค้าของฉันใช่หรือไม่",
+      message,
       icon: {
         name: 'warning',
         color: 'ssk-color-red'
@@ -82,8 +93,13 @@ export function sentEventModalCancelForm(page: "create" | "update") {
 
 // Event Toast
 export function sentEventToast(page: "list" | "create" | "update", msg: string, isSuccess: boolean = true) {
-  const event = page === "list" ? EVENT_TOPICS.TOAST_DELETE_PRODUCT
-    : page === "create" ? EVENT_TOPICS.TOAST_CREATE_PRODUCT : EVENT_TOPICS.TOAST_CREATE_PRODUCT
+  const eventMap = {
+    list: EVENT_TOPICS.TOAST_DELETE_PRODUCT,
+    create: EVENT_TOPICS.TOAST_CREATE_PRODUCT,
+    update: EVENT_TOPICS.TOAST_UPDATE_PRODUCT,
+  } as const
+  const event = eventMap[page]
+
   publishEvent(event, {
     toast: {
       message: msg,

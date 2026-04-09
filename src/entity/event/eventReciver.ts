@@ -26,11 +26,9 @@ function handleMessage(event: MessageEvent) {
     const handlers = listeners.get(data.topic)
     if (!handlers) return
 
-    handlers.forEach((cb) => {
-      cb(data.payload, data)
-    })
-  } catch {
-    // ignore invalid message
+    handlers.forEach((cb) => cb(data.payload, data))
+  } catch (e) {
+    console.error('[EventReceiver] failed to handle message', e)
   }
 }
 
