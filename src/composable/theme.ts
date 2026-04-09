@@ -73,7 +73,7 @@ function setupThemeListener(whiteListArray: string[]) {
       const payload = data.payload as ThemePayload
 
       if (!payload?.theme || typeof payload.theme !== 'string') {
-        console.warn('[Theme] invalid theme')
+        console.warn('invalid theme')
         return
       }
 

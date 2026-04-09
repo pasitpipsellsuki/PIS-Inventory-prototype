@@ -68,8 +68,10 @@
   </div>
   <PageNotFoundVue v-else />
 
-  <CancleModal id="modal-cancel" @close="closeModalCancle" @confirm="onConfirmCancelFormModel">
-    <template #modal-body-content-bottom>
+  <!-- Modal cancel -->
+  <CustomModal :show-modal="modalCancel.show" :id="modalCancel.id" @close="closeModalCancle"
+    @confirm="onConfirmCancelFormModel">
+    <template #modal-body>
       <p class="modal-text-body-content-bottom-title">
         <span style="font-weight: 500;">ยกเลิกการแก้ไขสินค้า</span>
       </p>
@@ -80,24 +82,47 @@
         ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก
       </p>
     </template>
-    <template #first-button>
-      <div class="modal-button">
-        <ssk-button class="cancel-button-stay" variant="outline" themeColor="gray" Size="md" fontWeight="medium"
-          Width="full" @click="OnCloseFormModel">
-          อยู่ต่อ
+
+    <template #modal-footer>
+      <section style="width: 100%;display: flex; justify-content: space-between;">
+        <div class="modal-button">
+          <ssk-button class="cancel-button-stay" variant="outline" themeColor="gray" Size="md" fontWeight="medium"
+            Width="full" @click="closeModalCancle">
+            อยู่ต่อ
+          </ssk-button>
+        </div>
+
+        <div class="modal-button">
+          <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" fontWeight="medium"
+            Width="full" @click="onConfirmCancelFormModel">
+            ยกเลิก
+          </ssk-button>
+        </div>
+      </section>
+    </template>
+  </CustomModal>
+
+  <!-- Modal conflict verion -->
+  <CustomModal :show-modal="modalConflictVersion.show" :id="modalConflictVersion.id" @close="closeModalConflictVersion">
+    <template #modal-body>
+      <div style="text-align: center;">
+        <ssk-text size="xl" fontWeight="medium" color="gray.800">
+          ข้อมูลสินค้าไม่ใช่เวอร์ชั่นล่าสุด
+        </ssk-text>
+        <ssk-text size="md" color="gray.800"> กรุณารีเฟรชและตรวจสอบความเปลี่ยนแปลง </ssk-text>
+      </div>
+    </template>
+    <template #modal-footer>
+      <div style="width: 100%">
+        <ssk-button width="full" variant="solid" themeColor="info" @click="refreshConflictVersion">
+          รีเฟรช
         </ssk-button>
       </div>
     </template>
 
-    <template #second-button>
-      <div class="modal-button">
-        <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" fontWeight="medium"
-          Width="full" @click="onConfirmCancelFormModel">
-          ยกเลิก
-        </ssk-button>
-      </div>
-    </template>
-  </CancleModal>
+  </CustomModal>
+
+
 </template>
 
 <script setup lang='ts'>
@@ -108,7 +133,7 @@ import ProductAssets from '@/components/products/ProductAssets.vue'
 import ProductBasicInfo from '@/components/products/BasicInfo.vue'
 import ProductSetting from '@/components/products/ProductSetting.vue'
 import ProductVariants from '@/components/products/ProductVariant.vue'
-import CancleModal from "@/components/modals/CustomModal.vue"
+import CustomModal from "@/components/modals/CustomModal.vue"
 import EditProductToast from '@/components/toast/editProductToast.vue';
 import PageNotFoundVue from '@/views/PageNotFound.vue';
 
@@ -131,6 +156,7 @@ import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionStat
 import { useTheme } from '@/composable/theme';
 import { EditProductProvider } from '@/stores/EditProduct/EditProductProvider';
 import { sentEventModalConflictVersion, sentEventToParentBrowser } from '@/entity/event/publisher';
+import { changeModalBodyStyle } from '@/utils/customStyleSSK/sskModal';
 
 defineOptions({ inheritAttrs: false })
 const router = useRouter();
@@ -147,7 +173,9 @@ const toastStore = useToast()
 const listNavBar = ["basicInfo", "assets", "variations", "setting"]
 const hoveredItem = ref<string | null>('basicInfo');
 const isHaveProduct = ref(true)
-const isShowModalConfirmCancel = ref(false)
+const modalCancel = ref({ id: "modal-cancel", show: false })
+const modalConflictVersion = ref({ id: "modal-conflict-version", show: false })
+
 
 const isPhysicalProduct = computed(() => storeProductOnEdit.productItemById.productType === "physical")
 const productTypeTitle = computed(() => storeProductOnEdit.productItemById.productType === "service" ? "แก้ไขบริการ " + storeProductOnEdit.productItemById.productType : "แก้ไขสินค้า " + storeProductOnEdit.productItemById.productType)
@@ -242,11 +270,6 @@ function navigateToProductList() {
   router.push({ path: '/product-list', query: { page: productListStore.currentPage, ref_id: storeIframe.refId } });
 }
 
-function OnCloseFormModel() {
-  const modalDelete1 = document.getElementById("modal-cancel")
-  modalDelete1?.removeAttribute("show")
-}
-
 const scrollToSection = (sectionName: string) => {
   const sectionRef = getSectionRef(sectionName);
   const offSetNavBar = 160;
@@ -288,7 +311,16 @@ const handleScroll = () => {
 };
 
 function openModalConflictVersion() {
-  isShowModalConfirmCancel.value = true
+  modalConflictVersion.value.show = true
+}
+
+function closeModalConflictVersion() {
+  modalConflictVersion.value.show = false
+}
+
+async function refreshConflictVersion() {
+  closeModalConflictVersion()
+  await getProductById()
 }
 
 function handleConflictVersion(productId: string) {
@@ -298,9 +330,12 @@ function handleConflictVersion(productId: string) {
 
 async function checkIsProductVersionConflict(productId: string, refID: string, currentVersion: number) {
   const resp = await EditProductProvider.getProductById(productId, refID)
-  if (resp.data.latest_version === currentVersion) {
+  const isConflictVerions = resp.data.latest_version !== currentVersion
+  if (isConflictVerions) {
     handleConflictVersion(productId)
+    return true
   }
+  return false
 }
 
 function submitForm() {
@@ -316,7 +351,12 @@ function onSubmitFormSuccess() {
 async function onSubmitForm() {
   try {
     const requestBody = createRequestBody();
-    await checkIsProductVersionConflict(storeAddProduct.productItemIdOnEdit, requestBody.ref_id, storeProductOnEdit.version)
+    const isConflictVersion = await checkIsProductVersionConflict(
+      storeAddProduct.productItemIdOnEdit,
+      requestBody.ref_id,
+      storeProductOnEdit.version
+    )
+    if (isConflictVersion) return
     await storeProductOnEdit.editProduct(requestBody, storeAddProduct.productItemIdOnEdit);
     onSubmitFormSuccess()
   }
@@ -526,14 +566,24 @@ function openModalCancelOtherPlatform() {
 }
 
 function openModalCancelPIS() {
-  const modalDelete1 = document.getElementById("modal-cancel")
-  const isShow = modalDelete1?.hasAttribute('show')
-  if (modalDelete1 && !isShow) modalDelete1?.setAttribute('show', '')
+  modalCancel.value.show = true
+  changeModalBodyStyle({
+    modalId: modalCancel.value.id,
+    headerStyles: {
+      padding: "24px 16px 16px"
+    },
+    bodyStyles: {
+      padding: "0px"
+    },
+    footerStyles: {
+      padding: "24px",
+      paddingTop: "16px"
+    }
+  })
 }
 
 function closeModalCancle() {
-  const modalDelete1 = document.getElementById("modal-cancel")
-  modalDelete1?.removeAttribute("show")
+  modalCancel.value.show = false
 }
 
 function getProductSettingData(data: storeSettingItems) {

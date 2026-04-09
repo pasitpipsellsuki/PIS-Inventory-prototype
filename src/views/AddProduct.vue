@@ -55,8 +55,8 @@
   </div>
   <PageNotFound v-else />
 
-  <CancleModal id="modal-delete1" @close="closeModalCancle" @confirm="navigateToProductList">
-    <template #modal-body-content-bottom>
+  <CancleModal :show-modal="modalCancel.show" :id="modalCancel.id" @close="closeModalCancle">
+    <template #modal-body>
       <p class="modal-text-body-content-bottom-title">
         <span style="font-weight: 500;">ยกเลิกการเพิ่มสินค้า</span>
       </p>
@@ -68,24 +68,23 @@
       </p>
     </template>
 
-    <template #first-button>
-      <div class="modal-button">
-        <ssk-button class="cancel-button-stay" variant="outline" themeColor="gray" Size="md" fontWeight="medium"
-          Width="full" @click="OnCloseFormModel">
-          อยู่ต่อ
-        </ssk-button>
-      </div>
-    </template>
+    <template #modal-footer>
+      <section style="width: 100%;display: flex; justify-content: space-between;">
+        <div class="modal-button">
+          <ssk-button class="cancel-button-stay" variant="outline" themeColor="gray" Size="md" fontWeight="medium"
+            Width="full" @click="closeModalCancle">
+            อยู่ต่อ
+          </ssk-button>
+        </div>
 
-    <template #second-button>
-      <div class="modal-button">
-        <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" fontWeight="medium"
-          Width="full" @click="navigateToProductList">
-          ยกเลิก
-        </ssk-button>
-      </div>
+        <div class="modal-button">
+          <ssk-button class="cancel-button" variant="solid" themeColor="primary" Size="md" fontWeight="medium"
+            Width="full" @click="navigateToProductList">
+            ยกเลิก
+          </ssk-button>
+        </div>
+      </section>
     </template>
-
   </CancleModal>
 </template>
 
@@ -158,6 +157,7 @@ const productSettingRef = ref<InstanceType<typeof ProductSetting> | null>(null)
 const scrollPosition = ref(window.scrollY)
 const isOpenToastError = ref(false)
 const isTypeError = ref(false)
+const modalCancel = ref({ id: "modal-cancel", show: false })
 
 const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null }> = {
   basicInfo: { name: "ข้อมูลทั่วไป", ref: basicInfoRef },
@@ -228,14 +228,11 @@ function openModalCancelOtherPlatform() {
 }
 
 function openModalCancelPIS() {
-  const modalDelete1 = document.getElementById("modal-delete1")
-  const isShow = modalDelete1?.hasAttribute('show')
-  if (modalDelete1 && !isShow) modalDelete1?.setAttribute('show', '')
+  modalCancel.value.show = true
 }
 
 function closeModalCancle() {
-  const modalDelete1 = document.getElementById("modal-delete1")
-  modalDelete1?.removeAttribute("show")
+  modalCancel.value.show = false
 }
 
 function navigateToProductList() {
@@ -265,11 +262,6 @@ function navigateToProductListOtherPlatform() {
     payload: { origin: url.origin, path: url.pathname }
   }
   window.parent.postMessage(JSON.stringify(data), '*');
-}
-
-function OnCloseFormModel() {
-  const modalDelete1 = document.getElementById("modal-delete1")
-  modalDelete1?.removeAttribute("show")
 }
 
 const scrollToSection = (sectionName: string) => {
