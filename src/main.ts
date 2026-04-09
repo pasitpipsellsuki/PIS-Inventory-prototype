@@ -8,8 +8,12 @@ import router from './router'
 
 import ClickOutsideDirective from './utils/ClickOutsideDirective'
 import routeGuard from './router/routeGuard'
+import { useTheme } from '@/composable/theme'
+import { WHITE_LIST_ARRAY } from './utils/constants'
 
 const app = createApp(App)
+
+useTheme(WHITE_LIST_ARRAY)
 
 app.directive('click-outside', ClickOutsideDirective)
 app.use(createPinia())

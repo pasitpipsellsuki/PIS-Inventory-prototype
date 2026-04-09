@@ -1,9 +1,7 @@
-// useTheme.ts
 import { ref, computed, watchEffect } from 'vue'
-import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
-import { EVENT_TOPICS } from '@/entity/event/topics';
-import type { ThemePayload } from '@/entity/event/type';
-
+import { validateEvent } from '@/utils/IFrameEvent/dataEventPayloadValidation'
+import { EVENT_TOPICS } from '@/entity/event/topics'
+import type { ThemePayload } from '@/entity/event/type'
 const themeName = ref<string>('aerospace-orange')
 const fallbackColors = ref<Record<string, string>>({})
 
@@ -11,6 +9,10 @@ let initialized = false
 
 export function useTheme(whiteListArray: string[] = []) {
   if (!initialized) {
+    if (isEmbedded()) {
+      document.documentElement.style.visibility = 'hidden'
+    }
+
     setupThemeListener(whiteListArray)
 
     watchEffect(() => {
@@ -31,9 +33,9 @@ export function useTheme(whiteListArray: string[] = []) {
   }))
 
   return {
-    themeColorMain,    // Main theme color
-    themeColorSoft,    // Lighter theme color
-    themeFallBack     // CSS fallback
+    themeColorMain, // Main theme color
+    themeColorSoft, // Lighter theme color
+    themeFallBack // CSS fallback
   }
 }
 
@@ -52,12 +54,12 @@ function applyLitTheme(theme: string) {
 }
 
 function getCssVar(name: string) {
-  return getComputedStyle(document.documentElement)
-    .getPropertyValue(name)
-    .trim()
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 }
 
 function setupThemeListener(whiteListArray: string[]) {
+  if (!isEmbedded()) return
+
   window.addEventListener('message', (event) => {
     const isValidEvent = validateEvent(event, whiteListArray)
     if (!isValidEvent) return
@@ -81,4 +83,9 @@ function setupThemeListener(whiteListArray: string[]) {
       fallbackColors.value = payload.fallback || {}
     }
   })
+}
+
+function isEmbedded(): boolean {
+  const params = new URLSearchParams(window.location.search)
+  return !!params.get('appName')
 }

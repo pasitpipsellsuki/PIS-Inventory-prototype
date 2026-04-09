@@ -4,8 +4,6 @@ import 'sellsuki-components/style.css';
 import { RouterView } from 'vue-router';
 
 import { useCounterStore } from '@/stores/ProductList/counter';
-import { useTheme } from '@/composable/theme';
-import { WHITE_LIST_ARRAY } from './utils/constants';
 
 const counter = useCounterStore();
 
@@ -22,7 +20,6 @@ function handlerPage() {
   counter.increment()
 }
 
-useTheme(WHITE_LIST_ARRAY)
 </script>
 
 <template>

@@ -388,7 +388,7 @@ function openToastSuccess() {
   const otherPlatform = storeIframe.appName;
 
   if (otherPlatform) {
-    sentEventRedirectParent("pageAddProduct")
+    sentEventRedirectParent("pageProductList")
     openToastOtherPlatform(toastStore.GET_TOAST_MESSAGE('addProduct', true));
     return
   }
