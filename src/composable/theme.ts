@@ -2,7 +2,8 @@ import { ref, computed, watchEffect } from 'vue'
 import { validateEvent } from '@/utils/IFrameEvent/dataEventPayloadValidation'
 import { EVENT_TOPICS } from '@/entity/event/topics'
 import type { ThemePayload } from '@/entity/event/type'
-const themeName = ref<string>('aerospace-orange')
+
+const themeName = ref<string>(isEmbedded() ? '' : 'aerospace-orange')
 const fallbackColors = ref<Record<string, string>>({})
 
 let initialized = false
@@ -81,11 +82,13 @@ function setupThemeListener(whiteListArray: string[]) {
 
       themeName.value = payload.theme
       fallbackColors.value = payload.fallback || {}
+
+      document.documentElement.style.visibility = 'visible'
     }
   })
 }
 
 function isEmbedded(): boolean {
   const params = new URLSearchParams(window.location.search)
-  return !!params.get('appName')
+  return !!params.get('app_name')
 }
