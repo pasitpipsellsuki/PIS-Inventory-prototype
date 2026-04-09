@@ -12,7 +12,6 @@
     </section>
 
     <section class="right-container">
-      <button v-on:click="mockThemeUpdate()">mock theme</button>
       <ssk-button @click="navigateToAddProduct" :themeColor="themeColorMain" :disabled="!isAollowedCreate">
         <ssk-icon name="solid-plus-small"></ssk-icon>
         <ssk-text color="white">
@@ -32,7 +31,7 @@ import { useIframe } from '@/stores/Iframe/Iframe'
 
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
-import { mockThemeUpdate, useTheme } from '@/composable/theme'
+import { useTheme } from '@/composable/theme'
 import textProductList from '@/locales/product-table-list.json'
 
 const router = useRouter()
