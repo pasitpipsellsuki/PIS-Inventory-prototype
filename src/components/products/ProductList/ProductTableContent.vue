@@ -185,7 +185,7 @@ import { computed } from 'vue'
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
 import { useTheme } from '@/composable/theme'
 import { EVENT_TOPICS } from '@/entity/event/topics'
-import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReciver'
+import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReceiver'
 import type { Product, ProductType } from '@/entity/Type/Product/Product'
 
 const productItemStore = useProductList()

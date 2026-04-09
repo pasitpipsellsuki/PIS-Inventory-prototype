@@ -17,11 +17,7 @@ export function useTheme(whiteListArray: string[] = []) {
     }
 
     setupThemeListener(whiteListArray)
-
-    // Apply initial theme
     applyTheme()
-
-    // Watch for theme changes
     watch([themeName, fallbackColors], () => {
       applyTheme()
     })
@@ -50,10 +46,11 @@ export function cleanupTheme() {
   if (themeMessageHandler) {
     window.removeEventListener('message', themeMessageHandler)
     themeMessageHandler = null
-    initialized = false
-    themeName.value = isEmbedded() ? '' : 'aerospace-orange'
-    fallbackColors.value = {}
   }
+
+  initialized = false
+  themeName.value = isEmbedded() ? '' : 'aerospace-orange'
+  fallbackColors.value = {}
 }
 
 function applyTheme() {

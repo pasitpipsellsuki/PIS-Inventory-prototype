@@ -322,7 +322,7 @@ import type {
 import { sentEventModalDeleteSetting } from '@/entity/event/publisher'
 import { defaultCustomInput } from '@/utils/defaultValue';
 import { EVENT_TOPICS } from '@/entity/event/topics'
-import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReciver'
+import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReceiver'
 import { isSettingReplyPayload, type SettingReplyPayload } from '@/entity/event/type'
 
 const { productSettingProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'onEdit']);

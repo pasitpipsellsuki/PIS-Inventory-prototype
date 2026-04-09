@@ -44,7 +44,7 @@ import { useIframe } from '@/stores/Iframe/Iframe'
 import type { queryStringProductList } from '@/entity/Type/queryString/ProductListPage'
 import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams'
 import { EVENT_TOPICS } from '@/entity/event/topics'
-import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReciver'
+import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReceiver'
 import { isQueryStringPayload, type QueryStringPayload } from '@/entity/event/type'
 
 const route = useRoute()

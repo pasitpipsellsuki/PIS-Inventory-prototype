@@ -157,7 +157,7 @@ import { EditProductProvider } from '@/stores/EditProduct/EditProductProvider';
 import { sentEventModalCancelForm, sentEventModalConflictVersion, sentEventToast } from '@/entity/event/publisher';
 import { changeModalBodyStyle } from '@/utils/customStyleSSK/sskModal';
 import { EVENT_TOPICS } from '@/entity/event/topics';
-import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReciver';
+import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReceiver';
 import { isRedirectPayload, type RedirectPayload } from '@/entity/event/type';
 
 defineOptions({ inheritAttrs: false })

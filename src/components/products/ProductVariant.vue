@@ -399,7 +399,7 @@ import ProductVariant from "@/locales/product-variant.json"
 import { mapFilePathToFullURL } from '@/utils/mappedFilePath'
 import { sentEventModalDeleteVariant } from '@/entity/event/publisher'
 import { EVENT_TOPICS } from '@/entity/event/topics'
-import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReciver'
+import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReceiver'
 import { isVariantReplyPayload, type VariantReplyPayload } from '@/entity/event/type'
 
 const storeAddProduct = useAddProduct();
