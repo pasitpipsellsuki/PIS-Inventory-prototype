@@ -372,7 +372,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, type Ref, watch } from 'vue'
+import { ref, onMounted, computed, type Ref, watch, onUnmounted } from 'vue'
 import { OnClickOutside } from '@vueuse/components'
 
 import BaseSelectionImageModel from '@/components/basecomponents/BaseSelectionImageModel.vue'
@@ -399,7 +399,8 @@ import ProductVariant from "@/locales/product-variant.json"
 import { mapFilePathToFullURL } from '@/utils/mappedFilePath'
 import { sentEventModalDeleteVariant } from '@/entity/event/publisher'
 import { EVENT_TOPICS } from '@/entity/event/topics'
-import { addEventIframeListener } from '@/entity/event/eventReciver'
+import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReciver'
+import { isVariantReplyPayload, type VariantReplyPayload } from '@/entity/event/type'
 
 const storeAddProduct = useAddProduct();
 const storeIframe = useIframe();
@@ -536,7 +537,7 @@ function resetSingleSubVariant() {
   singleSubVariantDetails.value[0].price = ""
 }
 
-function handleEventDeleteVariant(payload: any) {
+function handleEventDeleteVariant(payload: VariantReplyPayload) {
   confirmDeleteProductVariant(payload.data.id)
 }
 
@@ -544,10 +545,18 @@ function handleEventDeleteVariant(payload: any) {
 onMounted(() => {
   addEventIframeListener(
     EVENT_TOPICS.PRODUCT_VARIANT_REPLY,
-    handleEventDeleteVariant
+    handleEventDeleteVariant,
+    isVariantReplyPayload
   )
   initialize();
 });
+
+onUnmounted(() => {
+  removeEventIframeListener(
+    EVENT_TOPICS.PRODUCT_VARIANT_REPLY,
+    handleEventDeleteVariant
+  )
+})
 
 function initialize() {
   resetStatusInteractVariant()

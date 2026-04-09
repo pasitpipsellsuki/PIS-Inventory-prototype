@@ -157,7 +157,8 @@ import { EditProductProvider } from '@/stores/EditProduct/EditProductProvider';
 import { sentEventModalCancelForm, sentEventModalConflictVersion, sentEventToast } from '@/entity/event/publisher';
 import { changeModalBodyStyle } from '@/utils/customStyleSSK/sskModal';
 import { EVENT_TOPICS } from '@/entity/event/topics';
-import { addEventIframeListener } from '@/entity/event/eventReciver';
+import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReciver';
+import { isRedirectPayload, type RedirectPayload } from '@/entity/event/type';
 
 defineOptions({ inheritAttrs: false })
 const router = useRouter();
@@ -203,15 +204,15 @@ const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null 
 const settingProp = ref<SettingItems[] | null>(null)
 const variantDetailsProp = ref<{} | null>(null)
 
-function handleEventRedirectInsideIframe(payload: any) {
-  const url = payload.path
-  onRedirect(url as string)
+function handleEventRedirectInsideIframe(payload: RedirectPayload) {
+  onRedirect(payload.path)
 }
 
 onMounted(async () => {
   addEventIframeListener(
     EVENT_TOPICS.REDIRECT_INSIDE_IFRAME,
-    handleEventRedirectInsideIframe
+    handleEventRedirectInsideIframe,
+    isRedirectPayload
   )
   window.addEventListener('scroll', handleScroll);
   resetDataInStore()
@@ -219,6 +220,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  removeEventIframeListener(EVENT_TOPICS.REDIRECT_INSIDE_IFRAME, handleEventRedirectInsideIframe)
   window.removeEventListener('scroll', handleScroll);
 });
 

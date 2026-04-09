@@ -36,7 +36,7 @@ export const useEditProduct = defineStore('edit-product', {
       productCode: '',
       productDescription: '',
       productPrice: '',
-      productType: '',
+      productType: "physical",
       productBarcode: '',
       productStock: '',
       productDate: '',

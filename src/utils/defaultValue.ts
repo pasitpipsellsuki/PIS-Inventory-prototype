@@ -50,7 +50,8 @@ export const defaultTemplateAddImage: ImageItem = {
   id_index: 0,
   id: '',
   content: 'add-image-template',
-  image_url: ''
+  image_url: '',
+  rawPath: ""
 }
 
 export const defaultProductItemById: Product = {
@@ -60,14 +61,15 @@ export const defaultProductItemById: Product = {
       id_index: 0,
       id: '',
       content: '',
-      image_url: ''
+      image_url: '',
+      rawPath: ""
     }
   ],
   productName: '',
   productCode: '',
   productDescription: '',
   productPrice: '',
-  productType: '',
+  productType: "physical",
   productBarcode: '',
   productStock: '',
   productDate: '',

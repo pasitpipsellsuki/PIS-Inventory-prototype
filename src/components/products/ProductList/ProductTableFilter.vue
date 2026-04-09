@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, onUnmounted } from 'vue'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { useCounterStore } from '@/stores/ProductList/counter'
 import { useRoute } from 'vue-router'
@@ -44,7 +44,8 @@ import { useIframe } from '@/stores/Iframe/Iframe'
 import type { queryStringProductList } from '@/entity/Type/queryString/ProductListPage'
 import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams'
 import { EVENT_TOPICS } from '@/entity/event/topics'
-import { addEventIframeListener } from '@/entity/event/eventReciver'
+import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReciver'
+import { isQueryStringPayload, type QueryStringPayload } from '@/entity/event/type'
 
 const route = useRoute()
 const productItemStore = useProductList()
@@ -64,7 +65,7 @@ const DIGITAL = 'ดิจิทัล'
 const SERVICE = 'บริการ'
 const isPis = computed(() => storeIframe.appName === '')
 
-function handleEventSetQueryStringProductList(payload: any) {
+function handleEventSetQueryStringProductList(payload: QueryStringPayload) {
   setQueryStringOtherPlatForm(payload.queryString)
 }
 
@@ -73,6 +74,14 @@ onMounted(() => {
   setProductType()
   setKeyword()
   addEventIframeListener(
+    EVENT_TOPICS.RECEIVE_QUERY_STRING_PRODUCT_LIST,
+    handleEventSetQueryStringProductList,
+    isQueryStringPayload
+  )
+})
+
+onUnmounted(() => {
+  removeEventIframeListener(
     EVENT_TOPICS.RECEIVE_QUERY_STRING_PRODUCT_LIST,
     handleEventSetQueryStringProductList
   )

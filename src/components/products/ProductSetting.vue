@@ -297,7 +297,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 import DeleteModal from '@/components/modals/DeleteModal.vue'
 
@@ -322,7 +322,8 @@ import type {
 import { sentEventModalDeleteSetting } from '@/entity/event/publisher'
 import { defaultCustomInput } from '@/utils/defaultValue';
 import { EVENT_TOPICS } from '@/entity/event/topics'
-import { addEventIframeListener } from '@/entity/event/eventReciver'
+import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReciver'
+import { isSettingReplyPayload, type SettingReplyPayload } from '@/entity/event/type'
 
 const { productSettingProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'onEdit']);
 const storeAddProduct = useAddProduct();
@@ -1142,18 +1143,26 @@ watch(customerInputs.value, () => {
   setValueCustomerInputToStore()
 })
 
-function handleEventDeleteSetting(payload: any) {
+function handleEventDeleteSetting(payload: SettingReplyPayload) {
   confirmDeleteCustomerInput(payload.data.id)
 }
 
 onMounted(() => {
   addEventIframeListener(
     EVENT_TOPICS.PRODUCT_SETTING_REPLY,
-    handleEventDeleteSetting
+    handleEventDeleteSetting,
+    isSettingReplyPayload
   )
   resetSettingStore()
   resetsetStatusInteractionSetting()
   if (onEdit) setValueCustomerInputToStore();
+})
+
+onUnmounted(() => {
+  removeEventIframeListener(
+    EVENT_TOPICS.PRODUCT_SETTING_REPLY,
+    handleEventDeleteSetting
+  )
 })
 
 function resetSettingStore() {
