@@ -395,19 +395,16 @@ import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/
 import { filteredProductBarCode } from '@/utils/ValidationRules/Product/BarCodeValidation'
 import { filteredProductStock } from '@/utils/ValidationRules/Product/StockValidation'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
-import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 import ProductVariant from "@/locales/product-variant.json"
 import { mapFilePathToFullURL } from '@/utils/mappedFilePath'
-import { sentEventToParentBrowser } from '@/entity/event/publisher'
-
+import { sentEventModalDeleteVariant } from '@/entity/event/publisher'
+import { EVENT_TOPICS } from '@/entity/event/topics'
+import { addEventIframeListener } from '@/entity/event/eventReciver'
 
 const storeAddProduct = useAddProduct();
 const storeIframe = useIframe();
 const storeProductOnEdit = useEditProduct();
 const storeProductVariants = useProductVaraints();
-
-const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
-const whiteListArray = WHITE_LIST_URL.split(',');
 
 const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp, productIdProp, productPhysical, productPriceProp, productBarcodeProp, productStockProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'productIdProp', 'productPhysical', 'productPriceProp', 'productBarcodeProp', 'productStockProp']);
 const columnCount = 6;
@@ -539,9 +536,16 @@ function resetSingleSubVariant() {
   singleSubVariantDetails.value[0].price = ""
 }
 
-// Initialize DATA
+function handleEventDeleteVariant(payload: any) {
+  confirmDeleteProductVariant(payload.data.id)
+}
 
+// Initialize DATA
 onMounted(() => {
+  addEventIframeListener(
+    EVENT_TOPICS.PRODUCT_VARIANT_REPLY,
+    handleEventDeleteVariant
+  )
   initialize();
 });
 
@@ -716,7 +720,7 @@ function openModalDeleteVariant(item: VariantItems, index: number) {
   const otherPlatform = storeIframe.appName;
 
   if (otherPlatform) {
-    openMoadalOtherPlatform(index, variantName)
+    sentEventModalDeleteVariant(index, variantName)
     return
   }
 
@@ -731,23 +735,6 @@ function openModalPIS() {
   if (modalDelete1 && !isShow) modalDelete1?.setAttribute('show', '')
 }
 
-function openMoadalOtherPlatform(index: number, name: string) {
-  const topic = 'pis.product.variant';
-  const sender = 'pis.product';
-  const payload = {
-    "modal": {
-      "message": "คุณต้องการลบ Variant นี้ ใช่หรือไม่",
-      "icon": {
-        "name": "warning",
-        "color": "ssk-color-red"
-      },
-      "data": { id: index, name }
-    }
-  }
-
-  sentEventToParentBrowser(topic, sender, payload)
-}
-
 function closeModalDelete() {
   deletedVariantName.value = "";
   deleteVariantIndex.value = -1;
@@ -760,16 +747,6 @@ function deleteProductVariant(item: VariantItems, index: number) {
   const isFieldEmpty = item.variant.length === 0 && item.subVariant.length === 0
   isFieldEmpty ? confirmDeleteProductVariant(index) : openModalDeleteVariant(item, index);
 }
-
-window.addEventListener('message', (event) => {
-  const isValidEvent = validateEvent(event, whiteListArray)
-  if (isValidEvent) {
-    const data = JSON.parse(event.data);
-    if (data.topic === "sellercenter.product.variant.reply") {
-      confirmDeleteProductVariant(data.payload.data.id);
-    }
-  }
-});
 
 function confirmDeleteProductVariant(index: number) {
   if (index >= 0) {

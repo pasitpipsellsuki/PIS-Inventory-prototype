@@ -319,13 +319,12 @@ import type {
   errorMsgSettingNumber
 } from "@/entity/Type/Product/SettingItems"
 
-import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
-import { sentEventToParentBrowser } from '@/entity/event/publisher'
+import { sentEventModalDeleteSetting } from '@/entity/event/publisher'
 import { defaultCustomInput } from '@/utils/defaultValue';
+import { EVENT_TOPICS } from '@/entity/event/topics'
+import { addEventIframeListener } from '@/entity/event/eventReciver'
 
-const { productPhysical, productSettingProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'onEdit']);
-const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
-const whiteListArray = WHITE_LIST_URL.split(',');
+const { productSettingProp, onEdit } = defineProps(['productPhysical', 'productSettingProp', 'onEdit']);
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
 const storeIframe = useIframe()
@@ -405,7 +404,7 @@ function openModalDeleteCustomerInput(index: number) {
   const otherPlatform = storeIframe.appName
 
   if (otherPlatform) {
-    openModalOtherPlatform(index, name)
+    sentEventModalDeleteSetting(index, name)
     return
   }
 
@@ -427,34 +426,6 @@ function openModalPIS() {
   const isShow = modalDelete1?.hasAttribute('show')
   if (modalDelete1 && !isShow) modalDelete1?.setAttribute('show', '')
 }
-
-function openModalOtherPlatform(id: number, name: string) {
-  const topic = 'pis.product.setting';
-  const sender = 'pis.product';
-  const payload = {
-    "modal": {
-      "message": "คุณต้องการลบ Setting นี้ ใช่หรือไม่",
-      "icon": {
-        "name": "warning",
-        "color": "ssk-color-red"
-      },
-      "data": { id, name }
-    }
-  }
-
-  sentEventToParentBrowser(topic, sender, payload);
-}
-
-window.addEventListener('message', (event) => {
-  const isValidEvent = validateEvent(event, whiteListArray)
-
-  if (isValidEvent) {
-    const data = JSON.parse(event.data);
-    if (data.topic === "sellercenter.product.setting.reply") {
-      confirmDeleteCustomerInput(data.payload.data.id)
-    }
-  }
-});
 
 function confirmDeleteCustomerInput(index: number) {
   customerInputs.value.splice(index, 1)
@@ -1171,7 +1142,15 @@ watch(customerInputs.value, () => {
   setValueCustomerInputToStore()
 })
 
+function handleEventDeleteSetting(payload: any) {
+  confirmDeleteCustomerInput(payload.data.id)
+}
+
 onMounted(() => {
+  addEventIframeListener(
+    EVENT_TOPICS.PRODUCT_SETTING_REPLY,
+    handleEventDeleteSetting
+  )
   resetSettingStore()
   resetsetStatusInteractionSetting()
   if (onEdit) setValueCustomerInputToStore();

@@ -38,14 +38,13 @@ import {
   updatedQueryStringFilter,
   updatedQueryStringKeyword
 } from '@/utils/queryStringProductList'
-import { sentEventToParentBrowser } from '@/entity/event/publisher'
+import { sentEventSetQueryString } from '@/entity/event/publisher'
 import router from '@/router'
-import { validateEvent } from '@/utils/IFrameEvent/dataEventPayloadValidation'
 import { useIframe } from '@/stores/Iframe/Iframe'
 import type { queryStringProductList } from '@/entity/Type/queryString/ProductListPage'
 import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemParams'
-
-const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
+import { EVENT_TOPICS } from '@/entity/event/topics'
+import { addEventIframeListener } from '@/entity/event/eventReciver'
 
 const route = useRoute()
 const productItemStore = useProductList()
@@ -63,13 +62,20 @@ const ALL_PRODUCT_TYPE = 'ทุกประเภทสินค้า'
 const PHYSICAL = 'ผลิตภัณฑ์'
 const DIGITAL = 'ดิจิทัล'
 const SERVICE = 'บริการ'
-const whiteListArray = WHITE_LIST_URL.split(',')
 const isPis = storeIframe.appName === ''
+
+function handleEventSetQueryStringProductList(payload: any) {
+  setQueryStringOtherPlatForm(payload.queryString)
+}
 
 onMounted(() => {
   setPathToProductList()
   setProductType()
   setKeyword()
+  addEventIframeListener(
+    EVENT_TOPICS.RECEIVE_QUERY_STRING_PRODUCT_LIST,
+    handleEventSetQueryStringProductList
+  )
 })
 
 function setPathToProductList() {
@@ -236,32 +242,12 @@ function setQueryStringKeywordPIS(keyword: string) {
 
 function setQueryStringKeywordOtherPlatFrom(keyword: string) {
   const { filter } = extractQueryStringProductList(route.query)
-  const topic = 'pis.product.setQueryString.keyword'
-  const sender = 'pis.product'
-  const payload = {
-    queryString: {
-      keyword: keyword,
-      filter: filter,
-      page: ''
-    }
-  }
-
-  sentEventToParentBrowser(topic, sender, payload)
+  sentEventSetQueryString(keyword, filter, "")
 }
 
 function setQueryStringFilterOtherPlatFrom(filterTH: string) {
   const { keyword } = extractQueryStringProductList(route.query)
-  const topic = 'pis.product.setQueryString.filter'
-  const sender = 'pis.product'
-  const payload = {
-    queryString: {
-      keyword: keyword,
-      filter: filterTH,
-      page: ''
-    }
-  }
-
-  sentEventToParentBrowser(topic, sender, payload)
+  sentEventSetQueryString(keyword, filterTH, "")
 }
 
 function setQueryStringOtherPlatForm(queryString: queryStringProductList) {
@@ -301,15 +287,6 @@ function updateStoreAndGetProducts(queryString: queryStringProductList) {
   productItemStore.SET_PRODUCT_FILTER(filter)
   productItemStore.getProductItem(productItemStore.productFilter)
 }
-
-window.addEventListener('message', (event) => {
-  if (validateEvent(event, whiteListArray)) {
-    const jsonData = JSON.parse(event.data)
-    if (jsonData.topic === 'sellercenter.product.queryString.productList') {
-      setQueryStringOtherPlatForm(jsonData.payload.queryString)
-    }
-  }
-})
 </script>
 
 <style scoped>

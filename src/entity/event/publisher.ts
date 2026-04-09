@@ -1,7 +1,23 @@
+import { useIframe } from '@/stores/Iframe/Iframe'
 import type { eventMessage } from '../Interface/Product/PayloadMessageIFrame'
 import { EVENT_TOPICS } from './topics'
 import type { ConflictVersionInput } from './type'
 
+// Event Redirect
+const storeIframe = useIframe()
+export function sentEventRedirectParent(page: "pageAddProduct" | "pageProductList") {
+  const { pageAddProduct, pageMyProduct } = storeIframe
+  const targetPage = page === 'pageAddProduct' ? pageAddProduct : pageMyProduct
+  if (!targetPage) {
+    console.warn(`"${page}" is empty`)
+    return
+  }
+
+  const url = new URL(targetPage as string)
+  publishEvent(EVENT_TOPICS.REDIRECT_PARENT, { origin: url.origin, path: url.pathname })
+}
+
+// Event Modal
 export function sentEventModalConflictVersion(data: ConflictVersionInput) {
   publishEvent(
     EVENT_TOPICS.PRODUCT_CONFLICT_VERSION, {
@@ -24,8 +40,51 @@ export function sentEventModalDeleteProduct(id: string, productName: string) {
   })
 }
 
-export function sentEventToastDeleteProduct(msg: string, isSuccess: boolean = true) {
-  publishEvent(EVENT_TOPICS.TOAST_DELETE_PRODUCT, {
+export function sentEventModalDeleteSetting(index: number, name: string) {
+  publishEvent(EVENT_TOPICS.MODAL_DELETE_SETTING, {
+    modal: {
+      message: 'คุณต้องการลบ Setting นี้ ใช่หรือไม่',
+      icon: {
+        name: 'warning',
+        color: 'ssk-color-red'
+      },
+      data: { id: index, name }
+    }
+  })
+}
+
+export function sentEventModalDeleteVariant(index: number, name: string) {
+  publishEvent(EVENT_TOPICS.MODAL_DELETE_VARIANT, {
+    modal: {
+      message: 'คุณต้องการลบ Variant นี้ ใช่หรือไม่',
+      icon: {
+        name: 'warning',
+        color: 'ssk-color-red'
+      },
+      data: { id: index, name }
+    }
+  })
+}
+
+export function sentEventModalCancelForm(page: "create" | "update") {
+  const event = page === "create" ? EVENT_TOPICS.MODAL_CANCEL_ADD_PRODUCT : EVENT_TOPICS.MODAL_CANCEL_EDIT_PRODUCT
+  publishEvent(event, {
+    modal: {
+      message: "ยกเลิกการเพิ่มสินค้า \n ยกเลิกและกลับไปหน้า สินค้าของฉันใช่หรือไม่",
+      icon: {
+        name: 'warning',
+        color: 'ssk-color-red'
+      },
+      warningText: "ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก"
+    }
+  })
+}
+
+// Event Toast
+export function sentEventToast(page: "list" | "create" | "update", msg: string, isSuccess: boolean = true) {
+  const event = page === "list" ? EVENT_TOPICS.TOAST_DELETE_PRODUCT
+    : page === "create" ? EVENT_TOPICS.TOAST_CREATE_PRODUCT : EVENT_TOPICS.TOAST_CREATE_PRODUCT
+  publishEvent(event, {
     toast: {
       message: msg,
       type: isSuccess ? 'success' : 'error',
@@ -38,6 +97,15 @@ export function sentEventToastDeleteProduct(msg: string, isSuccess: boolean = tr
   })
 }
 
+// Event Set Query String
+export function sentEventSetQueryString(keyword: string, filter: string, page: string) {
+  publishEvent(EVENT_TOPICS.SET_QUERY_STRING_PRODUCT_LIST, {
+    queryString: {
+      keyword, filter, page,
+    }
+  })
+}
+
 function validateEvent(event: eventMessage): boolean {
   const isTopicEmpty = event.topic === ''
   const isSenderEmpty = event.sender === ''
@@ -46,6 +114,7 @@ function validateEvent(event: eventMessage): boolean {
   return !(isTopicEmpty || isSenderEmpty || isPayloadEmpty)
 }
 
+// Actual sender event message
 export function sentEventToParentBrowser(topic: string, sender: string, payload: object) {
   const eventPayload: eventMessage = { topic, sender, payload }
   if (validateEvent(eventPayload)) {
@@ -53,6 +122,7 @@ export function sentEventToParentBrowser(topic: string, sender: string, payload:
   }
 }
 
+// wrapper sent event sender as PIS
 function publishEvent(topic: string, payload: object) {
   sentEventToParentBrowser(topic, 'pis.product', payload)
 }

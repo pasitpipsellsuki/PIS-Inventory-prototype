@@ -115,7 +115,7 @@
     <div id="no-table-content-inner-box">
       <img src="/Search.svg" alt="search" />
       <p id="no-table-content-text">{{ textProductTableList.ProductEmptyStateTitle }}</p>
-      <ssk-button :themeColor="themeColorMain" variant="outline" @click="navigateToAddProduct"
+      <ssk-button :themeColor="themeColorMain" variant="outline" @click="handleNavigateToAddProduct"
         :disabled="!isAollowedCreate">
         <ssk-icon name="solid-plus-small"></ssk-icon>
         {{ textProductTableList.AddProductButton }}
@@ -172,7 +172,7 @@ import type { RouterQueryPath } from '@/entity/Type/queryString/RouterQuery'
 import { generateRandomProductCodeString } from '@/utils/generateRandomProductCode'
 
 import { useToast } from '@/stores/Toast/ToastModule'
-import { sentEventModalDeleteProduct, sentEventToastDeleteProduct } from '@/entity/event/publisher'
+import { sentEventModalDeleteProduct, sentEventRedirectParent, sentEventToast } from '@/entity/event/publisher'
 import {
   calculateMinMaxPrice,
   convertNumberToString,
@@ -277,7 +277,7 @@ function getDisplayPrice(item: Product) {
   return calculateMinMaxPrice(item.productVariantDetails)
 }
 
-function navigateToAddProduct() {
+function resetStore() {
   productItemStore.productItemById.productName = ''
   productItemStore.productItemById.productDescription = ''
   productItemStore.productItemById.productCode = generateRandomProductCodeString(16)
@@ -295,16 +295,14 @@ function navigateToAddProduct() {
     { _id: '', variant: '', subVariant: [], isErr: false }
   ]
   productItemStore.productItemById.productVariantDetails = []
+}
 
-  const { appName, pageAddProduct } = storeIframe
+function handleNavigateToAddProduct() {
+  resetStore()
+
+  const { appName } = storeIframe
   if (appName) {
-    const url = new URL(pageAddProduct as string)
-    const data = {
-      topic: 'pis.product.redirect',
-      sender: 'pis.product',
-      payload: { origin: url.origin, path: url.pathname }
-    }
-    window.parent.postMessage(JSON.stringify(data), '*')
+    sentEventRedirectParent("pageAddProduct")
     return
   }
 
@@ -368,7 +366,7 @@ function openToastDeleteProduct(isSuccess: boolean) {
 
   if (otherPlatform) {
     const toastMessage = toastStore.GET_TOAST_MESSAGE('deleteProduct', isSuccess)
-    sentEventToastDeleteProduct(toastMessage, isSuccess)
+    sentEventToast("list", toastMessage, isSuccess)
     return
   }
 

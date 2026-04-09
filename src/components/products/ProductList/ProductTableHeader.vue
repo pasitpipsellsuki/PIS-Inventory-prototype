@@ -33,6 +33,7 @@ import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
 import { useTheme } from '@/composable/theme'
 import textProductList from '@/locales/product-table-list.json'
+import { sentEventRedirectParent } from '@/entity/event/publisher'
 
 const router = useRouter()
 const storeIframe = useIframe()
@@ -43,9 +44,7 @@ const permissionStore = usePermission()
 
 const isAollowedCreate = computed(() => permissionStore.GET_PERMISSION(PermissionListEnum.CREATE))
 
-
-function navigateToAddProduct() {
-  //@TODO reset the state edit value make independent component
+function resetStore() {
   productStore.productItemById.productName = ''
   productStore.productItemById.productDescription = ''
   productStore.productItemById.productCode = generateRandomProductCodeString(16)
@@ -60,16 +59,14 @@ function navigateToAddProduct() {
     { _id: '', variant: '', subVariant: [], isErr: false }
   ]
   productStore.productItemById.productVariantDetails = []
+}
 
-  const { appName, pageAddProduct } = storeIframe
+function navigateToAddProduct() {
+  resetStore()
+
+  const { appName } = storeIframe
   if (appName) {
-    const url = new URL(pageAddProduct as string)
-    const data = {
-      topic: 'pis.product.redirect',
-      sender: 'pis.product',
-      payload: { origin: url.origin, path: url.pathname }
-    }
-    window.parent.postMessage(JSON.stringify(data), '*')
+    sentEventRedirectParent("pageAddProduct")
     return
   }
 

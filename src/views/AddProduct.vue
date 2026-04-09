@@ -111,7 +111,7 @@ import type { ProductType } from '@/entity/Type/Product/Product'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
 import type { ReqProductRequestBody, ReqProductImage } from 'src/entity/Interface/Product/RequestBody'
 
-import { sentEventToParentBrowser } from '@/entity/event/publisher';
+import { sentEventModalCancelForm, sentEventRedirectParent, sentEventToast } from '@/entity/event/publisher';
 import { defaultTemplateAddImage } from '@/utils/defaultValue'
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule';
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState';
@@ -204,27 +204,10 @@ function resetTypeCheck() {
 function openModalCancel() {
   const appName = storeIframe.appName
   if (appName) {
-    openModalCancelOtherPlatform()
+    sentEventModalCancelForm("create")
   } else {
     openModalCancelPIS()
   }
-}
-
-function openModalCancelOtherPlatform() {
-  const topic = 'pis.product.cancel.add';
-  const sender = 'pis.product';
-  const payload = {
-    "modal": {
-      "message": "ยกเลิกการเพิ่มสินค้า \n ยกเลิกและกลับไปหน้า สินค้าของฉันใช่หรือไม่",
-      "icon": {
-        "name": "warning",
-        "color": "ssk-color-red"
-      },
-      warningText: "ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก"
-    }
-  }
-
-  sentEventToParentBrowser(topic, sender, payload)
 }
 
 function openModalCancelPIS() {
@@ -242,7 +225,7 @@ function navigateToProductList() {
     return
   }
 
-  navigateToProductListOtherPlatform()
+  sentEventRedirectParent("pageProductList")
 }
 
 function navigateToProductListPIS() {
@@ -252,16 +235,6 @@ function navigateToProductListPIS() {
   resetStoreAdd()
 
   router.push({ path: '/product-list', query: { ref_id: storeIframe.refId } });
-}
-
-function navigateToProductListOtherPlatform() {
-  const url = new URL(storeIframe.pageMyProduct as string)
-  const data = {
-    topic: 'pis.product.redirect',
-    sender: 'pis.product',
-    payload: { origin: url.origin, path: url.pathname }
-  }
-  window.parent.postMessage(JSON.stringify(data), '*');
 }
 
 const scrollToSection = (sectionName: string) => {
@@ -412,10 +385,9 @@ function onCloseToastAddProduct() {
 
 function openToastSuccess() {
   const otherPlatform = storeIframe.appName;
-  const pageMyProudct = storeIframe.pageMyProduct;
 
   if (otherPlatform) {
-    redicrectOtherPlatform(pageMyProudct as string);
+    sentEventRedirectParent("pageAddProduct")
     openToastOtherPlatform(toastStore.GET_TOAST_MESSAGE('addProduct', true));
     return
   }
@@ -462,31 +434,10 @@ const isFormNotFilled = computed(() => {
 });
 
 function openToastOtherPlatform(msg: string, isSuccess: boolean = true) {
-  const topic = "pis.product.create";
-  const sender = 'pis.product';
-  const payload = {
-    "toast": {
-      "message": msg,
-      "type": isSuccess ? "success" : "error", // warning, error, info,                 
-      "icon": {
-        "style": "round",
-        "color": isSuccess ? "success" : "danger",
-        "icon": "solid-exclamation-circle"
-      }
-    }
-  }
-
-  sentEventToParentBrowser(topic, sender, payload)
+  sentEventToast("create", msg, isSuccess)
 }
 
-function redicrectOtherPlatform(routeAddProduct: string) {
-  const url = new URL(routeAddProduct as string)
-  const topic = 'pis.product.redirect';
-  const sender = 'pis.product';
-  const payload = { origin: url.origin, path: url.pathname }
 
-  sentEventToParentBrowser(topic, sender, payload)
-}
 
 function resetPagination() {
   productListStore.SET_PRODUCT_FILTER_OFFSET(0);

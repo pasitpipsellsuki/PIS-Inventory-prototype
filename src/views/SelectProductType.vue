@@ -65,6 +65,7 @@ import ComponentInfo from '@/locales/select-product-type.json'
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule';
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState';
 import { useTheme } from '@/composable/theme';
+import { sentEventRedirectParent } from '@/entity/event/publisher';
 
 const { themeColorMain } = useTheme()
 const router = useRouter();
@@ -77,18 +78,8 @@ function backToProductList() {
   if (isPIS) {
     navigateToProductListPIS()
   } else {
-    navigateToProductListOtherPlatform()
+    sentEventRedirectParent("pageProductList")
   }
-}
-
-function navigateToProductListOtherPlatform() {
-  const url = new URL(storeIframe.pageMyProduct as string)
-  const data = {
-    topic: 'pis.product.redirect',
-    sender: 'pis.product',
-    payload: { origin: url.origin, path: url.pathname }
-  }
-  window.parent.postMessage(JSON.stringify(data), '*');
 }
 
 function navigateToProductListPIS() {

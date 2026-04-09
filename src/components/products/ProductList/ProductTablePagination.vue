@@ -49,15 +49,13 @@ import { useProductList } from '@/stores/ProductList/ProductListModule'
 import { SortDirection } from '@/utils/constants'
 import { useRoute } from 'vue-router';
 import { extractQueryStringProductList, updatedQueryStringPage } from '@/utils/queryStringProductList';
-import { sentEventToParentBrowser } from '@/entity/event/publisher';
+import { sentEventSetQueryString } from '@/entity/event/publisher';
 import router from '@/router';
 import { useIframe } from '@/stores/Iframe/Iframe';
 
 const productListStore = useProductList()
 const route = useRoute()
 const storeIframe = useIframe()
-
-
 
 const isPis = storeIframe.appName === ""
 const limit = ref(10)
@@ -207,17 +205,7 @@ function setQueryStringPagePIS(page: string) {
 
 function setQueryStringPageOtherPlatform(page: string) {
   const { keyword, filter } = extractQueryStringProductList(route.query)
-  const topic = 'pis.product.setQueryString.page';
-  const sender = 'pis.product';
-  const payload = {
-    "queryString": {
-      "keyword": keyword,
-      "filter": filter,
-      "page": page
-    }
-  }
-
-  sentEventToParentBrowser(topic, sender, payload)
+  sentEventSetQueryString(keyword, filter, page)
 }
 </script>
 

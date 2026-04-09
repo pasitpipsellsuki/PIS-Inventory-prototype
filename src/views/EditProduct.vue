@@ -148,15 +148,16 @@ import type { ReqProductRequestBody, ReqProductImage } from 'src/entity/Interfac
 import type { SettingItems, storeSettingItems } from '@/entity/Type/Product/SettingItems'
 import type { ProductVariantDetails } from '@/entity/Type/Product/ProductVariantDetails'
 
-import { validateEvent } from "@/utils/IFrameEvent/dataEventPayloadValidation";
 import { getReqBodyVariantImage } from '@/utils/common';
 import { defaultCustomInput, defaultTemplateAddImage } from '@/utils/defaultValue';
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule';
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState';
 import { useTheme } from '@/composable/theme';
 import { EditProductProvider } from '@/stores/EditProduct/EditProductProvider';
-import { sentEventModalConflictVersion, sentEventToParentBrowser } from '@/entity/event/publisher';
+import { sentEventModalCancelForm, sentEventModalConflictVersion, sentEventToast } from '@/entity/event/publisher';
 import { changeModalBodyStyle } from '@/utils/customStyleSSK/sskModal';
+import { EVENT_TOPICS } from '@/entity/event/topics';
+import { addEventIframeListener } from '@/entity/event/eventReciver';
 
 defineOptions({ inheritAttrs: false })
 const router = useRouter();
@@ -202,10 +203,16 @@ const sectionRefs: Record<string, { name: string; ref: InstanceType<any> | null 
 const settingProp = ref<SettingItems[] | null>(null)
 const variantDetailsProp = ref<{} | null>(null)
 
-const WHITE_LIST_URL = import.meta.env.VITE_APP_WHITE_LIST_URL
-const whiteListArray = WHITE_LIST_URL.split(',');
+function handleEventRedirectInsideIframe(payload: any) {
+  const url = payload.path
+  onRedirect(url as string)
+}
 
 onMounted(async () => {
+  addEventIframeListener(
+    EVENT_TOPICS.REDIRECT_INSIDE_IFRAME,
+    handleEventRedirectInsideIframe
+  )
   window.addEventListener('scroll', handleScroll);
   resetDataInStore()
   await initialize()
@@ -240,18 +247,6 @@ async function getProductById() {
     }
   }
 }
-
-window.addEventListener('message', (event) => {
-  const isValidEvent = validateEvent(event, whiteListArray)
-
-  if (isValidEvent) {
-    const data = JSON.parse(event.data);
-    const url = data.payload.path
-    if (data.topic === "sellercenter.product.redirect") {
-      onRedirect(url as string)
-    }
-  }
-});
 
 function onRedirect(route: string) {
   router.push(route);
@@ -394,21 +389,7 @@ function setErrorMessageAndNavigateToProductList() {
 }
 
 function openToastOtherPlatform(msg: string, isSuccess: boolean = true) {
-  const topic = "pis.product.create";
-  const sender = "pis.product";
-  const payload = {
-    "toast": {
-      "message": msg,
-      "type": isSuccess ? "success" : "error", // warning, error, info,                 
-      "icon": {
-        "style": "round",
-        "color": isSuccess ? "success" : "denger",
-        "icon": "solid-exclamation-circle"
-      }
-    }
-  }
-
-  sentEventToParentBrowser(topic, sender, payload)
+  sentEventToast("create", msg, isSuccess)
 }
 
 function createRequestBody() {
@@ -545,24 +526,7 @@ function hasEditedForm() {
 
 function openModalCancel() {
   const appName = storeIframe.appName
-  appName ? openModalCancelOtherPlatform() : openModalCancelPIS()
-}
-
-function openModalCancelOtherPlatform() {
-  const topic = 'pis.product.cancel.edit';
-  const sender = 'pis.product'
-  const payload = {
-    "modal": {
-      "message": "คุณต้องการ ยกเลิก การแก้ไข\nเพื่อกลับไปหน้า สินค้าของฉัน หรือไม่",
-      "icon": {
-        "name": "warning",
-        "color": "ssk-color-red"
-      },
-      warningText: "ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก"
-    }
-  }
-
-  sentEventToParentBrowser(topic, sender, payload)
+  appName ? sentEventModalCancelForm("update") : openModalCancelPIS()
 }
 
 function openModalCancelPIS() {
