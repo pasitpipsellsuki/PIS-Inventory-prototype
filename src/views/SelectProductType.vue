@@ -145,8 +145,7 @@ onMounted(() => {
 }
 
 .top-section {
-  color: var(--color-brand-secondary-6, #F97316);
-
+  color: var(--color-primary-500, #F97316);
   display: flex;
   padding: 8px;
   align-items: flex-start;

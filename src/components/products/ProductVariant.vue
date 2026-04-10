@@ -1516,7 +1516,7 @@ defineExpose({
 
   border-radius: var(--radius-rounded-8-px, 8px);
   /* opacity: 0.5; when the diasble button */
-  background: var(--color-brand-secondary-6, #32A9FF);
+  background: var(--color-primary-500, #F97316);
 
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
@@ -1919,8 +1919,7 @@ defineExpose({
   margin-left: 8px;
 
   border-radius: var(--radius-rounded-8-px, 8px);
-  background: var(--color-brand-secondary-6, #32A9FF);
-
+  background: var(--color-primary-500, #F97316);
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
 

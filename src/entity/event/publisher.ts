@@ -4,33 +4,6 @@ import { EVENT_TOPICS } from './topics'
 import type { ConflictVersionInput } from './type'
 import { WHITE_LIST_ARRAY } from '@/utils/constants'
 
-// Cache parent origin check - do it once
-let parentOrigin: string | null = null
-
-function getParentOrigin(): string | null {
-  if (parentOrigin !== null) {
-    return parentOrigin
-  }
-
-  try {
-    const origin = window.parent.location.origin
-    if (origin && WHITE_LIST_ARRAY.includes(origin)) {
-      parentOrigin = origin
-      return origin
-    } else {
-      console.warn('[Publisher] Parent origin not in whitelist, will skip events:', origin)
-      parentOrigin = '' // Empty means skip
-      return ''
-    }
-  } catch (e) {
-    console.warn(
-      '[Publisher] Cannot access parent origin due to cross-origin restriction, will skip events'
-    )
-    parentOrigin = '' // Empty means skip
-    return ''
-  }
-}
-
 // Event Redirect
 export function sentEventRedirectParent(page: 'pageAddProduct' | 'pageProductList') {
   const storeIframe = useIframe()
@@ -163,13 +136,43 @@ function validateEvent(event: eventMessage): boolean {
   return !(isTopicEmpty || isSenderEmpty || isPayloadEmpty)
 }
 
+// Cache parent origin check - do it once
+let parentOrigin: string | null = null
+
+function getParentOrigin(): string {
+  if (parentOrigin !== null) {
+    return parentOrigin // already resolved, skip everything
+  }
+
+  try {
+    if (document.referrer) {
+      const origin = new URL(document.referrer).origin
+      if (WHITE_LIST_ARRAY.includes(origin)) {
+        parentOrigin = origin
+        return origin
+      }
+      console.warn('[Publisher] Parent origin not in whitelist:', origin)
+    }
+  } catch (e) {
+    console.warn('[Publisher] Could not parse document.referrer:', e)
+  }
+
+  // SECURITY NOTE: intentionally using '*' as targetOrigin.
+  // window.parent.location.origin throws a SecurityError in cross-origin iframes,
+  // making compile-time origin validation impossible here.
+  // A proper fix requires the parent to send its origin via a pis.init handshake event,
+  // but PIS is already embedded in many projects — adding that requirement is a breaking change.
+  // Tracked for migration: [link to ticket/issue]
+  // Do NOT change to a hardcoded origin or remove without coordinating with all embedding projects.
+  parentOrigin = '*'
+  return '*'
+}
+
 // Actual sender event message
 export function sentEventToParentBrowser(topic: string, sender: string, payload: object) {
   const eventPayload: eventMessage = { topic, sender, payload }
   if (validateEvent(eventPayload)) {
-    window.parent.postMessage(JSON.stringify(eventPayload), '*')
-    // using * due to function get parent orign it's only get iframe origin not parent
-    // PIS also using in many places. it will be enhance with event set parent in future
+    window.parent.postMessage(JSON.stringify(eventPayload), getParentOrigin())
   }
 }
 
