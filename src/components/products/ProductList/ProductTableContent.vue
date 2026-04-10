@@ -27,9 +27,16 @@
               " alt="Product Image" class="fit-image" />
           </section>
           <section class="product-detail-container">
-            <ssk-text color="gray.800">
-              {{ truncateText(item.productName) }}
-            </ssk-text>
+            <ssk-tooltip trigger="click" themeColor="gray.900" placement="top" hideCloseButton>
+              <ssk-text color="gray.800">
+                {{ truncateText(item.productName) }}
+              </ssk-text>
+              <div class="tooltip-content" slot="content">
+                <ssk-text size="xs" color="white">
+                  {{ item.productName }}
+                </ssk-text>
+              </div>
+            </ssk-tooltip>
             <template v-if="item.productVariantDetails.length">
               <ssk-text size="xs" color="gray">
                 {{ item.productVariantDetails.length }} {{ textProductTableList.ProductChoice }}
@@ -579,7 +586,6 @@ ssk-table-cell {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  width: 100%;
 }
 
 .product-choice-text {
