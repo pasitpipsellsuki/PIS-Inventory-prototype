@@ -508,7 +508,7 @@ function updateStoreAndGetProducts(queryString: queryStringProductList) {
   list-style: none;
   width: 300px;
   padding: 2px;
-  z-index: 1;
+  z-index: 20;
 }
 
 .item {
