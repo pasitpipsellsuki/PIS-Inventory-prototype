@@ -1326,7 +1326,7 @@ defineExpose({
 .li-input-setlect:hover {
   border-radius: var(--radius-rounded-8px, 8px);
   color: var(--color-text-inverse, #FFF) !important;
-  background: var(--color-brand-secondary-6, #EC5E2A);
+  background: var(--color-primary-500, #EC5E2A);
 }
 
 .text-input-custom {

@@ -511,16 +511,16 @@ function updateStoreAndGetProducts(queryString: queryStringProductList) {
 }
 
 .item:hover {
-  background-color: var(--dropDownHover, #FCEFE7);
+  background-color: var(--color-primary-50, #FCEFE7);
 }
 
 .item:hover input.checkbox {
-  border: 1px solid var(--checkBox, #EC5E2A);
+  border: 1px solid var(--color-primary-500, #EC5E2A);
 }
 
 input[type='checkbox'].checkbox:checked,
 input[type='checkbox'].checkbox:indeterminate {
-  background-color: var(--checkBox, #EC5E2A);
-  border-color: var(--checkBox, #EC5E2A);
+  background-color: var(--color-primary-500, #EC5E2A);
+  border-color: var(--color-primary-500, #EC5E2A);
 }
 </style>

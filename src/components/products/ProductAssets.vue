@@ -582,7 +582,7 @@ defineExpose({
 
   padding: 8px var(--space-16-x, 16px);
   border-radius: 4px 4px 4px 4px;
-  background: var(--color-brand-secondary-6, #EC5E2A);
+  background: var(--color-primary-500, #EC5E2A);
   justify-content: center;
   align-items: center;
   align-self: flex-end;

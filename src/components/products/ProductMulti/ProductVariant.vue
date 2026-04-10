@@ -381,7 +381,7 @@ defineExpose({
   margin-left: 16px;
   border-radius: var(--radius-rounded-8-px, 8px);
   /* opacity: 0.5; when the diasble button */
-  background: var(--color-brand-secondary-6, #EC5E2A);
+  background: var(--color-primary-500, #EC5E2A);
 
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
@@ -761,7 +761,7 @@ defineExpose({
 .li-search-variant:hover {
   border-radius: 8px;
   color: var(--color-text-inverse, #FFF);
-  background: var(--color-brand-secondary-6, #EC5E2A);
+  background: var(--color-primary-500, #EC5E2A);
 }
 
 .ul-search-variant {

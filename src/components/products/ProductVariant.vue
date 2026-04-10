@@ -2056,7 +2056,7 @@ defineExpose({
 .li-search-variant:hover {
   border-radius: var(--radius-rounded-8px, 8px);
   color: var(--color-text-inverse, #FFF);
-  background: var(--color-brand-secondary-6, #EC5E2A);
+  background: var(--color-primary-500, #EC5E2A);
 }
 
 .ul-search-variant {
