@@ -23,14 +23,16 @@ function getParentOrigin(): string | null {
       return ''
     }
   } catch (e) {
-    console.warn('[Publisher] Cannot access parent origin due to cross-origin restriction, will skip events')
+    console.warn(
+      '[Publisher] Cannot access parent origin due to cross-origin restriction, will skip events'
+    )
     parentOrigin = '' // Empty means skip
     return ''
   }
 }
 
 // Event Redirect
-export function sentEventRedirectParent(page: "pageAddProduct" | "pageProductList") {
+export function sentEventRedirectParent(page: 'pageAddProduct' | 'pageProductList') {
   const storeIframe = useIframe()
   const { pageAddProduct, pageMyProduct } = storeIframe
   const targetPage = page === 'pageAddProduct' ? pageAddProduct : pageMyProduct
@@ -45,8 +47,7 @@ export function sentEventRedirectParent(page: "pageAddProduct" | "pageProductLis
 
 // Event Modal
 export function sentEventModalConflictVersion(data: ConflictVersionInput) {
-  publishEvent(
-    EVENT_TOPICS.PRODUCT_CONFLICT_VERSION, {
+  publishEvent(EVENT_TOPICS.PRODUCT_CONFLICT_VERSION, {
     modal: {
       data
     }
@@ -92,10 +93,10 @@ export function sentEventModalDeleteVariant(index: number, name: string) {
   })
 }
 
-export function sentEventModalCancelForm(page: "create" | "update") {
+export function sentEventModalCancelForm(page: 'create' | 'update') {
   const messageMap = {
-    create: "ยกเลิกการเพิ่มสินค้า \n ยกเลิกและกลับไปหน้า สินค้าของฉันใช่หรือไม่",
-    update: "คุณต้องการ ยกเลิก การแก้ไข\nเพื่อกลับไปหน้า สินค้าของฉัน หรือไม่"
+    create: 'ยกเลิกการเพิ่มสินค้า \n ยกเลิกและกลับไปหน้า สินค้าของฉันใช่หรือไม่',
+    update: 'คุณต้องการ ยกเลิก การแก้ไข\nเพื่อกลับไปหน้า สินค้าของฉัน หรือไม่'
   }
   const message = messageMap[page]
 
@@ -112,17 +113,21 @@ export function sentEventModalCancelForm(page: "create" | "update") {
         name: 'warning',
         color: 'ssk-color-red'
       },
-      warningText: "ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก"
+      warningText: 'ข้อมูลที่กรอกไว้ทั้งหมดจะไม่ได้รับการบันทึก'
     }
   })
 }
 
 // Event Toast
-export function sentEventToast(page: "list" | "create" | "update", msg: string, isSuccess: boolean = true) {
+export function sentEventToast(
+  page: 'list' | 'create' | 'update',
+  msg: string,
+  isSuccess: boolean = true
+) {
   const eventMap = {
     list: EVENT_TOPICS.TOAST_DELETE_PRODUCT,
     create: EVENT_TOPICS.TOAST_CREATE_PRODUCT,
-    update: EVENT_TOPICS.TOAST_UPDATE_PRODUCT,
+    update: EVENT_TOPICS.TOAST_UPDATE_PRODUCT
   } as const
   const event = eventMap[page]
 
@@ -143,7 +148,9 @@ export function sentEventToast(page: "list" | "create" | "update", msg: string, 
 export function sentEventSetQueryString(keyword: string, filter: string, page: string) {
   publishEvent(EVENT_TOPICS.SET_QUERY_STRING_PRODUCT_LIST, {
     queryString: {
-      keyword, filter, page,
+      keyword,
+      filter,
+      page
     }
   })
 }
@@ -160,10 +167,9 @@ function validateEvent(event: eventMessage): boolean {
 export function sentEventToParentBrowser(topic: string, sender: string, payload: object) {
   const eventPayload: eventMessage = { topic, sender, payload }
   if (validateEvent(eventPayload)) {
-    const targetOrigin = getParentOrigin()
-    if (targetOrigin) {
-      window.parent.postMessage(JSON.stringify(eventPayload), targetOrigin)
-    }
+    window.parent.postMessage(JSON.stringify(eventPayload), '*')
+    // using * due to function get parent orign it's only get iframe origin not parent
+    // PIS also using in many places. it will be enhance with event set parent in future
   }
 }
 
