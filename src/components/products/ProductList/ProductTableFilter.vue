@@ -3,6 +3,8 @@
     <div class="left-container">
       <div id="productType" class="product-type-selection" @click="onSelectProductType">
         <span class="product-type-selection-text">{{ productType }}</span>
+        <ssk-icon :name="isShowDropDown ? 'solid-chevron-up' : 'solid-chevron-down'" themeColor="gray"
+          class="expand-icon" />
       </div>
       <div class="items">
         <div class="item" @click="onSelectFilter(PHYSICAL)">
@@ -58,6 +60,7 @@ const productTypeForSearch = ref('')
 const physical = ref(false)
 const digital = ref(false)
 const service = ref(false)
+const isShowDropDown = ref(false)
 
 const ALL_PRODUCT_TYPE = 'ทุกประเภทสินค้า'
 const PHYSICAL = 'ผลิตภัณฑ์'
@@ -139,8 +142,10 @@ function onSelectProductType() {
   counter.resetCounter()
   const items = document.querySelector('.items') as HTMLElement
   if (items.style.display === 'block') {
+    isShowDropDown.value = false
     items.style.display = 'none'
   } else {
+    isShowDropDown.value = true
     items.style.display = 'block'
   }
 }
@@ -455,7 +460,7 @@ function updateStoreAndGetProducts(queryString: queryStringProductList) {
 
 .product-type-selection {
   cursor: pointer;
-  /* display: inline-block; */
+  position: relative;
 
   width: 300px;
   height: 40px;
@@ -465,13 +470,11 @@ function updateStoreAndGetProducts(queryString: queryStringProductList) {
 
   /* custom arrow icon*/
   appearance: none;
-  background-image: url('/ChevronDownSmall.svg');
   background-repeat: no-repeat;
   background-position: right 1rem top 50%;
   background-size: 24px 24px;
 
   /* layout */
-
   padding: 8px 16px;
 
   /* text */
@@ -486,6 +489,12 @@ function updateStoreAndGetProducts(queryString: queryStringProductList) {
   font-style: normal;
   font-weight: 400;
   line-height: 100%;
+}
+
+.expand-icon {
+  position: absolute;
+  right: 16px;
+  top: 6px;
 }
 
 .items {

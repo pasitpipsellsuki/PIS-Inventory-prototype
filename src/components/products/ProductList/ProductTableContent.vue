@@ -27,7 +27,7 @@
               " alt="Product Image" class="fit-image" />
           </section>
           <section class="product-detail-container">
-            <ssk-tooltip trigger="click" themeColor="gray.900" placement="top" hideCloseButton>
+            <ssk-tooltip themeColor="gray.900" placement="top" hideCloseButton>
               <ssk-text color="gray.800">
                 {{ truncateText(item.productName) }}
               </ssk-text>
