@@ -194,7 +194,7 @@ import { useTheme } from '@/composable/theme'
 import { EVENT_TOPICS } from '@/entity/event/topics'
 import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReceiver'
 import type { Product, ProductType } from '@/entity/Type/Product/Product'
-import { changeSSKTaleStyle } from '@/utils/customStyleSSK/sskDynamicTable'
+import { changeSSKTableStyle } from '@/utils/customStyleSSK/sskDynamicTable'
 
 const productItemStore = useProductList()
 const storeIframe = useIframe()
@@ -486,7 +486,7 @@ function handleProductRemoveReply(payload: any) {
 }
 
 onMounted(() => {
-  changeSSKTaleStyle({
+  changeSSKTableStyle({
     tableID: idTableProductList, styles: {
       "overflow-y": 'visible'
     }

@@ -1,12 +1,12 @@
-type ChangeSSKTaleStyle = {
+type ChangeSSKTableStyle = {
   tableID: string
   styles: Record<string, string>
 }
 
-export function changeSSKTaleStyle({
+export function changeSSKTableStyle({
   tableID,
   styles
-}: ChangeSSKTaleStyle) {
+}: ChangeSSKTableStyle) {
   setTimeout(() => {
     if (typeof window === 'undefined') return
 

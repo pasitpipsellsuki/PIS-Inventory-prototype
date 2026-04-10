@@ -162,7 +162,6 @@ function getParentOrigin(): string {
   // making compile-time origin validation impossible here.
   // A proper fix requires the parent to send its origin via a pis.init handshake event,
   // but PIS is already embedded in many projects — adding that requirement is a breaking change.
-  // Tracked for migration: [link to ticket/issue]
   // Do NOT change to a hardcoded origin or remove without coordinating with all embedding projects.
   parentOrigin = '*'
   return '*'
