@@ -22,7 +22,7 @@ export function calculateMinMaxPrice(products: { price: number }[]): string {
 
   return numProducts === 1 || minPrice === maxPrice
     ? formattedMinPrice
-    : `${formattedMinPrice} - ${formattedMaxPrice}`
+    : `${formattedMinPrice}-${formattedMaxPrice}`
 }
 
 export function getUpdatedDate(dateISO: string): string {
