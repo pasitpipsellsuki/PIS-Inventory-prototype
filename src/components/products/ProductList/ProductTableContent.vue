@@ -1,6 +1,6 @@
 <!-- eslint-disable vue/no-deprecated-slot-attribute -->
 <template>
-  <ssk-dynamic-table height="100%" :columnsWidth="columnWidth">
+  <ssk-dynamic-table height="full" :columnsWidth="columnWidth" :id="idTableProductList">
     <template v-for="(col, index) in tableHeader" v-bind:key="`column-${index}`">
       <ssk-header-cell slot="headers" color="gray" align="left">
         <ssk-text size="sm" color="background.600" fontWeight="medium">
@@ -194,6 +194,7 @@ import { useTheme } from '@/composable/theme'
 import { EVENT_TOPICS } from '@/entity/event/topics'
 import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReceiver'
 import type { Product, ProductType } from '@/entity/Type/Product/Product'
+import { changeSSKTaleStyle } from '@/utils/customStyleSSK/sskDynamicTable'
 
 const productItemStore = useProductList()
 const storeIframe = useIframe()
@@ -218,6 +219,7 @@ const isAllowedDelete = computed(() => {
   return storePermission.GET_PERMISSION(PermissionListEnum.DELETE)
 })
 
+const idTableProductList = "id-table-product-list"
 const menuEditItem = ref<MenuEditItem[]>([])
 const columnMinWidth = [68, 363, 200, 200, 99, 144, 68]
 const smallestColumnWidth = Math.min(...columnMinWidth)
@@ -484,6 +486,11 @@ function handleProductRemoveReply(payload: any) {
 }
 
 onMounted(() => {
+  changeSSKTaleStyle({
+    tableID: idTableProductList, styles: {
+      "overflow-y": 'visible'
+    }
+  })
   addEventIframeListener(
     EVENT_TOPICS.PRODUCT_REMOVE_REPLY,
     handleProductRemoveReply
@@ -561,6 +568,10 @@ watchEffect(() => {
   font-style: normal;
   font-weight: 400;
   line-height: 100%;
+}
+
+ssk-header-cell {
+  z-index: 10;
 }
 
 ssk-table-cell {
