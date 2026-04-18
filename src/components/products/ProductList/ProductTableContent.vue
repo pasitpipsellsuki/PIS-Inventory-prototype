@@ -27,7 +27,7 @@
               " alt="Product Image" class="fit-image" />
           </section>
           <section class="product-detail-container">
-            <ssk-tooltip themeColor="gray.900" placement="top" hideCloseButton>
+            <ssk-tooltip themeColor="gray.900" placement="top" hideCloseButton maxWidth="400px">
               <ssk-text color="gray.800">
                 {{ truncateText(item.productName) }}
               </ssk-text>
@@ -572,9 +572,11 @@ watchEffect(() => {
 
 ssk-header-cell {
   z-index: 10;
+  position:static;
 }
 
 ssk-table-cell {
+  z-index: 12;
   --table-padding: 16px;
 }
 
@@ -714,5 +716,7 @@ ssk-table-cell {
 
 .tooltip-content {
   padding: 4px;
+  word-break: break-word;
+  white-space: normal;
 }
 </style>
