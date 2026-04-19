@@ -2,9 +2,9 @@
 <template>
   <ssk-dynamic-table height="full" :columnsWidth="columnWidth" :id="idTableProductList">
     <template v-for="(col, index) in tableHeader" v-bind:key="`column-${index}`">
-      <ssk-header-cell slot="headers" color="gray" align="left">
+      <ssk-header-cell slot="headers" color="gray" :align="col.align">
         <ssk-text size="sm" color="background.600" fontWeight="medium">
-          {{ col }}
+          {{ col.label }}
         </ssk-text>
       </ssk-header-cell>
     </template>
@@ -228,13 +228,13 @@ const columnWidth = columnMinWidth.map((width) => {
   return `minmax(${width}px, ${ratio}fr)`
 })
 const tableHeader = [
-  textProductTableList.EmptyString,
-  textProductTableList.ProductAndServiceName,
-  textProductTableList.ProductCsku,
-  textProductTableList.ProductPrice,
-  textProductTableList.ProductType,
-  textProductTableList.ProductUpdatedAt,
-  textProductTableList.EmptyString
+  { label: textProductTableList.EmptyString,           align: 'left' },
+  { label: textProductTableList.ProductAndServiceName, align: 'left' },
+  { label: textProductTableList.ProductCsku,           align: 'left' },
+  { label: textProductTableList.ProductPrice,          align: 'left' },
+  { label: textProductTableList.ProductType,           align: 'center' },
+  { label: textProductTableList.ProductUpdatedAt,      align: 'left' },
+  { label: textProductTableList.EmptyString,           align: 'left' },
 ]
 
 enum ProductEditAction {

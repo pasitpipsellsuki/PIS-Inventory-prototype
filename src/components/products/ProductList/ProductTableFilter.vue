@@ -2,7 +2,7 @@
   <div class="table-filter-container">
     <div class="left-container">
       <div id="productType" class="product-type-selection" @click="onSelectProductType">
-        <span class="product-type-selection-text">{{ productType }}</span>
+        <span class="product-type-selection-text" :class="isPlaceholder ? 'placeholder-text' : 'selected-text'">{{ productType }}</span>
         <ssk-icon :name="isShowDropDown ? 'solid-chevron-up' : 'solid-chevron-down'" themeColor="gray"
           class="expand-icon" />
       </div>
@@ -67,9 +67,21 @@ const PHYSICAL = 'ผลิตภัณฑ์'
 const DIGITAL = 'ดิจิทัล'
 const SERVICE = 'บริการ'
 const isPis = computed(() => storeIframe.appName === '')
+const isPlaceholder = computed(() => productType.value === 'เลือกประเภทสินค้า')
 
 function handleEventSetQueryStringProductList(payload: QueryStringPayload) {
   setQueryStringOtherPlatForm(payload.queryString)
+}
+
+function handleClickOutside(event: MouseEvent) {
+  const productTypeEl = document.getElementById('productType')
+  const items = document.querySelector('.items') as HTMLElement
+  const clickedInsideTrigger = productTypeEl?.contains(event.target as Node)
+  const clickedInsideItems = items?.contains(event.target as Node)
+  if (!clickedInsideTrigger && !clickedInsideItems) {
+    isShowDropDown.value = false
+    if (items) items.style.display = 'none'
+  }
 }
 
 onMounted(() => {
@@ -81,6 +93,7 @@ onMounted(() => {
     handleEventSetQueryStringProductList,
     isQueryStringPayload
   )
+  document.addEventListener('click', handleClickOutside)
 })
 
 onUnmounted(() => {
@@ -88,6 +101,7 @@ onUnmounted(() => {
     EVENT_TOPICS.RECEIVE_QUERY_STRING_PRODUCT_LIST,
     handleEventSetQueryStringProductList
   )
+  document.removeEventListener('click', handleClickOutside)
 })
 
 function setPathToProductList() {
@@ -491,6 +505,16 @@ function updateStoreAndGetProducts(queryString: queryStringProductList) {
   line-height: 100%;
 }
 
+.placeholder-text {
+  color: #9CA3AF;
+  font-size: 24px;
+}
+
+.selected-text {
+  color: #1f2937;
+  font-size: 24px;
+}
+
 .expand-icon {
   position: absolute;
   right: 16px;
@@ -517,6 +541,7 @@ function updateStoreAndGetProducts(queryString: queryStringProductList) {
   padding: 10px 16px 10px 16px;
   height: 48px;
   gap: 8px;
+  align-items: center;
 }
 
 .item:hover {
