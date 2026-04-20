@@ -206,7 +206,7 @@ const { themeColorMain } = useTheme()
 const deletedProductName = ref('')
 let productIdOnDelete = ref('')
 
-const openedElementsIndex: any = ref([])
+const openedElementsIndex = ref<string[]>([])
 const trackMenu = ref<string>('')
 
 const isAollowedCreate = computed(() => {
