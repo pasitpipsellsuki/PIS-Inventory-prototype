@@ -227,7 +227,9 @@ const columnWidth = columnMinWidth.map((width) => {
   const ratio = Number((width / smallestColumnWidth).toFixed(3))
   return `minmax(${width}px, ${ratio}fr)`
 })
-const tableHeader = [
+type TableHeader = { label: string; align: 'left' | 'center' | 'right' }
+
+const tableHeader: TableHeader[] = [
   { label: textProductTableList.EmptyString,           align: 'left' },
   { label: textProductTableList.ProductAndServiceName, align: 'left' },
   { label: textProductTableList.ProductCsku,           align: 'left' },

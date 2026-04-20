@@ -1,7 +1,7 @@
 <template>
   <div class="table-filter-container">
     <div class="left-container">
-      <div id="productType" class="product-type-selection" @click="onSelectProductType">
+      <div id="productType" ref="productTypeRef" class="product-type-selection" @click="onSelectProductType">
         <span class="product-type-selection-text" :class="isPlaceholder ? 'placeholder-text' : 'selected-text'">{{ productType }}</span>
         <ssk-icon :name="isShowDropDown ? 'solid-chevron-up' : 'solid-chevron-down'" themeColor="gray"
           class="expand-icon" />
@@ -55,8 +55,10 @@ const counter = useCounterStore()
 const storeIframe = useIframe()
 
 const itemsRef = ref<HTMLElement | null>(null)
+const productTypeRef = ref<HTMLElement | null>(null)
 const keyword = ref('')
-const productType = ref('เลือกประเภทสินค้า')
+const PLACEHOLDER_PRODUCT_TYPE = 'เลือกประเภทสินค้า'
+const productType = ref(PLACEHOLDER_PRODUCT_TYPE)
 const productTypeForSearch = ref('')
 const physical = ref(false)
 const digital = ref(false)
@@ -68,15 +70,14 @@ const PHYSICAL = 'ผลิตภัณฑ์'
 const DIGITAL = 'ดิจิทัล'
 const SERVICE = 'บริการ'
 const isPis = computed(() => storeIframe.appName === '')
-const isPlaceholder = computed(() => productType.value === 'เลือกประเภทสินค้า')
+const isPlaceholder = computed(() => productType.value === PLACEHOLDER_PRODUCT_TYPE)
 
 function handleEventSetQueryStringProductList(payload: QueryStringPayload) {
   setQueryStringOtherPlatForm(payload.queryString)
 }
 
 function handleClickOutside(event: MouseEvent) {
-  const productTypeEl = document.getElementById('productType')
-  const clickedInsideTrigger = productTypeEl?.contains(event.target as Node)
+  const clickedInsideTrigger = productTypeRef.value?.contains(event.target as Node)
   const clickedInsideItems = itemsRef.value?.contains(event.target as Node)
   if (!clickedInsideTrigger && !clickedInsideItems) {
     isShowDropDown.value = false
@@ -252,7 +253,7 @@ function updateProductTypeForSearch() {
   }
 
   if (!physical.value && !digital.value && !service.value) {
-    productType.value = 'เลือกประเภทสินค้า'
+    productType.value = PLACEHOLDER_PRODUCT_TYPE
     productTypeForSearch.value = ''
   }
 }
@@ -506,12 +507,12 @@ function updateStoreAndGetProducts(queryString: queryStringProductList) {
 }
 
 .placeholder-text {
-  color: #9CA3AF;
+  color: var(--color-text-placeholder, #9CA3AF);
   font-size: 24px;
 }
 
 .selected-text {
-  color: #1f2937;
+  color: var(--color-text-default, #1f2937);
   font-size: 24px;
 }
 

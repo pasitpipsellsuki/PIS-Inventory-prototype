@@ -163,14 +163,13 @@ function getParentOrigin(): string {
   // A proper fix requires the parent to send its origin via a pis.init handshake event,
   // but PIS is already embedded in many projects — adding that requirement is a breaking change.
   // Do NOT change to a hardcoded origin or remove without coordinating with all embedding projects.
+  // Do NOT cache here — appName may not be set yet on first event.
   const storeIframe = useIframe()
   if (storeIframe.appName) {
     console.warn('[Publisher] Referrer not in whitelist; falling back to "*"')
-    parentOrigin = '*'
     return '*'
   }
 
-  parentOrigin = ''
   return ''
 }
 
