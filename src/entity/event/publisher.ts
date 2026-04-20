@@ -136,12 +136,13 @@ function validateEvent(event: eventMessage): boolean {
   return !(isTopicEmpty || isSenderEmpty || isPayloadEmpty)
 }
 
-// Cache parent origin check - do it once
+// Cache parent origin check — only the whitelist branch is safe to cache (deterministic).
+// The appName branch is NOT cached: appName may not be set yet when the first event fires.
 let parentOrigin: string | null = null
 
-function getParentOrigin(): string {
+function getParentOrigin(appName: string): string {
   if (parentOrigin !== null) {
-    return parentOrigin // already resolved, skip everything
+    return parentOrigin
   }
 
   try {
@@ -163,10 +164,7 @@ function getParentOrigin(): string {
   // A proper fix requires the parent to send its origin via a pis.init handshake event,
   // but PIS is already embedded in many projects — adding that requirement is a breaking change.
   // Do NOT change to a hardcoded origin or remove without coordinating with all embedding projects.
-  // Do NOT cache here — appName may not be set yet on first event.
-  const storeIframe = useIframe()
-  if (storeIframe.appName) {
-    console.warn('[Publisher] Referrer not in whitelist; falling back to "*"')
+  if (appName) {
     return '*'
   }
 
@@ -176,7 +174,8 @@ function getParentOrigin(): string {
 // Actual sender event message
 export function sentEventToParentBrowser(topic: string, sender: string, payload: object) {
   const eventPayload: eventMessage = { topic, sender, payload }
-  const origin = getParentOrigin()
+  const { appName } = useIframe()
+  const origin = getParentOrigin(appName)
   if (validateEvent(eventPayload) && origin) {
     window.parent.postMessage(JSON.stringify(eventPayload), origin)
   }
