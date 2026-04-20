@@ -6,7 +6,7 @@
         <ssk-icon :name="isShowDropDown ? 'solid-chevron-up' : 'solid-chevron-down'" themeColor="gray"
           class="expand-icon" />
       </div>
-      <div class="items">
+      <div class="items" ref="itemsRef">
         <div class="item" @click="onSelectFilter(PHYSICAL)">
           <input v-model="physical" class="checkbox checkmark" type="checkbox" />
           <ssk-text size="md" color="black.900">ผลิตภัณฑ์</ssk-text>
@@ -54,6 +54,7 @@ const productItemStore = useProductList()
 const counter = useCounterStore()
 const storeIframe = useIframe()
 
+const itemsRef = ref<HTMLElement | null>(null)
 const keyword = ref('')
 const productType = ref('เลือกประเภทสินค้า')
 const productTypeForSearch = ref('')
@@ -75,12 +76,11 @@ function handleEventSetQueryStringProductList(payload: QueryStringPayload) {
 
 function handleClickOutside(event: MouseEvent) {
   const productTypeEl = document.getElementById('productType')
-  const items = document.querySelector('.items') as HTMLElement
   const clickedInsideTrigger = productTypeEl?.contains(event.target as Node)
-  const clickedInsideItems = items?.contains(event.target as Node)
+  const clickedInsideItems = itemsRef.value?.contains(event.target as Node)
   if (!clickedInsideTrigger && !clickedInsideItems) {
     isShowDropDown.value = false
-    if (items) items.style.display = 'none'
+    if (itemsRef.value) itemsRef.value.style.display = 'none'
   }
 }
 
@@ -154,13 +154,13 @@ const Search = () => {
 
 function onSelectProductType() {
   counter.resetCounter()
-  const items = document.querySelector('.items') as HTMLElement
-  if (items.style.display === 'block') {
+  if (!itemsRef.value) return
+  if (itemsRef.value.style.display === 'block') {
     isShowDropDown.value = false
-    items.style.display = 'none'
+    itemsRef.value.style.display = 'none'
   } else {
     isShowDropDown.value = true
-    items.style.display = 'block'
+    itemsRef.value.style.display = 'block'
   }
 }
 

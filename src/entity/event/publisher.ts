@@ -163,15 +163,23 @@ function getParentOrigin(): string {
   // A proper fix requires the parent to send its origin via a pis.init handshake event,
   // but PIS is already embedded in many projects — adding that requirement is a breaking change.
   // Do NOT change to a hardcoded origin or remove without coordinating with all embedding projects.
-  parentOrigin = '*'
-  return '*'
+  const storeIframe = useIframe()
+  if (storeIframe.appName) {
+    console.warn('[Publisher] Referrer not in whitelist; falling back to "*"')
+    parentOrigin = '*'
+    return '*'
+  }
+
+  parentOrigin = ''
+  return ''
 }
 
 // Actual sender event message
 export function sentEventToParentBrowser(topic: string, sender: string, payload: object) {
   const eventPayload: eventMessage = { topic, sender, payload }
-  if (validateEvent(eventPayload)) {
-    window.parent.postMessage(JSON.stringify(eventPayload), getParentOrigin())
+  const origin = getParentOrigin()
+  if (validateEvent(eventPayload) && origin) {
+    window.parent.postMessage(JSON.stringify(eventPayload), origin)
   }
 }
 
