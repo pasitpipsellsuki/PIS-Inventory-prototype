@@ -78,7 +78,7 @@
       </ssk-table-cell>
 
       <!-- kebab -->
-      <ssk-table-cell align="center">
+      <ssk-table-cell align="center" :style="trackMenu === item.id ? { zIndex: 200 } : {}">
         <div class="action-container">
           <section class="menu-icon-container" @click="setCurrentMenu(item.id)">
             <ssk-icon name="solid-ellipsis-vertical" color="gray, 900"></ssk-icon>
@@ -575,10 +575,11 @@ watchEffect(() => {
 ssk-header-cell {
   z-index: 10;
   position:static;
+  --table-padding: 16px;
 }
 
 ssk-table-cell {
-  z-index: 12;
+  z-index: 11;
   --table-padding: 16px;
 }
 
@@ -670,6 +671,7 @@ ssk-table-cell {
 
 .action-container {
   position: relative;
+  cursor: pointer;
 
   .menu-icon-container {
     padding: 0 24px;
