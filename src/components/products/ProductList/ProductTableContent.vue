@@ -123,7 +123,7 @@
       <img src="/Search.svg" alt="search" />
       <p id="no-table-content-text">{{ textProductTableList.ProductEmptyStateTitle }}</p>
       <ssk-button :themeColor="themeColorMain" variant="outline" @click="handleNavigateToAddProduct"
-        :disabled="!isAollowedCreate">
+        :disabled="!isAllowedCreate">
         <ssk-icon name="solid-plus-small"></ssk-icon>
         {{ textProductTableList.AddProductButton }}
       </ssk-button>
@@ -209,7 +209,7 @@ let productIdOnDelete = ref('')
 const openedElementsIndex = ref<string[]>([])
 const trackMenu = ref<string>('')
 
-const isAollowedCreate = computed(() => {
+const isAllowedCreate = computed(() => {
   return storePermission.GET_PERMISSION(PermissionListEnum.CREATE)
 })
 const isAllowedUpdate = computed(() => {
@@ -573,13 +573,12 @@ watchEffect(() => {
 }
 
 ssk-header-cell {
-  z-index: 10;
-  position:static;
+  position: static; 
   --table-padding: 16px;
 }
 
 ssk-table-cell {
-  z-index: 11;
+  z-index: 10;
   --table-padding: 16px;
 }
 

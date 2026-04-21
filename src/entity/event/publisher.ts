@@ -152,10 +152,10 @@ function getParentOrigin(appName: string): string {
         parentOrigin = origin
         return origin
       }
-      console.warn('[Publisher] Parent origin not in whitelist:', origin)
+      if (import.meta.env.DEV) console.warn('[Publisher] Parent origin not in whitelist:', origin)
     }
   } catch (e) {
-    console.warn('[Publisher] Could not parse document.referrer:', e)
+    if (import.meta.env.DEV) console.warn('[Publisher] Could not parse document.referrer:', e)
   }
 
   // SECURITY NOTE: intentionally using '*' as targetOrigin.

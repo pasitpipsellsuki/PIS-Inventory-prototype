@@ -9,15 +9,15 @@
       <div class="items" ref="itemsRef">
         <div class="item" @click="onSelectFilter(PHYSICAL)">
           <input v-model="physical" class="checkbox checkmark" type="checkbox" />
-          <ssk-text size="md" color="black.900">ผลิตภัณฑ์</ssk-text>
+          <ssk-text size="md" color="black.900">{{ PHYSICAL }}</ssk-text>
         </div>
         <div class="item" @click="onSelectFilter(DIGITAL)">
           <input v-model="digital" class="checkbox" type="checkbox" />
-          <ssk-text size="md" color="black.900">ดิจิทัล</ssk-text>
+          <ssk-text size="md" color="black.900">{{ DIGITAL }}</ssk-text>
         </div>
         <div class="item" @click="onSelectFilter(SERVICE)">
           <input v-model="service" class="checkbox" type="checkbox" />
-          <ssk-text size="md" color="black.900">บริการ</ssk-text>
+          <ssk-text size="md" color="black.900">{{ SERVICE }}</ssk-text>
         </div>
       </div>
 
@@ -48,6 +48,7 @@ import type { ProductItemParams } from '@/entity/Interface/Product/ProductItemPa
 import { EVENT_TOPICS } from '@/entity/event/topics'
 import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReceiver'
 import { isQueryStringPayload, type QueryStringPayload } from '@/entity/event/type'
+import textProductTableList from '@/locales/product-table-list.json'
 
 const route = useRoute()
 const productItemStore = useProductList()
@@ -66,9 +67,9 @@ const service = ref(false)
 const isShowDropDown = ref(false)
 
 const ALL_PRODUCT_TYPE = 'ทุกประเภทสินค้า'
-const PHYSICAL = 'ผลิตภัณฑ์'
-const DIGITAL = 'ดิจิทัล'
-const SERVICE = 'บริการ'
+const PHYSICAL = textProductTableList.productTypePhysical
+const DIGITAL = textProductTableList.productTypeDigital
+const SERVICE = textProductTableList.productTypeService
 const isPis = computed(() => storeIframe.appName === '')
 const isPlaceholder = computed(() => productType.value === PLACEHOLDER_PRODUCT_TYPE)
 
@@ -141,7 +142,7 @@ let timer: ReturnType<typeof setTimeout>
 const Search = () => {
   clearTimeout(timer)
   timer = setTimeout(() => {
-    const query: any = {
+    const query: ProductItemParams = {
       ...productItemStore.productFilter,
       keyword: keyword.value,
       type: productTypeForSearch.value,
@@ -331,97 +332,6 @@ function updateStoreAndGetProducts(queryString: queryStringProductList) {
   height: 80px;
 
   border-bottom: 1px solid var(--color-stroke-divider, #e5e7eb);
-}
-
-.product-category-selection {
-  /* Reset. */
-  border: unset;
-
-  /* Style */
-  width: 100%;
-  width: 180px;
-  height: 40px;
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid var(--color-stroke-hover, #d1d5db);
-  background: var(--color-bg-default, #fff);
-
-  /* custom arrow icon*/
-  appearance: none;
-  background-image: url('/ChevronDownSmall.svg');
-  background-repeat: no-repeat;
-  background-position: right 1rem top 50%;
-  background-size: 24px 24px;
-
-  /* layout */
-
-  padding: 8px 16px;
-
-  /* text */
-  overflow: hidden;
-  color: var(--color-text-default, #1f2937);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-
-  /* DB HeaventRounded/Base/24px - Regular */
-  font-family: DB HeaventRounded;
-  font-size: 23px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-  /* 24px */
-}
-
-.product-category-selection:focus,
-.product-category-selection:active {
-  /* Add styles for focused/active state */
-  outline: none;
-  /* Remove the default focus outline */
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid var(--color-state-default, #32a9ff);
-}
-
-.product-filter-selection {
-  /* Reset. */
-  border: unset;
-
-  /* Style */
-  width: 100%;
-  width: 166px;
-  height: 40px;
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid var(--color-stroke-hover, #d1d5db);
-  background: var(--color-bg-default, #fff);
-
-  /* custom arrow icon*/
-  appearance: none;
-  background-image: url('/ChevronDownSmall.svg');
-  background-repeat: no-repeat;
-  background-position: right 1rem top 50%;
-  background-size: 24px 24px;
-
-  /* layout */
-  padding: 8px 16px;
-
-  /* text */
-  overflow: hidden;
-  color: var(--color-text-default, #1f2937);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-
-  /* DB HeaventRounded/Base/24px - Regular */
-  font-family: DB HeaventRounded;
-  font-size: 23px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-  /* 24px */
-}
-
-.product-filter-selection:focus,
-.product-filter-selection:active {
-  outline: none;
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid var(--color-state-default, #32a9ff);
 }
 
 #input-container {
