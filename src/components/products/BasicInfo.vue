@@ -26,8 +26,7 @@
 
     <!-- Product Description -->
     <div class="width-100">
-      <label for="productDescription" class="font-size-24">{{ productBasicInfo.productDescription }} <span
-          style="color: red;">*</span></label><br>
+      <label for="productDescription" class="font-size-24">{{ productBasicInfo.productDescription }}</label><br>
       <textarea :class="{ 'text-input-area': true, 'text-input-area-danger': data.productDescriptionIsError }"
         name="productDescription" id="productDescription" cols="30" rows="10"
         :placeholder="productBasicInfo.productDescriptionPlaceHolder" :maxlength="data.productDescriptionLength"
@@ -170,10 +169,6 @@ const setProductDescriptionCount = () => {
     isvalidateBasicInfoEmpty()
   }
 
-  if (data.value.productDescriptionCount === 0) {
-    data.value.productDescriptionIsError = true
-    isvalidateBasicInfoEmpty()
-  }
 }
 
 const setTagProduct = (tags: string[]) => {
@@ -199,7 +194,7 @@ const setUnitCount = () => {
 }
 
 const isvalidateBasicInfoEmpty = () => {
-  if (data.value.productName.length > 0 && data.value.productDescription.length > 0) {
+  if (data.value.productName.length > 0) {
     return true
   } else {
     return false

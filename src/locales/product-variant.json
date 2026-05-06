@@ -4,7 +4,7 @@
   "validateProductCode": "กรุณากรอกรหัสสินค้า",
   "validateProductCodeMoreThantwo": "กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร",
   "validateProductCodeDuplicate": "รหัสสินค้าซ้ำ",
-  "otherProductOptions": "มีตัวเลือกสินค้าอื่น ๆ ดังนี้",
+  "otherProductOptions": "มีตัวเลือกสินค้า ดังนี้",
   "productOptionsAt": "ตัวเลือกสินค้าที่",
   "subOptions": "ตัวเลือกย่อย",
   "productOptionAlreadyExists": "ชื่อตัวเลือกสินค้านี้มีอยู่แล้ว",
