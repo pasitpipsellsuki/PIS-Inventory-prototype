@@ -43,67 +43,41 @@
         <!-- Variant option -->
         <div class="inner-container" ref="innerContainerRef">
           <div v-for="(item, index) in variantOptions" :key="item._id" class="input-variant-container">
-            <div class="topic-text-container">
+            <div class="variant-card-header">
               <p class="topic-add-variant">{{ ProductVariant.productOptionsAt }} {{ index + 1 }} <span
                   style="color: red;"> *</span></p>
-              <p class="topic-add-variant">{{ ProductVariant.subOptions }} <span style="color: red;"> *</span></p>
             </div>
-
-            <div class="variant-detail-container">
-              <div class="left-variant-container">
-
-                <OnClickOutside @trigger="closeSuggestionBar(index)" :key="'outsideClick_' + index">
-                  <div class="icon-input-container">
-                    <div tabindex="0" @blur="validateVariantAttribute(item, index)">
-                      <ssk-icon class="icon-chevron"
-                        :name="showSuggestions === index ? 'outline-chevron-up' : 'outline-chevron-down'"
-                        color="#6B7280" @click="onInputSuggestionBarClick(item, index, true)"></ssk-icon>
-                    </div>
-                    <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
-                      @focus="onInputSuggestionBarFocus(index)" style="width: 360px;"
-                      @click="onInputSuggestionBarClick(item, index, true)" @input="onInputVariantOption(item, index)"
-                      @blur="validateVariantAttribute(item, index)"
-                      :class="{ 'text-input-variant-on-error': productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index || item.isErr }"
-                      :maxlength="20">
-                  </div>
-                </OnClickOutside>
-
-                <!-- Suggestion bar -->
-
-                <div v-if="showSuggestions === index">
-                  <ul class="ul-search-variant">
-                    <li class="li-search-variant" v-for="(obj, objIndex) in filteredItemsInSuggestionBar(item.variant)"
-                      :key="objIndex" @click="onClickSelectVariant(item, obj.name, index)" @mousedown.prevent>
-                      {{ obj.name }}
-                    </li>
-                  </ul>
-                </div>
-                <div class="helper-text-input-variant" style="padding-top: 4px;"
-                  v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index || item.isErr">
-                  <div class="validation-text" style="z-index: 1;">
-                    <p v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index">
-                      {{ ProductVariant.productOptionAlreadyExists }}</p>
-                    <p v-if="item.isErr">{{ ProductVariant.pleaseEnterProductOption }}</p>
-                  </div>
-                </div>
-
-              </div>
-
-              <div class="middle-variant-container">
-                <Inputtag v-model="item.subVariant" :prodcut-variant-details-prop="prodcutVariantDetailsProp"
-                  input-width="552" input-place-holder="กรอกตัวเลือกย่อย" :single-delete-tag="true"
-                  :isValidateEmpty="true" :tagItem="item.subVariant" :variantIndex="index"
-                  @setStatusHasTagLeft="setStatusHasTagLeft" @addTag="generateVariantCombination"
-                  @removeTag="generateVariantCombination" @removeTagIcon="generateVariantCombination" />
-              </div>
-
-              <div class="right-variant-container">
+            <div class="variant-card-body"> 
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
+                  @input="onInputVariantOption(item, index)"
+                  @blur="validateVariantAttribute(item, index)"
+                  :class="{ 'text-input-variant-on-error': productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index || item.isErr }"
+                  :maxlength="20">
                 <button @click="deleteProductVariant(item, index)" class="button-delete-variant"><ssk-icon
                     name="solid-trash" size="lg" style="padding: 8px;"></ssk-icon></button>
               </div>
+              <div class="helper-text-input-variant" style="padding-top: 4px;"
+                v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index || item.isErr">
+                <div class="validation-text" style="z-index: 1;">
+                  <p v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index">
+                    {{ ProductVariant.productOptionAlreadyExists }}</p>
+                  <p v-if="item.isErr">{{ ProductVariant.pleaseEnterProductOption }}</p>
+                </div>
+              </div>
             </div>
 
+            <div class="tag-variant">
+              <p class="topic-add-variant" >{{ ProductVariant.subOptions }} <span
+                  style="color: red;"> *</span></p>
+              <VariantOption v-model="item.subVariant" :prodcutVariantDetailsProp="prodcutVariantDetailsProp" :variantIndex="index"
+                :tagItem="item.subVariant" :isValidateEmpty="true"
+                :onEdit="onEdit"
+                @addTag="updateSubVariantDetails" @removeTag="updateSubVariantDetails"
+                @setStatusHasTagLeft="(idx, status) => setStatusHasTagLeft(idx, status)"></VariantOption>
+            </div>
           </div>
+          
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
             <button @click="addProductVariantOption('', [])" class="button-add-variant">
@@ -373,10 +347,10 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, type Ref, watch, onUnmounted } from 'vue'
-import { OnClickOutside } from '@vueuse/components'
 
 import BaseSelectionImageModel from '@/components/basecomponents/BaseSelectionImageModel.vue'
 import Inputtag from '@/components/basecomponents/InputTag.vue'
+import VariantOption from '@/components/basecomponents/VariantOption.vue'
 import DeleteModal from "@/components/modals/DeleteModal.vue"
 
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
@@ -427,14 +401,6 @@ const productCodeCount = ref(0);
 // Suggestions bar variables
 const nameTimer = ref<number | any>(null);
 const nameTimer2 = ref<number | any>(null);
-const showSuggestions = ref<number | null>(null);
-const defaultSuggestions = [
-  { id: 1, name: 'สี' },
-  { id: 2, name: 'รูปแบบ' },
-  { id: 3, name: 'ขนาด' },
-  { id: 4, name: 'รุ่น' }
-]
-let isFirstClickOnSuggestionBar = true;
 
 // Apply All variables 
 const applyProductprice = ref('')
@@ -706,6 +672,10 @@ function transformDataVariantCombination(data: VariantItems[]) {
     });
 }
 
+function updateSubVariantDetails() {
+  generateVariantCombination()
+}
+
 function addProductVariantOption(mainVariant: any, subVariant: any) {
   const id = variantOptions.value.length > 0 ? variantOptions.value[variantOptions.value.length - 1]._id + 1 : 1;
   const newVariantOption: VariantItems = { _id: id, variant: mainVariant, subVariant: subVariant, isErr: false };
@@ -829,12 +799,6 @@ function closeModal() {
   imageSelectionModel.value.show = false
 }
 
-function closeSuggestionBar(index: number) {
-  if (showSuggestions.value === index) {
-    isFirstClickOnSuggestionBar = true;
-    showSuggestions.value = null;
-  }
-}
 
 function findIndexByImageUrl(targetImageUrl: string) {
   let itemImages = []
@@ -1215,56 +1179,6 @@ function checkAvailableProductCodeInDataTable(item: any) {
 
 }
 
-//  SuggestionBar Input
-
-function filteredItemsInSuggestionBar(item: any) {
-  if (item.length == 0) {
-    return defaultSuggestions
-  }
-  if (item && item.length >= 1) {
-    return defaultSuggestions.filter((obj) => {
-      return obj.name.toLowerCase().indexOf(item.toLowerCase()) > -1;
-    });
-  } else {
-    return [];
-  }
-};
-
-function onInputSuggestionBarFocus(index: number) {
-  if (showSuggestions.value === null) {
-    showSuggestions.value = index;
-  } else if (showSuggestions.value === index) {
-    showSuggestions.value === null
-  }
-};
-
-function onInputSuggestionBarClick(item: any, index: number, isClickOnSameElement: boolean) {
-
-  if (isClickOnSameElement && !isFirstClickOnSuggestionBar) {
-    validateVariantAttribute(item, index)
-  }
-
-  if (isFirstClickOnSuggestionBar) {
-    showSuggestions.value = index
-    isFirstClickOnSuggestionBar = false;
-    return;
-  }
-  if (showSuggestions.value === index) {
-    isFirstClickOnSuggestionBar = true;
-    showSuggestions.value = null
-  }
-
-
-};
-
-function onClickSelectVariant(item: any, variant: string, index: number) {
-  setStatusHasInteractVariant()
-
-  item.variant = variant;
-  validateVariantAttribute(item, index);
-  showSuggestions.value = null;
-  generateVariantCombination()
-}
 
 
 // Apply all section
@@ -1452,20 +1366,25 @@ defineExpose({
 .input-variant-container {
   position: relative;
   width: 100%;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.variant-detail-container,
-.topic-text-container {
-  display: grid;
-  grid-template-columns: 360px 1fr 40px;
-  gap: 16px;
-}
-
-.right-variant-container {
   display: flex;
-  align-items: self-start;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.variant-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tag-variant{
+  display: flex;
+  flex-direction: column;
 }
 
 .price-variant-input {
@@ -1941,7 +1860,7 @@ defineExpose({
   border: 1px #E5E7EB solid;
   border-radius: 8px;
   background: white;
-  width: 300px;
+  width: 100%;
   height: 40px;
 
   padding-left: 16px;
@@ -1973,7 +1892,7 @@ defineExpose({
   border-radius: var(--radius-rounded-8-px, 8px);
   border: 1px #E11D48 solid;
   background: white;
-  width: 300px;
+  width: 100%;
   height: 40px;
 
   padding-left: 16px;
