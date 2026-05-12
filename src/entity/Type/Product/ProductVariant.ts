@@ -14,6 +14,7 @@ export type ProductVariantItem = {
   skuErroridenticalProductCode: boolean
   skuErroridenticalProductCodeInTable: boolean
   priceError: boolean
+  priceExceedError: boolean
   variant_combination: { key: string; value: string }[]
   isFromDB: boolean
   available: boolean

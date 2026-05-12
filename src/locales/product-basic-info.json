@@ -1,17 +1,13 @@
 {
   "title": "ข้อมูลทั่วไป",
-
   "productName": "ชื่อสินค้า/บริการ",
   "productNamePlaceHolder": "ชื่อสินค้า/บริการ",
   "errMsgProductNameEmpty": "กรุณากรอกชื่อสินค้า/บริการ",
-
   "productDescription": "คำอธิบายสินค้า",
-  "productDescriptionPlaceHolder": "คำอธิบายสินค้า...",
+  "productDescriptionPlaceHolder": "อธิบายรายละเอียดสินค้า เช่น วัสดุ ขนาด สี คุณสมบัติเด่น วิธีการใช้งาน หรือข้อมูลเพิ่มเติมที่ช่วยให้ลูกค้าตัดสินใจ",
   "errMsgproductDescriptionEmpty": "กรุณากรอกคำอธิบายสินค้า",
-
   "productTag": "แท็กสินค้า",
   "productTagPlaceHolder": "แท็ก",
-
   "productUnit": "หน่วยของสินค้า",
   "productUnitPlaceHolder": "หน่วย"
 }
