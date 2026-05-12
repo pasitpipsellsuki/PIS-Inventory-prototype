@@ -672,6 +672,7 @@ function getProductVariantItem(): Record<string, ProductVariantItem> {
       skuErroridenticalProductCode: false,
       skuErroridenticalProductCodeInTable: false,
       priceError: false,
+      priceExceedError: false,
       variant_combination: variant.variant_combination.map(combination => ({
         key: combination.key,
         value: combination.value

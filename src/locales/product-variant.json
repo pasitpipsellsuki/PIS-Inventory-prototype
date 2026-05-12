@@ -20,6 +20,7 @@
   "productCodeSupportsUpToThirtyCharacters": "รหัสสินค้ารองรับสูงสุด 30 ตัวอักษร",
   "duplicateSku": "รหัส SKU ซ้ำ",
   "pleaseEnterPrice": "กรุณากรอกราคา",
+  "priceExceedLimit": "กรุณากรอกตัวเลขไม่เกิน 999,999,999.99",
   "setSamePriceForAll": "ตั้งราคาเดียวกันทั้งหมด",
   "setSameInitialStockForAll": "ตั้ง Stock ตั้งต้นเท่ากันทั้งหมด",
   "okButton": "ตกลง",

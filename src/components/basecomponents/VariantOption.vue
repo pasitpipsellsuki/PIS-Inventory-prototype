@@ -81,12 +81,7 @@ const newTag = ref('')
 const isInputEmpty = ref(false)
 const isInputHasTextRemain = ref(false)
 
-const validationHelperText = computed(() => {
-  if (!props.isValidateEmpty) return ''
-  if (isInputEmpty.value) return 'กรุณากรอกตัวเลือกย่อย'
-  if (isInputHasTextRemain.value) return 'กรุณากดปุ่ม enter เพื่อสร้างตัวเลือกย่อย'
-  return ''
-})
+
 
 function addTag() {
   const tag = newTag.value.trim()
