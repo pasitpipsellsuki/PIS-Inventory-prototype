@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onUnmounted } from 'vue';
-import 'sellsuki-components';
-import 'sellsuki-components/style.css';
+import '@sellsuki-org/sellsuki-components';
+import '@sellsuki-org/sellsuki-components/style.css';
 import { RouterView } from 'vue-router';
 
 import { useCounterStore } from '@/stores/ProductList/counter';
