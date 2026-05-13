@@ -185,7 +185,7 @@ ssk-table-cell ssk-input {
 ssk-input {
   --border-color: #e5e7eb;
   --border-color-disabled: #D1D5DB;
-  --background-color-disabled: #F3F4F6;
+  --background-color-disabled: #E5E7EB;
   --color-disabled: #9CA3AF;
 }
 </style>

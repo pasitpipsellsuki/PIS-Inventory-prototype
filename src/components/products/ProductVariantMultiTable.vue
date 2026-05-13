@@ -3,116 +3,83 @@
   <div class="product-variant-multi-table">
     <!-- Table Section -->
     <div class="variant-table-container">
-      <ssk-dynamic-table
-        id="table-variant-multiple"
-        :columnsWidth="columnWidths"
-        stripedBackgroundColor="#F9FAFB">
+      <ssk-dynamic-table :id=tableMultipleId :columnsWidth="columnWidths" stripedBackgroundColor="#F9FAFB">
         <!-- Headers -->
         <template v-for="(header, index) in tableHeaders" :key="`header-${index}`">
-          <ssk-header-cell slot="headers" :align="header.align" color="gray">
-            <ssk-text v-if="header.label === ''" size="sm" color="gray" fontWeight="medium">
-              <div style="width: 100%;"></div>
-            </ssk-text>
-            <template v-else>
-              <ssk-text size="sm" color="gray" fontWeight="medium">{{ header.label }}</ssk-text>
-              <ssk-text v-show="header.required" color="error" fontWeight="medium">*</ssk-text>
-            </template>
+          <ssk-header-cell slot="headers" :align="header.align" color="gray"
+            :class="{ 'last-header': index === 0 || index === tableHeaders.length - 1 }">
+            <ssk-text size="sm" color="gray" fontWeight="medium">{{ header.label }}</ssk-text>
+            <ssk-text v-show="header.required" color="error" fontWeight="medium">*</ssk-text>
           </ssk-header-cell>
         </template>
 
         <!-- Data Cells -->
         <template v-for="(item, index) in Object.entries(variants)" :key="index">
           <template v-if="isShowVariant(index)">
-            <ssk-table-cell align="center">
+            <ssk-table-cell align="center" :class="{ 'last-cell': isLastRow(index) }">
               <div class="table-cell-content">
-                <div v-if="!onEdit" class="img-container-table-data"
-                  @click="handleSelectImage(item, item[1].images[0]?.image_url)">
-                  <div class="img-table-data" :style="{
-                    'background-image': `url('${item[1].images[0]?.image_url
-                      ? mapFilePathToFullURL(item[1].images[0].image_url)
-                      : '/UploadImage.png'
-                      }')`,
-                    'background-repeat': 'no-repeat',
-                    'background-size': '100% 100%',
-                    'width': '50px',
-                    'height': '50px',
-                    'position': 'relative',
-                  }">
-                  </div>
-                </div>
-                <div v-if="onEdit" class="img-container-table-data"
-                  @click="handleSelectImage(item, item[1].images[0]?.image_url)">
-                  <div class="img-table-data" :style="{
-                    'background-image': `url('${item[1].images[0]?.image_url
-                      ? mapFilePathToFullURL(item[1].images[0].image_url)
-                      : '/UploadImage.png'
-                      }')`,
-                    'background-repeat': 'no-repeat',
-                    'background-size': '100% 100%',
-                    'width': '50px',
-                    'height': '50px',
-                    'position': 'relative',
-                  }">
-                  </div>
+                <div class="col-image" @click="handleSelectImage(item, item[1].images[0]?.image_url)">
+                  <ssk-image
+                    :src="item[1].images[0]?.image_url ? mapFilePathToFullURL(item[1].images[0].image_url) : '/UploadImage.png'"
+                    alt="image-variant" />
                 </div>
               </div>
             </ssk-table-cell>
 
-            <ssk-table-cell align="left">
-              <div class="table-cell-content">
-                <div id="variant-item-name">{{ item[1].name }}</div>
+            <ssk-table-cell align="left" :class="{ 'last-cell': isLastRow(index) }">
+              <div class="table-cell-content" style="padding-top: 12px;">
+                <ssk-badge variant="subtle" themeColor="gray" size="md">
+                  <ssk-text size="sm" color="gray" fontWeight="medium">
+                    {{ item[1].name }}
+                  </ssk-text>
+                </ssk-badge>
               </div>
             </ssk-table-cell>
 
-            <ssk-table-cell align="left">
+            <ssk-table-cell align="left" :class="{ 'last-cell': isLastRow(index) }">
               <div class="table-cell-content">
-                <input class="table-data-sku-input"
-                  :class="{ 'table-data-sku-input-on-error': item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthMoreThan30 || item[1].skuErroridenticalProductCode || item[1].skuErroridenticalProductCodeInTable }"
-                  placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="onValidateSku(item)"
-                  @blur="onValidateSku(item)" :disabled="true">
+                <ssk-input size="md" placeholder="SKU1234567890" v-model="item[1].sku" @input="onValidateSku(item)"
+                  @blur="onValidateSku(item)" :disabled="true"
+                  :error="item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthMoreThan30 || item[1].skuErroridenticalProductCode || item[1].skuErroridenticalProductCodeInTable"
+                  :helperText="getSkuHelperText(item[1])" />
               </div>
             </ssk-table-cell>
 
-            <ssk-table-cell align="left">
+            <ssk-table-cell align="left" :class="{ 'last-cell': isLastRow(index) }">
               <div class="table-cell-content">
-                <input class="table-data-barcode-input barcode-multiple" placeholder="1234567890123"
-                  v-model="item[1].barcode" @input="onValidateBarcode(item)" :disabled="!item[1].available">
+                <ssk-input size="md" placeholder="1234567890123" v-model="item[1].barcode"
+                  @input="onValidateBarcode(item)" :disabled="!item[1].available" />
               </div>
             </ssk-table-cell>
 
-            <ssk-table-cell align="left">
+            <ssk-table-cell align="left" :class="{ 'last-cell': isLastRow(index) }">
               <div class="table-cell-content">
-                <div class="price-input-wrapper"
-                  :class="{ 'price-input-wrapper-on-error': item[1].priceError || item[1].priceExceedError }">
-                  <span class="price-currency">฿</span>
-                  <div class="price-divider"></div>
-                  <input class="table-data-price-input" placeholder="0" v-model="item[1].price"
-                    @input="onValidatePrice(item)" @blur="onValidatePrice(item)"
-                    :disabled="!item[1].available">
-                </div>
-
-                <div class="helper-text"
-                  v-if="item[1].priceError || item[1].priceExceedError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode || item[1].skuErroridenticalProductCodeInTable">
-                  <div class="validation-text">
-                    <p v-if="item[1].priceError">{{ translations.pleaseEnterPrice }}</p>
-                    <p v-if="item[1].priceExceedError">{{ translations.priceExceedLimit }}</p>
-                  </div>
-                </div>
+                <ssk-input size="md" placeholder="0" v-model="item[1].price" @input="onValidatePrice(item)"
+                  @blur="onValidatePrice(item)" :disabled="!item[1].available"
+                  :error="item[1].priceError || item[1].priceExceedError" :helperText="getPriceHelperText(item[1])">
+                  <ssk-input-addon slot="prefix">
+                    <div class="add-on-prefix-thai-bath" :class="{ disabled: !item[1].available }">
+                      <ssk-text size="sm" :color="!item[1].available ? 'gray.400' : 'gray.500'">
+                        ฿
+                      </ssk-text>
+                    </div>
+                    <div class="right-border" :class="{ disabled: !item[1].available }" />
+                  </ssk-input-addon>
+                </ssk-input>
               </div>
             </ssk-table-cell>
 
-            <ssk-table-cell align="left" v-if="productPhysical && !onEdit">
+            <ssk-table-cell align="left" v-if="productPhysical && !onEdit" :class="{ 'last-cell': isLastRow(index) }">
               <div class="table-cell-content">
-                <input class="table-data-stock-input" placeholder="0" v-model="item[1].stock"
-                  @input="onValidateStock(item)" @blur="onValidateStock(item)"
-                  :disabled="!item[1].available">
+                <ssk-input size="md" placeholder="0" v-model="item[1].stock" @input="onValidateStock(item)"
+                  @blur="onValidateStock(item)" :disabled="!item[1].available" />
               </div>
             </ssk-table-cell>
 
-            <ssk-table-cell align="center">
-              <div class="table-cell-content">
-                <ssk-toggle size="md" :checked="item[1].available"
-                  @click="onToggleStatus(item[1])"></ssk-toggle>
+            <ssk-table-cell align="center" :class="{ 'last-cell': isLastRow(index) }"
+              style="--table-padding: 16px 8px;">
+              <div class="table-cell-content col-toggle" style="padding-top: 13px;">
+                <ssk-toggle size="lg" :checked="item[1].available" @click="onToggleStatus(item[1])"></ssk-toggle>
               </div>
             </ssk-table-cell>
           </template>
@@ -121,25 +88,24 @@
     </div>
 
     <!-- Show more button -->
-    <div class="show-more-button-container"
-      v-if="Object.keys(variants).length > limitVariant.tableVariantItem"
+    <div class="button-show-all-row-container" v-if="Object.keys(variants).length > limitVariant.tableVariantItem"
       @click="onToggleShowAll">
-      <button>
-        <ssk-text size="md" color="black.900">{{ textButtonShowmore }}</ssk-text>
-        <ssk-icon :size="'xs'" :name="isShowAll ? 'outline-chevron-up' : 'outline-chevron-down'"
-          color="#6B7280"></ssk-icon>
-      </button>
+      <ssk-text size="sm" color="gray.800" fontWeight="medium">
+        {{ textButtonShowmore }}
+      </ssk-text>
+      <ssk-icon :name="isShowAll ? 'outline-chevron-up' : 'outline-chevron-down'" size="sm" themeColor="gray" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, type PropType } from 'vue'
+import { computed, onMounted, watch, type PropType } from 'vue'
 import type { ProductVariantItem } from "@/entity/Type/Product/ProductVariant"
 import { mapFilePathToFullURL } from '@/utils/mappedFilePath'
-import { calculateColumnWidths } from '@/utils/customStyleSSK/sskDynamicTable'
+import { changeBadgeStyle } from '@/utils/customStyleSSK/sskBadge';
 
 type TableHeader = { label: string; align: 'left' | 'center' | 'right', required: boolean }
+const tableMultipleId = "table-variant-multiple"
 
 const props = defineProps({
   variants: {
@@ -178,26 +144,21 @@ const emit = defineEmits([
   'toggle-show-all'
 ])
 
-// Calculate column widths based on product type and edit mode
 const columnWidths = computed(() => {
-  // Column definitions:
-  // 1. Image (empty) - 82px
-  // 2. Product Options - 156px (212px without stock - gets 50% of stock width)
-  // 3. SKU - 231.5px (287.5px without stock - gets 50% of stock width)
-  // 4. Barcode - 231.5px
+  // Column definitions matching Svelte example:
+  // 1. Image - 82px
+  // 2. Product Options - 156px
+  // 3. SKU - 287.5px (edit mode) / 231.5px (create mode)
+  // 4. Barcode - 280.5px (edit mode) / 223.5px (create mode)
   // 5. Price - 216px
   // 6. Initial Stock - 112px (only for create physical product)
-  // 7. Status - 107px
-
-  // When stock column is hidden, distribute its width (112px):
-  // - 50% (56px) to Product Options: 156 + 56 = 212px
-  // - 50% (56px) to SKU: 231.5 + 56 = 287.5px
+  // 7. Status - 109px
 
   const baseWidths = props.productPhysical && !props.onEdit
-    ? [82, 156, 231.5, 231.5, 216, 112, 107]
-    : [82, 212, 287.5, 231.5, 216, 107]
+    ? ['82px', '152px', '231.5px', '231.5px', '216px', '112px', '107px']
+    : ['82px', '152px', '287.5px', '280.5px', '216px', '107px']
 
-  return calculateColumnWidths(baseWidths)
+  return baseWidths
 })
 
 // Define table headers dynamically
@@ -233,24 +194,59 @@ function isShowVariant(index: number) {
   }
 }
 
-function handleSelectImage(item: any, imageUrl: string) {
+function isLastRow(index: number) {
+  const totalVariants = Object.keys(props.variants).length
+  const maxIndex = props.isShowAll ? totalVariants - 1 : Math.min(props.limitVariant.tableVariantItem, totalVariants) - 1
+  return index === maxIndex
+}
+
+function handleSelectImage(item: [string, ProductVariantItem], imageUrl: string) {
   emit('select-image', item, imageUrl)
 }
 
-function onValidateSku(item: any) {
+function onValidateSku(item: [string, ProductVariantItem]) {
   emit('validate-sku', item)
 }
 
-function onValidateBarcode(item: any) {
+function onValidateBarcode(item: [string, ProductVariantItem]) {
   emit('validate-barcode', item)
 }
 
-function onValidatePrice(item: any) {
+function onValidatePrice(item: [string, ProductVariantItem]) {
   emit('validate-price', item)
 }
 
-function onValidateStock(item: any) {
+function onValidateStock(item: [string, ProductVariantItem]) {
   emit('validate-stock', item)
+}
+
+function getPriceHelperText(variantItem: ProductVariantItem) {
+  if (variantItem.priceError) {
+    return props.translations.pleaseEnterPrice
+  }
+  if (variantItem.priceExceedError) {
+    return props.translations.priceExceedLimit
+  }
+  return ''
+}
+
+function getSkuHelperText(variantItem: ProductVariantItem) {
+  if (variantItem.skuError) {
+    return props.translations.skuError || 'SKU error'
+  }
+  if (variantItem.skuErrorlengthLessThan2) {
+    return props.translations.skuErrorlengthLessThan2 || 'SKU must be at least 2 characters'
+  }
+  if (variantItem.skuErrorlengthMoreThan30) {
+    return props.translations.skuErrorlengthMoreThan30 || 'SKU must be less than 30 characters'
+  }
+  if (variantItem.skuErroridenticalProductCode) {
+    return props.translations.skuErroridenticalProductCode || 'SKU already exists'
+  }
+  if (variantItem.skuErroridenticalProductCodeInTable) {
+    return props.translations.skuErroridenticalProductCodeInTable || 'SKU already exists in table'
+  }
+  return ''
 }
 
 function onToggleStatus(data: ProductVariantItem) {
@@ -260,33 +256,40 @@ function onToggleStatus(data: ProductVariantItem) {
 function onToggleShowAll() {
   emit('toggle-show-all')
 }
+
+onMounted(() => {
+  changeBadgeStyle({
+    containerId: tableMultipleId,
+    styles: { width: '100%', 'justify-content': 'flex-start' }
+  })
+})
+
+watch(() => props.variants, () => {
+  changeBadgeStyle({
+    containerId: tableMultipleId,
+    styles: { width: '100%', 'justify-content': 'flex-start' }
+  })
+}, { deep: true })
 </script>
 
 <style scoped>
+#table-variant-multiple * {
+  box-sizing: border-box;
+}
+
 .variant-table-container {
   overflow: hidden;
   margin-top: 24px;
   border-radius: 8px;
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
+
   width: 100%;
 }
 
 #table-variant-multiple {
   border: 1px solid #e5e7eb;
-  border-bottom: none;
   border-radius: 8px;
   overflow: hidden;
   width: 100%;
-}
-
-#table-variant-multiple * {
-  box-sizing: border-box;
-}
-
-.table-cell-content {
-  width: 100%;
-  display: flex;
-  align-items: flex-start;
 }
 
 ssk-header-cell {
@@ -298,14 +301,28 @@ ssk-header-cell {
   font-style: normal;
   font-weight: 500;
   line-height: 100%;
-  border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
   --table-gap: 4px;
   --table-padding: 14px 12px;
 }
 
 ssk-table-cell {
-  --table-padding: 10px 0px;
+  --table-padding: 16px;
   min-height: 72px;
+}
+
+.last-header {
+  --table-padding: 0 8px;
+}
+
+.last-cell {
+  --table-border-color: none;
+}
+
+.table-cell-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
 }
 
 .img-table-data {
@@ -332,212 +349,63 @@ ssk-table-cell {
   position: relative;
 }
 
-#variant-item-name {
-  width: 100%;
-  word-wrap: break-word;
-  word-break: break-all;
-  min-width: 24px;
-  padding: 0px 8px;
-  gap: 4px;
-  flex-shrink: 0;
-  border-radius: var(--radius-rounded-8px, 8px);
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  background: var(--color-bg-default-darker, #F9FAFB);
-}
-
-.table-data-price-input,
-.table-data-sku-input,
-.table-data-stock-input,
-.table-data-barcode-input {
-  display: flex;
-  min-height: 40px;
-  max-height: 40px;
-  align-items: flex-start;
-  flex: 1 0 0;
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px #E5E7EB solid;
-  padding: 8px;
-  padding-left: 16px;
-  font-size: 24px;
-  font-family: DB HeaventRounded;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-}
-
-.table-data-stock-input {
-  text-align: end;
-}
-
-.table-data-price-input {
-  text-align: end;
-}
-
-.table-data-price-input:focus,
-.table-data-sku-input:focus,
-.table-data-stock-input:focus,
-.table-data-barcode-input:focus {
-  border-color: #1B8BF5;
-  outline: none;
-}
-
-.table-data-price-input:hover,
-.table-data-stock-input:hover {
-  cursor: pointer;
-}
-
-.table-data-price-input {
-  width: 100%;
-}
-
-.table-data-barcode-input {
-  width: 100%;
-}
-
-.barcode-multiple {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.table-data-sku-input {
-  width: 100%;
-}
-
-.table-data-stock-input {
-  width: 100%;
-  text-align: end;
-}
-
-.price-input-wrapper {
+.add-on-prefix-thai-bath {
   display: flex;
   align-items: center;
-  width: 100%;
-  min-height: 40px;
-  max-height: 40px;
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px #E5E7EB solid;
-  overflow: hidden;
-}
-
-.price-input-wrapper:focus-within {
-  border-color: #1B8BF5;
-}
-
-.price-input-wrapper-on-error {
-  border: 1px #E11D48 solid;
-  box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.24);
-}
-
-.price-currency {
-  padding: 0 8px 0 12px;
-  font-size: 24px;
-  font-family: DB HeaventRounded;
-  font-weight: 400;
-  color: #9CA3AF;
-  white-space: nowrap;
-  user-select: none;
-}
-
-.price-divider {
-  width: 1px;
-  height: 24px;
-  background-color: #E5E7EB;
-  flex-shrink: 0;
-}
-
-.price-input-wrapper .table-data-price-input {
-  border: none;
-  border-radius: 0;
-  min-height: unset;
-  max-height: unset;
-  flex: 1;
-}
-
-.price-input-wrapper .table-data-price-input:focus {
-  border-color: transparent;
-  outline: none;
-}
-
-.price-input-wrapper:has(input:disabled) {
-  background: #E5E7EB;
-}
-
-.price-input-wrapper:has(input:disabled) .table-data-price-input {
-  background: transparent;
-  color: #9CA3AF;
-}
-
-.price-input-wrapper:has(input:disabled) .price-divider {
-  background-color: #D1D5DB;
-}
-
-.table-data-price-input-on-error,
-.table-data-sku-input-on-error {
-  display: flex;
-  height: 40px;
-  align-items: flex-start;
-  flex: 1 0 0;
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px #E11D48 solid;
-  box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.24);
   padding: 8px;
-  padding-left: 16px;
-  font-size: 24px;
-  font-family: DB HeaventRounded;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
+  padding-left: 4px;
 }
 
-.table-data-price-input-on-error:hover,
-.table-data-sku-input-on-error:hover {
-  cursor: pointer;
+.add-on-prefix-thai-bath.disabled {
+  color: #737373;
 }
 
-.table-data-price-input-on-error:focus,
-.table-data-sku-input-on-error:focus {
-  border-color: #1B8BF5;
-  outline: none;
+.right-border {
+  height: 16px;
+  border-right: 1px solid #e5e7eb;
 }
 
-.helper-text {
+.right-border.disabled {
+  border-right: 1px solid #d1d5db;
+}
+
+#table-variant-multiple ssk-table-cell ssk-input {
   width: 100%;
-  height: 100%;
 }
 
-.validation-text {
-  height: fit-content;
+ssk-input {
+  --border-color: #e5e7eb;
+  --background-color: white;
+  --border-color-disabled: #d1d5db;
+  --background-color-disabled: #E5E7EB;
+  --color-disabled: #9CA3AF;
 }
 
-.show-more-button-container {
+ssk-badge {
+  width: 100%;
+  --ssk-colors-gray-100: #e5e7eb;
+  --ssk-colors-gray-50: white;
+  --ssk-colors-gray-500: #1f2937;
+  word-break: break-word;
+}
+
+.col-image {
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: 16px;
-  padding: 8px 0;
+  overflow: hidden;
   cursor: pointer;
 }
 
-.show-more-button-container button {
+.col-image ssk-image {
+  --ssk-width-md: 50px;
+  --ssk-height-md: 50px;
+}
+
+.col-toggle {
   display: flex;
-  gap: 16px;
-  background: none;
-  border: none;
-  color: var(--color-text-default, #1F2937);
-  font-family: "DB HeaventRounded";
-  font-size: 20px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-}
-
-input[type=number]::-webkit-inner-spin-button,
-input[type=number]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-input[type=number] {
-  -moz-appearance: textfield;
+  justify-content: center;
 }
 </style>
