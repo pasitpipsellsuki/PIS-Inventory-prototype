@@ -1,7 +1,7 @@
 <template>
   <div class="assets-container">
 
-    <div class="">
+    <div class="content-wrapper">
       <ssk-text size="lg" color="black.900" fontWeight="bold">ภาพและไฟล์</ssk-text>
       <p class="description-text">สามารถอัปโหลดไฟล์ใดก็ได้ที่เกี่ยวข้องกับสินค้านี้ เช่น รูปภาพ เอกสาร คู่มือการใช้งาน
       </p>
@@ -546,7 +546,7 @@ defineExpose({
 
 .assets-container {
   display: flex;
-  width: 1048px;
+  width: 1200px;
   height: 540px;
   padding: var(--space-24x, 24px) var(--space-32x, 32px);
   flex-direction: column;
@@ -556,6 +556,10 @@ defineExpose({
   border-radius: var(--radius-rounded-8px, 8px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
   background: var(--color-bg-default, #FFF);
+}
+
+.content-wrapper {
+  width: 100%;
 }
 
 .topic-text {
@@ -605,7 +609,7 @@ defineExpose({
 .main-container {
 
 
-  width: 984px;
+  width: 100%;
   height: 392px;
   padding: 0px 24px 24px 24px;
   flex-direction: column;
@@ -617,6 +621,10 @@ defineExpose({
   border: var(--Measurement-0, 1px) solid var(--color-stroke-divider, #E5E7EB);
   background: var(--color-bg-default-darker, #F9FAFB);
 
+}
+
+.divider {
+  width: 100%;
 }
 
 .grid-image-container {

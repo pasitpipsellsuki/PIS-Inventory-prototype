@@ -73,7 +73,7 @@
               <VariantOption v-model="item.subVariant" :prodcutVariantDetailsProp="prodcutVariantDetailsProp" :variantIndex="index"
                 :tagItem="item.subVariant" :isValidateEmpty="true"
                 :onEdit="onEdit"
-                :inputPlaceHolder="productBasicInfo.productTagPlaceHolder"
+                :inputPlaceHolder="'กรอกตัวเลือกย่อย'"
                 @addTag="updateSubVariantDetails" @removeTag="updateSubVariantDetails"
                 @setStatusHasTagLeft="(idx, status) => setStatusHasTagLeft(idx, status)"></VariantOption>
             </div>

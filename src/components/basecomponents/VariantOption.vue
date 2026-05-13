@@ -29,7 +29,7 @@
             @keydown.enter="addTag"
             @keydown.tab.prevent="addTag"
             @blur="onBlur"
-            :error="isInputEmpty || isInputHasTextRemain"
+            :error="isInputEmpty || isInputHasTextRemain || isInputDuplicate"
           />
           <ssk-icon
             v-if="newTag.length > 0"
@@ -49,6 +49,7 @@
   
  <p v-if="isInputEmpty && isValidateEmpty" class="validation-text">กรุณากรอกตัวเลือกย่อย</p>
   <p v-if="isInputHasTextRemain && isValidateEmpty" class="validation-text">กรุณากดปุ่ม เสร็จสิ้น หรือ Enter เพื่อสร้างตัวเลือกย่อย</p>
+  <p v-if="isInputDuplicate" class="validation-text">ชื่อตัวเลือกซ้ำ</p>
 
 </template>
 
@@ -80,6 +81,7 @@ const tags = ref<string[]>([...props.modelValue])
 const newTag = ref('')
 const isInputEmpty = ref(false)
 const isInputHasTextRemain = ref(false)
+const isInputDuplicate = ref(false)
 
 
 
@@ -89,13 +91,18 @@ function addTag() {
     newTag.value = ''
     return
   }
-  if (tags.value.includes(tag) || tags.value.length >= 10) {
+  if (tags.value.includes(tag)) {
+    isInputDuplicate.value = true
+    return
+  }
+  if (tags.value.length >= 10) {
     newTag.value = ''
     return
   }
   tags.value.push(tag)
   newTag.value = ''
   isInputHasTextRemain.value = false
+  isInputDuplicate.value = false
   emit('update:modelValue', tags.value)
   emit('addTag')
 }
@@ -116,6 +123,7 @@ function clearInput() {
 }
 
 function handleInput() {
+  isInputDuplicate.value = false
   if (props.isValidateEmpty) {
     isInputHasTextRemain.value = false
     validateInputTag()

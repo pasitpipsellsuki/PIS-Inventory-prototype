@@ -1364,6 +1364,7 @@ defineExpose({
 .setting-container {
   display: flex;
   width: 100%;
+  max-width: 1200px;
   padding: var(--space-24x, 24px) var(--space-32x, 32px);
   flex-direction: column;
   align-items: flex-start;
@@ -1389,7 +1390,7 @@ defineExpose({
 .setting-divider {
   border-radius: var(--Measurement-0, 0px);
   background: var(--color-stroke-divider, #e5e7eb);
-  width: 915px;
+  width: 1068px;
   height: var(--Measurement-0, 1px);
   margin-top: 16px;
   margin-bottom: 24px;
@@ -1540,5 +1541,8 @@ li {
 .modal-button {
   width: 168px;
   height: 40px;
+}
+.divider {
+  width: 100%;
 }
 </style>

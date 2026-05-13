@@ -42,7 +42,7 @@
           :product-physical="isPhysicalProduct" />
       </div>
 
-      <div ref="settingRef">
+      <div ref="settingRef" style="width: 100%">
         <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef" :onEdit="false"
           :productSettingProp="[]" />
       </div>
@@ -511,7 +511,8 @@ function resetStoreEdit() {
 
 .nav-bar {
   display: flex;
-  width: 1048px;
+  width: 100%;
+  max-width:1200px;
   padding: var(--space-32x, 32px) var(--space-24x, 24px) var(--space-16x, 16px) var(--space-24x, 24px);
   flex-direction: column;
   justify-content: center;
