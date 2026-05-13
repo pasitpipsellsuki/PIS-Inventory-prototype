@@ -14,7 +14,7 @@
   "barcode": "บาร์โค้ด",
   "price": "ราคา",
   "initialStock": "สต็อกตั้งต้น",
-  "status": "มีขาย",
+  "status": "เปิดตัวเลือก",
   "pleaseEnterSku": "กรุณากรอกรหัส SKU",
   "pleaseEnterAtLeastTwoCharactersForProductCode": "กรุณากรอกรหัสสินค้าอย่างน้อย 2 ตัวอักษร",
   "productCodeSupportsUpToThirtyCharacters": "รหัสสินค้ารองรับสูงสุด 30 ตัวอักษร",
