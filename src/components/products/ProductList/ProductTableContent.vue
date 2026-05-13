@@ -194,7 +194,7 @@ import { useTheme } from '@/composable/theme'
 import { EVENT_TOPICS } from '@/entity/event/topics'
 import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReceiver'
 import type { Product, ProductType } from '@/entity/Type/Product/Product'
-import { changeSSKTableStyle } from '@/utils/customStyleSSK/sskDynamicTable'
+import { changeSSKTableStyle, calculateColumnWidths } from '@/utils/customStyleSSK/sskDynamicTable'
 
 const productItemStore = useProductList()
 const storeIframe = useIframe()
@@ -222,11 +222,7 @@ const isAllowedDelete = computed(() => {
 const idTableProductList = "id-table-product-list"
 const menuEditItem = ref<MenuEditItem[]>([])
 const columnMinWidth = [68, 363, 200, 200, 99, 144, 68]
-const smallestColumnWidth = Math.min(...columnMinWidth)
-const columnWidth = columnMinWidth.map((width) => {
-  const ratio = Number((width / smallestColumnWidth).toFixed(3))
-  return `minmax(${width}px, ${ratio}fr)`
-})
+const columnWidth = calculateColumnWidths(columnMinWidth)
 type TableHeader = { label: string; align: 'left' | 'center' | 'right' }
 
 const tableHeader: TableHeader[] = [

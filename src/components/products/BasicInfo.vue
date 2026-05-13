@@ -26,8 +26,7 @@
 
     <!-- Product Description -->
     <div class="width-100">
-      <label for="productDescription" class="font-size-24">{{ productBasicInfo.productDescription }} <span
-          style="color: red;">*</span></label><br>
+      <label for="productDescription" class="font-size-24">{{ productBasicInfo.productDescription }}</label><br>
       <textarea :class="{ 'text-input-area': true, 'text-input-area-danger': data.productDescriptionIsError }"
         name="productDescription" id="productDescription" cols="30" rows="10"
         :placeholder="productBasicInfo.productDescriptionPlaceHolder" :maxlength="data.productDescriptionLength"
@@ -170,10 +169,6 @@ const setProductDescriptionCount = () => {
     isvalidateBasicInfoEmpty()
   }
 
-  if (data.value.productDescriptionCount === 0) {
-    data.value.productDescriptionIsError = true
-    isvalidateBasicInfoEmpty()
-  }
 }
 
 const setTagProduct = (tags: string[]) => {
@@ -199,7 +194,7 @@ const setUnitCount = () => {
 }
 
 const isvalidateBasicInfoEmpty = () => {
-  if (data.value.productName.length > 0 && data.value.productDescription.length > 0) {
+  if (data.value.productName.length > 0) {
     return true
   } else {
     return false
@@ -233,7 +228,7 @@ defineExpose({
 
 .basic-info-container {
   display: flex;
-  width: 1048px;
+  width: 1200px;
   height: 494px;
   padding: var(--space-24x, 24px) var(--space-32x, 32px);
   flex-direction: column;
@@ -327,5 +322,12 @@ textarea {
 
 .on-error-validation-text {
   font-size: 18px;
+}
+
+.topic-info {
+  width: 100%;
+}
+.divider {
+  width: 100%
 }
 </style>

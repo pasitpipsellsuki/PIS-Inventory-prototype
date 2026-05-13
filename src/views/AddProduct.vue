@@ -13,7 +13,6 @@
               ยกเลิก</ssk-button>
             <ssk-button :themecolor="themeColorMain" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
               บันทึกและเผยแพร่</ssk-button>
-            <ssk-icon size="lg" name="solid-ellipsis-horizontal" class="solid-ellipsis-horizontal"></ssk-icon>
           </div>
         </div>
 
@@ -43,7 +42,7 @@
           :product-physical="isPhysicalProduct" />
       </div>
 
-      <div ref="settingRef">
+      <div ref="settingRef" style="width: 100%">
         <product-setting :product-physical="isPhysicalProduct" ref="productSettingRef" :onEdit="false"
           :productSettingProp="[]" />
       </div>
@@ -485,7 +484,8 @@ function resetStoreEdit() {
 
 <style scoped>
 .main-container {
-  width: 1128px;
+  width: 100%;
+  max-width: 1280px;
 
   display: inline-flex;
   padding: var(--Measurement-0, 180px) var(--space-40x, 40px) var(--space-32x, 32px) var(--space-40x, 40px);
@@ -511,7 +511,8 @@ function resetStoreEdit() {
 
 .nav-bar {
   display: flex;
-  width: 1048px;
+  width: 100%;
+  max-width:1200px;
   padding: var(--space-32x, 32px) var(--space-24x, 24px) var(--space-16x, 16px) var(--space-24x, 24px);
   flex-direction: column;
   justify-content: center;
@@ -529,7 +530,8 @@ function resetStoreEdit() {
 
 .navbar-on-top-position {
   display: flex;
-  width: 1048px;
+  width: 100%;
+  max-width:1200px;
   padding: var(--space-32x, 32px) var(--space-24x, 24px) var(--space-16x, 16px) var(--space-24x, 24px);
   flex-direction: column;
   justify-content: center;

@@ -23,7 +23,7 @@
     "luxon": "^3.4.4",
     "moment": "^2.29.4",
     "pinia": "^2.1.7",
-    "sellsuki-components": "^0.22.7",
+    "@sellsuki-org/sellsuki-components": "^0.24.5",
     "vue": "^3.3.4",
     "vue-router": "^4.2.5"
   },
