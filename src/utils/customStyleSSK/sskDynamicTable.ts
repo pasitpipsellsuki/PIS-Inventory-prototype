@@ -21,3 +21,11 @@ export function changeSSKTableStyle({
     })
   }, 0);
 }
+
+export function calculateColumnWidths(columnMinWidth: number[]): string[] {
+  const smallestColumnWidth = Math.min(...columnMinWidth)
+  return columnMinWidth.map((width) => {
+    const ratio = Number((width / smallestColumnWidth).toFixed(3))
+    return `minmax(${width}px, ${ratio}fr)`
+  })
+}

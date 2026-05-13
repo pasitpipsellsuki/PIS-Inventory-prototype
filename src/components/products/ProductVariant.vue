@@ -47,11 +47,10 @@
               <p class="topic-add-variant">{{ ProductVariant.productOptionsAt }} {{ index + 1 }} <span
                   style="color: red;"> *</span></p>
             </div>
-            <div class="variant-card-body"> 
+            <div class="variant-card-body">
               <div style="display: flex; gap: 8px; align-items: center;">
                 <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
-                  @input="onInputVariantOption(item, index)"
-                  @blur="validateVariantAttribute(item, index)"
+                  @input="onInputVariantOption(item, index)" @blur="validateVariantAttribute(item, index)"
                   :class="{ 'text-input-variant-on-error': productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index || item.isErr }"
                   :maxlength="20">
                 <button @click="deleteProductVariant(item, index)" class="button-delete-variant"><ssk-icon
@@ -68,17 +67,15 @@
             </div>
 
             <div class="tag-variant">
-              <p class="topic-add-variant" >{{ ProductVariant.subOptions }} <span
-                  style="color: red;"> *</span></p>
-              <VariantOption v-model="item.subVariant" :prodcutVariantDetailsProp="prodcutVariantDetailsProp" :variantIndex="index"
-                :tagItem="item.subVariant" :isValidateEmpty="true"
-                :onEdit="onEdit"
-                :inputPlaceHolder="productBasicInfo.productTagPlaceHolder"
-                @addTag="updateSubVariantDetails" @removeTag="updateSubVariantDetails"
+              <p class="topic-add-variant">{{ ProductVariant.subOptions }} <span style="color: red;"> *</span></p>
+              <VariantOption v-model="item.subVariant" :prodcutVariantDetailsProp="prodcutVariantDetailsProp"
+                :variantIndex="index" :tagItem="item.subVariant" :isValidateEmpty="true" :onEdit="onEdit"
+                :inputPlaceHolder="productBasicInfo.productTagPlaceHolder" @addTag="updateSubVariantDetails"
+                @removeTag="updateSubVariantDetails"
                 @setStatusHasTagLeft="(idx, status) => setStatusHasTagLeft(idx, status)"></VariantOption>
             </div>
           </div>
-          
+
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
             <button @click="addProductVariantOption('', [])" class="button-add-variant">
@@ -90,80 +87,10 @@
 
         <!-- Single variant table -->
         <div class="inner-container-table-single-variant" v-if="variantOptions.length === 0">
-          <!-- Table Section -->
-          <div class="variant-table-container">
-            <table class="table-variant table-variant-single">
-              <thead class="variant-table-header">
-                <tr class="table-header-row-single"
-                  :style="{ gridTemplateColumns: productPhysical && !onEdit ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)' }">
-                  <th id="table-header-sku">{{ ProductVariant.sku }}<span style="color: red;"> *</span></th>
-                  <th id="table-header-barcode">{{ ProductVariant.barcode }}</th>
-                  <th id="table-header-price">ราคา<span style="color: red;"> *</span></th>
-                  <th id="table-header-stock" v-if="productPhysical && !onEdit">{{ ProductVariant.initialStock }}</th>
-                </tr>
-              </thead>
-              <tbody class="variant-table-body" id="table-row-data">
-                <template v-for="(item, index) in Object.entries(singleSubVariantDetails)" :key="index">
-                  <tr class="table-data-row table-data-row-single" :class="'table-data-row-no-border'"
-                    :style="{ gridTemplateColumns: productPhysical && !onEdit ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)' }">
-                    <td id="table-data-sku">
-                      <input class="table-data-sku-input"
-                        :class="{ 'table-data-sku-input-on-error': item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthMoreThan30 || item[1].skuErroridenticalProductCode }"
-                        placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)"
-                        @blur="validateProductCodeInVariant(item)" style="width: 100%;" :disabled="true">
-                      <div class="helper-text" id="product-code-id"
-                        v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
-                        <div class="validation-text">
-                          <p v-if="item[1].skuError">{{ ProductVariant.pleaseEnterSku }}</p>
-                          <p v-else-if="item[1].skuErrorlengthLessThan2">{{
-                            ProductVariant.pleaseEnterAtLeastTwoCharactersForProductCode }}</p>
-                          <p v-else-if="item[1].skuErrorlengthMoreThan30">{{
-                            ProductVariant.productCodeSupportsUpToThirtyCharacters }}</p>
-                          <p v-else-if="item[1].skuErroridenticalProductCode">{{ ProductVariant.duplicateSku }}</p>
-                        </div>
-                      </div>
-                    </td>
-
-                    <td id="table-data-barcode">
-                      <input class="table-data-barcode-input barcode-single" placeholder="1234567890123"
-                        v-model="item[1].barcode" @input="validateProductBarcode(item)" style="width: 100%;">
-                      <div class="helper-text" id="product-code-id"
-                        v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
-                      </div>
-                    </td>
-
-                    <td id="table-data-price">
-                      <div class="price-input-wrapper" :class="{ 'price-input-wrapper-on-error': item[1].priceError || item[1].priceExceedError }">
-                        <span class="price-currency">฿</span>
-                        <div class="price-divider"></div>
-                        <input class="table-data-price-input" placeholder="0"
-                          v-model="item[1].price" @input="validateProductPriceSubVariant(item)"
-                          @blur="validateProductPriceSubVariant(item)" style="width: 100%;">
-                      </div>
-
-                      <div class="helper-text" id="product-code-id"
-                        v-if="item[1].priceError || item[1].priceExceedError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
-                        <div class="validation-text">
-                          <p v-if="item[1].priceError">{{ ProductVariant.pleaseEnterPrice }}</p>
-                          <p v-if="item[1].priceExceedError">{{ ProductVariant.priceExceedLimit }}</p>
-                        </div>
-                      </div>
-
-                    </td>
-
-                    <td id="table-data-stock" v-if="productPhysical && !onEdit">
-                      <input class="table-data-stock-input" placeholder="0" v-model="item[1].stock"
-                        @input="validateProductStockSubVariant(item)" @blur="validateProductStockSubVariant(item)"
-                        style="width: 100%;">
-                      <div class="helper-text" id="product-code-id"
-                        v-if="item[1].priceError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode">
-                      </div>
-                    </td>
-                  </tr>
-                </template>
-              </tbody>
-            </table>
-          </div>
+          <ProductVariantSingleTable :variant="singleSubVariantDetails" :productPhysical="productPhysical"
+            :onEdit="onEdit" :translations="ProductVariant" @validate-sku="validateProductCodeInVariant"
+            @validate-barcode="validateProductBarcode" @validate-price="validateProductPriceSubVariant"
+            @validate-stock="validateProductStockSubVariant" />
         </div>
 
         <!-- Multi variant table -->
@@ -198,126 +125,13 @@
           </div>
 
           <!-- Table Section -->
-          <div class="variant-table-container" v-if="isShowTableMultiVariant">
-            <table class="table-variant">
-              <thead class="variant-table-header">
-                <tr class="table-header-row-multi"
-                  :style="{ gridTemplateColumns: productPhysical && !onEdit ? ' 82px repeat(5, 165px) minmax(72px, 1fr)' : '82px repeat(4, 1fr) 72px' }">
-                  <th id="table-header-order"></th>
-                  <th id="table-header-variant-name">{{ ProductVariant.productOptions }}</th>
-                  <th id="table-header-sku">{{ ProductVariant.sku }}<span style="color: red;"> *</span></th>
-                  <th id="table-header-barcode">{{ ProductVariant.barcode }}</th>
-                  <th id="table-header-price">{{ ProductVariant.price }}<span style="color: red;"> *</span></th>
-                  <th id="table-header-stock" v-if="productPhysical && !onEdit">{{ ProductVariant.initialStock }}</th>
-                  <th id="table-header-status">{{ ProductVariant.status }}</th>
-                </tr>
-              </thead>
-              <tbody class="variant-table-body" id="table-row-data">
-
-                <template v-for="(item, index) in Object.entries(multiSubVariantDetails)" :key="index">
-                  <tr class="table-data-row table-data-row-multi" v-if="isShowVariant(index)"
-                    :class="{ 'table-data-row-no-border': openedhindenrow.includes(index) }"
-                    :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '', 'border-bottom': index % 2 !== 0 ? '1px solid var(--color-stroke-divider, #E5E7EB)' : '', gridTemplateColumns: productPhysical && !onEdit ? ' 82px repeat(5, 165px) minmax(72px, 1fr)' : '82px repeat(4, 1fr) 72px' }">
-                    <td id="table-data-img" :colspan="columnCount">
-                      <div v-if="!onEdit" class="img-container-table-data"
-                        :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
-                        @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
-                        <div class="img-table-data" :style="{
-                          'background-image': `url('${item[1].images[0]?.image_url
-                            ? mapFilePathToFullURL(item[1].images[0].image_url)
-                            : '/UploadImage.png'
-                            }')`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '50px',
-                          'height': '50px',
-                          'position': 'relative',
-                        }">
-                        </div>
-                      </div>
-                      <div v-if="onEdit" style="height: 50px; width: 50px; " class="img-container-table-data"
-                        :style="{ 'background': index % 2 !== 0 ? 'var(--color-bg-main, #F3F4F6)' : '' }"
-                        @click="openSelectImageModel(item, item[1].images[0]?.image_url)">
-                        <div class="img-table-data" :style="{
-                          'background-image': `url('${item[1].images[0]?.image_url
-                            ? mapFilePathToFullURL(item[1].images[0].image_url)
-                            : '/UploadImage.png'
-                            }')`,
-                          'background-repeat': 'no-repeat',
-                          'background-size': '100% 100%',
-                          'width': '50px',
-                          'height': '50px',
-                          'position': 'relative',
-                        }">
-                        </div>
-                      </div>
-                    </td>
-
-                    <td id="table-data-variant-name">
-                      <div id="variant-item-name">{{ item[1].name }}</div>
-                    </td>
-
-                    <td id="table-data-sku">
-                      <div id="variant-item-sku">
-                        <input class="table-data-sku-input"
-                          :class="{ 'table-data-sku-input-on-error': item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthMoreThan30 || item[1].skuErroridenticalProductCode || item[1].skuErroridenticalProductCodeInTable }"
-                          placeholder="กรอกรหัส SKU" v-model="item[1].sku" @input="validateProductCodeInVariant(item)"
-                          @blur="validateProductCodeInVariant(item)" :disabled="true">
-                      </div>
-                    </td>
-
-                    <td id="table-data-barcode">
-                      <input class="table-data-barcode-input barcode-multiple" placeholder="1234567890123"
-                        v-model="item[1].barcode" @input="validateProductBarcode(item)"
-                        :disabled="!item[1].available">
-
-                    </td>
-
-                    <td id="table-data-price">
-                      <div class="price-input-wrapper" :class="{ 'price-input-wrapper-on-error': item[1].priceError || item[1].priceExceedError }">
-                        <span class="price-currency">฿</span>
-                        <div class="price-divider"></div>
-                        <input class="table-data-price-input" placeholder="0"
-                          v-model="item[1].price" @input="validateProductPriceSubVariant(item)"
-                          @blur="validateProductPriceSubVariant(item)" :disabled="!item[1].available">
-                      </div>
-
-                      <div class="helper-text"
-                        v-if="item[1].priceError || item[1].priceExceedError || item[1].skuError || item[1].skuErrorlengthLessThan2 || item[1].skuErrorlengthLessThan2 || item[1].skuErroridenticalProductCode || item[1].skuErroridenticalProductCodeInTable">
-                        <div class="validation-text">
-                          <p v-if="item[1].priceError">{{ ProductVariant.pleaseEnterPrice }}</p>
-                          <p v-if="item[1].priceExceedError">{{ ProductVariant.priceExceedLimit }}</p>
-                        </div>
-                      </div>
-                    </td>
-
-                    <td id="table-data-stock" v-if="productPhysical && !onEdit">
-                      <input class="table-data-stock-input" placeholder="0" v-model="item[1].stock"
-                        @input="validateProductStockSubVariant(item)" @blur="validateProductStockSubVariant(item)"
-                        :disabled="!item[1].available">
-
-                    </td>
-
-                    <td id="table-data-status">
-                      <ssk-toggle size="md" :checked="item[1].available"
-                        @click="toggleStatusSubVariantsDetails(item[1])"></ssk-toggle>
-                    </td>
-                  </tr>
-                </template>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Is showmore button -->
-          <div class="show-more-button-container"
-            v-if="isShowTableMultiVariant && Object.keys(multiSubVariantDetails).length > limitVariant.tableVariantItem"
-            @click="isShowAllTableMultiVariant = !isShowAllTableMultiVariant">
-            <button>
-              <ssk-text size="md" color="black.900">{{ textButtonShowmore }}</ssk-text>
-              <ssk-icon :size="'xs'" :name="isShowAllTableMultiVariant ? 'outline-chevron-up' : 'outline-chevron-down'"
-                color="#6B7280"></ssk-icon>
-            </button>
-          </div>
+          <ProductVariantMultiTable v-if="isShowTableMultiVariant" :variants="multiSubVariantDetails"
+            :productPhysical="productPhysical" :onEdit="onEdit" :isShowAll="isShowAllTableMultiVariant"
+            :limitVariant="limitVariant" :translations="ProductVariant" @select-image="openSelectImageModel"
+            @validate-sku="validateProductCodeInVariant" @validate-barcode="validateProductBarcode"
+            @validate-price="validateProductPriceSubVariant" @validate-stock="validateProductStockSubVariant"
+            @toggle-status="toggleStatusSubVariantsDetails"
+            @toggle-show-all="isShowAllTableMultiVariant = !isShowAllTableMultiVariant" />
         </div>
       </div>
     </div>
@@ -360,9 +174,10 @@
 import { ref, onMounted, computed, type Ref, watch, onUnmounted } from 'vue'
 
 import BaseSelectionImageModel from '@/components/basecomponents/BaseSelectionImageModel.vue'
-import Inputtag from '@/components/basecomponents/InputTag.vue'
 import VariantOption from '@/components/basecomponents/VariantOption.vue'
 import DeleteModal from "@/components/modals/DeleteModal.vue"
+import ProductVariantMultiTable from '@/components/products/ProductVariantMultiTable.vue'
+import ProductVariantSingleTable from '@/components/products/ProductVariantSingleTable.vue'
 
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
@@ -381,7 +196,6 @@ import { filteredProductBarCode } from '@/utils/ValidationRules/Product/BarCodeV
 import { filteredProductStock } from '@/utils/ValidationRules/Product/StockValidation'
 import { generateCombinations } from '@/utils/CreateVaraintItems/generateSubVariantCombinations'
 import ProductVariant from "@/locales/product-variant.json"
-import { mapFilePathToFullURL } from '@/utils/mappedFilePath'
 import { sentEventModalDeleteVariant } from '@/entity/event/publisher'
 import { EVENT_TOPICS } from '@/entity/event/topics'
 import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReceiver'
@@ -394,7 +208,6 @@ const storeProductOnEdit = useEditProduct();
 const storeProductVariants = useProductVaraints();
 
 const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp, productIdProp, productPhysical, productPriceProp, productBarcodeProp, productStockProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'productIdProp', 'productPhysical', 'productPriceProp', 'productBarcodeProp', 'productStockProp']);
-const columnCount = 6;
 
 // Image 
 let keyOfSelectedImageVariant = ref("")
@@ -446,8 +259,6 @@ const limitVariant = { multipleVariantOption: 2, tableVariantItem: 10 }
 const isShowAllTableMultiVariant = ref(false);
 const variantOptionsCount = computed(() => `(${variantOptions.value.length}/${limitVariant.multipleVariantOption})`)
 const isShowTableMultiVariant = computed(() => Object.values(variantOptions.value).some(subItem => subItem.variant !== "" && subItem.subVariant.length > 0));
-const textButtonShowmore = computed(() => isShowAllTableMultiVariant.value ? "แสดงน้อยลง" : "แสดงทั้งหมด")
-const openedhindenrow: any = ref([]);
 const isOnSingleVariantProduct = computed(() => variantOptions.value.length == 0)
 const arrayStatusInputTagHasTextLeft = ref<boolean[]>([])
 const deletedVariantName = ref("");
@@ -751,18 +562,6 @@ function confirmDeleteProductVariant(index: number) {
     setStatusHasTagLeft(index, false)
   }
 };
-
-function isShowVariant(index: number) {
-  if (isShowAllTableMultiVariant.value) {
-    return true
-  }
-
-  if (index < limitVariant.tableVariantItem) {
-    return true
-  } else {
-    return false
-  }
-}
 
 function toggleStatusSubVariantsDetails(data: ProductVariantItem) {
   data.available = !data.available
@@ -1291,38 +1090,8 @@ defineExpose({
   min-height: 140px;
 }
 
-.table-data-row-no-border {
-  border-bottom: none !important;
-  /* Remove the border */
-}
 
 
-.img-table-data {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  background-repeat: no-repeat;
-  background-size: cover;
-  width: 100.5px;
-  height: 100.5px;
-  position: relative;
-  padding: 16px;
-
-  border-radius: 8.375px;
-  border: var(--Measurement-0, 2.094px) solid var(--color-stroke-default, #E5E7EB);
-
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-.img-table-data:hover {
-  cursor: pointer;
-}
-
-.img-container-table-data {
-  position: relative;
-}
 
 .topic-input-text {
   color: var(--color-text-default, #1F2937);
@@ -1377,8 +1146,13 @@ defineExpose({
 }
 
 .inner-container-table-multi-variant {
+  width: 100%;
   border-radius: 8px;
   margin-top: 40px;
+}
+
+.inner-container-table-single-variant {
+  width: 100%;
 }
 
 .topic-text-apply-all {
@@ -1405,7 +1179,7 @@ defineExpose({
   align-items: center;
 }
 
-.tag-variant{
+.tag-variant {
   display: flex;
   flex-direction: column;
 }
@@ -1491,24 +1265,25 @@ defineExpose({
   border: 1px solid #E11D48;
 }
 
-.variant-table-container {
-  overflow: hidden;
-  margin-top: 24px;
+#table-variant-multiple {
+  border: 1px solid #e5e7eb;
+  border-bottom: none;
   border-radius: 8px;
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  max-width: 984px;
+  overflow: hidden;
 }
 
-.table-variant {
+#table-variant-multiple * {
+  box-sizing: border-box;
+}
+
+.table-cell-content {
   width: 100%;
-  border-collapse: collapse;
+  display: flex;
+  align-items: flex-start;
 }
 
-.table-variant-single {
-  width: 100%;
-}
-
-.variant-table-header {
+ssk-header-cell {
+  height: 48px;
   color: var(--color-text-default, #1F2937);
   background: var(--color-bg-default-darker, #F9FAFB);
   font-family: DB HeaventRounded;
@@ -1516,158 +1291,14 @@ defineExpose({
   font-style: normal;
   font-weight: 500;
   line-height: 100%;
-
   border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
+  --table-gap: 4px;
+  --table-padding: 14px 12px;
 }
 
-#table-header-order,
-#table-header-variant-name,
-#table-header-price,
-#table-header-sku,
-#table-header-barcode,
-#table-header-stock {
-  color: var(--color-text-default, #1F2937);
-  font-family: DB HeaventRounded;
-  font-size: 20px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 100%;
-  text-align: start;
-  padding: 14px 12px;
-  max-height: 48px;
-
-}
-
-.table-data-row {
-  border-bottom: 1px solid var(--color-stroke-divider, #E5E7EB);
-}
-
-.table-header-row-single,
-.table-data-row-single {
-  display: grid;
-}
-
-.table-header-row-multi,
-.table-data-row-multi {
-  display: grid;
-  align-items: center;
-}
-
-.table-data-row-multi {
+ssk-table-cell {
+  --table-padding: 10px 0px;
   min-height: 72px;
-  padding: 10px 0px;
-}
-
-#table-data-img,
-#table-data-order,
-#table-data-image,
-#table-data-variant-name,
-#table-data-price,
-#table-data-sku,
-#table-data-stock,
-#table-data-barcode,
-#table-data-status {
-  color: var(--color-text-default, #1F2937);
-  font-family: DB HeaventRounded;
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-#table-data-order {
-  height: 72px;
-  padding: 16px;
-}
-
-#table-data-image {
-  display: flex;
-  height: 72px;
-  min-height: 72px;
-  padding: var(--space-16-x, 16px) 24px;
-  align-items: center;
-  gap: 8px;
-}
-
-#variant-item-name {
-  width: 100%;
-  word-wrap: break-word;
-  word-break: break-all;
-  min-width: 24px;
-  padding: 0px 8px;
-  gap: 4px;
-  flex-shrink: 0;
-
-  border-radius: var(--radius-rounded-8px, 8px);
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-  background: var(--color-bg-default-darker, #F9FAFB);
-}
-
-.inner-container-table-single-variant {
-  #table-data-variant-name {
-    padding: 16px 8px;
-  }
-
-  #table-data-price,
-  #table-data-barcode {
-    padding: 14px;
-  }
-
-  #table-data-sku,
-  #table-data-stock,
-  #table-header-status {
-    padding: 16px;
-  }
-}
-
-#table-header-status {
-  justify-content: center;
-
-  color: var(--color-text-default, #1F2937);
-  font-family: "DB HeaventRounded";
-  font-size: 20px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 100%;
-}
-
-#table-data-variant-name {
-  padding: 0 8px;
-}
-
-#table-data-sku,
-#table-data-stock {
-  padding: 0 16px;
-}
-
-#table-data-price,
-#table-data-barcode {
-  padding: 0 14px;
-
-}
-
-#table-data-status {
-  padding-top: 8px;
-}
-
-#table-data-img,
-#table-data-price,
-#table-data-barcode,
-#table-data-sku,
-#table-data-stock,
-#table-header-status,
-#table-data-status,
-#table-data-variant-name {
-  display: flex;
-  align-items: center;
-  /* justify-content: center; */
-  /* max-height: 92px; */
-}
-
-.inner-container-table-multi-variant #table-data-price .price-input-wrapper-on-error {
-  margin-top: 23px;
 }
 
 .table-data-price-input,
@@ -1722,11 +1353,6 @@ defineExpose({
 
 .table-data-barcode-input {
   width: 100%;
-}
-
-.barcode-multiple {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .table-data-sku-input {
@@ -1838,10 +1464,6 @@ defineExpose({
 .table-data-sku-input-on-error:focus {
   border-color: #1B8BF5;
   outline: none;
-}
-
-.variant-table-body {
-  background: var(--color-bg-default, #FFF);
 }
 
 .topic-add-variant {
@@ -2137,31 +1759,6 @@ input[type=number] {
 
 .validation-text {
   height: fit-content;
-}
-
-.show-more-button-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 16px;
-  padding: 8px 0;
-
-  cursor: pointer;
-}
-
-.show-more-button-container button {
-  display: flex;
-  gap: 16px;
-
-  background: none;
-  border: none;
-
-  color: var(--color-text-default, #1F2937);
-  font-family: "DB HeaventRounded";
-  font-size: 20px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
 }
 
 .text-input:disabled,
