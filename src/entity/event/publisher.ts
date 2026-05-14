@@ -53,10 +53,10 @@ export function sentEventModalDeleteSetting(index: number, name: string) {
   })
 }
 
-export function sentEventModalDeleteVariant(index: number, name: string) {
+export function sentEventModalDeleteVariant(index: number, name: string, message: string) {
   publishEvent(EVENT_TOPICS.MODAL_DELETE_VARIANT, {
     modal: {
-      message: 'คุณต้องการลบ Variant นี้ ใช่หรือไม่',
+      message,
       icon: {
         name: 'warning',
         color: 'ssk-color-red'
