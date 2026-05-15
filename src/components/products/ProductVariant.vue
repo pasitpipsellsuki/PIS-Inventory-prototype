@@ -148,19 +148,25 @@
 
     <DeleteModal id="modal-delete" @close="closeModalDelete">
       <template #modal-body-content-bottom>
-        <p class="modal-text-body-content-bottom-title">
-          <span style="font-weight: 500;">{{ ProductVariant.deleteProductOption }}</span>
-        </p>
-        <p class="modal-text-body-content-bottom">
-          {{ ProductVariant.delete }} <span style="font-weight: 500;">{{ deletedVariantName }}</span> {{
-            ProductVariant.isConfirmed }}
-        </p>
+        <div class="modal-text-body-content-bottom-title">
+          <ssk-text size="xl" fontWeight="medium">
+            {{ ProductVariant.deleteProductOption }}
+          </ssk-text>
+        </div>
+        <div class="modal-text-body-content-bottom">
+          <ssk-text>
+            {{ getFirstPartDeleteMessage(originalVariantName, deletedVariantName) }}
+          </ssk-text>
+          <ssk-text>
+            {{ getSecondPartDeleteMessage() }}
+          </ssk-text>
+        </div>
       </template>
       <template #first-button>
         <div class="modal-button">
-          <ssk-button class="cancel-button-stay" variant="outline" themeColor="gray" Size="md" fontWeight="medium"
+          <ssk-button class="cancel-button-stay" variant="solid-light" themeColor="gray" Size="md" fontWeight="medium"
             Width="full" @click="closeModalDelete">
-            {{ ProductVariant.cancel }}
+            <ssk-text fontWeight="medium" color="gray">{{ ProductVariant.cancel }}</ssk-text>
           </ssk-button>
         </div>
       </template>
@@ -169,7 +175,7 @@
         <div class="modal-button">
           <ssk-button class="cancel-button" variant="solid" themeColor="error" Size="md" fontWeight="medium"
             Width="full" @click="confirmDeleteProductVariant(deleteVariantIndex)">
-            {{ ProductVariant.delete }}
+            <ssk-text fontWeight="medium" color="white">{{ ProductVariant.delete }}</ssk-text>
           </ssk-button>
         </div>
       </template>
@@ -275,6 +281,7 @@ const isShowTableMultiVariant = computed(() => Object.values(variantOptions.valu
 const isOnSingleVariantProduct = computed(() => variantOptions.value.length == 0)
 const arrayStatusInputTagHasTextLeft = ref<boolean[]>([])
 const deletedVariantName = ref("");
+const originalVariantName = ref("");
 const deleteVariantIndex = ref<number>(-1);
 
 const singleSubVariantDetails = ref<Record<string, ProductVariantItem>>({
@@ -532,17 +539,33 @@ function setDeleteVariantIndex(index: number) {
   deleteVariantIndex.value = index;
 }
 
+function getMessageModalDeleteVariant(originalVariantName: string, displayVariantName: string) {
+  const prefix = originalVariantName === "" ? ProductVariant.deleteProductOptionPrefixEmpty : ProductVariant.deleteProductOptionPrefix
+  return `${prefix} '${displayVariantName}' ${ProductVariant.deleteProductOptionSuffix}\n${ProductVariant.deleteProductOptionWarning}`
+}
+
+function getFirstPartDeleteMessage(originalVariantName: string, displayVariantName: string) {
+  const prefix = originalVariantName === "" ? ProductVariant.deleteProductOptionPrefixEmpty : ProductVariant.deleteProductOptionPrefix
+  return `${prefix} '${displayVariantName}' ${ProductVariant.deleteProductOptionSuffix}`
+}
+
+function getSecondPartDeleteMessage() {
+  return ProductVariant.deleteProductOptionWarning
+}
+
 function openModalDeleteVariant(item: VariantItems, index: number) {
   const variantName = item.variant
   const otherPlatform = storeIframe.appName;
+  setDeleteVariantIndex(index)
+  setDeleteVariantName(index, variantName)
+  originalVariantName.value = variantName
 
   if (otherPlatform) {
-    sentEventModalDeleteVariant(index, variantName)
+    const message = getMessageModalDeleteVariant(variantName, deletedVariantName.value)
+    sentEventModalDeleteVariant(index, variantName, message)
     return
   }
 
-  setDeleteVariantIndex(index)
-  setDeleteVariantName(index, variantName)
   openModalPIS()
 }
 
@@ -554,6 +577,7 @@ function openModalPIS() {
 
 function closeModalDelete() {
   deletedVariantName.value = "";
+  originalVariantName.value = "";
   deleteVariantIndex.value = -1;
 
   const modalDelete1 = document.getElementById("modal-delete")
@@ -1787,18 +1811,10 @@ input[type=number] {
 }
 
 .modal-text-body-content-bottom-title {
-  font-family: DB HeaventRounded;
-  font-size: 28px;
-  font-weight: 500;
-  line-height: 28px;
   text-align: center;
 }
 
 .modal-text-body-content-bottom {
-  font-family: DB HeaventRounded;
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 24px;
   text-align: center;
   padding-top: 16px;
 }

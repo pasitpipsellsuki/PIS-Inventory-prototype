@@ -27,6 +27,10 @@
   "titleModal": "เลือกรูปภาพจากคลัง Asset",
   "confirmDeleteProduct": "คุณต้องการลบสินค้าหรือไม่",
   "deleteProductOption": "ลบตัวเลือกสินค้า",
+  "deleteProductOptionPrefix": "คุณต้องการลบตัวเลือก",
+  "deleteProductOptionPrefixEmpty": "คุณต้องการลบ",
+  "deleteProductOptionSuffix": "ใช่หรือไม่?",
+  "deleteProductOptionWarning": "ข้อมูลที่กรอกไว้ในตารางตัวเลือกสินค้าจะหายไป",
   "delete": "ลบ",
   "isConfirmed": "ใช่หรือไม่",
   "cancel": "ยกเลิก"
