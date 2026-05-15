@@ -55,8 +55,8 @@
 
             <ssk-table-cell align="left" :class="{ 'last-cell': isLastRow(index) }">
               <div class="table-cell-content">
-                <ssk-input size="md" placeholder="0" v-model="item[1].price" @input="onValidatePrice(item)"
-                  @blur="onValidatePrice(item)" :disabled="!item[1].available"
+                <ssk-input size="md" placeholder="0" v-model="item[1].price" :id="'variant-price-multi-' + item[0]" @input="onValidatePrice(item, 'variant-price-multi-' + item[0])"
+                  @blur="onValidatePrice(item, 'variant-price-multi-' + item[0])" :disabled="!item[1].available"
                   :error="item[1].priceError || item[1].priceExceedError" :helperText="getPriceHelperText(item[1])">
                   <ssk-input-addon slot="prefix">
                     <div class="add-on-prefix-thai-bath" :class="{ disabled: !item[1].available }">
@@ -104,7 +104,9 @@ import { computed, onMounted, watch, type PropType } from 'vue'
 import type { ProductVariantItem } from "@/entity/Type/Product/ProductVariant"
 import { mapFilePathToFullURL } from '@/utils/mappedFilePath'
 import { changeBadgeStyle } from '@/utils/customStyleSSK/sskBadge';
-import { addCommasToNumberString, convertStringToFormattedNumber, removeCommasFromNumberString } from '../../utils/convertValue';
+import { formatPriceInput } from '../../utils/convertValue';
+import { getInputElementInInputTag } from '../../utils/manipulationDom';
+import { setCursorToPerviousPosition } from '../../utils/basicHelper';
 
 type TableHeader = { label: string; align: 'left' | 'center' | 'right', required: boolean }
 const tableMultipleId = "table-variant-multiple"
@@ -157,7 +159,7 @@ const columnWidths = computed(() => {
   // 7. Status - 109px
 
   const baseWidths = props.productPhysical && !props.onEdit
-    ? ['82px', '152px', '231.5px', '231.5px', '216px', '112px', '107px']
+    ? ['82px', '156px', '231.5px', '231.5px', '216px', '112px', '107px']
     : ['82px', '152px', '287.5px', '280.5px', '216px', '107px']
 
   return baseWidths
@@ -214,10 +216,10 @@ function onValidateBarcode(item: [string, ProductVariantItem]) {
   emit('validate-barcode', item)
 }
 
-function onValidatePrice(item: [string, ProductVariantItem]) {
-  const raw = removeCommasFromNumberString(String(item[1].price))
-  const formatted = convertStringToFormattedNumber(raw)
-  item[1].price = addCommasToNumberString(formatted)
+function onValidatePrice(item: [string, ProductVariantItem], inputPriceId: string) {
+  item[1].price = formatPriceInput(String(item[1].price))
+  const inputElement = getInputElementInInputTag(inputPriceId)
+  setCursorToPerviousPosition(item[1].price, inputElement)
   emit('validate-price', item)
 }
 
@@ -419,5 +421,6 @@ ssk-badge {
   justify-content: center;
   padding: 8px 0;
   cursor: pointer;
+  gap: 8px;
 }
 </style>

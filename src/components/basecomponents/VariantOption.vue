@@ -42,7 +42,7 @@
         </div>
        
       </div>
-      <button class="finish-button" :class="{ 'finish-button-disabled': isDisabled }" :disabled="isDisabled" @click="onFinish">เสร็จสิ้น</button>
+      <button class="finish-button" :class="{ 'finish-button-disabled': isDisabled }" :disabled="isDisabled" @mousedown.prevent @click="onFinish">เสร็จสิ้น</button>
 
     </div>
  
@@ -83,7 +83,8 @@ const newTag = ref('')
 const isInputEmpty = ref(false)
 const isInputHasTextRemain = ref(false)
 const isInputDuplicate = ref(false)
-const isDisabled = computed(() => tags.value.length === 0 && newTag.value.trim().length === 0)
+const isDisabled = computed(() => newTag.value.trim().length === 0)
+
 
 
 
