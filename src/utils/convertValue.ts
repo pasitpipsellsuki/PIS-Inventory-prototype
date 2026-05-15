@@ -86,3 +86,56 @@ export function toBasicISOString(extendedISOString: string): string {
 
   return date.toISOString().split('.')[0]
 }
+
+export function convertStringToFormattedNumber(
+  value: string,
+  isInteger: boolean = false
+): string {
+  value = filteredProductPriceLimit(value)
+
+  const cleanedValue = value.replace(/[^\d.]/g, '')
+  const parts = cleanedValue.split('.')
+
+  if (parts.length > 1) {
+    parts[1] = parts[1].substring(0, 2)
+  }
+
+  const formattedValue = parts.length > 1 ? parts[0] + '.' + parts[1] : parts[0]
+
+  if (isInteger) return parts[0]
+
+  return formattedValue
+}
+
+function filteredProductPriceLimit(value: string): string {
+  let cleanedValue = value.trim().replace(/^0+(?=\d)/, '')
+
+  const isDecimalNumber = cleanedValue.split('.').length > 1
+  const integerVal = cleanedValue.split('.')[0]
+
+  if (/^(0|[1-9]\d*)(\.\d+)?|^(\.\d+)$/.test(cleanedValue)) {
+    if (isDecimalNumber) {
+      cleanedValue = integerVal + '.' + cleanedValue.split('.')[1]
+    }
+    return cleanedValue
+  } else {
+    return ''
+  }
+}
+
+export function addCommasToNumberString(value: string): string {
+  return value.replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',')
+}
+
+export function removeCommasFromNumberString(value: string): string {
+  return value.replace(/[^0-9.]/g, '')
+}
+
+export function formatPriceInput(price: string): string {
+  const raw = removeCommasFromNumberString(String(price))
+  const formatted = convertStringToFormattedNumber(raw)
+  return addCommasToNumberString(formatted)
+}
+
+// Convert variant to a single variant product
+

@@ -9,6 +9,7 @@
           <ssk-header-cell slot="headers" :align="header.align" color="gray"
             :class="{ 'last-header': index === 0 || index === tableHeaders.length - 1 }">
             <ssk-text size="sm" color="gray" fontWeight="medium">{{ header.label }}</ssk-text>
+            <ssk-icon v-if="index === tableHeaders.length - 1" name="outline-information-circle" size="sm" color="gray"/>
             <ssk-text v-show="header.required" color="error" fontWeight="medium">*</ssk-text>
           </ssk-header-cell>
         </template>
@@ -103,6 +104,7 @@ import { computed, onMounted, watch, type PropType } from 'vue'
 import type { ProductVariantItem } from "@/entity/Type/Product/ProductVariant"
 import { mapFilePathToFullURL } from '@/utils/mappedFilePath'
 import { changeBadgeStyle } from '@/utils/customStyleSSK/sskBadge';
+import { addCommasToNumberString, convertStringToFormattedNumber, removeCommasFromNumberString } from '../../utils/convertValue';
 
 type TableHeader = { label: string; align: 'left' | 'center' | 'right', required: boolean }
 const tableMultipleId = "table-variant-multiple"
@@ -213,6 +215,9 @@ function onValidateBarcode(item: [string, ProductVariantItem]) {
 }
 
 function onValidatePrice(item: [string, ProductVariantItem]) {
+  const raw = removeCommasFromNumberString(String(item[1].price))
+  const formatted = convertStringToFormattedNumber(raw)
+  item[1].price = addCommasToNumberString(formatted)
   emit('validate-price', item)
 }
 
@@ -407,5 +412,12 @@ ssk-badge {
 .col-toggle {
   display: flex;
   justify-content: center;
+}
+
+.button-show-all-row-container{
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+  cursor: pointer;
 }
 </style>

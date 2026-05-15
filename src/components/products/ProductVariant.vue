@@ -11,20 +11,24 @@
       <div class="topic-input-text">
         <p>{{ ProductVariant.productCode }}<span style="color: red;"> *</span></p>
       </div>
-      <input class="text-input" :class="{
-        'on-error-validation-border':
-          productCodeValidation.require ||
-          productCodeValidation.identicalProductCode ||
-          productCodeValidation.lengthLessThan2
+      <div class="input-product-code">
+        <ssk-input :error="hasProductCodeError" placeholder="PC1029384756" v-model="productCode"
+          @input="onInputProductCode('VaraintsComponentInteraction')"
+          @blur="validateProductCode('VaraintsComponentInteraction')" :disabled="onEdit" width="full" limit></ssk-input>
+        <div class="helper-text-variant-section" id="product-code-id-variant-section">
 
-      }" placeholder="PC1029384756" v-model="productCode" @input="onInputProductCode('VaraintsComponentInteraction')"
-        @blur="validateProductCode('VaraintsComponentInteraction')" style="width: 980px;" :disabled="onEdit">
-      <div class="helper-text-variant-section" id="product-code-id-variant-section">
-        <div class="validation-text">
-          <p v-if="productCodeValidation.require">{{ ProductVariant.validateProductCode }}</p>
-          <p v-else-if="productCodeValidation.lengthLessThan2">{{ ProductVariant.validateProductCodeMoreThantwo }}</p>
-          <p v-else-if="productCodeValidation.identicalProductCode">{{ ProductVariant.validateProductCodeDuplicate }}
-          </p>
+          <div class="validation-text-content">
+            <ssk-text size="xs" color="error.600" v-if="productCodeValidation.require">{{
+              ProductVariant.validateProductCode }}</ssk-text>
+            <ssk-text size="xs" color="error.600" v-else-if="productCodeValidation.lengthLessThan2">{{
+              ProductVariant.validateProductCodeMoreThantwo }}</ssk-text>
+            <ssk-text size="xs" color="error.600" v-else-if="productCodeValidation.identicalProductCode">{{
+              ProductVariant.validateProductCodeDuplicate }}</ssk-text>
+          </div>
+          <div class="count-text-product-code">
+            <ssk-text size="xs" :color="hasProductCodeError ? 'error.600' : 'gray.500'">({{ productCodeCount
+              }}/30)</ssk-text>
+          </div>
         </div>
       </div>
     </div>
@@ -48,18 +52,21 @@
                   style="color: red;"> *</span></p>
             </div>
             <div class="variant-card-body">
-              <div style="display: flex; gap: 8px; align-items: center;">
-                <input type="text" class="text-input-variant" placeholder="ตัวเลือกสินค้า" v-model="item.variant"
-                  @input="onInputVariantOption(item, index)" @blur="validateVariantAttribute(item, index)"
-                  :class="{ 'text-input-variant-on-error': productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index || item.isErr }"
-                  :maxlength="20">
+              <div style="display: flex; gap: 8px; align-items: center; ">
+                <div style="width:100%">
+                  <ssk-input placeholder="ตัวเลือกสินค้า" limit="20" v-model="item.variant" width="full"
+                  @input="onInputVariantOption(item, index)" @blur="validateVariantAttribute(item)"
+                  :error="item.isErr || (productVariantAttributeErrorIdentical && VariantAttributeErrorIndex.includes(index))">
+                </ssk-input>
+                </div>
                 <button @click="deleteProductVariant(item, index)" class="button-delete-variant"><ssk-icon
                     name="solid-trash" size="lg" style="padding: 8px;"></ssk-icon></button>
+
               </div>
-              <div class="helper-text-input-variant" style="padding-top: 4px;"
-                v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index || item.isErr">
+              <div class="helper-text-input-variant"
+                v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex.includes(index) || item.isErr">
                 <div class="validation-text" style="z-index: 1;">
-                  <p v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex === index">
+                  <p v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex.includes(index)">
                     {{ ProductVariant.productOptionAlreadyExists }}</p>
                   <p v-if="item.isErr">{{ ProductVariant.pleaseEnterProductOption }}</p>
                 </div>
@@ -67,13 +74,11 @@
             </div>
 
             <div class="tag-variant">
-              <p class="topic-add-variant" >{{ ProductVariant.subOptions }} <span
-                  style="color: red;"> *</span></p>
-              <VariantOption v-model="item.subVariant" :prodcutVariantDetailsProp="prodcutVariantDetailsProp" :variantIndex="index"
-                :tagItem="item.subVariant" :isValidateEmpty="true"
-                :onEdit="onEdit"
-                :inputPlaceHolder="'กรอกตัวเลือกย่อย'"
-                @addTag="updateSubVariantDetails" @removeTag="updateSubVariantDetails"
+              <p class="topic-add-variant">{{ ProductVariant.subOptions }} <span style="color: red;"> *</span></p>
+              <VariantOption v-model="item.subVariant" :prodcutVariantDetailsProp="prodcutVariantDetailsProp"
+                :variantIndex="index" :tagItem="item.subVariant" :isValidateEmpty="true" :onEdit="onEdit"
+                :inputPlaceHolder="'กรอกตัวเลือกย่อย'" @addTag="updateSubVariantDetails"
+                @removeTag="updateSubVariantDetails"
                 @setStatusHasTagLeft="(idx, status) => setStatusHasTagLeft(idx, status)"></VariantOption>
             </div>
           </div>
@@ -203,6 +208,7 @@ import { EVENT_TOPICS } from '@/entity/event/topics'
 import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReceiver'
 import { isVariantReplyPayload, type VariantReplyPayload } from '@/entity/event/type'
 import productBasicInfo from '@/locales/product-basic-info.json'
+import { addCommasToNumberString, removeCommasFromNumberString } from '../../utils/convertValue'
 
 const storeAddProduct = useAddProduct();
 const storeIframe = useIframe();
@@ -242,7 +248,7 @@ const inputTagHasTextLeft = ref(false);
 const productSubVariantEmpty = ref(false);
 const productskuErroridenticalProductCode = ref(false);
 const productskuErrorLengthLessthan2 = ref(false);
-const VariantAttributeErrorIndex: Ref<number | null> = ref(null);
+const VariantAttributeErrorIndex: Ref<number[]> = ref([]);
 const isInteractVariant = ref(false)
 const isProductCodeAvailable = ref(true);
 const productCodeValidation = ref({
@@ -250,6 +256,11 @@ const productCodeValidation = ref({
   lengthLessThan2: false,
   identicalProductCode: false,
 });
+const hasProductCodeError = computed(() =>
+  productCodeValidation.value.require ||
+  productCodeValidation.value.identicalProductCode ||
+  productCodeValidation.value.lengthLessThan2
+);
 
 let validationVariantsState = ref({
   isProductCodeValid: false,
@@ -758,7 +769,7 @@ function checkIdenticalSkuInTable(itemData: any) {
 function onInputVariantOption(item: any, index: number) {
   setStatusHasInteractVariant()
   applyNewVariantCombinationKey(index)
-  validateVariantAttribute(item, index)
+  validateVariantAttribute(item)
 }
 
 function applyNewVariantCombinationKey(index: number) {
@@ -772,11 +783,8 @@ function applyNewVariantCombinationKey(index: number) {
   }
 }
 
-function validateVariantAttribute(item: any, index: number) {
+function validateVariantAttribute(item: any) {
   const variants = variantOptions.value.map((item: { variant: any }) => item.variant);
-  const filteredOptions = variants.filter((_, i) => i !== index); // Changed the parameter name to avoid confusion
-  const duplicatesExist = new Set(filteredOptions).size !== filteredOptions.length;
-  const isInFilteredOptions = filteredOptions.some(filteredItem => filteredItem === item.variant);
   const isVariantItemEmpty = item.variant.trim().length === 0;
 
   // Section Check isEmpty 
@@ -788,19 +796,13 @@ function validateVariantAttribute(item: any, index: number) {
   }
 
   // Section check Identical
-  if (isInFilteredOptions && item.variant !== '') {
-    if (duplicatesExist) {
-      return
-    }
-    VariantAttributeErrorIndex.value = index;
-    productVariantAttributeErrorIdentical.value = true;
-  } else {
-    if (duplicatesExist) {
-      return
-    }
-    VariantAttributeErrorIndex.value = null;
-    productVariantAttributeErrorIdentical.value = false;
-  }
+  const duplicateIndices = variants
+    .map((v, i) => ({ v, i }))
+    .filter(({ v }) => v !== '' && variants.filter(x => x === v).length > 1)
+    .map(({ i }) => i);
+
+  VariantAttributeErrorIndex.value = duplicateIndices;
+  productVariantAttributeErrorIdentical.value = duplicateIndices.length > 0;
 }
 
 function validateProductPriceSubVariant(item: any) {
@@ -808,9 +810,10 @@ function validateProductPriceSubVariant(item: any) {
 
   item[1].price = filteredProductPriceLimit(item[1]?.price)
   item[1].price = filteredProductSubVariantPrice(item[1]?.price);
+  item[1].price = addCommasToNumberString(item[1].price)
   if (isOnSingleVariantProduct.value) {
-    storeAddProduct.SET_PRODUCT_PRICE(item[1].price)
-    storeProductOnEdit.SET_PRODUCT_PRICE(item[1].price)
+    storeAddProduct.SET_PRODUCT_PRICE(removeCommasFromNumberString(item[1].price))
+    storeProductOnEdit.SET_PRODUCT_PRICE(removeCommasFromNumberString(item[1].price))
   } else {
     storeAddProduct.SET_PRODUCT_PRICE('');
     storeProductOnEdit.SET_PRODUCT_PRICE('');
@@ -820,7 +823,7 @@ function validateProductPriceSubVariant(item: any) {
     productVariantPriceValidationRequire.value = true;
     item[1].priceError = true
     item[1].priceExceedError = false
-  } else if (parseFloat(item[1].price) > 999999999.99) {
+  } else if (parseFloat(removeCommasFromNumberString(item[1].price)) > 999999999.99) {
     productVariantPriceValidationRequire.value = false;
     item[1].priceError = false
     item[1].priceExceedError = true
@@ -1110,7 +1113,7 @@ defineExpose({
 
 .product-variants-container {
   display: flex;
-  min-width: 1048px;
+  min-width: 1200px;
   padding: var(--space-24x, 24px) var(--space-32x, 32px);
   flex-direction: column;
   align-items: flex-start;
@@ -1488,7 +1491,7 @@ ssk-table-cell {
 
   margin-top: 8px;
 
-  width: 984px;
+  width: 1136px;
   height: 44px;
 
   padding-left: 16px;
@@ -1750,6 +1753,10 @@ input[type=number] {
   /* Firefox */
 }
 
+.product-code {
+  width: 100%;
+}
+
 #product-code-id {
   min-height: 32px;
 }
@@ -1759,9 +1766,16 @@ input[type=number] {
   height: 100%;
 }
 
+.helper-text-variant-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .validation-text {
   height: fit-content;
 }
+
 
 .text-input:disabled,
 .table-data-sku-input:disabled,
@@ -1800,5 +1814,13 @@ input[type=number] {
 .modal-button {
   width: 168px;
   height: 40px;
+}
+
+.divider {
+  width: 100%;
+}
+
+.input-product-code {
+  width: 100%;
 }
 </style>

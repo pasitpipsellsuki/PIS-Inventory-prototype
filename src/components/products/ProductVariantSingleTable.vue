@@ -30,7 +30,7 @@
         <div class="table-cell-content">
           <ssk-input size="md" placeholder="0" v-model="item[1].price" @input="onValidatePrice(item)"
             @blur="onValidatePrice(item)" :error="item[1].priceError || item[1].priceExceedError"
-            :helperText="getPriceHelperText(item[1])">
+            :helperText="getPriceHelperText(item[1])" :id="inputPriceId">
             <ssk-input-addon slot="prefix">
               <div class="add-on-prefix-thai-bath">฿</div>
               <div class="right-border" />
@@ -52,6 +52,9 @@
 <script setup lang="ts">
 import { computed, type PropType } from 'vue'
 import type { ProductVariantItem } from "@/entity/Type/Product/ProductVariant"
+import { formatPriceInput } from '../../utils/convertValue';
+import { setCursorToPerviousPosition } from '../../utils/basicHelper';
+import { getInputElementInInputTag } from '../../utils/manipulationDom';
 
 type TableHeader = { label: string; align: 'left' | 'center' | 'right', required: boolean }
 
@@ -80,6 +83,8 @@ const emit = defineEmits([
   'validate-price',
   'validate-stock'
 ])
+
+const inputPriceId = 'variant-price-single'
 
 // Calculate column widths - use equal distribution (1fr) for single variant table
 const columnWidths = computed(() => {
@@ -115,6 +120,9 @@ function onValidateBarcode(item: [string, ProductVariantItem]) {
 }
 
 function onValidatePrice(item: [string, ProductVariantItem]) {
+  item[1].price = formatPriceInput(String(item[1].price))
+  const inputElement = getInputElementInInputTag(inputPriceId)
+  setCursorToPerviousPosition(item[1].price, inputElement)
   emit('validate-price', item)
 }
 

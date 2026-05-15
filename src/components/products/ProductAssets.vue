@@ -1,17 +1,32 @@
 <template>
-  <div class="assets-container">
+  <div class="assets-container" :style="{ height: hasNoImages ? '272px' : '540px' }">
+
 
     <div class="content-wrapper">
       <ssk-text size="lg" color="black.900" fontWeight="bold">ภาพและไฟล์</ssk-text>
       <p class="description-text">สามารถอัปโหลดไฟล์ใดก็ได้ที่เกี่ยวข้องกับสินค้านี้ เช่น รูปภาพ เอกสาร คู่มือการใช้งาน
       </p>
       <div class="divider"></div>
-      <div class="main-container">
-        <div class="topic-section">
+      <div class="main-container" :style="{ height: hasNoImages ? '124px' : '392px' }">
+        <div class="topic-section" v-if="!hasNoImages">
           <p class="topic-text">รูปภาพสินค้า</p>
         </div>
 
-        <div name="fade" class="grid-image-container">
+        <div v-if="hasNoImages" class="empty-state-container">
+          
+            
+            <ssk-text size="sm" color="gray.500">ยังไม่มีภาพและไฟล์</ssk-text>
+            <button class="empty-state-button" @click="openFileDialog(0)">
+              <ssk-icon name="outline-plus" size="md" color="info.500"></ssk-icon>
+              <ssk-text size="md" color="info.500" fontWeight="medium">เลือกภาพจากคลังไฟล์</ssk-text>
+            </button>
+          
+          <div style="display: none">
+            <input type="file" ref="fileInput" @change="handleFileUpload($event, false)" accept="image/*">
+          </div>
+        </div>
+
+        <div v-else name="fade" class="grid-image-container">
           <transition-group name="fade">
             <div v-for="(item, index) in items" :key="item.id_index + '-'" class="grid-image-item"
               :class="getImageContainerClass(item, index)"
@@ -117,6 +132,7 @@ const items = ref<ImageItem[]>(imageItems);
 let itemIndexUpload = ref(0)
 let itemIndexReUpload = ref(0)
 const numberOfItems = computed(() => items.value.length);
+const hasNoImages = computed(() => items.value.every(item => item.content === 'add-image-template'));
 const hoveredItem = ref<number | null>(null);
 const isInteractAssets = ref(false)
 const storeIframe = useIframe();
@@ -969,5 +985,41 @@ progress::-webkit-progress-value {
   align-self: self-start;
   padding-bottom: 24px;
   padding-top: 24px;
+}
+
+.empty-state-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  height: 124px;
+  width: 100%;
+  padding: 24px 0;
+}
+
+.empty-state-text {
+  color: var(--color-text-secondary, #6B7280);
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-weight: 400;
+  margin: 0;
+}
+
+.empty-state-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-family: DB HeaventRounded;
+  font-size: 24px;
+  font-weight: 400;
+  border-radius: 8px;
+  border: 1px solid var(--color-stroke-link, #32A9FF);
+  background: var(--color-bg-default, #FFF);
+  cursor: pointer;
+  height: 40px;
+  width: 218px;
+  justify-content: center;
 }
 </style>

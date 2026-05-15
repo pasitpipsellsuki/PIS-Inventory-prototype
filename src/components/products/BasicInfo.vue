@@ -10,31 +10,20 @@
     <!-- Product Name -->
     <div class="width-100">
       <label class="font-size-24">{{ productBasicInfo.productName }}<span style="color: red;"> *</span></label><br>
-      <input :class="{ 'text-input': true, 'text-input-danger': data.productNameIsError }" type="text"
-        :placeholder="productBasicInfo.productNamePlaceHolder" v-model="data.productName" @input="setProductNameCount"
-        @blur="handleOnblurProductName" :maxlength="data.productNameLength">
-      <div class="flex-between">
-        <div>
-          <span v-if="data.productNameIsError" class="on-error-validation-text">{{
-            productBasicInfo.errMsgProductNameEmpty }}</span>
-        </div>
-        <p class="character-count-text-area">
-          ({{ data.productNameCount }}/{{ data.productNameLength }})</p>
-      </div>
-
+        <ssk-input size="md" :placeholder="productBasicInfo.productNamePlaceHolder" v-model="data.productName" @input="setProductNameCount"
+        @blur="handleOnblurProductName" :maxlength="data.productNameLength" :error="data.productNameIsError" showlimit="true" 
+        :limit="data.productNameLength" :helpertext="data.productNameIsError ? productBasicInfo.errMsgProductNameEmpty : ''"></ssk-input>
     </div>
 
     <!-- Product Description -->
     <div class="width-100">
       <label for="productDescription" class="font-size-24">{{ productBasicInfo.productDescription }}</label><br>
-      <textarea :class="{ 'text-input-area': true, 'text-input-area-danger': data.productDescriptionIsError }"
+      <textarea class="text-input-area"
         name="productDescription" id="productDescription" cols="30" rows="10"
         :placeholder="productBasicInfo.productDescriptionPlaceHolder" :maxlength="data.productDescriptionLength"
         v-model="data.productDescription" @input="setProductDescriptionCount"></textarea>
       <div class="flex-between">
         <div>
-          <span v-if="data.productDescriptionIsError" class="on-error-validation-text">{{
-            productBasicInfo.errMsgproductDescriptionEmpty }}</span>
         </div>
         <p class="character-count-text-area">
           ({{ data.productDescriptionCount }}/{{ data.productDescriptionLength }})</p>
@@ -256,8 +245,8 @@ defineExpose({
 }
 
 .text-input-area:focus {
-  border-color: #1B8BF5;
-  outline: none;
+  border-color: #1b9cf7;
+  outline: 0.25rem solid #9dd4fc;
 }
 
 .text-input-area:hover {

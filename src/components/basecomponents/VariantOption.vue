@@ -23,7 +23,7 @@
           <ssk-input
             :value="newTag"
             :placeholder="inputPlaceHolder"
-            :maxlength="20"
+            limit="20"
             size="md"
             @input="(e: Event) => { newTag = (e.target as HTMLInputElement).value; handleInput() }"
             @keydown.enter="addTag"
@@ -42,13 +42,14 @@
         </div>
        
       </div>
-      <button class="finish-button" @click="onFinish">เสร็จสิ้น</button>
+      <button class="finish-button" :class="{ 'finish-button-disabled': isDisabled }" :disabled="isDisabled" @click="onFinish">เสร็จสิ้น</button>
+
     </div>
  
 </div>
   
  <p v-if="isInputEmpty && isValidateEmpty" class="validation-text">กรุณากรอกตัวเลือกย่อย</p>
-  <p v-if="isInputHasTextRemain && isValidateEmpty" class="validation-text">กรุณากดปุ่ม เสร็จสิ้น หรือ Enter เพื่อสร้างตัวเลือกย่อย</p>
+  <p v-if="isInputHasTextRemain && isValidateEmpty && !isInputDuplicate" class="validation-text">กรุณากดปุ่ม เสร็จสิ้น หรือ Enter เพื่อสร้างตัวเลือกย่อย</p>
   <p v-if="isInputDuplicate" class="validation-text">ชื่อตัวเลือกซ้ำ</p>
 
 </template>
@@ -82,6 +83,8 @@ const newTag = ref('')
 const isInputEmpty = ref(false)
 const isInputHasTextRemain = ref(false)
 const isInputDuplicate = ref(false)
+const isDisabled = computed(() => tags.value.length === 0 && newTag.value.trim().length === 0)
+
 
 
 
@@ -282,5 +285,10 @@ onMounted(() => {
   font-size: 18px;
   color: #e11d48;
   z-index: 100;
+}
+
+.finish-button-disabled {
+  color: #9CA3AF;
+  cursor: not-allowed;
 }
 </style>
