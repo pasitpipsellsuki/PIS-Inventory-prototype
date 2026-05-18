@@ -28,15 +28,15 @@
         </div>
       </div>
 
-      <div ref="basicInfoRef">
+      <div ref="basicInfoRef" style="width: 100%">
         <product-basic-info ref="basicInfoRefComponent" />
       </div>
 
-      <div ref="assetsRef">
+      <div ref="assetsRef" style="width: 100%">
         <product-assets :image-items="[{ ...defaultTemplateAddImage }]" ref="assetsRefComponent" />
       </div>
 
-      <div ref="variationsRef">
+      <div ref="variationsRef" style="width: 100%">
         <product-variants :product-code-prop="''" :prodcut-variant-option-prop="[] as VariantItems[]"
           :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
           :product-physical="isPhysicalProduct" />

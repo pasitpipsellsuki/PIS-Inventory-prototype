@@ -1137,7 +1137,7 @@ defineExpose({
 
 .product-variants-container {
   display: flex;
-  min-width: 1200px;
+  width: 100%;
   padding: var(--space-24x, 24px) var(--space-32x, 32px);
   flex-direction: column;
   align-items: flex-start;
@@ -1515,7 +1515,7 @@ ssk-table-cell {
 
   margin-top: 8px;
 
-  width: 1136px;
+  width: 100%;
   height: 44px;
 
   padding-left: 16px;

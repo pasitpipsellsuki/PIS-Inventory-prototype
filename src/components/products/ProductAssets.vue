@@ -562,7 +562,7 @@ defineExpose({
 
 .assets-container {
   display: flex;
-  width: 1200px;
+  width: 100%;
   height: 540px;
   padding: var(--space-24x, 24px) var(--space-32x, 32px);
   flex-direction: column;
