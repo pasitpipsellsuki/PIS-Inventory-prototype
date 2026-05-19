@@ -28,18 +28,33 @@
               <div class="customer-input-content">
                 <div class="flex-between label-customer-input">
                   <div class="custom-inputfield-container">
-                    <input class="text-input customer-input-label" type="text" v-model="customerInputs[i].input.value"
-                      @input="onInputLabel(i)" @blur="onBlurLabel(i)" placeholder="ระบุ คำถาม/หัวข้อ"
-                      :style="styleErrInputSetting(customerInputs[i].input.isErr)" />
-                    <ssk-text class="inputfield-error-msg" color="red" v-if="customerInputs[i].input.isErr" size="xs">
-                      กรุณาระบุ คำถาม/หัวข้อ</ssk-text>
-                    <ssk-icon class="icon-clear-customer-input" name="outline-x-circle" color="#6B7280"
-                      v-if="customerInputs[i].input.value.length > 0" @click="clearCustomerInputField(i)"></ssk-icon>
-                    <p class="inputfield-count">
-                      ({{ customerInputs[i].input.value.length }}/{{ limitCustomerInput.inputLabel }})</p>
+                    <ssk-input
+                      type="text"
+                      :value="customerInputs[i].input.value"
+                      @input="(e: any) => { customerInputs[i].input.value = e.target.value; onInputLabel(i) }"
+                      @blur="onBlurLabel(i)"
+                      placeholder="ระบุ คำถาม/หัวข้อ"
+                      :error="customerInputs[i].input.isErr"
+                      :helperText="customerInputs[i].input.isErr ? 'กรุณาระบุ คำถาม/หัวข้อ' : undefined"
+                      :limit="limitCustomerInput.inputLabel"
+                      :showLimit="true"
+                      width="full"
+                      
+                    >
+                    <div slot="prefix"></div>
+                    <div slot="postfix" class="icon-custom-inputfield">
+                      <ssk-icon
+                        name="outline-x-circle"
+                        color="#6B7280"
+                        v-if="customerInputs[i].input.value.length > 0"
+                        @click="clearCustomerInputField(i)"
+                      ></ssk-icon>
+                    </div>
+                    </ssk-input>
                   </div>
-                  <div class="ml-16 flex-between" style="width: 500px;">
-                    <div style="position: relative;">
+                  <!-- <div class="ml-16 flex-between" style="width: 500px;">  -->
+                  <div class="ml-16 flex-between" style="width: 100%; gap: 16px; align-items: center; margin-bottom: 14px;" >
+                    <div style="position: relative; flex: 1;">
                       <div @click="onFocusSelectSetting(i)" class="custom-input-select">
                         <span :style="{ color: customerInputs[i].showSettingSelect ? '#9CA3AF' : '#1F2937' }">
                           {{ getTextSelect(customerInputs[i].select) }}</span>
@@ -66,25 +81,30 @@
                     </div>
                   </div>
                 </div>
-                <div class="mt-16 flex-between customer-input-Setting">
-                  <div style="width: 400px;">
+                <div class="mt-16 flex-between customer-input-Setting" style="gap:16px">
+                  <div style="width: 100%;">
                   </div>
 
                   <!-- Customer Input Text -->
-                  <div style="width: 500px;" v-if="customerInputs[i].select === 'text'">
+                  <div style="width: 100%;" v-if="customerInputs[i].select === 'text'">
                     <div
                       style="display: grid; align-items: center; grid-template-columns: 25px 200px 1fr; min-height: 40px; max-width: 445px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-max"
                         v-model="customerInputs[i].text.isLimit" @click="setStatusHasInteractionSetting" />
                       <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                         fontWeight="thin">จำกัดตัวอักษร</ssk-text>
-                      <div style="position: relative; height: 40px;">
-                        <input class="text-input-custom" v-model="customerInputs[i].text.limitCharecter" placeholder="1"
-                          style="width: 100%;" v-if="customerInputs[i].text.isLimit" @input="onInputSettingText(i)"
-                          @blur="onInputSettingText(i)" :style="styleErrInputSetting(customerInputs[i].text.isErr)">
-                        <ssk-text color="red" v-if="customerInputs[i].text.isErr && customerInputs[i].text.isLimit"
-                          size="xs">{{
-                            customerInputs[i].text.errMsg }}</ssk-text>
+                      <div style="position: relative;">
+                        <ssk-input
+                          v-if="customerInputs[i].text.isLimit"
+                          type="text"
+                          :value="customerInputs[i].text.limitCharecter?.toString() ?? ''"
+                          placeholder="1"
+                          :error="customerInputs[i].text.isErr"
+                          :helperText="customerInputs[i].text.isErr ? customerInputs[i].text.errMsg : undefined"
+                          @input="(e: any) => { customerInputs[i].text.limitCharecter = e.target.value; onInputSettingText(i) }"
+                          @blur="onInputSettingText(i)"
+                          width="full"
+                        />
                       </div>
                     </div>
                     <div class="mt-8"
@@ -96,7 +116,7 @@
                   </div>
 
                   <!-- Customer Input Email -->
-                  <div style="width: 500px;" v-if="customerInputs[i].select === 'email'">
+                  <div style="width: 100%;" v-if="customerInputs[i].select === 'email'">
                     <div
                       style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
@@ -106,7 +126,7 @@
                   </div>
 
                   <!-- Customer Input Mobile -->
-                  <div style="width: 500px;" v-if="customerInputs[i].select === 'mobile'">
+                  <div style="width: 100%;" v-if="customerInputs[i].select === 'mobile'">
                     <div
                       style="display: grid; align-items: center; grid-template-columns: 25px 200px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-text-required"
@@ -116,7 +136,7 @@
                   </div>
 
                   <!-- Customer Input Number -->
-                  <div style="width: 500px;" v-if="customerInputs[i].select === 'number'" class="customer-input-number">
+                  <div style="width: 100%;" v-if="customerInputs[i].select === 'number'" class="customer-input-number">
                     <div>
                       <input class="input-checkbox" type="checkbox" name="custom-number-2digits"
                         v-model="customerInputs[i].number.isDecimal" @change="onSelectIsDecimal(i)" />
@@ -127,15 +147,18 @@
                         v-model="customerInputs[i].number.isMin" @change="onSelectMinOrMaxValue(i, 'minValue')" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">กำหนดค่าตัวเลขต่ำสุด</ssk-text>
                       <div style="width: 100%;">
-                        <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMin"
-                          v-model="customerInputs[i].number.minValue"
+                        <ssk-input
+                          v-if="customerInputs[i].number.isMin"
+                          type="text"
+                          :value="customerInputs[i].number.minValue"
                           :placeholder="customerInputs[i].number.isDecimal ? 'ค่า 0.01-999,999,999.99' : 'ค่า 1-999,999,999'"
-                          @click="() => customerInputs[i].number.isEditing = true"
-                          @input="onInputSettingNumber(i, 'minValue')" @blur="onBlurSettingNumber(i, 'minValue')"
-                          :style="styleErrInputSetting(customerInputs[i].number.errMin)">
-                        <ssk-text color="red" v-if="customerInputs[i].number.errMin && customerInputs[i].number.isMin"
-                          size="xs">
-                          {{ errorMessageNumber[customerInputs[i].number.errMinMsg] }}</ssk-text>
+                          :error="customerInputs[i].number.errMin"
+                          :helperText="customerInputs[i].number.errMin ? errorMessageNumber[customerInputs[i].number.errMinMsg] : undefined"
+                          @click="customerInputs[i].number.isEditing = true"
+                          @input="(e: any) => { customerInputs[i].number.minValue = e.target.value; onInputSettingNumber(i, 'minValue') }"
+                          @blur="onBlurSettingNumber(i, 'minValue')"
+                          width="full"
+                        />
                       </div>
                     </div>
                     <div>
@@ -143,15 +166,18 @@
                         v-model="customerInputs[i].number.isMax" @change="onSelectMinOrMaxValue(i, 'maxValue')" />
                       <ssk-text size="md" color="black.900" fontWeight="thin">กำหนดค่าตัวเลขสูงสุด</ssk-text>
                       <div style="width: 100%;">
-                        <input type="text" class="text-input-custom-number" v-if="customerInputs[i].number.isMax"
-                          v-model="customerInputs[i].number.maxValue"
+                        <ssk-input
+                          v-if="customerInputs[i].number.isMax"
+                          type="text"
+                          :value="customerInputs[i].number.maxValue"
                           :placeholder="customerInputs[i].number.isDecimal ? 'ค่า 0.01-999,999,999.99' : 'ค่า 1-999,999,999'"
-                          @click="() => customerInputs[i].number.isEditing = true"
-                          @input="onInputSettingNumber(i, 'maxValue')" @blur="onBlurSettingNumber(i, 'maxValue')"
-                          :style="styleErrInputSetting(customerInputs[i].number.errMax)">
-                        <ssk-text color="red" v-if="customerInputs[i].number.errMax && customerInputs[i].number.isMax"
-                          size="xs">
-                          {{ errorMessageNumber[customerInputs[i].number.errMaxMsg] }}</ssk-text>
+                          :error="customerInputs[i].number.errMax"
+                          :helperText="customerInputs[i].number.errMax ? errorMessageNumber[customerInputs[i].number.errMaxMsg] : undefined"
+                          @click="customerInputs[i].number.isEditing = true"
+                          @input="(e: any) => { customerInputs[i].number.maxValue = e.target.value; onInputSettingNumber(i, 'maxValue') }"
+                          @blur="onBlurSettingNumber(i, 'maxValue')"
+                          width="full"
+                        />
                       </div>
                     </div>
                     <div>
@@ -162,23 +188,27 @@
                   </div>
 
                   <!-- Customer Input Date -->
-                  <div style="width: 500px;" v-if="customerInputs[i].select === 'date'">
+                  <div style="width: 100%;" v-if="customerInputs[i].select === 'date'">
                     <div
                       style="display: grid; align-items: center; grid-template-columns: 25px 1fr 230px; min-height: 40px;">
                       <input class="input-checkbox" type="checkbox" name="custom-date"
                         v-model="customerInputs[i].date.isDate" @click="setStatusHasInteractionSetting" />
                       <ssk-text style="margin-top: 4px;" size="md" color="black.900"
                         fontWeight="thin">กำหนดวันที่เร็วที่สุดที่สามารถเลือกได้</ssk-text>
-                      <div v-if="customerInputs[i].date.isDate" style="display: flex; align-items: center;">
-                        <div style="position: relative; margin-left: 20px; margin-right: 10px;">
-                          <input class="text-input-custom-date" v-model="customerInputs[i].date.amount"
-                            placeholder="ค่า 1-3650" :style="styleErrInputSetting(customerInputs[i].date.isErr)"
-                            @input="onInputSettingDate(i)" @blur="onBlurSettingDate(i)">
-                          <ssk-text color="red" v-if="customerInputs[i].date.isErr && customerInputs[i].date.isDate"
-                            size="xs" style="position: absolute; top: 40px; left: 0;">{{ customerInputs[i].date.errMsg
-                            }}</ssk-text>
+                      <div v-if="customerInputs[i].date.isDate" style="display: flex; align-items: flex-start;">
+                        <div style="margin-left: 20px; margin-right: 10px; width: 180px;">
+                          <ssk-input
+                            type="text"
+                            :value="customerInputs[i].date.amount?.toString() ?? ''"
+                            placeholder="ค่า 1-3650"
+                            :error="customerInputs[i].date.isErr"
+                            :helperText="customerInputs[i].date.isErr ? customerInputs[i].date.errMsg : undefined"
+                            @input="(e: any) => { customerInputs[i].date.amount = e.target.value; onInputSettingDate(i) }"
+                            @blur="onBlurSettingDate(i)"
+                            width="full"
+                          />
                         </div>
-                        <ssk-text style="margin-top: 4px;" size="md" color="black.900" fontWeight="thin">วัน</ssk-text>
+                        <ssk-text style="margin-top: 12px;" size="md" color="black.900" fontWeight="thin">วัน</ssk-text>
                       </div>
                     </div>
                     <div class="mt-8"
@@ -190,22 +220,26 @@
                   </div>
 
                   <!-- Customer Single Choice -->
-                  <div style="width: 500px;" v-if="customerInputs[i].select === 'singleChoice'"
+                  <div style="width: 100%;" v-if="customerInputs[i].select === 'singleChoice'"
                     class="customer-input-single-choice">
                     <div class="single-choice-container"
                       v-for="(choice, choiceIndex) in customerInputs[i].singleChoice.choices" :key="choiceIndex"
                       style="margin-bottom: 8px;">
                       <div style="width: 100%;">
-                        <input type="text" class="text-input " v-model="choice.text"
-                          :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
-                          @input="handleInputSingleOrMulti(i, choiceIndex, 'singleChoice')"
-                          @blur="handleInputSingleOrMulti(i, choiceIndex, 'singleChoice')">
-                        <ssk-text color="red" v-if="choice.isErr" size="xs">
-                          กรุณากรอกตัวเลือกที่ {{ choiceIndex + 1 }}</ssk-text>
+                        <ssk-input
+                          type="text"
+                          :value="choice.text"
+                          :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)"
+                          :error="choice.isErr"
+                          :helperText="choice.isErr ? 'กรุณากรอกตัวเลือกที่ ' + (choiceIndex + 1) : undefined"
+                          @input="(e: any) => { choice.text = e.target.value; handleInputSingleOrMulti(i, choiceIndex, 'singleChoice') }"
+                          @blur="handleInputSingleOrMulti(i, choiceIndex, 'singleChoice')"
+                          width="full"
+                        />
                       </div>
                       <ssk-icon name="solid-x-circle" v-if="choiceIndex > 0" size="sx" color="black"
                         @click="deleteChoiceSingleOrMulti(i, choiceIndex, 'singleChoice')"
-                        style="padding-top: 12px;"></ssk-icon>
+                        style="align-items: center;"></ssk-icon>
                     </div>
                     <button class="button-add-choice" @click="addChoiceSingleOrMulti(i, 'singleChoice')"
                       v-if="customerInputs[i].singleChoice.choices.length < 10">
@@ -221,22 +255,26 @@
                   </div>
 
                   <!-- Customer multi Choice  -->
-                  <div style="width: 500px;" v-if="customerInputs[i].select === 'multiChoice'"
+                  <div style="width: 100%;" v-if="customerInputs[i].select === 'multiChoice'"
                     class="customer-input-multi-choice">
                     <div class="multi-choice-container"
                       v-for="(choice, choiceIndex) in customerInputs[i].multiChoice.choices" :key="choiceIndex"
                       style="margin-bottom: 8px;">
                       <div style="width: 100%;">
-                        <input type="text" class="text-input " v-model="choice.text"
-                          :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)" :style="styleErrInputSetting(choice.isErr)"
-                          @input="handleInputSingleOrMulti(i, choiceIndex, 'multiChoice')"
-                          @blur="handleInputSingleOrMulti(i, choiceIndex, 'multiChoice')">
-                        <ssk-text color="red" v-if="choice.isErr" size="xs">
-                          กรุณากรอกตัวเลือกที่ {{ choiceIndex + 1 }}</ssk-text>
+                        <ssk-input
+                          type="text"
+                          :value="choice.text"
+                          :placeholder="'ตัวเลือกที่ ' + (choiceIndex + 1)"
+                          :error="choice.isErr"
+                          :helperText="choice.isErr ? 'กรุณากรอกตัวเลือกที่ ' + (choiceIndex + 1) : undefined"
+                          @input="(e: any) => { choice.text = e.target.value; handleInputSingleOrMulti(i, choiceIndex, 'multiChoice') }"
+                          @blur="handleInputSingleOrMulti(i, choiceIndex, 'multiChoice')"
+                          width="full"
+                        />
                       </div>
                       <ssk-icon name="solid-x-circle" v-if="choiceIndex > 0" size="sx" color="black"
                         @click="deleteChoiceSingleOrMulti(i, choiceIndex, 'multiChoice')"
-                        style="padding-top: 12px;"></ssk-icon>
+                        style="align-items: center;"></ssk-icon>
                     </div>
                     <button class="button-add-choice" @click="addChoiceSingleOrMulti(i, 'multiChoice')"
                       v-if="customerInputs[i].multiChoice.choices.length < 10">
@@ -459,10 +497,6 @@ function hasValueInField(element: SettingItems): boolean {
   return false
 }
 
-
-function styleErrInputSetting(isErr: boolean) {
-  return { borderColor: isErr ? '#E11D48' : "" }
-}
 
 // Select Type customer Input
 function getTextSelect(selectField: string) {
@@ -1272,7 +1306,7 @@ defineExpose({
 @import '../../assets/input.css';
 
 .custom-input-select {
-  width: 445px;
+  width: 100%;
   height: var(--space-40x, 40px);
   padding: 8px var(--space-16x, 16px);
   font-size: 24px;
@@ -1329,44 +1363,10 @@ defineExpose({
   background: var(--color-primary-500, #EC5E2A);
 }
 
-.text-input-custom {
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
-  background: #fff;
-  font-size: 16px;
-  color: #1f2937;
-  outline: none;
-  height: 40px;
-  width: 295px;
-  text-align: right;
-}
-
-.text-input-custom-err-msg {
-  position: absolute;
-  top: 40px;
-  left: 0px;
-}
-
-.text-input-custom-date {
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
-  background: #fff;
-  font-size: 16px;
-  color: #1f2937;
-  outline: none;
-  height: 40px;
-  width: 180px;
-  text-align: right;
-}
 
 .setting-container {
-  display: flex;
   width: 100%;
-  max-width: 1200px;
-  padding: var(--space-24x, 24px) var(--space-32x, 32px);
-  flex-direction: column;
+  padding: var(--space-40x, 40px) var(--space-32x, 32px);
   align-items: flex-start;
   border-radius: var(--radius-rounded-8px, 8px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
@@ -1390,7 +1390,7 @@ defineExpose({
 .setting-divider {
   border-radius: var(--Measurement-0, 0px);
   background: var(--color-stroke-divider, #e5e7eb);
-  width: 1068px;
+  width: 100%;
   height: var(--Measurement-0, 1px);
   margin-top: 16px;
   margin-bottom: 24px;
@@ -1422,23 +1422,6 @@ li {
   max-width: 445px;
 }
 
-.text-input-custom-number {
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
-  background: #fff;
-  font-size: 16px;
-
-  color: #1f2937;
-  outline: none;
-  width: 100%;
-  text-align: right;
-  display: flex;
-  height: var(--space-40x, 40px);
-  padding: 8px 8px 8px var(--space-16x, 16px);
-  align-items: flex-start;
-  gap: 8px;
-  flex: 1 0 0;
-}
 
 .single-choice-container,
 .multi-choice-container {
@@ -1473,34 +1456,8 @@ li {
 }
 
 .custom-inputfield-container {
-  width: 400px;
-  position: relative;
-}
-
-.inputfield-error-msg {
-  position: absolute;
-  top: 45px;
-  left: 0;
+  /* width: 400px;  */
   width: 100%;
-}
-
-.icon-clear-customer-input {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  cursor: pointer;
-}
-
-.customer-input-label {
-  padding-right: 36px;
-}
-
-.inputfield-count {
-  position: absolute;
-  top: 40px;
-  right: 8px;
-  color: #6B7280;
-  font-size: 18px;
 }
 
 .label-customer-input {
@@ -1544,5 +1501,12 @@ li {
 }
 .divider {
   width: 100%;
+}
+
+.icon-custom-inputfield{
+  padding-right: 8px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
 }
 </style>

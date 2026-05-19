@@ -47,6 +47,12 @@
           :productSettingProp="[]" />
       </div>
 
+      <product-meta-info
+        :product-type="productType as string"
+        :product-version="1"
+        :updated-at="new Date()"
+      />
+
       <AddProductToast :isOpenToast="isOpenToastError" :is-error="true" />
 
     </div>
@@ -93,6 +99,7 @@ import { useRouter, useRoute } from 'vue-router';
 
 import ProductAssets from '@/components/products/ProductAssets.vue'
 import ProductBasicInfo from '@/components/products/BasicInfo.vue'
+import ProductMetaInfo from '@/components/products/ProductMetaInfo.vue'
 import ProductSetting from '@/components/products/ProductSetting.vue'
 import ProductVariants from '@/components/products/ProductVariant.vue'
 import AddProductToast from '@/components/toast/AddProductToast.vue'

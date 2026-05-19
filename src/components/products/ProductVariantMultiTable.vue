@@ -80,7 +80,7 @@
             <ssk-table-cell align="center" :class="{ 'last-cell': isLastRow(index) }"
               style="--table-padding: 16px 8px;">
               <div class="table-cell-content col-toggle" style="padding-top: 13px;">
-                <ssk-toggle size="lg" :checked="item[1].available" @click="onToggleStatus(item[1])"></ssk-toggle>
+                <ssk-toggle size="lg" :checked="item[1].available" @click="onToggleStatus(item[1])" :disabled="hasVariantError(item[1])"></ssk-toggle>
               </div>
             </ssk-table-cell>
           </template>
@@ -159,8 +159,8 @@ const columnWidths = computed(() => {
   // 7. Status - 109px
 
   const baseWidths = props.productPhysical && !props.onEdit
-    ? ['82px', '156px', '231.5px', '231.5px', '216px', '112px', '107px']
-    : ['82px', '152px', '287.5px', '280.5px', '216px', '107px']
+    ? ['82px', '156px', '229px', '229px', '216px', '112px', '107px']
+    : ['82px', '152px', '287.5px', '286.5px', '216px', '107px']
 
   return baseWidths
 })
@@ -227,6 +227,13 @@ function onValidateStock(item: [string, ProductVariantItem]) {
   emit('validate-stock', item)
 }
 
+function hasVariantError(data: ProductVariantItem): boolean {
+  return data.priceError || data.priceExceedError ||
+    data.skuError || data.skuErrorlengthLessThan2 ||
+    data.skuErrorlengthMoreThan30 || data.skuErroridenticalProductCode ||
+    data.skuErroridenticalProductCodeInTable
+}
+
 function getPriceHelperText(variantItem: ProductVariantItem) {
   if (variantItem.priceError) {
     return props.translations.pleaseEnterPrice
@@ -257,6 +264,7 @@ function getSkuHelperText(variantItem: ProductVariantItem) {
 }
 
 function onToggleStatus(data: ProductVariantItem) {
+  if (hasVariantError(data)) return
   emit('toggle-status', data)
 }
 

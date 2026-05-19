@@ -30,15 +30,19 @@
             @keydown.tab.prevent="addTag"
             @blur="onBlur"
             :error="isInputEmpty || isInputHasTextRemain || isInputDuplicate"
-          />
-          <ssk-icon
-            v-if="newTag.length > 0"
-            size="md"
-            name="outline-x-circle"
-            class="clear-icon"
-            themeColor="gray"
-            @click="clearInput"
-          />
+          >
+          <div slot="prefix"></div>
+          <div slot="postfix"> 
+            <ssk-icon
+              v-if="newTag.length > 0"
+              size="md"
+              name="outline-x-circle"
+              class="clear-icon"
+              themeColor="gray"
+              @click="clearInput"
+            />
+          </div>
+          </ssk-input>
         </div>
        
       </div>
@@ -230,19 +234,21 @@ onMounted(() => {
 }
 
 .input-wrapper {
+  width: 100%;
+  max-width: 280px;
   position: relative;
   display: inline-block;
 }
 
 .test-input {
-  width: 280px;
+  width: 100%;
 }
 
 .text-input {
   border: 1px solid #E5E7EB;
   border-radius: 8px;
   background: white;
-  width: 280px;
+  width: 100%;
   height: 40px;
   padding: 8px 36px 8px 16px;
   font-size: 24px;
@@ -262,12 +268,10 @@ onMounted(() => {
 }
 
 .clear-icon {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  height: 25px;
+  padding-right: 8px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
 }
 
 .finish-button {

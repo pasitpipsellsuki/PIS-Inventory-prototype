@@ -10,16 +10,16 @@
     <!-- Product Name -->
     <div class="width-100">
       <label class="font-size-24">{{ productBasicInfo.productName }}<span style="color: red;"> *</span></label><br>
-        <ssk-input size="md" :placeholder="productBasicInfo.productNamePlaceHolder" v-model="data.productName" @input="setProductNameCount"
-        @blur="handleOnblurProductName" :maxlength="data.productNameLength" :error="data.productNameIsError" showlimit="true" 
-        :limit="data.productNameLength" :helpertext="data.productNameIsError ? productBasicInfo.errMsgProductNameEmpty : ''"></ssk-input>
+      <ssk-input size="md" :placeholder="productBasicInfo.productNamePlaceHolder" v-model="data.productName"
+        @input="setProductNameCount" @blur="handleOnblurProductName" :maxlength="data.productNameLength"
+        :error="data.productNameIsError" showlimit="true" :limit="data.productNameLength"
+        :helpertext="data.productNameIsError ? productBasicInfo.errMsgProductNameEmpty : ''"></ssk-input>
     </div>
 
     <!-- Product Description -->
     <div class="width-100">
       <label for="productDescription" class="font-size-24">{{ productBasicInfo.productDescription }}</label><br>
-      <textarea class="text-input-area"
-        name="productDescription" id="productDescription" cols="30" rows="10"
+      <textarea class="text-input-area" name="productDescription" id="productDescription" cols="30" rows="10"
         :placeholder="productBasicInfo.productDescriptionPlaceHolder" :maxlength="data.productDescriptionLength"
         v-model="data.productDescription" @input="setProductDescriptionCount"></textarea>
       <div class="flex-between">
@@ -44,10 +44,8 @@
       </div>
       <div>
         <div class="section-info-input">
-          <p class="topic-input-text">{{ productBasicInfo.productUnit }}</p>
-          <input type="text" class="text-input" :placeholder="productBasicInfo.productUnitPlaceHolder"
-            :maxlength="data.unitLength" v-model="data.unit" @input="setUnitCount" @blur="handleOnblurUnit">
-          <p class="character-count-text-area">({{ data.unitCount }}/{{ data.unitLength }})</p>
+          <ssk-input :label="productBasicInfo.productUnit" type="text" :placeholder="productBasicInfo.productUnitPlaceHolder" :limit="data.unitLength"
+            showlimit="true" :value="data.unit" @input="handleUnitInput" @blur="handleOnblurUnit" />
         </div>
       </div>
     </div>
@@ -182,6 +180,11 @@ const setUnitCount = () => {
   }
 }
 
+function handleUnitInput(e: Event) {
+  data.value.unit = (e.target as HTMLInputElement).value
+  setUnitCount()
+}
+
 const isvalidateBasicInfoEmpty = () => {
   if (data.value.productName.length > 0) {
     return true
@@ -218,7 +221,6 @@ defineExpose({
 .basic-info-container {
   display: flex;
   width: 100%;
-  height: 494px;
   padding: var(--space-24x, 24px) var(--space-32x, 32px);
   flex-direction: column;
   align-items: flex-start;
@@ -232,7 +234,7 @@ defineExpose({
   border-radius: 8px;
   background: white;
   width: 100%;
-  height: 147px;
+  height: 160px;
   padding-left: 16px;
   padding-right: 16px;
   padding-top: 8px;
@@ -316,6 +318,7 @@ textarea {
 .topic-info {
   width: 100%;
 }
+
 .divider {
   width: 100%
 }
