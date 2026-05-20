@@ -139,6 +139,11 @@ function handleInput() {
 }
 
 function onBlur() {
+  if (newTag.value.trim() && tags.value.includes(newTag.value.trim())) {
+    isInputDuplicate.value = true
+    return
+  }
+  isInputDuplicate.value = false
   if (props.isValidateEmpty) {
     validateInputTag()
     checkInputHasTextRemain()
