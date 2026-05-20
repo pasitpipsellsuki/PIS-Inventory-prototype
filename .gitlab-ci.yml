@@ -1,7 +1,7 @@
 include:
-  - project: "sellsuki/sre/deployment/pipeline-deployment"
-    ref: "main"
-    file: 'pipelines/gitlab-ci-pipeline.generic-frontend-vue-npm.yml'
+  - project: 'sellsuki/sre/deployment/pipeline-deployment'
+    ref: 'main'
+    file: 'pipelines/gitlab-ci-pipeline.generic-frontend-npm-th.yml'
 
 variables:
   # Skip all test
@@ -20,24 +20,24 @@ variables:
 #### Development ####
 .variables_export_development_frontend:
   variables:
-    CI_JOB_ENABLE: "true"
-    DOCKER_IMAGE: "registry.fountain.sellsuki.com/dockerhub/library/node:18.16.0-alpine3.16"
-    APP_URL: "pis.dev.sellsuki.com"
-    APP_ENV: "dev"
+    CI_JOB_ENABLE: 'true'
+    DOCKER_IMAGE: 'registry.fountain.sellsuki.com/dockerhub/library/node:18.16.0-alpine3.16'
+    APP_URL: 'pis.dev.sellsuki.com'
+    APP_ENV: 'dev'
 
 #### Staging ####
 .variables_export_staging_frontend:
   variables:
-    CI_JOB_ENABLE: "true"
-    DOCKER_IMAGE: "registry.fountain.sellsuki.com/dockerhub/library/node:18.16.0-alpine3.16"
-    APP_URL: "pis.staging.sellsuki.com"
-    APP_ENV: "staging"
+    CI_JOB_ENABLE: 'true'
+    DOCKER_IMAGE: 'registry.fountain.sellsuki.com/dockerhub/library/node:18.16.0-alpine3.16'
+    APP_URL: 'pis.staging.sellsuki.com'
+    APP_ENV: 'staging'
 
 #### Production ####
 # deploy to aws akita production (last aws id : 4088 )
 .variables_export_production_frontend:
   variables:
-    CI_JOB_ENABLE: "true"
-    DOCKER_IMAGE: "registry.fountain.sellsuki.com/dockerhub/library/node:18.16.0-alpine3.16"
-    APP_URL: "pis.sellsuki.com"
-    APP_ENV: "production"
+    CI_JOB_ENABLE: 'true'
+    DOCKER_IMAGE: 'registry.fountain.sellsuki.com/dockerhub/library/node:18.16.0-alpine3.16'
+    APP_URL: 'pis.sellsuki.com'
+    APP_ENV: 'production'
