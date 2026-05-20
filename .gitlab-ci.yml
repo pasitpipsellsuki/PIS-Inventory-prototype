@@ -1,7 +1,7 @@
 include:
   - project: "sellsuki/sre/deployment/pipeline-deployment"
     ref: "main"
-    file: 'pipelines/gitlab-ci-pipeline.generic-frontend-vue-npm-th.yml'
+    file: 'pipelines/gitlab-ci-pipeline.generic-frontend-vue-npm.yml'
 
 variables:
   # Skip all test
