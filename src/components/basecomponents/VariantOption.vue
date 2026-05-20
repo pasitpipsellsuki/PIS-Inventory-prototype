@@ -19,7 +19,7 @@
     <div class="input-row">
       <div class="input-wrapper">
 
-        <div class="test-input" :id="`variant-input-${variantIndex}`">
+        <div class="variant-input-wrapper" :id="`variant-input-${variantIndex}`">
           <ssk-input
             :value="newTag"
             :placeholder="inputPlaceHolder"
@@ -65,7 +65,6 @@ import { changeInputContainerStyle } from '@/utils/customStyleSSK/sskInput'
 
 const props = defineProps<{
   modelValue: Array<string>
-  prodcutVariantDetailsProp: Array<any>
   variantIndex: number
   tagItem: Array<any>
   onEdit?: boolean
@@ -240,7 +239,7 @@ onMounted(() => {
   display: inline-block;
 }
 
-.test-input {
+.variant-input-wrapper {
   width: 100%;
 }
 

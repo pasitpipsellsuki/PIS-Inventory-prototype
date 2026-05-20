@@ -104,9 +104,9 @@ import { computed, onMounted, watch, type PropType } from 'vue'
 import type { ProductVariantItem } from "@/entity/Type/Product/ProductVariant"
 import { mapFilePathToFullURL } from '@/utils/mappedFilePath'
 import { changeBadgeStyle } from '@/utils/customStyleSSK/sskBadge';
-import { formatPriceInput } from '../../utils/convertValue';
-import { getInputElementInInputTag } from '../../utils/manipulationDom';
-import { setCursorToPerviousPosition } from '../../utils/basicHelper';
+import { formatPriceInput } from '@/utils/convertValue';
+import { getInputElementInInputTag } from '@/utils/manipulationDom';
+import { setCursorToPreviousPosition } from '@/utils/basicHelper';
 
 type TableHeader = { label: string; align: 'left' | 'center' | 'right', required: boolean }
 const tableMultipleId = "table-variant-multiple"
@@ -219,7 +219,7 @@ function onValidateBarcode(item: [string, ProductVariantItem]) {
 function onValidatePrice(item: [string, ProductVariantItem], inputPriceId: string) {
   item[1].price = formatPriceInput(String(item[1].price))
   const inputElement = getInputElementInInputTag(inputPriceId)
-  setCursorToPerviousPosition(item[1].price, inputElement)
+  setCursorToPreviousPosition(item[1].price, inputElement)
   emit('validate-price', item)
 }
 

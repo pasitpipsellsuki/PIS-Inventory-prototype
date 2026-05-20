@@ -1,11 +1,7 @@
 <template>
   <div class="container">
     <div class="product-info">
-      <ssk-text size="sm" color="gray.500">
-       
-        Version
-        <span>{{ productVersion }}</span>
-      </ssk-text>
+      <ssk-text size="sm" color="gray.500">Version {{ productVersion }}</ssk-text>
     </div>
 
     <div class="divider"></div>

@@ -10,7 +10,7 @@
     <!-- Product Name -->
     <div class="width-100">
       <label class="font-size-24">{{ productBasicInfo.productName }}<span style="color: red;"> *</span></label><br>
-      <ssk-input size="md" :placeholder="productBasicInfo.productNamePlaceHolder" v-model="data.productName"
+      <ssk-input size="md" borderColor="#E5E7EB" :placeholder="productBasicInfo.productNamePlaceHolder" v-model="data.productName"
         @input="setProductNameCount" @blur="handleOnblurProductName" :maxlength="data.productNameLength"
         :error="data.productNameIsError" showlimit="true" :limit="data.productNameLength"
         :helpertext="data.productNameIsError ? productBasicInfo.errMsgProductNameEmpty : ''"></ssk-input>
@@ -217,6 +217,10 @@ defineExpose({
 
 <style scoped>
 @import '../../assets/input.css';
+
+ssk-input{
+  --border-color: #e5e7eb;
+}
 
 .basic-info-container {
   display: flex;

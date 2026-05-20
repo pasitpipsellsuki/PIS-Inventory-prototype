@@ -48,7 +48,6 @@
       </div>
 
       <product-meta-info
-        :product-type="productType as string"
         :product-version="1"
         :updated-at="new Date()"
       />
@@ -60,7 +59,7 @@
   </div>
   <PageNotFound v-else />
 
-  <CancleModal :show-modal="modalCancel.show" :id="modalCancel.id" @close="closeModalCancle">
+  <CancelModal :show-modal="modalCancel.show" :id="modalCancel.id" @close="closeModalCancel">
     <template #modal-body>
       <p class="modal-text-body-content-bottom-title">
         <span style="font-weight: 500;">ยกเลิกการเพิ่มสินค้า</span>
@@ -77,7 +76,7 @@
       <section style="width: 100%;display: flex; justify-content: space-between;">
         <div class="modal-button">
           <ssk-button class="cancel-button-stay" variant="outline" themeColor="gray" Size="md" fontWeight="medium"
-            Width="full" @click="closeModalCancle">
+            Width="full" @click="closeModalCancel">
             อยู่ต่อ
           </ssk-button>
         </div>
@@ -90,7 +89,7 @@
         </div>
       </section>
     </template>
-  </CancleModal>
+  </CancelModal>
 </template>
 
 <script setup lang='ts'>
@@ -103,7 +102,7 @@ import ProductMetaInfo from '@/components/products/ProductMetaInfo.vue'
 import ProductSetting from '@/components/products/ProductSetting.vue'
 import ProductVariants from '@/components/products/ProductVariant.vue'
 import AddProductToast from '@/components/toast/AddProductToast.vue'
-import CancleModal from "@/components/modals/CustomModal.vue"
+import CancelModal from "@/components/modals/CustomModal.vue"
 import PageNotFound from "@/views/PageNotFound.vue"
 
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
@@ -222,7 +221,7 @@ function openModalCancelPIS() {
   modalCancel.value.show = true
 }
 
-function closeModalCancle() {
+function closeModalCancel() {
   modalCancel.value.show = false
 }
 
@@ -377,7 +376,7 @@ const isButtonSubmitDisabled = computed(() => {
   const isVariantInfoComplete = !!(
     productVariantRef.value?.validateProductOptionVariant()
   )
-  const isProductCodeIsValid = productVariantRef.value?.validateProductCode('notVaraintsComponentInteraction')
+  const isProductCodeIsValid = productVariantRef.value?.validateProductCode('notVariantsComponentInteraction')
 
   const isSettingComplete = productSettingRef.value?.validateProductSetting()
 

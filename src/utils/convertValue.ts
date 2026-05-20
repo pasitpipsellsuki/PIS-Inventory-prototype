@@ -107,7 +107,7 @@ export function convertStringToFormattedNumber(
   return formattedValue
 }
 
-function filteredProductPriceLimit(value: string): string {
+export function filteredProductPriceLimit(value: string): string {
   let cleanedValue = value.trim().replace(/^0+(?=\d)/, '')
 
   const isDecimalNumber = cleanedValue.split('.').length > 1
@@ -136,6 +136,3 @@ export function formatPriceInput(price: string): string {
   const formatted = convertStringToFormattedNumber(raw)
   return addCommasToNumberString(formatted)
 }
-
-// Convert variant to a single variant product
-

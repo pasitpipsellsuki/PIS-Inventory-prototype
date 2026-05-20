@@ -1,5 +1,5 @@
 <template>
-  <div class="product-variants-container" ref="traget">
+  <div class="product-variants-container" ref="target">
     <!-- Variants -->
     <div>
       <ssk-text size="lg" color="black.900" fontWeight="bold">{{ ProductVariant.productOptions }}</ssk-text>
@@ -13,8 +13,8 @@
       </div>
       <div class="input-product-code">
         <ssk-input :error="hasProductCodeError" placeholder="PC1029384756" v-model="productCode"
-          @input="onInputProductCode('VaraintsComponentInteraction')"
-          @blur="validateProductCode('VaraintsComponentInteraction')" :disabled="onEdit" width="full" limit></ssk-input>
+          @input="onInputProductCode('VariantsComponentInteraction')"
+          @blur="validateProductCode('VariantsComponentInteraction')" :disabled="onEdit" width="full" limit></ssk-input>
         <div class="helper-text-variant-section" id="product-code-id-variant-section">
 
           <div class="validation-text-content">
@@ -75,7 +75,7 @@
 
             <div class="tag-variant">
               <p class="topic-add-variant">{{ ProductVariant.subOptions }} <span style="color: red;"> *</span></p>
-              <VariantOption v-model="item.subVariant" :prodcutVariantDetailsProp="prodcutVariantDetailsProp"
+              <VariantOption v-model="item.subVariant"
                 :variantIndex="index" :tagItem="item.subVariant" :isValidateEmpty="true" :onEdit="onEdit"
                 :inputPlaceHolder="'กรอกตัวเลือกย่อย'" @addTag="updateSubVariantDetails"
                 @removeTag="updateSubVariantDetails"
@@ -86,7 +86,7 @@
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
             <button @click="addProductVariantOption('', [])" class="button-add-variant">
-              <ssk-icon name="solid-plus-small" themeColor="scondary" />
+              <ssk-icon name="solid-plus-small" themeColor="secondary" />
               {{ ProductVariant.addProductOption }}
             </button>
           </div>
@@ -102,35 +102,6 @@
 
         <!-- Multi variant table -->
         <div class="inner-container-table-multi-variant" v-else>
-          <!-- Apply all -->
-          <div class="topic-text-apply-all" v-if="false">
-            <div class="variant-apply-all-container">
-
-              <div>
-                <p class="topic-input-text">{{ ProductVariant.setSamePriceForAll }}</p>
-                <div class="variant-apply-all-inner-container">
-                  <input class="price-variant-input" placeholder="กรอกราคาสินค้า" v-model="applyProductprice"
-                    @input="validateProductVariantPriceApplyAll" />
-                  <button class="price-variant-button" @click="applyPriceToAllProducts">
-                    {{ ProductVariant.okButton }}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <p class="topic-input-text">{{ ProductVariant.setSameInitialStockForAll }}</p>
-                <div class="variant-apply-all-inner-container">
-                  <input class="price-variant-input" placeholder="กรอกจำนวนสินค้า" v-model="applyProductstock"
-                    @input="validateProductVariantStockApplyAll" />
-                  <button class="product-number-variant-button" @click="applyStockToAllProducts">
-                    {{ ProductVariant.okButton }}
-                  </button>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
           <!-- Table Section -->
           <ProductVariantMultiTable v-if="isShowTableMultiVariant" :variants="multiSubVariantDetails"
             :productPhysical="productPhysical" :onEdit="onEdit" :isShowAll="isShowAllTableMultiVariant"
@@ -202,8 +173,7 @@ import type { ProductVariantItem } from "@/entity/Type/Product/ProductVariant"
 
 import { generateRandomProductCodeString } from "@/utils/generateRandomProductCode"
 import { filteredProductCode } from '@/utils/ValidationRules/Product/CodeValidation'
-import { filteredProductPrice } from '@/utils/ValidationRules/Product/PriceValidation'
-import { filteredProductPriceLimit } from '@/utils/ValidationRules/Product/PriceLimitValidation'
+import { filteredProductPriceLimit } from '@/utils/convertValue'
 import { filteredProductSubVariantPrice } from '@/utils/ValidationRules/Product/ProductSubVariantPriceValidation'
 import { filteredProductBarCode } from '@/utils/ValidationRules/Product/BarCodeValidation'
 import { filteredProductStock } from '@/utils/ValidationRules/Product/StockValidation'
@@ -213,8 +183,7 @@ import { sentEventModalDeleteVariant } from '@/entity/event/publisher'
 import { EVENT_TOPICS } from '@/entity/event/topics'
 import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReceiver'
 import { isVariantReplyPayload, type VariantReplyPayload } from '@/entity/event/type'
-import productBasicInfo from '@/locales/product-basic-info.json'
-import { addCommasToNumberString, removeCommasFromNumberString } from '../../utils/convertValue'
+import { addCommasToNumberString, removeCommasFromNumberString } from '@/utils/convertValue'
 
 const storeAddProduct = useAddProduct();
 const storeIframe = useIframe();
@@ -240,10 +209,6 @@ const productCodeCount = ref(0);
 // Suggestions bar variables
 const nameTimer = ref<number | any>(null);
 const nameTimer2 = ref<number | any>(null);
-
-// Apply All variables 
-const applyProductprice = ref('')
-const applyProductstock = ref('')
 
 // Validation variables
 const productVariantPriceValidationRequire = ref(false);
@@ -383,7 +348,7 @@ function setProductCode() {
   storeAddProduct.SET_PRODUCT_CODE(productCode.value)
   productCodeCount.value = productCode.value.length
   if (!onEdit) {
-    validateProductCode('VaraintsComponentInteraction')
+    validateProductCode('VariantsComponentInteraction')
   }
 }
 
@@ -714,9 +679,9 @@ function validateProductCode(eventSource: string) {
   if (!onEdit) setProductCodeToTable()
 
 
-  const isInVaraintsComponentInteraction = eventSource === 'VaraintsComponentInteraction';
+  const isInVariantsComponentInteraction = eventSource === 'VariantsComponentInteraction';
 
-  if (isInVaraintsComponentInteraction) {
+  if (isInVariantsComponentInteraction) {
     checkAvailableProductCode();
   }
 
@@ -884,14 +849,6 @@ function validateProductStockSubVariant(item?: any) {
   }
 }
 
-const validateProductVariantPriceApplyAll = () => {
-  applyProductprice.value = filteredProductPrice(applyProductprice.value);
-};
-
-const validateProductVariantStockApplyAll = () => {
-  applyProductstock.value = filteredProductStock(applyProductstock.value);
-};
-
 watch(variantOptions.value, (newVariantOption) => {
   const isSomeVaraintErr = newVariantOption.map(variant => variant.isErr).some(isVariantErr => isVariantErr === true)
   const isSomeVaraintEmpty = newVariantOption.map(variant => variant.variant).some(variant => variant === "")
@@ -1030,33 +987,6 @@ function checkAvailableProductCodeInDataTable(item: any) {
 
 
 
-// Apply all section
-
-const applyPriceToAllProducts = () => {
-
-  const inputPrice = applyProductprice.value;
-  const formattedPrice = parseFloat(inputPrice).toFixed(2);
-  const numericPrice = parseFloat(formattedPrice);
-
-  if (!isNaN(numericPrice)) {
-    const isExceed = numericPrice > 999999999.99;
-    Object.values(multiSubVariantDetails.value).forEach(variant => {
-      variant.price = numericPrice;
-      variant.priceError = false;
-      variant.priceExceedError = isExceed;
-    });
-  }
-};
-
-const applyStockToAllProducts = () => {
-  const inputPrice = applyProductstock.value;
-  if (inputPrice) {
-    Object.values(multiSubVariantDetails.value).forEach(variant => {
-      variant.stock = inputPrice;
-    });
-  }
-};
-
 // function for state variants 
 function setIsOnSingleVariantProduct() {
   storeAddProduct.SET_IS_ON_SINGLE_VARIANTS(isOnSingleVariantProduct.value);
@@ -1184,11 +1114,6 @@ defineExpose({
   width: 100%;
 }
 
-.topic-text-apply-all {
-  display: flex;
-
-}
-
 .input-variant-container {
   position: relative;
   width: 100%;
@@ -1211,83 +1136,6 @@ defineExpose({
 .tag-variant {
   display: flex;
   flex-direction: column;
-}
-
-.price-variant-input {
-  display: flex;
-  min-width: 402px;
-  height: 40px;
-  padding: 8px 8px 8px 8px;
-  align-items: flex-start;
-  gap: 8px;
-  flex: 1 0 0;
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px #E5E7EB solid;
-
-  padding-left: 16px;
-  padding-right: 16px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-
-  font-size: 24px;
-  font-family: DB HeaventRounded;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-}
-
-.price-variant-input:focus {
-  border-color: #1B8BF5;
-  outline: none;
-}
-
-.price-variant-input:hover {
-  cursor: pointer;
-}
-
-.price-variant::placeholder {
-  font-size: 24px;
-  color: #6B7280;
-  visibility: visible;
-}
-
-.price-variant-button {
-  display: flex;
-  padding: 8px 16px;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  margin-left: 8px;
-
-  border-radius: var(--radius-rounded-8-px, 8px);
-  /* opacity: 0.5; when the diasble button */
-  background: var(--color-primary-500, #F97316);
-
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-
-  color: var(--color-text-inverse, #FFF);
-  text-align: center;
-
-  font-family: DB HeaventRounded;
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-}
-
-.price-variant-button:hover {
-  cursor: pointer;
-}
-
-.variant-apply-all-container {
-  display: flex;
-  flex-direction: row;
-  gap: 24px;
-}
-
-.variant-apply-all-inner-container {
-  display: flex;
 }
 
 .error-border-sub-variant-price {
@@ -1564,33 +1412,6 @@ ssk-table-cell {
   border: 1px solid var(--color-red-500, #EF4444);
   background: var(--color-bg-default, #FFF);
 
-  cursor: pointer;
-}
-
-.product-number-variant-button {
-  display: flex;
-  padding: 8px 16px;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  margin-left: 8px;
-
-  border-radius: var(--radius-rounded-8-px, 8px);
-  background: var(--color-primary-500, #F97316);
-  border-radius: var(--radius-rounded-8-px, 8px);
-  border: 1px solid var(--color-stroke-default, #E5E7EB);
-
-  color: var(--color-text-inverse, #FFF);
-  text-align: center;
-
-  font-family: DB HeaventRounded;
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 100%;
-}
-
-.product-number-variant-button:hover {
   cursor: pointer;
 }
 

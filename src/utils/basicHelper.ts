@@ -1,24 +1,4 @@
-// export function setCursorToPerviousPosition(
-//   formatValueFromInput: string,
-//   inputElement: HTMLInputElement | null
-// ) {
-//   if (inputElement) {
-//     const currentCursorPosition = inputElement.selectionStart ?? 0
-
-//     const originalValue = inputElement.value
-//     const lengthDifference = formatValueFromInput.length - originalValue.length
-
-//     setTimeout(() => {
-//   inputElement.setSelectionRange(
-//     currentCursorPosition + lengthDifference,
-//     currentCursorPosition + lengthDifference
-//   )
-// }, 0)
-//   }
-//   return
-// }
-
-export function setCursorToPerviousPosition(
+export function setCursorToPreviousPosition(
   newFormattedValue: string,
   inputElement: HTMLInputElement | null
 ) {

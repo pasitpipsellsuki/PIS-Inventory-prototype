@@ -61,6 +61,12 @@
         <product-setting ref="productSettingRef" v-if="settingProp !== null && isPhysicalProduct !== null"
           :onEdit="true" :productPhysical="isPhysicalProduct" :productSettingProp="settingProp" />
       </div>
+
+      <product-meta-info
+        v-if="storeProductOnEdit.version > 0"
+        :product-version="storeProductOnEdit.version"
+        :updated-at="storeProductOnEdit.productItemById.productDate"
+      />
     </div>
 
     <EditProductToast :isOpenToast="isOpenToastError" :is-error="true" />
@@ -131,6 +137,7 @@ import { useRouter, useRoute } from 'vue-router';
 
 import ProductAssets from '@/components/products/ProductAssets.vue'
 import ProductBasicInfo from '@/components/products/BasicInfo.vue'
+import ProductMetaInfo from '@/components/products/ProductMetaInfo.vue'
 import ProductSetting from '@/components/products/ProductSetting.vue'
 import ProductVariants from '@/components/products/ProductVariant.vue'
 import CustomModal from "@/components/modals/CustomModal.vue"
