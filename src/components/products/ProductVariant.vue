@@ -86,7 +86,7 @@
 
           <div v-if="variantOptions.length < limitVariant.multipleVariantOption">
             <button @click="addProductVariantOption('', [])" class="button-add-variant">
-              <ssk-icon name="solid-plus-small" themeColor="secondary" />
+              <ssk-icon name="solid-plus-small" :themeColor="themeColorMain" />
               {{ ProductVariant.addProductOption }}
             </button>
           </div>
@@ -184,11 +184,13 @@ import { EVENT_TOPICS } from '@/entity/event/topics'
 import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReceiver'
 import { isVariantReplyPayload, type VariantReplyPayload } from '@/entity/event/type'
 import { addCommasToNumberString, removeCommasFromNumberString } from '@/utils/convertValue'
+import { useTheme } from '../../composable/theme'
 
 const storeAddProduct = useAddProduct();
 const storeIframe = useIframe();
 const storeProductOnEdit = useEditProduct();
 const storeProductVariants = useProductVariants();
+const { themeColorMain } = useTheme();
 
 const { productCodeProp, onEdit, productVariantDetailsProp, productVariantOptionProp, productIdProp, productPhysical, productPriceProp, productBarcodeProp, productStockProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'productVariantDetailsProp', 'productVariantOptionProp', 'productIdProp', 'productPhysical', 'productPriceProp', 'productBarcodeProp', 'productStockProp']);
 
