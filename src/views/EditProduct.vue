@@ -49,8 +49,8 @@
       <div ref="variationsRef">
         <product-variants v-if="storeProductOnEdit.productItemById.productCode && variantDetailsProp !== null"
           :on-edit="true" :product-code-prop="storeProductOnEdit.productItemById.productCode"
-          :prodcut-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
-          :prodcut-variant-details-prop="variantDetailsProp" ref="productVariantRef"
+          :product-variant-option-prop="storeProductOnEdit.productItemById.productVariantOption"
+          :product-variant-details-prop="variantDetailsProp" ref="productVariantRef"
           :product-id-prop="storeProductOnEdit.productItemById.id"
           :product-barcode-prop="storeProductOnEdit.productItemById.productBarcode"
           :product-stock-prop="storeProductOnEdit.productItemById.productStock"
@@ -75,7 +75,7 @@
   <PageNotFoundVue v-else />
 
   <!-- Modal cancel -->
-  <CustomModal :show-modal="modalCancel.show" :id="modalCancel.id" @close="closeModalCancle"
+  <CustomModal :show-modal="modalCancel.show" :id="modalCancel.id" @close="closeModalCancel"
     @confirm="onConfirmCancelFormModel">
     <template #modal-body>
       <p class="modal-text-body-content-bottom-title">
@@ -93,7 +93,7 @@
       <section style="width: 100%;display: flex; justify-content: space-between;">
         <div class="modal-button">
           <ssk-button class="cancel-button-stay" variant="outline" themeColor="gray" Size="md" fontWeight="medium"
-            Width="full" @click="closeModalCancle">
+            Width="full" @click="closeModalCancel">
             อยู่ต่อ
           </ssk-button>
         </div>
@@ -460,7 +460,7 @@ const isButtonSubmitDisabled = computed(() => {
     productVariantRef.value?.validateProductOptionVariant()
   )
 
-  const isProductCodeIsValid = productVariantRef.value?.validateProductCode('notVaraintsComponentInteraction')
+  const isProductCodeIsValid = productVariantRef.value?.validateProductCode('notVariantsComponentInteraction')
 
   const isSettingComplete = productSettingRef.value?.validateProductSetting()
 
@@ -554,7 +554,7 @@ function openModalCancelPIS() {
   })
 }
 
-function closeModalCancle() {
+function closeModalCancel() {
   modalCancel.value.show = false
 }
 

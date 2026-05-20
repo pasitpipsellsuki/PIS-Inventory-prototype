@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 
-export const useProductVaraints = defineStore('productvariants', {
+export const useProductVariants = defineStore('productvariants', {
   state: () => ({
     selectedIndexImageVariants: 0,
     imgUrlOnSelected : ""

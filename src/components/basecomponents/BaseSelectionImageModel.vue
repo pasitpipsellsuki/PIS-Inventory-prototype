@@ -54,7 +54,7 @@
 import { computed } from 'vue'
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
-import { useProductVaraints } from "@/stores/ProductVariants/ProductVariantsModule"
+import { useProductVariants } from "@/stores/ProductVariants/ProductVariantsModule"
 import BaseSelectionImageModal from "@/locales/base-selection-image-modal.json"
 import { mapFilePathToFullURL } from '@/utils/mappedFilePath'
 
@@ -83,7 +83,7 @@ let { isOpenDialog, dialogTitle, dialogText, imgUrl, onEdit } = defineProps({
 
 const storeAddProduct = useAddProduct();
 const storeProductOnEdit = useEditProduct();
-const storeProductVariants = useProductVaraints();
+const storeProductVariants = useProductVariants();
 
 let itemsImages = computed(() => {
   if (onEdit) {

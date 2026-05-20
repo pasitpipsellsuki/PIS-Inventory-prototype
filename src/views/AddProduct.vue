@@ -37,8 +37,8 @@
       </div>
 
       <div ref="variationsRef" style="width: 100%">
-        <product-variants :product-code-prop="''" :prodcut-variant-option-prop="[] as VariantItems[]"
-          :prodcut-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
+        <product-variants :product-code-prop="''" :product-variant-option-prop="[] as VariantItems[]"
+          :product-variant-details-prop="[] as ProductVariantItem[]" ref="productVariantRef"
           :product-physical="isPhysicalProduct" />
       </div>
 

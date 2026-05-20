@@ -165,7 +165,7 @@ import ProductVariantSingleTable from '@/components/products/ProductVariantSingl
 
 import { useAddProduct } from "@/stores/AddProduct/AddProductModule"
 import { useEditProduct } from "@/stores/EditProduct/EditProductModule"
-import { useProductVaraints } from "@/stores/ProductVariants/ProductVariantsModule"
+import { useProductVariants } from "@/stores/ProductVariants/ProductVariantsModule"
 import { useIframe } from "@/stores/Iframe/Iframe"
 
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
@@ -188,9 +188,9 @@ import { addCommasToNumberString, removeCommasFromNumberString } from '@/utils/c
 const storeAddProduct = useAddProduct();
 const storeIframe = useIframe();
 const storeProductOnEdit = useEditProduct();
-const storeProductVariants = useProductVaraints();
+const storeProductVariants = useProductVariants();
 
-const { productCodeProp, onEdit, prodcutVariantDetailsProp, prodcutVariantOptionProp, productIdProp, productPhysical, productPriceProp, productBarcodeProp, productStockProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'prodcutVariantDetailsProp', 'prodcutVariantOptionProp', 'productIdProp', 'productPhysical', 'productPriceProp', 'productBarcodeProp', 'productStockProp']);
+const { productCodeProp, onEdit, productVariantDetailsProp, productVariantOptionProp, productIdProp, productPhysical, productPriceProp, productBarcodeProp, productStockProp } = defineProps(['productNameProp', 'productCodeProp', 'productDescriptionProp', 'onEdit', 'productVariantDetailsProp', 'productVariantOptionProp', 'productIdProp', 'productPhysical', 'productPriceProp', 'productBarcodeProp', 'productStockProp']);
 
 // Image 
 let keyOfSelectedImageVariant = ref("")
@@ -238,7 +238,7 @@ let validationVariantsState = ref({
 });
 
 // Variants variables 
-const variantOptions = ref<VariantItems[]>(prodcutVariantOptionProp.length == 0 ? [] : prodcutVariantOptionProp)
+const variantOptions = ref<VariantItems[]>(productVariantOptionProp.length == 0 ? [] : productVariantOptionProp)
 const limitVariant = { multipleVariantOption: 2, tableVariantItem: 10 }
 const isShowAllTableMultiVariant = ref(false);
 const variantOptionsCount = computed(() => `(${variantOptions.value.length}/${limitVariant.multipleVariantOption})`)
@@ -276,7 +276,7 @@ const singleSubVariantDetails = ref<Record<string, ProductVariantItem>>({
 });
 
 
-const multiSubVariantDetails = ref<Record<string, ProductVariantItem>>(onEdit ? prodcutVariantDetailsProp : {});
+const multiSubVariantDetails = ref<Record<string, ProductVariantItem>>(onEdit ? productVariantDetailsProp : {});
 
 const newSubVariantDetailsObject = ref({
   "name": '',

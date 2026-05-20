@@ -10,7 +10,7 @@
     <!-- Product Name -->
     <div class="width-100">
       <label class="font-size-24">{{ productBasicInfo.productName }}<span style="color: red;"> *</span></label><br>
-      <ssk-input size="md" borderColor="#E5E7EB" :placeholder="productBasicInfo.productNamePlaceHolder" v-model="data.productName"
+      <ssk-input size="md" :placeholder="productBasicInfo.productNamePlaceHolder" v-model="data.productName"
         @input="setProductNameCount" @blur="handleOnblurProductName" :maxlength="data.productNameLength"
         :error="data.productNameIsError" showlimit="true" :limit="data.productNameLength"
         :helpertext="data.productNameIsError ? productBasicInfo.errMsgProductNameEmpty : ''"></ssk-input>
@@ -63,7 +63,6 @@ import productBasicInfo from '@/locales/product-basic-info.json'
 const { productNameProp, productUnitProp, productTagsProp, productDescriptionProp, onEdit } = defineProps(['productNameProp', 'productUnitProp', 'productTagsProp', 'productDescriptionProp', 'onEdit']);
 const store = useAddProduct();
 const storeEdit = useEditProduct();
-const basicInfoValidation = ref(false)
 const isInteractBasicInfo = ref(false)
 
 const data = ref({
@@ -75,8 +74,6 @@ const data = ref({
   productDescription: !onEdit ? '' : productDescriptionProp,
   productDescriptionCount: 0,
   productDescriptionLength: 500,
-  productDescriptionIsError: false,
-
   tag: !onEdit ? [] : productTagsProp,
   tagCount: 0,
   tagLength: 50,
@@ -151,7 +148,6 @@ const setProductDescriptionCount = () => {
     } else {
       store.SET_PRODUCT_DESCRIPTION(data.value.productDescription)
     }
-    data.value.productDescriptionIsError = false
     data.value.productDescriptionCount = data.value.productDescription.length
     isvalidateBasicInfoEmpty()
   }
@@ -206,9 +202,7 @@ function hasEdited() {
 }
 
 defineExpose({
-  // return false if input are filled
   isvalidateBasicInfoEmpty,
-  basicInfoValidation,
   hasEdited
 }
 )
