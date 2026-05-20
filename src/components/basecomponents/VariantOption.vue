@@ -116,6 +116,7 @@ function addTag() {
 
 function removeTag(index: number) {
   tags.value.splice(index, 1)
+  isInputDuplicate.value = false
   emit('update:modelValue', tags.value)
   emit('removeTag')
 
