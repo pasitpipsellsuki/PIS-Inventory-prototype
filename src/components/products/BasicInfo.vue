@@ -2,7 +2,7 @@
   <section class="basic-info-container">
     <!-- Topic Info -->
     <div class="topic-info">
-      <ssk-text size="xl" color="grey.800" fontWeight="bold">{{ productBasicInfo.title }}</ssk-text>
+      <ssk-text size="xl" color="gray.800" fontWeight="bold">{{ productBasicInfo.title }}</ssk-text>
       <div class="divider"></div>
     </div>
 
@@ -44,7 +44,7 @@
         </div>
         <div>
           <div class="section-info-input">
-            <ssk-text color="grey.800">{{ productBasicInfo.productUnit }}</ssk-text>
+            <ssk-text color="gray.800">{{ productBasicInfo.productUnit }}</ssk-text>
             <ssk-input type="text" :placeholder="productBasicInfo.productUnitPlaceHolder" :limit="data.unitLength"
               showlimit="true" :value="data.unit" @input="handleUnitInput" @blur="handleOnblurUnit" />
           </div>

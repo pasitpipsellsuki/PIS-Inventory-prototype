@@ -2,7 +2,7 @@
   <div class="setting-container">
     <!-- Setting -->
     <div>
-      <ssk-text size="xl" color="grey.800" fontWeight="bold">ตั้งค่าสินค้า</ssk-text>
+      <ssk-text size="xl" color="gray.800" fontWeight="bold">ตั้งค่าสินค้า</ssk-text>
     </div>
     <div class="divider"></div>
 

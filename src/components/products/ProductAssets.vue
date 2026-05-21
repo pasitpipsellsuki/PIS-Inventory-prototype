@@ -3,7 +3,7 @@
 
 
     <div class="content-wrapper">
-      <ssk-text size="xl" color="grey.800" fontWeight="bold">ภาพและไฟล์</ssk-text>
+      <ssk-text size="xl" color="gray.800" fontWeight="bold">ภาพและไฟล์</ssk-text>
       <p class="description-text">สามารถอัปโหลดไฟล์ใดก็ได้ที่เกี่ยวข้องกับสินค้านี้ เช่น รูปภาพ เอกสาร คู่มือการใช้งาน
       </p>
       <div class="divider"></div>

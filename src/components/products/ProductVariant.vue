@@ -2,7 +2,7 @@
   <div class="product-variants-container" ref="target">
     <!-- Variants -->
     <div>
-      <ssk-text size="xl" color="grey.800" fontWeight="bold">{{ ProductVariant.productOptions }}</ssk-text>
+      <ssk-text size="xl" color="gray.800" fontWeight="bold">{{ ProductVariant.productOptions }}</ssk-text>
     </div>
     <div class="divider"></div>
 
@@ -38,7 +38,7 @@
     <div class="product-attribute">
         <div class="product-attribute-topic-text">
         <ssk-text fontWeight="bold">{{ ProductVariant.otherProductOptions }}
-          <span style="color: #32A9FF;font-weight: 700;" >
+          <span style="color: var(--color-primary-link, #32A9FF);;font-weight: 700;" >
             {{ variantOptionsCount }}
           </span>
         </ssk-text>
@@ -48,7 +48,7 @@
         <div class="inner-container" ref="innerContainerRef">
           <div v-for="(item, index) in variantOptions" :key="item._id" class="input-variant-container">
             <div class="variant-card-header">
-              <ssk-text color="grey.800">{{ ProductVariant.productOptionsAt }} {{ index + 1 }} <span
+              <ssk-text color="gray.800">{{ ProductVariant.productOptionsAt }} {{ index + 1 }} <span
                   style="color: red;"> *</span></ssk-text>
             </div>
             <div class="variant-card-body">
