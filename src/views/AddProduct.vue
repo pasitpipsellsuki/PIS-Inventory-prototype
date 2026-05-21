@@ -613,22 +613,14 @@ function resetStoreEdit() {
   border-bottom: 3px solid #32A9FF;
   color: #32A9FF;
   cursor: pointer;
-  font-family: "DB HeaventRounded";
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 500;
 }
 
 .nav-tab-bar-li:hover {
-  border-bottom: 3px solid #9CA3AF;
-  color: #9CA3AF;
+  border-bottom: 3px solid #32A9FF;
+  color: #32A9FF;
   cursor: pointer;
-
-  font-family: "DB HeaventRounded";
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 500;
 }
+
 
 .solid-ellipsis-horizontal {
   display: flex;

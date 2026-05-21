@@ -8,7 +8,7 @@
   "productOptionsAt": "ตัวเลือกสินค้าที่",
   "subOptions": "ตัวเลือกย่อย",
   "productOptionAlreadyExists": "ชื่อตัวเลือกนี้มีอยู่แล้ว",
-  "pleaseEnterProductOption": "กรุณากรอกตัวเลือกสินค้า",
+  "pleaseEnterProductOption": "กรุณากรอกชื่อตัวเลือกสินค้า",
   "addProductOption": "เพิ่มตัวเลือกสินค้า",
   "sku": "SKU",
   "barcode": "บาร์โค้ด",

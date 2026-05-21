@@ -52,9 +52,9 @@
  
 </div>
   
- <p v-if="isInputEmpty && isValidateEmpty" class="validation-text">กรุณากรอกตัวเลือกย่อย</p>
+ <p v-if="isInputEmpty && isValidateEmpty" class="validation-text">กรุณากรอกชื่อตัวเลือกย่อย</p>
   <p v-if="isInputHasTextRemain && isValidateEmpty && !isInputDuplicate" class="validation-text">กรุณากดปุ่ม เสร็จสิ้น หรือ Enter เพื่อสร้างตัวเลือกย่อย</p>
-  <p v-if="isInputDuplicate" class="validation-text">ชื่อตัวเลือกซ้ำ</p>
+  <p v-if="isInputDuplicate" class="validation-text">ชื่อตัวเลือกย่อยซ้ำ</p>
 
 </template>
 
