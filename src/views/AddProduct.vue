@@ -9,9 +9,9 @@
             </p>
           </div>
           <div class="button-submit-section">
-            <ssk-button :themecolor="themeColorMain" size="md" variant="outline" @click="cancelForm">
+            <ssk-button :themecolor="themeColorMain" size="md" variant="outline" fontWeight="medium" @click="cancelForm">
               ยกเลิก</ssk-button>
-            <ssk-button :themecolor="themeColorMain" size="md" @click="submitForm" :disabled="isButtonSubmitDisabled">
+            <ssk-button :themecolor="themeColorMain" size="md" fontWeight="medium" @click="submitForm" :disabled="isButtonSubmitDisabled">
               บันทึกและเผยแพร่</ssk-button>
           </div>
         </div>
@@ -499,7 +499,7 @@ function resetStoreEdit() {
   align-items: center;
   gap: var(--space-24x, 24px);
 
-  border-radius: var(--Measurement-0, 0px);
+  border-radius: var(--Measurement-2, 8px);
   background: var(--color-bg-default, #FFF);
 }
 
@@ -556,6 +556,7 @@ function resetStoreEdit() {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
+  padding: 0 var(--space-16x, 16px);
 }
 
 .nav-header-text {
@@ -612,12 +613,21 @@ function resetStoreEdit() {
   border-bottom: 3px solid #32A9FF;
   color: #32A9FF;
   cursor: pointer;
+  font-family: "DB HeaventRounded";
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 500;
 }
 
 .nav-tab-bar-li:hover {
-  border-bottom: 3px solid #32A9FF;
-  color: #32A9FF;
+  border-bottom: 3px solid #9CA3AF;
+  color: #9CA3AF;
   cursor: pointer;
+
+  font-family: "DB HeaventRounded";
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 500;
 }
 
 .solid-ellipsis-horizontal {

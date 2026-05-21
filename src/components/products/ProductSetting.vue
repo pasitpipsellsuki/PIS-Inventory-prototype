@@ -2,7 +2,7 @@
   <div class="setting-container">
     <!-- Setting -->
     <div>
-      <ssk-text size="lg" color="black.900" fontWeight="bold">ตั้งค่าสินค้า</ssk-text>
+      <ssk-text size="xl" color="grey.800" fontWeight="bold">ตั้งค่าสินค้า</ssk-text>
     </div>
     <div class="divider"></div>
 
@@ -1366,7 +1366,7 @@ defineExpose({
 
 .setting-container {
   width: 100%;
-  padding: var(--space-40x, 40px) var(--space-32x, 32px);
+  padding: var(--space-24x, 24px) var(--space-32x, 32px);
   align-items: flex-start;
   border-radius: var(--radius-rounded-8px, 8px);
   border: 1px solid var(--color-stroke-default, #E5E7EB);
@@ -1433,6 +1433,7 @@ li {
 .button-add {
   color: var(--color-primary-500, #EC5E2A);
   border-color: var(--color-primary-500, #EC5E2A);
+  font-weight: 500;
 }
 
 .button-add-choice {

@@ -2,14 +2,15 @@
   <div class="product-variants-container" ref="target">
     <!-- Variants -->
     <div>
-      <ssk-text size="lg" color="black.900" fontWeight="bold">{{ ProductVariant.productOptions }}</ssk-text>
+      <ssk-text size="xl" color="grey.800" fontWeight="bold">{{ ProductVariant.productOptions }}</ssk-text>
     </div>
     <div class="divider"></div>
 
+    <div class="variant-fields-container">
     <!-- Productcode section -->
     <div class="product-code">
       <div class="topic-input-text">
-        <p>{{ ProductVariant.productCode }}<span style="color: red;"> *</span></p>
+        <ssk-text size="md" color="gray.800">{{ ProductVariant.productCode  }}<span style="color: red;"> *</span></ssk-text>
       </div>
       <div class="input-product-code">
         <ssk-input :error="hasProductCodeError" placeholder="PC1029384756" v-model="productCode"
@@ -35,24 +36,23 @@
 
     <!-- Productattribute section -->
     <div class="product-attribute">
-      <div>
-        <p class="product-attribute-topic-text">
-          {{ ProductVariant.otherProductOptions }}
-          <span style="color: #32A9FF; padding-left: 8px;" v-if="variantOptions.length > 0">
+        <div class="product-attribute-topic-text">
+        <ssk-text fontWeight="bold">{{ ProductVariant.otherProductOptions }}
+          <span style="color: #32A9FF;font-weight: 700;" >
             {{ variantOptionsCount }}
           </span>
-        </p>
-      </div>
+        </ssk-text>
+        </div>
       <div>
         <!-- Variant option -->
         <div class="inner-container" ref="innerContainerRef">
           <div v-for="(item, index) in variantOptions" :key="item._id" class="input-variant-container">
             <div class="variant-card-header">
-              <p class="topic-add-variant">{{ ProductVariant.productOptionsAt }} {{ index + 1 }} <span
-                  style="color: red;"> *</span></p>
+              <ssk-text color="grey.800">{{ ProductVariant.productOptionsAt }} {{ index + 1 }} <span
+                  style="color: red;"> *</span></ssk-text>
             </div>
             <div class="variant-card-body">
-              <div style="display: flex; gap: 8px; align-items: center; ">
+              <div style="display: flex; gap: 4px; align-items: center; ">
                 <div style="width:100%">
                   <ssk-input placeholder="ตัวเลือกสินค้า" limit="20" v-model="item.variant" width="full"
                   @input="onInputVariantOption(item, index)" @blur="validateVariantAttribute(item)"
@@ -74,7 +74,7 @@
             </div>
 
             <div class="tag-variant">
-              <p class="topic-add-variant">{{ ProductVariant.subOptions }} <span style="color: red;"> *</span></p>
+              <ssk-text color="gray.800">{{ ProductVariant.subOptions }}<span style="color: red;"> *</span></ssk-text>
               <VariantOption v-model="item.subVariant"
                 :variantIndex="index" :tagItem="item.subVariant" :isValidateEmpty="true" :onEdit="onEdit"
                 :inputPlaceHolder="'กรอกตัวเลือกย่อย'" @addTag="updateSubVariantDetails"
@@ -112,6 +112,7 @@
             @toggle-show-all="isShowAllTableMultiVariant = !isShowAllTableMultiVariant" />
         </div>
       </div>
+    </div>
     </div>
     <BaseSelectionImageModel :isOpenDialog="imageSelectionModel.show" :dialogTitle="ProductVariant.titleModal"
       :dialogText="ProductVariant.confirmDeleteProduct" :img-url="imgUrlOnSelected" @close="closeModal"
@@ -1028,6 +1029,10 @@ defineExpose({
 <style scoped>
 @import '../../assets/input.css';
 
+ssk-input{
+  --border-color: #e5e7eb;
+}
+
 .collapsable-td {
   width: 980px;
   max-height: 140px;
@@ -1067,6 +1072,13 @@ defineExpose({
   padding-bottom: 4px
 }
 
+.variant-fields-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
 .product-variants-container {
   display: flex;
   width: 100%;
@@ -1085,15 +1097,6 @@ defineExpose({
 }
 
 .product-attribute-topic-text {
-  color: var(--color-text-default, #1F2937);
-
-  font-family: "DB HeaventRounded";
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 700;
-  line-height: 100%;
-
-  margin-top: 24px;
   margin-bottom: 16px;
 }
 
@@ -1109,7 +1112,7 @@ defineExpose({
 .inner-container-table-multi-variant {
   width: 100%;
   border-radius: 8px;
-  margin-top: 40px;
+  margin-top: 24px;
 }
 
 .inner-container-table-single-variant {
@@ -1121,9 +1124,9 @@ defineExpose({
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   margin-bottom: 16px;
-  padding: 16px;
+  padding: 16px 24px;
   border: 1px solid #E5E7EB;
   border-radius: 8px;
   background: #fff;
@@ -1382,7 +1385,7 @@ ssk-table-cell {
   font-family: DB HeaventRounded;
   font-style: normal;
   color: var(--color-primary-500, #EC5E2A);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 100%;
 
 }

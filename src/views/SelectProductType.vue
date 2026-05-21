@@ -136,11 +136,11 @@ onMounted(() => {
   display: flex;
   width: 1288px;
   height: 952px;
-  padding: 20px 100px 80px 100px;
+  padding: 64px 40px;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 60px;
+  gap: 48px;
   flex: 1 0 0;
 }
 

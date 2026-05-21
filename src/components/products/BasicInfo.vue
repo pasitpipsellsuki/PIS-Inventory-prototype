@@ -2,50 +2,52 @@
   <section class="basic-info-container">
     <!-- Topic Info -->
     <div class="topic-info">
-      <ssk-text size="lg" color="black.900" fontWeight="bold">{{ productBasicInfo.title }}</ssk-text>
+      <ssk-text size="xl" color="grey.800" fontWeight="bold">{{ productBasicInfo.title }}</ssk-text>
       <div class="divider"></div>
-
     </div>
 
-    <!-- Product Name -->
-    <div class="width-100">
-      <label class="font-size-24">{{ productBasicInfo.productName }}<span style="color: red;"> *</span></label><br>
-      <ssk-input size="md" :placeholder="productBasicInfo.productNamePlaceHolder" v-model="data.productName"
-        @input="setProductNameCount" @blur="handleOnblurProductName" :maxlength="data.productNameLength"
-        :error="data.productNameIsError" showlimit="true" :limit="data.productNameLength"
-        :helpertext="data.productNameIsError ? productBasicInfo.errMsgProductNameEmpty : ''"></ssk-input>
-    </div>
+    <div class="fields-container">
+      <!-- Product Name -->
+      <div class="width-100">
+        <label class="font-size-24">{{ productBasicInfo.productName }}<span style="color: red;"> *</span></label><br>
+        <ssk-input size="md" :placeholder="productBasicInfo.productNamePlaceHolder" v-model="data.productName"
+          @input="setProductNameCount" @blur="handleOnblurProductName" :maxlength="data.productNameLength"
+          :error="data.productNameIsError" showlimit="true" :limit="data.productNameLength"
+          :helpertext="data.productNameIsError ? productBasicInfo.errMsgProductNameEmpty : ''"></ssk-input>
+      </div>
 
-    <!-- Product Description -->
-    <div class="width-100">
-      <label for="productDescription" class="font-size-24">{{ productBasicInfo.productDescription }}</label><br>
-      <textarea class="text-input-area" name="productDescription" id="productDescription" cols="30" rows="10"
-        :placeholder="productBasicInfo.productDescriptionPlaceHolder" :maxlength="data.productDescriptionLength"
-        v-model="data.productDescription" @input="setProductDescriptionCount"></textarea>
-      <div class="flex-between">
+      <!-- Product Description -->
+      <div class="width-100">
+        <label for="productDescription" class="font-size-24">{{ productBasicInfo.productDescription }}</label><br>
+        <textarea class="text-input-area" name="productDescription" id="productDescription" cols="30" rows="10"
+          :placeholder="productBasicInfo.productDescriptionPlaceHolder" :maxlength="data.productDescriptionLength"
+          v-model="data.productDescription" @input="setProductDescriptionCount"></textarea>
+        <div class="flex-between">
+          <div>
+          </div>
+          <p class="character-count-text-area">
+            ({{ data.productDescriptionCount }}/{{ data.productDescriptionLength }})</p>
+        </div>
+      </div>
+
+      <!-- Product Category -->
+      <div class="section-product-category">
+        <div class="pr-18">
+          <div class="section-info-input">
+            <p class="topic-input-text">{{ productBasicInfo.productTag }}</p>
+            <InputTag v-model="data.tag" :onEdit="false" :prodcut-variant-details-prop="[]" input-width="366"
+              :input-place-holder="productBasicInfo.productTagPlaceHolder" @model-value="setTagProduct"
+              @add-tag="setStatusHasInteractionInfo" @remove-tag="setStatusHasInteractionInfo"
+              :single-delete-tag="false" />
+          </div>
+
+        </div>
         <div>
-        </div>
-        <p class="character-count-text-area">
-          ({{ data.productDescriptionCount }}/{{ data.productDescriptionLength }})</p>
-      </div>
-    </div>
-
-    <!-- Product Category -->
-    <div class="section-product-category">
-      <div class="pr-18">
-        <div class="section-info-input">
-          <p class="topic-input-text">{{ productBasicInfo.productTag }}</p>
-          <InputTag v-model="data.tag" :onEdit="false" :prodcut-variant-details-prop="[]" input-width="366"
-            :input-place-holder="productBasicInfo.productTagPlaceHolder" @model-value="setTagProduct"
-            @add-tag="setStatusHasInteractionInfo" @remove-tag="setStatusHasInteractionInfo"
-            :single-delete-tag="false" />
-        </div>
-
-      </div>
-      <div>
-        <div class="section-info-input">
-          <ssk-input :label="productBasicInfo.productUnit" type="text" :placeholder="productBasicInfo.productUnitPlaceHolder" :limit="data.unitLength"
-            showlimit="true" :value="data.unit" @input="handleUnitInput" @blur="handleOnblurUnit" />
+          <div class="section-info-input">
+            <ssk-text color="grey.800">{{ productBasicInfo.productUnit }}</ssk-text>
+            <ssk-input type="text" :placeholder="productBasicInfo.productUnitPlaceHolder" :limit="data.unitLength"
+              showlimit="true" :value="data.unit" @input="handleUnitInput" @blur="handleOnblurUnit" />
+          </div>
         </div>
       </div>
     </div>
@@ -227,6 +229,13 @@ ssk-input{
   background: var(--color-bg-default, #FFF);
 }
 
+.fields-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
 .text-input-area {
   border: 1px #E5E7EB solid;
   border-radius: 8px;
@@ -278,6 +287,7 @@ ssk-input{
 .topic-input-text {
   display: block;
   font-size: 24px;
+  color: var(--color-text-default, #1F2937);
 }
 
 .selection-product-cat {
@@ -298,7 +308,6 @@ ssk-input{
 .section-product-category {
   display: flex;
   flex-direction: row;
-  justify-content: space-between;
 }
 
 .input-tag-component {
@@ -319,5 +328,9 @@ textarea {
 
 .divider {
   width: 100%
+}
+
+.font-size-24{
+  color: var(--color-text-default, #1F2937);
 }
 </style>

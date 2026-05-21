@@ -3,7 +3,7 @@
 
 
     <div class="content-wrapper">
-      <ssk-text size="lg" color="black.900" fontWeight="bold">ภาพและไฟล์</ssk-text>
+      <ssk-text size="xl" color="grey.800" fontWeight="bold">ภาพและไฟล์</ssk-text>
       <p class="description-text">สามารถอัปโหลดไฟล์ใดก็ได้ที่เกี่ยวข้องกับสินค้านี้ เช่น รูปภาพ เอกสาร คู่มือการใช้งาน
       </p>
       <div class="divider"></div>
@@ -1016,7 +1016,7 @@ progress::-webkit-progress-value {
   font-weight: 400;
   border-radius: 8px;
   border: 1px solid var(--color-stroke-link, #32A9FF);
-  background: var(--color-bg-default, #FFF);
+  background: var(--color-bg-default, #F9FAFB);
   cursor: pointer;
   height: 40px;
   width: 218px;

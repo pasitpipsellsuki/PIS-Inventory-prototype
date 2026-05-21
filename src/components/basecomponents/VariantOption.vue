@@ -209,6 +209,10 @@ onMounted(() => {
 
 <style scoped>
 
+ssk-input{
+  --border-color: #e5e7eb;
+}
+
 .container {
   display: flex;
   flex-direction: column;
@@ -284,7 +288,8 @@ onMounted(() => {
   padding: 8px 16px;
   font-size: 24px;
   font-family: DB HeaventRounded;
-  color: #1B8BF5;
+  font-weight: 500;
+  color: #32A9FF;
   background: none;
   border: none;
   cursor: pointer;

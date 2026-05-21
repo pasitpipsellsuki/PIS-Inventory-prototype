@@ -156,6 +156,7 @@ function getPriceHelperText(variantItem: ProductVariantItem) {
 }
 
 ssk-header-cell {
+  --table-gap: 4px;
   height: 48px;
   color: var(--color-text-default, #1F2937);
   background: var(--color-bg-default-darker, #F9FAFB);
