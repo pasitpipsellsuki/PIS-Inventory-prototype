@@ -38,7 +38,7 @@
     <div class="product-attribute">
         <div class="product-attribute-topic-text">
         <ssk-text fontWeight="bold">{{ ProductVariant.otherProductOptions }}
-          <span style="color: var(--color-primary-link, #32A9FF);;font-weight: 700;" >
+          <span style="color: var(--color-primary-link, #32A9FF);font-weight: 700;" >
             {{ variantOptionsCount }}
           </span>
         </ssk-text>
@@ -185,7 +185,7 @@ import { EVENT_TOPICS } from '@/entity/event/topics'
 import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReceiver'
 import { isVariantReplyPayload, type VariantReplyPayload } from '@/entity/event/type'
 import { addCommasToNumberString, removeCommasFromNumberString } from '@/utils/convertValue'
-import { useTheme } from '../../composable/theme'
+import { useTheme } from '@/composable/theme'
 
 const storeAddProduct = useAddProduct();
 const storeIframe = useIframe();
