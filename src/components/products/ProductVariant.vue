@@ -52,7 +52,7 @@
                   style="color: red;"> *</span></ssk-text>
             </div>
             <div class="variant-card-body">
-              <div style="display: flex; gap: 4px; align-items: center; ">
+              <div style="display: flex; gap: 8px; align-items: center; ">
                 <div style="width:100%">
                   <ssk-input placeholder="ตัวเลือกสินค้า" limit="20" v-model="item.variant" width="full"
                   @input="onInputVariantOption(item, index)" @blur="validateVariantAttribute(item)"
