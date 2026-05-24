@@ -299,7 +299,6 @@ ssk-input{
 .validation-text {
   font-size: 18px;
   color: #e11d48;
-  z-index: 100;
 }
 
 .finish-button-disabled {
