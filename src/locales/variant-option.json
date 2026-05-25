@@ -1,0 +1,5 @@
+{
+  "errSubOptionEmpty": "กรุณากรอกชื่อตัวเลือกย่อย",
+  "errSubOptionTextRemain": "กรุณากดปุ่ม เสร็จสิ้น หรือ Enter เพื่อสร้างตัวเลือกย่อย",
+  "errSubOptionDuplicate": "ชื่อตัวเลือกย่อยซ้ำ"
+}

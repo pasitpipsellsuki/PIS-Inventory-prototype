@@ -29,12 +29,8 @@
         </div>
       </div>
 
-      <div ref="basicInfoRef">
-        <product-basic-info ref="basicInfoRefComponent" v-if="(
-          storeProductOnEdit.productItemById.productName &&
-          storeProductOnEdit.productItemById.productDescription
-        )
-        " :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
+      <div ref="basicInfoRef" style="width: 100%;">
+        <product-basic-info ref="basicInfoRefComponent" v-if="storeProductOnEdit.productItemById.id" :onEdit="true" :product-name-prop="storeProductOnEdit.productItemById.productName"
           :product-unit-prop="storeProductOnEdit.productItemById.productUnit"
           :product-description-prop="storeProductOnEdit.productItemById.productDescription"
           :product-tags-prop="storeProductOnEdit.productItemById.productTags" />

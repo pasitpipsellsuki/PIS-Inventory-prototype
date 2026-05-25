@@ -65,7 +65,7 @@
               </div>
               <div class="helper-text-input-variant"
                 v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex.includes(index) || item.isErr">
-                <div class="validation-text" style="z-index: 1;">
+                <div class="validation-text">
                   <p v-if="productVariantAttributeErrorIdentical && VariantAttributeErrorIndex.includes(index)">
                     {{ ProductVariant.productOptionAlreadyExists }}</p>
                   <p v-if="item.isErr">{{ ProductVariant.pleaseEnterProductOption }}</p>
@@ -76,7 +76,7 @@
             <div class="tag-variant">
               <ssk-text color="gray.800">{{ ProductVariant.subOptions }}<span style="color: red;"> *</span></ssk-text>
               <VariantOption v-model="item.subVariant"
-                :variantIndex="index" :tagItem="item.subVariant" :isValidateEmpty="true" :onEdit="onEdit"
+                :variantIndex="index" :isValidateEmpty="true" :onEdit="onEdit"
                 :inputPlaceHolder="'กรอกตัวเลือกย่อย'" @addTag="updateSubVariantDetails"
                 @removeTag="updateSubVariantDetails"
                 @setStatusHasTagLeft="(idx, status) => setStatusHasTagLeft(idx, status)"></VariantOption>
@@ -1624,6 +1624,7 @@ input[type=number] {
 
 .validation-text {
   height: fit-content;
+  z-index: 1;
 }
 
 

@@ -52,9 +52,9 @@
  
 </div>
   
- <p v-if="isInputEmpty && isValidateEmpty" class="validation-text">กรุณากรอกชื่อตัวเลือกย่อย</p>
-  <p v-if="isInputHasTextRemain && isValidateEmpty && !isInputDuplicate" class="validation-text">กรุณากดปุ่ม เสร็จสิ้น หรือ Enter เพื่อสร้างตัวเลือกย่อย</p>
-  <p v-if="isInputDuplicate" class="validation-text">ชื่อตัวเลือกย่อยซ้ำ</p>
+ <p v-if="isInputEmpty && isValidateEmpty" class="validation-text">{{ variantOptionText.errSubOptionEmpty }}</p>
+  <p v-if="isInputHasTextRemain && isValidateEmpty && !isInputDuplicate" class="validation-text">{{ variantOptionText.errSubOptionTextRemain }}</p>
+  <p v-if="isInputDuplicate" class="validation-text">{{ variantOptionText.errSubOptionDuplicate }}</p>
 
 </template>
 
@@ -62,11 +62,11 @@
 import { ref, watch, onMounted, computed } from 'vue'
 import { changeTagStyle } from '@/utils/customStyleSSK/sskTag'
 import { changeInputContainerStyle } from '@/utils/customStyleSSK/sskInput'
+import variantOptionText from '@/locales/variant-option.json'
 
 const props = defineProps<{
   modelValue: Array<string>
   variantIndex: number
-  tagItem: Array<any>
   onEdit?: boolean
   inputPlaceHolder?: string
   isValidateEmpty?: boolean
