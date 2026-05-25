@@ -128,6 +128,12 @@ function removeTag(index: number) {
 
 function clearInput() {
   newTag.value = ''
+  isInputHasTextRemain.value = false
+  isInputDuplicate.value = false
+  if (props.isValidateEmpty) {
+    isInputEmpty.value = tags.value.length === 0
+    emit('setStatusHasTagLeft', props.variantIndex, false)
+  }
 }
 
 function handleInput() {
@@ -157,7 +163,7 @@ function onFinish() {
 }
 
 function validateInputTag() {
-  isInputEmpty.value = newTag.value.length === 0 && props.tagItem.length === 0
+  isInputEmpty.value = newTag.value.length === 0 && tags.value.length === 0
 }
 
 function checkInputHasTextRemain() {
