@@ -192,6 +192,14 @@ function applyTagStyles() {
   })
 }
 
+watch(() => props.modelValue, (val) => {
+  const isSame = val.length === tags.value.length && val.every((v, i) => v === tags.value[i])
+  if (!isSame) {
+    tags.value = [...val]
+  }
+}, { deep: true })
+
+
 watch(tags, () => {
   applyTagStyles()
 }, { deep: true })
