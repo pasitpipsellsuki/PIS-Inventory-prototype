@@ -39,6 +39,7 @@
               name="outline-x-circle"
               class="clear-icon"
               themeColor="gray"
+              @mousedown.prevent
               @click="clearInput"
             />
           </div>
