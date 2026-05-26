@@ -114,7 +114,7 @@ import { useToast } from "@/stores/Toast/ToastModule"
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import type { ProductType } from '@/entity/Type/Product/Product'
 import type { ProductVariantItem } from '@/entity/Type/Product/ProductVariant'
-import type { ReqProductRequestBody, ReqProductImage } from 'src/entity/Interface/Product/RequestBody'
+import type { ReqProductRequestBody, ReqProductImage } from '@/entity/Interface/Product/RequestBody'
 
 import { sentEventModalCancelForm, sentEventRedirectParent, sentEventToast } from '@/entity/event/publisher';
 import { defaultTemplateAddImage } from '@/utils/defaultValue'
