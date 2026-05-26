@@ -122,6 +122,7 @@ import { usePermission } from '@/stores/roleAndPermission/PermissionModule';
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState';
 import { useTheme } from '@/composable/theme';
 import { getReqBodyVariantImage } from '@/utils/common';
+import { removeCommasFromNumberString } from '@/utils/convertValue';
 
 defineOptions({
   inheritAttrs: false
@@ -340,7 +341,7 @@ function createRequestBody() {
       barcode: variant.barcode,
       sku: variant.sku,
       stock: variant.stock ? parseInt(variant.stock) : 0,
-      price: parseFloat(variant.price),
+      price: parseFloat(removeCommasFromNumberString(String(variant.price))),
       images: getReqBodyVariantImage(variant.images),
       available: variant.available,
       variant_combination: variant.variant_combination,

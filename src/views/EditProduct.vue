@@ -152,6 +152,7 @@ import type { SettingItems, storeSettingItems } from '@/entity/Type/Product/Sett
 import type { ProductVariantDetails } from '@/entity/Type/Product/ProductVariantDetails'
 
 import { getReqBodyVariantImage } from '@/utils/common';
+import { removeCommasFromNumberString } from '@/utils/convertValue';
 import { defaultCustomInput, defaultTemplateAddImage } from '@/utils/defaultValue';
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule';
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState';
@@ -418,7 +419,7 @@ function createRequestBody() {
       barcode: variant.barcode,
       sku: variant.sku,
       stock: variant.stock ? parseInt(variant.stock) : 0,
-      price: parseFloat(variant.price),
+      price: parseFloat(removeCommasFromNumberString(String(variant.price))),
       images: getReqBodyVariantImage(variant.images),
       available: variant.available,
       variant_combination: variant.variant_combination,

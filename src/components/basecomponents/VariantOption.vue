@@ -192,10 +192,6 @@ function applyTagStyles() {
   })
 }
 
-watch(() => props.modelValue, (val) => {
-  tags.value = [...val]
-}, { deep: true })
-
 watch(tags, () => {
   applyTagStyles()
 }, { deep: true })
