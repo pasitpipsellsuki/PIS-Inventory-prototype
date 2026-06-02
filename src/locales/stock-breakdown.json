@@ -1,0 +1,23 @@
+{
+  "panel_title": { "th": "สต๊อกแยกตามสถานที่", "en": "Stock by Location" },
+
+  "col_location": { "th": "สถานที่จัดเก็บ", "en": "Location" },
+  "col_on_hand": { "th": "คงเหลือ", "en": "On hand" },
+  "col_reserved": { "th": "จอง", "en": "Reserved" },
+  "col_available": { "th": "พร้อมขาย", "en": "Available" },
+
+  "total_on_hand": { "th": "คงเหลือทั้งหมด", "en": "Total on hand" },
+
+  "oversold_flag": { "th": "ขายเกินสต๊อก", "en": "Oversold" },
+
+  "no_location": { "th": "ยังไม่ได้กำหนดสถานที่จัดเก็บ", "en": "No location assigned" },
+
+  "loading": { "th": "กำลังโหลด…", "en": "Loading…" },
+  "error_load": { "th": "โหลดข้อมูลสต๊อกไม่สำเร็จ", "en": "Could not load stock breakdown" },
+
+  "data_as_of": { "th": "ข้อมูล ณ {time}", "en": "Data as of {time}" },
+
+  "button_refresh": { "th": "รีเฟรช", "en": "Refresh" },
+  "button_retry": { "th": "ลองอีกครั้ง", "en": "Retry" },
+  "button_close": { "th": "ปิด", "en": "Close" }
+}

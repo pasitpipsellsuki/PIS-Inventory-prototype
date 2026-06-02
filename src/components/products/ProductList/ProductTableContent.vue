@@ -9,7 +9,40 @@
       </ssk-header-cell>
     </template>
 
-    <template v-for="(item, index) in productItemStore.productItem" :key="item.id || index">
+    <!-- Loading skeleton: whole row (incl. stock cell) loads as one operation (AC3) -->
+    <template v-if="productItemStore.isLoadingProduct">
+      <template v-for="(_, sIndex) in skeletonRows" :key="`skeleton-${sIndex}`">
+        <ssk-table-cell align="center" class="col-cell-expand">
+          <ssk-skeleton skeletonShape="square" width="20px" height="20px" />
+        </ssk-table-cell>
+        <ssk-table-cell align="left">
+          <div class="product-name-container">
+            <ssk-skeleton skeletonShape="square" width="48px" height="48px" />
+            <ssk-skeleton skeletonShape="capsule" width="180px" height="16px" />
+          </div>
+        </ssk-table-cell>
+        <ssk-table-cell align="left">
+          <ssk-skeleton skeletonShape="capsule" width="120px" height="16px" />
+        </ssk-table-cell>
+        <ssk-table-cell align="left">
+          <ssk-skeleton skeletonShape="capsule" width="80px" height="16px" />
+        </ssk-table-cell>
+        <ssk-table-cell v-if="isAllowedViewStock" align="right">
+          <ssk-skeleton skeletonShape="capsule" width="80px" height="16px" />
+        </ssk-table-cell>
+        <ssk-table-cell align="center" class="col-cell-product-type">
+          <ssk-skeleton skeletonShape="circle" width="32px" height="32px" />
+        </ssk-table-cell>
+        <ssk-table-cell align="left">
+          <ssk-skeleton skeletonShape="capsule" width="100px" height="16px" />
+        </ssk-table-cell>
+        <ssk-table-cell align="center">
+          <ssk-skeleton skeletonShape="square" width="20px" height="20px" />
+        </ssk-table-cell>
+      </template>
+    </template>
+
+    <template v-else v-for="(item, index) in productItemStore.productItem" :key="item.id || index">
       <!-- expand  -->
       <ssk-table-cell align="center" class="col-cell-expand">
         <ssk-icon v-if="item.productVariantDetails.length" size="sm" @click="toggleExpandedRow(item.productCode)"
@@ -59,6 +92,65 @@
           <span style="color: #6b7280">฿</span>
           {{ getDisplayPrice(item) }}
         </ssk-text>
+      </ssk-table-cell>
+
+      <!-- stock -->
+      <ssk-table-cell v-if="isAllowedViewStock" align="right">
+        <!-- Load failure: "—" + retry, semantically distinct from 0 (AC4) -->
+        <div v-if="isStockLoadError(item)" class="stock-cell stock-cell-error">
+          <ssk-text color="error.600" :aria-label="stockLoadFailedLabel">—</ssk-text>
+          <button
+            type="button"
+            class="stock-retry-button"
+            :aria-label="stockRetryLabel"
+            @click.stop="onStockRetry"
+          >
+            <ssk-icon name="outline-arrow-path" size="sm" color="error.600" />
+          </button>
+        </div>
+
+        <!-- Normal / zero / negative / no-location: activatable figure (AC1, AC5-7, AC11) -->
+        <div
+          v-else
+          class="stock-cell stock-cell-figure"
+          role="button"
+          tabindex="0"
+          :aria-label="stockViewBreakdownAria"
+          @click.stop="onViewStockBreakdown(item)"
+          @keydown="onStockKeydown($event, item)"
+        >
+          <div class="stock-figure-row">
+            <ssk-text
+              :color="isStockOversold(item) ? 'error.600' : 'gray.800'"
+              :fontWeight="isStockOversold(item) ? 'medium' : 'regular'"
+            >
+              {{ getStockOnHandDisplay(item) }}
+            </ssk-text>
+            <ssk-icon
+              v-if="isStockOversold(item)"
+              name="solid-exclamation-triangle"
+              size="sm"
+              color="error.600"
+              :aria-label="stockOversoldLabel"
+            />
+          </div>
+
+          <ssk-text
+            v-if="isStockNoLocation(item)"
+            size="xs"
+            color="warning.600"
+          >
+            {{ stockNoLocationLabel }}
+          </ssk-text>
+
+          <ssk-text
+            v-else-if="isStockLow(item) && !isStockOversold(item)"
+            size="xs"
+            color="warning.600"
+          >
+            {{ stockLowLabel }}
+          </ssk-text>
+        </div>
       </ssk-table-cell>
 
       <!-- product type -->
@@ -221,23 +313,105 @@ const isAllowedDelete = computed(() => {
 
 const idTableProductList = "id-table-product-list"
 const menuEditItem = ref<MenuEditItem[]>([])
-const columnMinWidth = [68, 363, 200, 200, 99, 144, 68]
-const columnWidth = calculateColumnWidths(columnMinWidth)
 type TableHeader = { label: string; align: 'left' | 'center' | 'right' }
 
-const tableHeader: TableHeader[] = [
-  { label: textProductTableList.EmptyString,           align: 'left' },
-  { label: textProductTableList.ProductAndServiceName, align: 'left' },
-  { label: textProductTableList.ProductCsku,           align: 'left' },
-  { label: textProductTableList.ProductPrice,          align: 'left' },
-  { label: textProductTableList.ProductType,           align: 'center' },
-  { label: textProductTableList.ProductUpdatedAt,      align: 'left' },
-  { label: textProductTableList.EmptyString,           align: 'left' },
-]
+const isAllowedViewStock = computed(() => {
+  return !!storePermission.GET_PERMISSION(PermissionListEnum.VIEW_STOCK)
+})
+
+const stockColumnLabel = `${textProductTableList.StockColumnHeader.th} / ${textProductTableList.StockColumnHeader.en}`
+
+// Column order: expand, name, sku, price, [stock], type, updated, kebab.
+// The stock column (header + width + cell) is included only when VIEW_STOCK is granted,
+// so without the permission the column is entirely absent (AC2) and the table stays aligned.
+const columnWidth = computed(() => {
+  const base = [68, 363, 200, 200, 99, 144, 68]
+  if (isAllowedViewStock.value) {
+    base.splice(4, 0, 140) // insert stock width after price
+  }
+  return calculateColumnWidths(base)
+})
+
+const tableHeader = computed<TableHeader[]>(() => {
+  const headers: TableHeader[] = [
+    { label: textProductTableList.EmptyString,           align: 'left' },
+    { label: textProductTableList.ProductAndServiceName, align: 'left' },
+    { label: textProductTableList.ProductCsku,           align: 'left' },
+    { label: textProductTableList.ProductPrice,          align: 'left' },
+    { label: textProductTableList.ProductType,           align: 'center' },
+    { label: textProductTableList.ProductUpdatedAt,      align: 'left' },
+    { label: textProductTableList.EmptyString,           align: 'left' },
+  ]
+  if (isAllowedViewStock.value) {
+    headers.splice(4, 0, { label: stockColumnLabel, align: 'right' })
+  }
+  return headers
+})
 
 const emit = defineEmits<{
   (e: 'adjust-stock', product: Product): void
+  (e: 'view-stock-breakdown', product: Product): void
 }>()
+
+const stockViewBreakdownAria = `${textProductTableList.StockViewBreakdownAria.th} / ${textProductTableList.StockViewBreakdownAria.en}`
+const stockLoadFailedLabel = `${textProductTableList.StockLoadFailed.th} / ${textProductTableList.StockLoadFailed.en}`
+const stockRetryLabel = `${textProductTableList.StockRetry.th} / ${textProductTableList.StockRetry.en}`
+const stockLowLabel = `${textProductTableList.StockLowIndicator.th} / ${textProductTableList.StockLowIndicator.en}`
+const stockOversoldLabel = `${textProductTableList.StockOversoldIndicator.th} / ${textProductTableList.StockOversoldIndicator.en}`
+const stockNoLocationLabel = `${textProductTableList.StockNoLocation.th} / ${textProductTableList.StockNoLocation.en}`
+
+// Skeleton placeholder rows shown while the list + stock load as one operation (AC3).
+const SKELETON_ROW_COUNT = 5
+const skeletonRows = Array.from({ length: SKELETON_ROW_COUNT })
+
+function getStockOnHandDisplay(product: Product): string {
+  const onHand = product.stock?.onHand ?? 0
+  // formatNumberWithComma works on the digit groups; keep a leading "-" for negatives.
+  const isNegative = onHand < 0
+  const absStr = Math.abs(onHand).toString()
+  const formatted = formatNumberWithComma(absStr)
+  return isNegative ? `-${formatted}` : formatted
+}
+
+function isStockLoadError(product: Product): boolean {
+  return product.stock?.loadError === true
+}
+
+function isStockNoLocation(product: Product): boolean {
+  return !!product.stock && product.stock.hasLocation === false && !product.stock.loadError
+}
+
+function isStockLow(product: Product): boolean {
+  const stock = product.stock
+  if (!stock || stock.loadError || stock.threshold === null) return false
+  return stock.onHand <= stock.threshold
+}
+
+function isStockOversold(product: Product): boolean {
+  const stock = product.stock
+  if (!stock || stock.loadError) return false
+  return stock.onHand < 0
+}
+
+function onViewStockBreakdown(product: Product) {
+  if (isStockLoadError(product)) return
+  emit('view-stock-breakdown', product)
+}
+
+function onStockKeydown(e: KeyboardEvent, product: Product) {
+  if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+    e.preventDefault()
+    onViewStockBreakdown(product)
+  }
+}
+
+async function onStockRetry() {
+  try {
+    await productItemStore.stockRetry()
+  } catch (e) {
+    console.error('stock retry failed', e)
+  }
+}
 
 enum ProductEditAction {
   EDIT = 'EDIT',
@@ -743,5 +917,63 @@ ssk-table-cell {
   padding: 4px;
   word-break: break-word;
   white-space: normal;
+}
+
+.stock-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-height: 44px;
+  justify-content: center;
+}
+
+.stock-cell-figure {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
+.stock-cell-figure:hover {
+  background-color: #f9fafb;
+}
+
+.stock-cell-figure:focus-visible {
+  outline: 2px solid var(--color-primary-500, #2563eb);
+  outline-offset: 2px;
+}
+
+.stock-figure-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stock-cell-error {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.stock-retry-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.stock-retry-button:hover {
+  background-color: #fef2f2;
+}
+
+.stock-retry-button:focus-visible {
+  outline: 2px solid var(--color-error-500, #ef4444);
+  outline-offset: 2px;
 }
 </style>

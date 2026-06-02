@@ -7,7 +7,7 @@
         </div>
         <ProductTableHeader />
         <ProductTableFilter />
-        <ProductTableContent @adjust-stock="onAdjustStock" />
+        <ProductTableContent @adjust-stock="onAdjustStock" @view-stock-breakdown="onViewStockBreakdown" />
         <ProductTablePagination />
         <AddProductToast :isOpenToast="storeAddProduct.isOpenToastAddProduct" />
         <EditProductToast :isOpenToast="storeProductOnEdit.isOpenToastEditProduct"
@@ -38,6 +38,8 @@
           @back="onConfirmBack"
           @cancel="closeAdjust"
         />
+
+        <StockBreakdownPanel />
       </CenterContainer>
     </div>
   </section>
@@ -55,12 +57,14 @@ import DeleteProductToast from '@/components/toast/DeleteProductToast.vue'
 import EditProductToast from '@/components/toast/editProductToast.vue'
 import { useEditProduct } from '@/stores/EditProduct/EditProductModule'
 import { useProductList } from '@/stores/ProductList/ProductListModule'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
 import StockAdjustmentModal from '@/components/stockAdjustment/StockAdjustmentModal.vue'
 import StockAdjustmentConfirmModal from '@/components/stockAdjustment/StockAdjustmentConfirmModal.vue'
 import { useStockAdjustment } from '@/stores/StockAdjustment/StockAdjustmentModule'
+import StockBreakdownPanel from '@/components/stock/StockBreakdownPanel.vue'
+import { useStockBreakdown } from '@/stores/StockBreakdown/StockBreakdownModule'
 import type { Product } from '@/entity/Type/Product/Product'
 import type { StockLocation } from '@/entity/Type/Product/StockLocation'
 import type { AdjustmentReason } from '@/entity/Type/Product/StockAdjustment'
@@ -71,6 +75,7 @@ const storeProductOnEdit = useEditProduct()
 const storeProductList = useProductList()
 const storePermission = usePermission()
 const storeStockAdjustment = useStockAdjustment()
+const storeStockBreakdown = useStockBreakdown()
 
 type PendingPayload = {
   locationId: string
@@ -147,6 +152,10 @@ function resetAdjustState() {
   submitError.value = null
   initialStep.value = undefined
   initialState.value = undefined
+}
+
+function onViewStockBreakdown(product: Product) {
+  storeStockBreakdown.openBreakdown(product)
 }
 
 function onAdjustStock(product: Product) {
@@ -247,6 +256,11 @@ async function init() {
 
 onMounted(() => {
   init()
+})
+
+onBeforeUnmount(() => {
+  // Abort any in-flight breakdown fetch if the user navigates away mid-load.
+  storeStockBreakdown.close()
 })
 </script>
 

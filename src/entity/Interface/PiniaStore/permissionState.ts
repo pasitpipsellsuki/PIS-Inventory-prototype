@@ -6,5 +6,6 @@ export enum PermissionListEnum {
   VIEW = 'view',
   CREATE = 'create',
   UPDATE = 'update',
-  DELETE = 'delete'
+  DELETE = 'delete',
+  VIEW_STOCK = 'view_stock'
 }

@@ -2,6 +2,7 @@ import type { ImageItem } from '@/entity/Type/Product/ProductItem'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import type { ProductVariantDetails } from '@/entity/Type/Product/ProductVariantDetails'
 import type { storeSettingItems } from './SettingItems'
+import type { ProductStockSummary } from '@/utils/mockStock'
 
 export type Product = {
   id: string
@@ -21,6 +22,7 @@ export type Product = {
   productTags: []
   productSetting: storeSettingItems[]
   refId: string
+  stock?: ProductStockSummary
 }
 
 export type ProductType = 'physical' | 'digital' | 'service'

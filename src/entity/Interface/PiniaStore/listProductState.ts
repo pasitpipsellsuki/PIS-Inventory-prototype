@@ -9,4 +9,5 @@ export interface ListProductState {
   currentPage: number
   isOpenToastDeleteProduct: boolean
   isToastErrorDeleteProduct: boolean
+  isLoadingProduct: boolean
 }

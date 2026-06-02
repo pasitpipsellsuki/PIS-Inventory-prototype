@@ -30,7 +30,7 @@ export const usePermission = defineStore('permission', {
       const refId = iframeStore.refId
       if (import.meta.env.VITE_BYPASS_AUTH === 'true') {
         if (this.permissions.length === 0) {
-          this.SET_PERMISSION(['view', 'create', 'update', 'delete'])
+          this.SET_PERMISSION(['view', 'create', 'update', 'delete', 'view_stock'])
         }
         return
       }

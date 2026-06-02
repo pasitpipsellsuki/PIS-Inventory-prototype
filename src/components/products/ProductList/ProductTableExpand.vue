@@ -42,6 +42,9 @@
           </ssk-text>
         </ssk-table-cell>
 
+        <!-- stock (spacer — keeps columns aligned when the stock column is shown) -->
+        <ssk-table-cell v-if="isAllowedViewStock" />
+
         <!-- product type -->
         <ssk-table-cell />
 
@@ -56,11 +59,19 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { mapFilePathToFullURL } from '@/utils/mappedFilePath'
 import { convertNumberToString, formatNumberWithComma } from '@/utils/productTable'
 import type { ProductVariantDetails } from '@/entity/Type/Product/ProductVariantDetails'
+import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
+import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
 
 const backgroundColor = "#F9FAFB"
+
+const storePermission = usePermission()
+const isAllowedViewStock = computed(() => {
+  return !!storePermission.GET_PERMISSION(PermissionListEnum.VIEW_STOCK)
+})
 
 defineProps<{
   productVariantDetails: ProductVariantDetails[]

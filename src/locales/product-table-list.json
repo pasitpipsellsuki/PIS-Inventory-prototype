@@ -21,5 +21,12 @@
   "productTypePhysical": "ผลิตภัณฑ์",
   "productTypeDigital": "ดิจิทัล",
   "productTypeService": "บริการ",
-  "tooltipNoPermission": "คุณไม่มีสิทธิ์ใช้งาน"
+  "tooltipNoPermission": "คุณไม่มีสิทธิ์ใช้งาน",
+  "StockColumnHeader": { "th": "สต๊อก", "en": "Stock" },
+  "StockViewBreakdownAria": { "th": "ดูสต๊อกแยกตามสาขา", "en": "View stock breakdown by location" },
+  "StockLoadFailed": { "th": "โหลดสต๊อกไม่สำเร็จ", "en": "Failed to load stock" },
+  "StockRetry": { "th": "ลองใหม่", "en": "Retry" },
+  "StockLowIndicator": { "th": "สต๊อกต่ำ", "en": "Low stock" },
+  "StockOversoldIndicator": { "th": "ติดลบ (ขายเกิน)", "en": "Oversold" },
+  "StockNoLocation": { "th": "ไม่มีสาขา", "en": "No location" }
 }

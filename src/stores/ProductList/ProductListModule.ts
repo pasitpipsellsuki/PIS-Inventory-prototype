@@ -6,6 +6,7 @@ import type { ImageItem } from '@/entity/Type/Product/ProductItem'
 import type { VariantItems } from '@/entity/Type/Product/VariantItems'
 import { useIframe } from '@/stores/Iframe/Iframe'
 import type { ListProductState } from '@/entity/Interface/PiniaStore/listProductState'
+import { getMockStockSummary } from '@/utils/mockStock'
 
 const storeIframe = useIframe()
 
@@ -20,7 +21,8 @@ export const useProductList = defineStore('productlist', {
     },
     currentPage: 1,
     isOpenToastDeleteProduct: false,
-    isToastErrorDeleteProduct: false
+    isToastErrorDeleteProduct: false,
+    isLoadingProduct: false
   }),
   actions: {
     async getProductItem(params: ProductItemParams) {
@@ -33,11 +35,17 @@ export const useProductList = defineStore('productlist', {
         type: params.type,
         ref_id: params.refId
       }
+      this.SET_IS_LOADING_PRODUCT(true)
       if (import.meta.env.VITE_BYPASS_AUTH === 'true') {
         const mock = [
           { id: 'mock-1', name: 'เสื้อยืด Cotton', code: 'TSHIRT-001', price: '290', type: 'physical', updated_at: new Date().toISOString(), images: [], variant: [] },
           { id: 'mock-2', name: 'กางเกงยีนส์ Slim', code: 'JEAN-002', price: '890', type: 'physical', updated_at: new Date().toISOString(), images: [], variant: [] },
-          { id: 'mock-3', name: 'E-Book การตลาด', code: 'EBOOK-001', price: '199', type: 'digital', updated_at: new Date().toISOString(), images: [], variant: [] }
+          { id: 'mock-3', name: 'E-Book การตลาด', code: 'EBOOK-001', price: '199', type: 'digital', updated_at: new Date().toISOString(), images: [], variant: [] },
+          { id: 'mock-4', name: 'หูฟัง Bluetooth', code: 'AUDIO-004', price: '1290', type: 'physical', updated_at: new Date().toISOString(), images: [], variant: [] },
+          { id: 'mock-5', name: 'แก้วเก็บความเย็น', code: 'CUP-005', price: '350', type: 'physical', updated_at: new Date().toISOString(), images: [], variant: [] },
+          { id: 'mock-6', name: 'คอร์สออนไลน์', code: 'COURSE-006', price: '2500', type: 'service', updated_at: new Date().toISOString(), images: [], variant: [] },
+          { id: 'mock-7', name: 'กระเป๋าผ้า Canvas', code: 'BAG-007', price: '450', type: 'physical', updated_at: new Date().toISOString(), images: [], variant: [] },
+          { id: 'mock-8', name: 'น้ำหอม Signature', code: 'PERFUME-008', price: '1990', type: 'physical', updated_at: new Date().toISOString(), images: [], variant: [] }
         ]
         const results = mock.map((item: any) => ({
           id: item.id,
@@ -48,10 +56,12 @@ export const useProductList = defineStore('productlist', {
           productType: item.type,
           productDate: item.updated_at,
           productAction: '',
-          productVariantDetails: item.variant
+          productVariantDetails: item.variant,
+          stock: getMockStockSummary(item.id)
         }))
         this.SET_PRODUCT_ITEM(results)
         this.SET_PRODUCT_ITEM_TOTAL(mock.length)
+        this.SET_IS_LOADING_PRODUCT(false)
         return
       }
       try {
@@ -66,13 +76,20 @@ export const useProductList = defineStore('productlist', {
           productType: item.type,
           productDate: item.updated_at,
           productAction: '',
-          productVariantDetails: item.variant
+          productVariantDetails: item.variant,
+          stock: getMockStockSummary(item.id)
         }))
         this.SET_PRODUCT_ITEM(results)
         this.SET_PRODUCT_ITEM_TOTAL(resp.data.total)
       } catch (err) {
         throw new Error(`get product item failed: ${err}`)
+      } finally {
+        this.SET_IS_LOADING_PRODUCT(false)
       }
+    },
+    async stockRetry() {
+      // Re-run the product+stock fetch as one operation (AC4 retry without full reload).
+      await this.getProductItem(this.productFilter)
     },
     async getProductItemById(id: string) {
       try {
@@ -155,6 +172,9 @@ export const useProductList = defineStore('productlist', {
     },
     SET_IS_OPEN_TOAST_DELETE_PRODUCT(isOpen: boolean) {
       this.isOpenToastDeleteProduct = isOpen
+    },
+    SET_IS_LOADING_PRODUCT(isLoading: boolean) {
+      this.isLoadingProduct = isLoading
     }
   }
 })
