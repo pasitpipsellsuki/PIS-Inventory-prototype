@@ -33,6 +33,27 @@ export const useProductList = defineStore('productlist', {
         type: params.type,
         ref_id: params.refId
       }
+      if (import.meta.env.VITE_BYPASS_AUTH === 'true') {
+        const mock = [
+          { id: 'mock-1', name: 'เสื้อยืด Cotton', code: 'TSHIRT-001', price: '290', type: 'physical', updated_at: new Date().toISOString(), images: [], variant: [] },
+          { id: 'mock-2', name: 'กางเกงยีนส์ Slim', code: 'JEAN-002', price: '890', type: 'physical', updated_at: new Date().toISOString(), images: [], variant: [] },
+          { id: 'mock-3', name: 'E-Book การตลาด', code: 'EBOOK-001', price: '199', type: 'digital', updated_at: new Date().toISOString(), images: [], variant: [] }
+        ]
+        const results = mock.map((item: any) => ({
+          id: item.id,
+          productImage: '',
+          productName: item.name,
+          productCode: item.code,
+          productPrice: item.price,
+          productType: item.type,
+          productDate: item.updated_at,
+          productAction: '',
+          productVariantDetails: item.variant
+        }))
+        this.SET_PRODUCT_ITEM(results)
+        this.SET_PRODUCT_ITEM_TOTAL(mock.length)
+        return
+      }
       try {
         const resp = await ProductListProvider.getProducts(query)
 

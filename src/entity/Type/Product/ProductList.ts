@@ -5,4 +5,4 @@ export type MenuEditItem = {
   action: MenuEditList
   isActive: boolean
 }
-export type MenuEditList = 'EDIT' | 'DELETE'
+export type MenuEditList = 'EDIT' | 'DELETE' | 'ADJUST_STOCK'

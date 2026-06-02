@@ -85,9 +85,9 @@
           </section>
 
           <section class="menu-content-container" v-if="trackMenu === item.id">
-            <template v-for="menu, index in menuEditItem" :key="menu.name">
+            <template v-for="menu, index in getMenuForProduct(item)" :key="menu.name">
               <template v-if="menu.isActive">
-                <div class="menu" @click="selectMenuEditProduct(menu.action, item.id, item.productName)">
+                <div class="menu" @click="selectMenuEditProduct(menu.action, item)">
                   <ssk-icon :name="menu.iconName" color="gray"></ssk-icon>
                   <ssk-text color="gray.800"> {{ menu.name }}</ssk-text>
                 </div>
@@ -235,9 +235,14 @@ const tableHeader: TableHeader[] = [
   { label: textProductTableList.EmptyString,           align: 'left' },
 ]
 
+const emit = defineEmits<{
+  (e: 'adjust-stock', product: Product): void
+}>()
+
 enum ProductEditAction {
   EDIT = 'EDIT',
-  DELETE = 'DELETE'
+  DELETE = 'DELETE',
+  ADJUST_STOCK = 'ADJUST_STOCK'
 }
 
 type valueProductTypeMap = {
@@ -316,16 +321,30 @@ function handleNavigateToAddProduct() {
   router.push({ path: '/select-product-type', query: { ref_id: storeIframe.refId } })
 }
 
-function selectMenuEditProduct(type: MenuEditList, productID: string, productName: string) {
+function selectMenuEditProduct(type: MenuEditList, item: Product) {
   switch (type) {
     case ProductEditAction.EDIT:
-      navigateToEditProduct(productID)
+      navigateToEditProduct(item.id)
       break
 
     case ProductEditAction.DELETE:
-      openModalDeleteProduct(productID, productName)
+      openModalDeleteProduct(item.id, item.productName)
+      break
+
+    case ProductEditAction.ADJUST_STOCK:
+      emit('adjust-stock', item)
+      closeMenu()
       break
   }
+}
+
+function getMenuForProduct(item: Product): MenuEditItem[] {
+  return menuEditItem.value.filter((menu) => {
+    if (menu.action === 'ADJUST_STOCK') {
+      return item.productType === 'physical'
+    }
+    return true
+  })
 }
 
 function navigateToEditProduct(productID: string) {
@@ -513,6 +532,13 @@ watchEffect(() => {
       productId: '',
       iconName: 'outline-pencil-square',
       action: 'EDIT',
+      isActive: !!isAllowedUpdate.value
+    },
+    {
+      name: textProductTableList.AdjustStockMenuTitle,
+      productId: '',
+      iconName: 'outline-adjustments-vertical',
+      action: 'ADJUST_STOCK',
       isActive: !!isAllowedUpdate.value
     },
     {
