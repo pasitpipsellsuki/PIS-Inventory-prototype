@@ -57,20 +57,21 @@
           <thead>
             <tr>
               <th class="sb-th sb-th-name">{{ bi(text.col_location) }}</th>
-              <th class="sb-th sb-th-num">{{ bi(text.col_on_hand) }}</th>
-              <th class="sb-th sb-th-num">{{ bi(text.col_reserved) }}</th>
               <th class="sb-th sb-th-num">{{ bi(text.col_available) }}</th>
+              <th class="sb-th sb-th-num">{{ bi(text.col_unavailable) }}</th>
+              <th class="sb-th sb-th-num">{{ bi(text.col_reserved) }}</th>
+              <th class="sb-th sb-th-num">{{ bi(text.col_preorder) }}</th>
+              <th class="sb-th sb-th-num">{{ bi(text.col_on_hand) }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="row in rows" :key="row.id" class="sb-row">
               <td class="sb-td sb-td-name">{{ row.name }}</td>
+              <td class="sb-td sb-td-num">{{ formatNumber(row.available) }}</td>
+              <td class="sb-td sb-td-num">{{ formatNumber(row.unavailable) }}</td>
+              <td class="sb-td sb-td-num">{{ formatNumber(row.reserve) }}</td>
+              <td class="sb-td sb-td-num">{{ formatNumber(row.preorder) }}</td>
               <td class="sb-td sb-td-num">{{ formatNumber(row.onHand) }}</td>
-              <td class="sb-td sb-td-num">{{ formatNumber(row.reserved) }}</td>
-              <td class="sb-td sb-td-num" :class="{ 'is-oversold': row.oversold }">
-                {{ formatNumber(row.available) }}
-                <span v-if="row.oversold" class="sb-oversold-flag">{{ bi(text.oversold_flag) }}</span>
-              </td>
             </tr>
           </tbody>
         </table>
@@ -111,27 +112,21 @@ const store = useStockBreakdown()
 const panelEl = ref<HTMLElement | null>(null)
 const closeBtn = ref<HTMLElement | null>(null)
 
-// Negative on-hand must show the real value, not be clamped (AC9). The comma
-// formatter only handles digit grouping, so format the magnitude and re-add sign.
+// Pool values are always ≥ 0; the comma formatter only handles digit grouping.
 function formatNumber(n: number): string {
-  const sign = n < 0 ? '-' : ''
-  return sign + formatNumberWithComma(String(Math.abs(Math.trunc(n))))
+  return formatNumberWithComma(String(Math.trunc(n)))
 }
 
 const rows = computed(() =>
-  store.locations.map((loc) => {
-    const onHand = Number(loc.quantity) || 0
-    const reserved = Number(loc.reserve) || 0
-    const available = onHand - reserved
-    return {
-      id: loc.id,
-      name: loc.name,
-      onHand,
-      reserved,
-      available,
-      oversold: available < 0
-    }
-  })
+  store.locations.map((loc) => ({
+    id: loc.id,
+    name: loc.name,
+    available: Number(loc.available) || 0,
+    unavailable: Number(loc.unavailable) || 0,
+    reserve: Number(loc.reserve) || 0,
+    preorder: Number(loc.preorder) || 0,
+    onHand: Number(loc.quantity) || 0
+  }))
 )
 
 const totalOnHand = computed(() =>
@@ -305,24 +300,6 @@ onBeforeUnmount(() => {
 .sb-td-num {
   text-align: right;
   font-variant-numeric: tabular-nums;
-}
-
-.sb-td-num.is-oversold {
-  color: #dc2626;
-  font-weight: 600;
-}
-
-.sb-oversold-flag {
-  display: inline-block;
-  margin-left: 6px;
-  font-size: 10px;
-  font-weight: 600;
-  color: #dc2626;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 4px;
-  padding: 1px 4px;
-  vertical-align: middle;
 }
 
 .sb-footer {

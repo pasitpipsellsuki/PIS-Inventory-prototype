@@ -109,7 +109,7 @@
           </button>
         </div>
 
-        <!-- Normal / zero / negative / no-location: activatable figure (AC1, AC5-7, AC11) -->
+        <!-- Normal / zero / no-location: activatable figure (AC1, AC5-7, AC11) -->
         <div
           v-else-if="isPhysicalProduct(item)"
           class="stock-cell stock-cell-figure"
@@ -120,19 +120,9 @@
           @keydown="onStockKeydown($event, item)"
         >
           <div class="stock-figure-row">
-            <ssk-text
-              :color="isStockOversold(item) ? 'error.600' : 'gray.800'"
-              :fontWeight="isStockOversold(item) ? 'medium' : 'regular'"
-            >
+            <ssk-text color="gray.800">
               {{ getStockOnHandDisplay(item) }}
             </ssk-text>
-            <ssk-icon
-              v-if="isStockOversold(item)"
-              name="solid-exclamation-triangle"
-              size="sm"
-              color="error.600"
-              :aria-label="stockOversoldLabel"
-            />
           </div>
 
           <ssk-text
@@ -144,7 +134,7 @@
           </ssk-text>
 
           <ssk-text
-            v-else-if="isStockLow(item) && !isStockOversold(item)"
+            v-else-if="isStockLow(item)"
             size="xs"
             color="warning.600"
           >
@@ -363,8 +353,7 @@ const stockViewBreakdownAria = `${textProductTableList.StockViewBreakdownAria.th
 const stockLoadFailedLabel = `${textProductTableList.StockLoadFailed.th} / ${textProductTableList.StockLoadFailed.en}`
 const stockRetryLabel = `${textProductTableList.StockRetry.th} / ${textProductTableList.StockRetry.en}`
 const stockLowLabel = `${textProductTableList.StockLowIndicator.th} / ${textProductTableList.StockLowIndicator.en}`
-const stockOversoldLabel = `${textProductTableList.StockOversoldIndicator.th} / ${textProductTableList.StockOversoldIndicator.en}`
-const stockNoLocationLabel = `${textProductTableList.StockNoLocation.th} / ${textProductTableList.StockNoLocation.en}`
+const stockNoLocationLabel =`${textProductTableList.StockNoLocation.th} / ${textProductTableList.StockNoLocation.en}`
 const stockNotApplicableLabel = `${textProductTableList.StockNotApplicable.th} / ${textProductTableList.StockNotApplicable.en}`
 
 // Skeleton placeholder rows shown while the list + stock load as one operation (AC3).
@@ -372,12 +361,9 @@ const SKELETON_ROW_COUNT = 5
 const skeletonRows = Array.from({ length: SKELETON_ROW_COUNT })
 
 function getStockOnHandDisplay(product: Product): string {
-  const onHand = product.stock?.onHand ?? 0
-  // formatNumberWithComma works on the digit groups; keep a leading "-" for negatives.
-  const isNegative = onHand < 0
-  const absStr = Math.abs(onHand).toString()
-  const formatted = formatNumberWithComma(absStr)
-  return isNegative ? `-${formatted}` : formatted
+  // On Hand is the sum of non-negative pools and is never negative; clamp defensively.
+  const onHand = Math.max(0, product.stock?.onHand ?? 0)
+  return formatNumberWithComma(onHand.toString())
 }
 
 function isStockLoadError(product: Product): boolean {
@@ -392,12 +378,6 @@ function isStockLow(product: Product): boolean {
   const stock = product.stock
   if (!stock || stock.loadError || stock.threshold === null) return false
   return stock.onHand <= stock.threshold
-}
-
-function isStockOversold(product: Product): boolean {
-  const stock = product.stock
-  if (!stock || stock.loadError) return false
-  return stock.onHand < 0
 }
 
 function onViewStockBreakdown(product: Product) {
