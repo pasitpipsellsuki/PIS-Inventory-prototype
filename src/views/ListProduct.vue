@@ -16,7 +16,7 @@
           :is-error="storeProductList.isToastErrorDeleteProduct" />
 
         <StockAdjustmentModal
-          v-if="adjustProduct"
+          v-if="adjustProduct && isPhysicalProduct(adjustProduct)"
           :product="adjustProduct"
           :locations="adjustLocations"
           :open="adjustOpen"
@@ -59,6 +59,7 @@ import { computed, onMounted, ref } from 'vue'
 import { PermissionListEnum } from '@/entity/Interface/PiniaStore/permissionState'
 import { usePermission } from '@/stores/roleAndPermission/PermissionModule'
 import StockAdjustmentModal from '@/components/stockAdjustment/StockAdjustmentModal.vue'
+import { isPhysicalProduct } from '@/utils/productType'
 import StockAdjustmentConfirmModal from '@/components/stockAdjustment/StockAdjustmentConfirmModal.vue'
 import { useStockAdjustment } from '@/stores/StockAdjustment/StockAdjustmentModule'
 import type { Product } from '@/entity/Type/Product/Product'
@@ -150,6 +151,7 @@ function resetAdjustState() {
 }
 
 function onAdjustStock(product: Product) {
+  if (!isPhysicalProduct(product)) return
   adjustProduct.value = product
   adjustLocations.value = buildMockLocations()
   pendingPayload.value = null
