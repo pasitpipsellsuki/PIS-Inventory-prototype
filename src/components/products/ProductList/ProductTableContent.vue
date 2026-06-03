@@ -96,8 +96,8 @@
 
       <!-- stock -->
       <ssk-table-cell v-if="isAllowedViewStock" align="right">
-        <!-- Load failure: "—" + retry, semantically distinct from 0 (AC4) -->
-        <div v-if="isStockLoadError(item)" class="stock-cell stock-cell-error">
+        <!-- Load failure (physical only): "—" + retry, semantically distinct from 0 (AC4) -->
+        <div v-if="isStockLoadError(item) && isPhysicalProduct(item)" class="stock-cell stock-cell-error">
           <ssk-text color="error.600" :aria-label="stockLoadFailedLabel">—</ssk-text>
           <button
             type="button"
@@ -111,7 +111,7 @@
 
         <!-- Normal / zero / negative / no-location: activatable figure (AC1, AC5-7, AC11) -->
         <div
-          v-else
+          v-else-if="isPhysicalProduct(item)"
           class="stock-cell stock-cell-figure"
           role="button"
           tabindex="0"
@@ -150,6 +150,11 @@
           >
             {{ stockLowLabel }}
           </ssk-text>
+        </div>
+
+        <!-- Digital / Service: stock not applicable — non-interactive, muted, distinct from 0 / error / no-location (AC1-3) -->
+        <div v-else class="stock-cell stock-cell-not-applicable" :aria-label="stockNotApplicableLabel">
+          <ssk-text color="gray.400">–</ssk-text>
         </div>
       </ssk-table-cell>
 
@@ -287,6 +292,7 @@ import { EVENT_TOPICS } from '@/entity/event/topics'
 import { addEventIframeListener, removeEventIframeListener } from '@/entity/event/eventReceiver'
 import type { Product, ProductType } from '@/entity/Type/Product/Product'
 import { changeSSKTableStyle, calculateColumnWidths } from '@/utils/customStyleSSK/sskDynamicTable'
+import { isPhysicalProduct } from '@/utils/productType'
 
 const productItemStore = useProductList()
 const storeIframe = useIframe()
@@ -359,6 +365,7 @@ const stockRetryLabel = `${textProductTableList.StockRetry.th} / ${textProductTa
 const stockLowLabel = `${textProductTableList.StockLowIndicator.th} / ${textProductTableList.StockLowIndicator.en}`
 const stockOversoldLabel = `${textProductTableList.StockOversoldIndicator.th} / ${textProductTableList.StockOversoldIndicator.en}`
 const stockNoLocationLabel = `${textProductTableList.StockNoLocation.th} / ${textProductTableList.StockNoLocation.en}`
+const stockNotApplicableLabel = `${textProductTableList.StockNotApplicable.th} / ${textProductTableList.StockNotApplicable.en}`
 
 // Skeleton placeholder rows shown while the list + stock load as one operation (AC3).
 const SKELETON_ROW_COUNT = 5
@@ -394,6 +401,7 @@ function isStockOversold(product: Product): boolean {
 }
 
 function onViewStockBreakdown(product: Product) {
+  if (!isPhysicalProduct(product)) return
   if (isStockLoadError(product)) return
   emit('view-stock-breakdown', product)
 }
@@ -953,6 +961,10 @@ ssk-table-cell {
   flex-direction: row;
   align-items: center;
   gap: 8px;
+}
+
+.stock-cell-not-applicable {
+  cursor: default;
 }
 
 .stock-retry-button {

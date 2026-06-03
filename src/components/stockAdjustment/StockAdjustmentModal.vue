@@ -1,5 +1,5 @@
 <template>
-  <div v-if="open" class="sa-overlay" role="dialog" aria-modal="true">
+  <div v-if="open && isPhysicalProduct(product)" class="sa-overlay" role="dialog" aria-modal="true">
     <div class="sa-modal">
       <div class="sa-header">
         <div class="sa-title">{{ titleText }}</div>
@@ -231,6 +231,7 @@ import {
   ADJUSTMENT_REASONS_DECREASE,
   type AdjustmentReason
 } from '@/entity/Type/Product/StockAdjustment'
+import { isPhysicalProduct } from '@/utils/productType'
 import text from '@/locales/stock-adjustment.json'
 
 type BiEntry = { th: string; en: string }

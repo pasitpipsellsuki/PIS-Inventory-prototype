@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { StockBreakdownProvider } from './StockBreakdownProvider'
 import type { StockBreakdownState } from '@/entity/Interface/PiniaStore/StockBreakdownState'
 import type { Product } from '@/entity/Type/Product/Product'
+import { isPhysicalProduct } from '@/utils/productType'
 
 // Held outside Pinia state because AbortController is non-serializable and must
 // not be made reactive.
@@ -19,6 +20,8 @@ export const useStockBreakdown = defineStore('stockBreakdown', {
   actions: {
     // No-stacking guard: ignore a repeat open for the product already shown.
     openBreakdown(product: Product) {
+      // Stock features apply only to physical products (defense in depth).
+      if (!isPhysicalProduct(product)) return
       if (this.open && this.currentProduct?.id === product.id) return
       this.open = true
       this.currentProduct = product

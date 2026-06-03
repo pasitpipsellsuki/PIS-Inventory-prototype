@@ -28,5 +28,6 @@
   "StockRetry": { "th": "ลองใหม่", "en": "Retry" },
   "StockLowIndicator": { "th": "สต๊อกต่ำ", "en": "Low stock" },
   "StockOversoldIndicator": { "th": "ติดลบ (ขายเกิน)", "en": "Oversold" },
-  "StockNoLocation": { "th": "ไม่มีสาขา", "en": "No location" }
+  "StockNoLocation": { "th": "ไม่มีสาขา", "en": "No location" },
+  "StockNotApplicable": { "th": "ไม่มีสต๊อก", "en": "No stock (not a physical product)" }
 }

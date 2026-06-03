@@ -16,7 +16,7 @@
           :is-error="storeProductList.isToastErrorDeleteProduct" />
 
         <StockAdjustmentModal
-          v-if="adjustProduct"
+          v-if="adjustProduct && isPhysicalProduct(adjustProduct)"
           :product="adjustProduct"
           :locations="adjustLocations"
           :open="adjustOpen"
@@ -66,6 +66,7 @@ import { useStockAdjustment } from '@/stores/StockAdjustment/StockAdjustmentModu
 import StockBreakdownPanel from '@/components/stock/StockBreakdownPanel.vue'
 import { useStockBreakdown } from '@/stores/StockBreakdown/StockBreakdownModule'
 import type { Product } from '@/entity/Type/Product/Product'
+import { isPhysicalProduct } from '@/utils/productType'
 import type { StockLocation } from '@/entity/Type/Product/StockLocation'
 import type { AdjustmentReason } from '@/entity/Type/Product/StockAdjustment'
 import stockAdjustmentText from '@/locales/stock-adjustment.json'
@@ -155,10 +156,12 @@ function resetAdjustState() {
 }
 
 function onViewStockBreakdown(product: Product) {
+  if (!isPhysicalProduct(product)) return
   storeStockBreakdown.openBreakdown(product)
 }
 
 function onAdjustStock(product: Product) {
+  if (!isPhysicalProduct(product)) return
   adjustProduct.value = product
   adjustLocations.value = buildMockLocations()
   pendingPayload.value = null
